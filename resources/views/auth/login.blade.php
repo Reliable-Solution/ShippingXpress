@@ -1,48 +1,83 @@
-<x-guest-layout>
-    <x-authentication-card>
-        <x-slot name="logo">
-            <x-authentication-card-logo />
-        </x-slot>
+@extends('layouts/blankLayout')
 
-        <x-validation-errors class="mb-4" />
+@section('title', 'Login')
 
-        @if (session('status'))
-            <div class="mb-4 font-medium text-sm text-green-600">
-                {{ session('status') }}
-            </div>
-        @endif
+@section('page-style')
+<!-- Page -->
+<link rel="stylesheet" href="{{asset('assets/vendor/css/pages/page-auth.css')}}">
+@endsection
 
-        <form method="POST" action="{{ route('login') }}">
-            @csrf
-
-            <div>
-                <x-label for="email" value="{{ __('Email') }}" />
-                <x-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            </div>
-
-            <div class="mt-4">
-                <x-label for="password" value="{{ __('Password') }}" />
-                <x-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="current-password" />
-            </div>
-
-            <div class="block mt-4">
-                <label for="remember_me" class="flex items-center">
-                    <x-checkbox id="remember_me" name="remember" />
-                    <span class="ml-2 text-sm text-gray-600">{{ __('Remember me') }}</span>
-                </label>
-            </div>
-
-            <div class="flex items-center justify-end mt-4">
-                @if (Route::has('password.request'))
-                    <a class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" href="{{ route('password.request') }}">
-                        {{ __('Forgot your password?') }}
+@section('content')
+<div class="container-xxl">
+    <div class="authentication-wrapper authentication-basic container-p-y">
+        <div class="authentication-inner">
+            <!-- Login -->
+            <div class="card">
+                <div class="card-body">
+                <!-- Logo -->
+                <div class="app-brand justify-content-center">
+                    <a href="{{ url('/') }}" class="app-brand-link gap-2">
+                    <span class="app-brand-logo demo">@include('_partials.macros',["width"=>25,"withbg"=>'#696cff'])</span>
+                    <span class="app-brand-text demo text-body fw-bolder">{{config('variables.name')}}</span>
                     </a>
-                @endif
+                </div>
+                <!-- /Logo -->
+                <h4 class="mb-2">Welcome to {{config('variables.name')}}! 👋</h4>
+                <p class="mb-4">{{ __('Please sign-in to your account and start the adventure') }}</p>
 
-                <x-button class="ml-4">
-                    {{ __('Log in') }}
-                </x-button>
+                <form id="formAuthentication" class="mb-3" action="{{ route('login') }}" method="POST">
+                    @csrf
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">{{ __('Email') }}</label>
+                        <input type="text" class="form-control" id="email" name="email" placeholder="Enter your email" autofocus value="{{ old('email') }}" autocomplete="username" />
+                        @error('email')
+                            <p class="text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="mb-3 form-password-toggle">
+                        <div class="d-flex justify-content-between">
+                            <label class="form-label" for="password">{{ __('Password') }}</label>
+                            @if (Route::has('password.request'))
+                            <a href="{{ route('password.request') }}">
+                            <small>{{ __('Forgot your password?') }}</small>
+                            </a>
+                            @endif
+                        </div>
+                        <div class="input-group input-group-merge">
+                            <input type="password" id="password" class="form-control" name="password" placeholder="&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;&#xb7;" aria-describedby="password" autocomplete="current-password" />
+                            <span class="input-group-text cursor-pointer"><i class="bx bx-hide"></i></span>
+                        </div>
+                        @error('password')
+                            <p class="text-danger">{{ $message }}</p>
+                        @enderror
+                    </div>
+                    <div class="mb-3">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="remember">
+                        <label class="form-check-label" for="remember">
+                            {{ __('Remember me') }}
+                        </label>
+                    </div>
+                    </div>
+                    <div class="mb-3">
+                    <button class="btn btn-primary d-grid w-100" type="submit">{{ __('Log in') }}</button>
+                    </div>
+                </form>
+
+                @if (Route::has('register'))
+                <p class="text-center">
+                    <span>{{ __('New on our platform?') }}</span>
+                    <a href="{{ route('register') }}">
+                    <span>{{ __('Create an account') }}</span>
+                    </a>
+                </p>
+                @endif
+                </div>
             </div>
-        </form>
-    </x-authentication-card>
-</x-guest-layout>
+        </div>
+        <!-- /Login -->
+    </div>
+</div>
+</div>
+@endsection

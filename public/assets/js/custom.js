@@ -1,0 +1,72 @@
+/*
+ * You can use jquery here
+ */
+
+$('.calculate_vol_weight').keyup(function() {
+    $('#vol_weight').val('');
+    var l = $("#length").val();
+    var b = $("#breadth").val();
+    var h = $("#height").val();
+    var total_weight = $("#weight").val();
+
+    len = l.replace(/\s/g, '');
+    bre = b.replace(/\s/g, '');
+    hei = h.replace(/\s/g, '');
+ 
+        var sum = len * bre * hei;
+       
+        var totalsum = sum / 5000;
+        var weight = (totalsum * 1000);
+
+        $('#errmsgbox').html('');
+
+        if (weight >= 50001)
+            $("#errmsgbox").html("<b>Note:</b> Enter weight is greater then 50 kg please cross verify before order created");
+
+        if (total_weight >= 50001)
+            $("#errmsgbox").html("<b>Note:</b> Enter weight is greater then 50 kg please cross verify before order created");
+
+        var bs = totalsum.toString().split(".")[0]; ///before  
+        var as = totalsum.toString().split(".")[1]; ///after
+       
+        $('#volumetric_weight').val(Math.round(weight));
+        
+        if (bs > 0) {
+            $('#vol_weight').val(totalsum.toFixed(2));
+            $("#weight_in").html("Kg");
+        } else { 
+            $('#vol_weight').val(Math.round(weight));
+            $("#weight_in").html("Grams");
+        }
+});
+
+$.ajaxSetup({
+    headers: {
+        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+    }
+});
+
+// Example starter JavaScript for disabling form submissions if there are invalid fields
+(function () {
+    'use strict'
+  
+    // Fetch all the forms we want to apply custom Bootstrap validation styles to
+    var forms = document.querySelectorAll('.needs-validation')
+  
+    // Loop over them and prevent submission
+    Array.prototype.slice.call(forms)
+      .forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+          if (!form.checkValidity()) {
+            event.preventDefault()
+            event.stopPropagation()
+          }
+  
+          form.classList.add('was-validated')
+        }, false)
+      })
+})();
+
+function roundToTwo(num) {
+    return +(Math.round(num + "e+2")  + "e-2");
+}

@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Models;
+
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+class Courier extends Model
+{
+    use HasFactory;
+    
+    protected $appends = [
+        'created_date', 'updated_date'
+    ];
+
+    /**
+     * Get the shippingDetail associated with the Courier
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function shippingDetail()
+    {
+        return $this->hasOne(CourierShippingDetail::class);
+    }
+
+    /**
+     * Get the billingDetail associated with the Courier
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function billingDetail()
+    {
+        return $this->hasOne(CourierBillingDetail::class);
+    }
+
+    /**
+     * Get all of the products for the Courier
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function products()
+    {
+        return $this->hasMany(CourierProduct::class);
+    }
+
+    /**
+     * Get all of the firstProduct for the Courier
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne
+     */
+    public function firstProduct()
+    {
+        return $this->hasOne(CourierProduct::class);
+    }
+
+    public function getCreatedDateAttribute()
+    {
+        $date = $this->created_at;
+        return Carbon::createFromFormat('Y-m-d H:i:s', $date)->format('d-m-Y');
+    }
+
+    public function getUpdatedDateAttribute()
+    {
+        $date = $this->updated_at;
+        return Carbon::createFromFormat('Y-m-d H:i:s', $date)->format('d-m-Y');
+    }
+}

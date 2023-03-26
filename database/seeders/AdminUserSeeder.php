@@ -18,7 +18,7 @@ class AdminUserSeeder extends Seeder
         
         if ($admins == 0) {
             $admin = User::updateOrCreate([
-                'email' => env('DEFAULT_ADMIN_EMAIL', 'admin@globalnetwork.in'),
+                'email' => env('DEFAULT_ADMIN_EMAIL', 'admin@globalship.in'),
             ],[
                 'name' => env('DEFAULT_ADMIN_NAME', 'Admin'),
                 'password' => Hash::make(env('DEFAULT_ADMIN_PASSWORD', '12345678'))

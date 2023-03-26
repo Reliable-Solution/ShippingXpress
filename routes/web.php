@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\HomeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,10 +23,10 @@ Route::middleware([
     config('jetstream.auth_session'),
     'verified'
 ])->group(function () {
-    Route::get('/dashboard', function () {
-        if (auth()->user()->hasRole('Admin')) {
-            return redirect()->route('admin.dashboard');
-        }
-        abort(403, 'You are not allowed to access this page.');
-    })->name('dashboard');
+    Route::get('/dashboard', [ HomeController::class, 'index' ])->name('dashboard');
 });
+
+// Third-party APIs
+Route::POST('getCityState/{pincode}', function ($pincode) {
+    return getCityState($pincode);
+})->name('get_city_state');
