@@ -78,7 +78,7 @@
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_address_1' ])
                   </div>
                   <div class="form-group col-sm-6">
-                      <label>{{ __('Address 2 (Optional)') }}</label>
+                      <label>{{ __('Address 2') . ' (Optional)' }}</label>
                       <textarea class="form-control" autocomplete="nope" name="shipping_address_2" id="shipping_address_2" placeholder="{{ __('Address 2') }}">{{ old('shipping_address_2') }}</textarea>
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_address_2' ])
                   </div>
@@ -86,7 +86,7 @@
               <div class="row">
                   <div class="form-group col-sm-12">
                       <label>{{ __('Pin Code') }}</label>
-                      <input type="text" name="shipping_pincode" id="shipping_pincode" autocomplete="nope" required="" class="form-control shipping-billing-pincode" placeholder="{{ __('Pin Code') }}" value="{{ old('shipping_pincode') }}">
+                      <input type="number" name="shipping_pincode" id="shipping_pincode" autocomplete="nope" required="" class="form-control shipping-billing-pincode" placeholder="{{ __('Pin Code') }}" value="{{ old('shipping_pincode') }}">
                       <span class="errormsg text-danger" id="errormsg" style="font-weight: bold;"></span>
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_pincode' ])
                   </div>
@@ -169,7 +169,7 @@
                       @include('layouts.sections.input-error', [ 'field' => 'billing_address_1' ])
                   </div>
                   <div class="form-group col-sm-6">
-                      <label>{{ __('Address 2 (Optional)') }}</label>
+                      <label>{{ __('Address 2') . ' (Optional)' }}</label>
                       <textarea class="form-control" autocomplete="nope" name="billing_address_2" id="billing_shipping_address_2" placeholder="{{ __('Address 2') }}">{{ old('billing_address_2') }}</textarea>
                       @include('layouts.sections.input-error', [ 'field' => 'billing_address_2' ])
                   </div>
@@ -177,7 +177,7 @@
               <div class="row">
                   <div class="form-group col-sm-12">
                       <label>{{ __('Pin Code') }}</label>
-                      <input type="text" name="billing_pincode" id="billing_shipping_pincode" autocomplete="nope" class="form-control shipping-billing-pincode" placeholder="{{ __('Pin Code') }}" value="{{ old('billing_pincode') }}">
+                      <input type="number" name="billing_pincode" id="billing_shipping_pincode" autocomplete="nope" class="form-control shipping-billing-pincode" placeholder="{{ __('Pin Code') }}" value="{{ old('billing_pincode') }}">
                       <span class="errormsg text-danger" id="errormsg" style="font-weight: bold;"></span>
                       @include('layouts.sections.input-error', [ 'field' => 'billing_pincode' ])
                   </div>
@@ -222,8 +222,8 @@
                 <tr>
                   <th>{{ __('Product') }}</th>
                   <th>{{ __('Quantity') }}</th>
-                  <th>{{ __('Amount(Rs)') }}</th>
-                  <th>{{ __('SKU (Optional)') }}</th>
+                  <th>{{ __('Amount') . '(' . env('CURRENCY', 'Rs.') . ')' }}</th>
+                  <th>{{ __('SKU') . ' (Optional)' }}</th>
                   <th>{{ __('Add More') }}</th>
                 </tr>
               </thead>

@@ -11,8 +11,9 @@
 <!-- END: Page Vendor JS-->
 <!-- BEGIN: Theme JS-->
 <script src="{{ asset('assets/js/main.js') }}"></script>
-<script src="{{ asset('assets/js/custom.js') }}"></script>
 <!-- END: Theme JS-->
+<!-- CUstom -->
+<script src="{{ asset('assets/js/custom.js') }}"></script>
 <!-- Pricing Modal JS-->
 @stack('pricing-script')
 <!-- END: Pricing Modal JS-->

@@ -106,14 +106,14 @@ class CourierOrderController extends Controller
                 $courierProduct->sku = $product['product_sku'] ?? NULL;
                 $courierProduct->save();
             }
-            
-            return true;
 
+            return true;
         });
 
         if ($resonse == true) {
             return redirect()->route('admin.orders.index')->with('success', __('Order Created Successfully'));
         }
+
         return redirect()->back()->with('error', __('Something Went Wrong.'));
     }
 
@@ -122,7 +122,8 @@ class CourierOrderController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $courier = Courier::findOrFail($id);
+        return view('admin.orders.show', compact('courier'));
     }
 
     /**

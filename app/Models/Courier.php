@@ -11,7 +11,7 @@ class Courier extends Model
     use HasFactory;
     
     protected $appends = [
-        'created_date', 'updated_date'
+        'created_date', 'updated_date', 'grand_total'
     ];
 
     /**
@@ -64,5 +64,11 @@ class Courier extends Model
     {
         $date = $this->updated_at;
         return Carbon::createFromFormat('Y-m-d H:i:s', $date)->format('d-m-Y');
+    }
+    
+    public function getGrandTotalAttribute()
+    {
+        $total = $this->products->pluck('total')->toArray();
+        return array_sum($total);
     }
 }

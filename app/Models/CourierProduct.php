@@ -9,6 +9,10 @@ class CourierProduct extends Model
 {
     use HasFactory;
 
+    protected $appends = [
+        'total', 'name_qty'
+    ];
+
     /**
      * Get the courier that owns the CourierProduct
      *
@@ -17,5 +21,15 @@ class CourierProduct extends Model
     public function courier()
     {
         return $this->belongsTo(Courier::class);
+    }
+
+    public function getNameQtyAttribute()
+    {
+        return $this->name . ' (' . $this->qty . ')';
+    }
+
+    public function getTotalAttribute()
+    {
+        return (float) $this->qty * (float) $this->amount;
     }
 }

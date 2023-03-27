@@ -899,3 +899,9 @@ if (!function_exists('getCityState')) {
         }
     }
 }
+
+if (!function_exists('gramToKg')) {
+    function gramToKg($value, $decimal = 2) {
+        return round((float)$value / 1000, $decimal);
+    }
+}

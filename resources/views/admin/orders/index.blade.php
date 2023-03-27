@@ -75,6 +75,7 @@ $(function() {
   if (dt_basic_table.length) {
     var dt_basic = dt_basic_table.DataTable({
       ajax: "{{ route('admin.orders.index') }}",
+      deferRender: true,
       columns: [
         { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
         { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
@@ -83,8 +84,19 @@ $(function() {
           return '<a href="'+ url +'">' + data + '</a>';
         } },
         { data: 'created_date', name: 'created_date' },
-        { data: 'first_product.name', name: 'first_product.name' },
-        { data: 'first_product.amount', name: 'first_product.amount' },
+        {
+          data: 'products',
+          name: 'products',
+          render: {
+            _: '[, ].name_qty',
+            sb:'[].name_qty'
+          },
+          // "render": function (data) {
+          //     return data;
+          // },
+          searchBuilderType: 'array'
+        },
+        { data: 'grand_total', name: 'grand_total' },
         { data: 'payment_method', name: 'payment_method' },
         { data: 'billing_detail.first_name', name: 'billing_detail.first_name' },
         { data: 'billing_detail.phone', name: 'billing_detail.phone' },
@@ -92,7 +104,7 @@ $(function() {
           var value = parseInt(data);
           value = value / 1000; // Convert grams to kg
           value = roundToTwo(value);
-          return value + ' kg';
+          return value + ' Kg';
         } },
         // { data: 'action' },
       ],
