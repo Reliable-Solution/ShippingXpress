@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\HomeController;
+use App\Http\Controllers\HomeController; 
 
 /*
 |--------------------------------------------------------------------------
@@ -26,7 +26,7 @@ Route::middleware([
     Route::get('/dashboard', [ HomeController::class, 'index' ])->name('dashboard');
 });
  
-// Third-party APIs
+// Third-party APIs 
 Route::POST('getCityState/{pincode}', function ($pincode) {
     return getCityState($pincode);
 })->name('get_city_state');
