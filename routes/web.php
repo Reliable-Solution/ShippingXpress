@@ -25,7 +25,7 @@ Route::middleware([
 ])->group(function () {
     Route::get('/dashboard', [ HomeController::class, 'index' ])->name('dashboard');
 });
-
+ 
 // Third-party APIs
 Route::POST('getCityState/{pincode}', function ($pincode) {
     return getCityState($pincode);
