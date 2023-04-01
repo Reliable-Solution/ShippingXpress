@@ -41,6 +41,18 @@
           </div>
       </div>
 
+      <!-- sjr add 01 apr 2023 -->
+      <div class="card-header border-bottom order-type dataTables_custom_header">
+          <div class="head-label text-center">
+              <div class="btn-group" role="group">
+                  <a href="{{ route('admin.orders.index') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">All Orders ({{$allCount}})</a>
+                  <a href="{{ route('admin.orders.index',['type' => 'not-ship']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='not-ship'?'btn-dark':'btn-outline-dark'}}">Not Shipped ({{$nonShipCount}})</a>
+                  <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">Cancelled ({{$cancelCount}})</a>                  
+              </div>
+          </div>
+      </div>      
+      <!-- sjr end -->
+
       <div class="card-datatable table-responsive">
         <table class="datatables-basic table border-top">
           <thead>
@@ -67,6 +79,7 @@
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
+
 $(function() {
   'use strict';
 
@@ -74,7 +87,7 @@ $(function() {
 
   if (dt_basic_table.length) {
     var dt_basic = dt_basic_table.DataTable({
-      ajax: "{{ route('admin.orders.index') }}",
+      ajax: "{{ route('admin.orders.index',['type' => $type]) }}",      
       deferRender: true,
       columns: [
         { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
@@ -104,63 +117,11 @@ $(function() {
           var value = parseInt(data);
           value = value / 1000; // Convert grams to kg
           value = roundToTwo(value);
-          return value + ' Kg';
-        } },
-        // { data: 'action' },
-      ],
-      // order: [[1, 'desc']],
-      // dom:
-      //   '<"card-header"<"head-label text-center"><"dt-action-buttons text-end"B>><"d-flex justify-content-between align-items-center row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+          return value + ' Kg'; 
+        } },        
+      ],      
       displayLength: 50,
-      lengthMenu: [50, 75, 100, 250],
-      // buttons: [
-      //   {
-      //     extend: 'collection',
-      //     className: 'btn btn-label-primary dropdown-toggle me-2',
-      //     text: '<i class="bx bx-show me-1"></i>Export',
-      //     buttons: [
-      //       {
-      //         extend: 'print',
-      //         text: '<i class="bx bx-printer me-1" ></i>Print',
-      //         className: 'dropdown-item',
-      //         exportOptions: { columns: [3, 4, 5, 6, 7] }
-      //       },
-      //       {
-      //         extend: 'csv',
-      //         text: '<i class="bx bx-file me-1" ></i>Csv',
-      //         className: 'dropdown-item',
-      //         exportOptions: { columns: [3, 4, 5, 6, 7] }
-      //       },
-      //       {
-      //         extend: 'excel',
-      //         text: 'Excel',
-      //         className: 'dropdown-item',
-      //         exportOptions: { columns: [3, 4, 5, 6, 7] }
-      //       },
-      //       {
-      //         extend: 'pdf',
-      //         text: '<i class="bx bxs-file-pdf me-1"></i>Pdf',
-      //         className: 'dropdown-item',
-      //         exportOptions: { columns: [3, 4, 5, 6, 7] }
-      //       },
-      //       {
-      //         extend: 'copy',
-      //         text: '<i class="bx bx-copy me-1" ></i>Copy',
-      //         className: 'dropdown-item',
-      //         exportOptions: { columns: [3, 4, 5, 6, 7] }
-      //       }
-      //     ]
-      //   },
-      //   {
-      //     text: '<i class="bx bx-plus me-1"></i> <span class="d-none d-lg-inline-block">{{ __("Add New Order") }}</span>',
-      //     className: 'create-new btn btn-primary',
-      //     action: function (e, dt, node, config)
-      //     {
-      //       //This will send the page to the location specified
-      //       window.location.href = '{{ route("admin.orders.create") }}';
-      //     }
-      //   }
-      // ],
+      lengthMenu: [50, 75, 100, 250],      
       responsive: {
         details: {
           display: $.fn.dataTable.Responsive.display.modal({

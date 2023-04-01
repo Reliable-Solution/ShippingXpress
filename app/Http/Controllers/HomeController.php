@@ -13,6 +13,6 @@ class HomeController extends Controller
     if (Auth::check() && Auth::user()->hasRole('Admin')) {
       return view('admin.dashboard');
     }
-    abort(403, 'You are not allowed to access this page.');
+    abort(403, 'You are not allowed to access this page.'); 
   }
 }

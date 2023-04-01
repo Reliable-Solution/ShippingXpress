@@ -21,3 +21,24 @@ div.disabled {
     cursor: not-allowed;
     opacity: 0.4;
 }
+
+/* sjra added 01 apr 2023 */
+.dashboard-card-1{
+    background-color: #64CD9A;
+    color: white;
+}
+.dashboard-card-2{
+    background-color: #26B4FC;
+    color: white;
+}
+.dashboard-card-3{
+    background-color: #5170FB;
+    color: white;
+}
+.dashboard-card-4{
+    background-color: #95AAC9;
+    color: white;
+}
+.order-type{
+    padding: 13px;
+}
