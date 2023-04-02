@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CourierOrderController;
+use App\Http\Controllers\Admin\SettingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,3 +16,5 @@ use App\Http\Controllers\Admin\CourierOrderController;
 */
 
 Route::resource('orders', CourierOrderController::class);
+Route::get('/setting', [SettingController::class,'index'])->name('get_setting');
+Route::POST('/add_setting', [SettingController::class,'addSetting'])->name('add_Setting');

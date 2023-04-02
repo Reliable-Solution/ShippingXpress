@@ -18,6 +18,12 @@
       "icon": "menu-icon tf-icons la la-shipping-fast",
       "slug": "admin.shipments.*",
       "disabled" : true
+    },
+    {
+      "url": "setting",
+      "name": "Setting",
+      "icon": "menu-icon tf-icons bx bx-cog",
+      "slug": "admin.get_setting.*"
     }
   ]
 }
