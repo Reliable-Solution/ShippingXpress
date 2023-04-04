@@ -24,7 +24,7 @@ class CourierRequest extends FormRequest
     {
         return [
             'order_id' => 'required|string|max:254|unique:couriers,order_id',
-            'payment_method' => 'required|in:COD,prepaid',
+            'payment_method' => 'required|in:COD,prepaid,reverse',
             'shipping_name' => 'required|string|max:254',
             'shipping_lname' => 'nullable|string|max:254',
             'shipping_company_name' => 'nullable|string|max:254',

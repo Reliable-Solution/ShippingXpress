@@ -60,7 +60,16 @@ class CourierOrderController extends Controller
      */
     public function create()
     {
-        return view('admin.orders.create');
+        $orderType=isset($_GET['ordertype'])?$_GET['ordertype']:'';
+        
+        if($orderType=='Reverse')
+        {
+            return view('admin.orders.reverseOrderCreate');
+        }
+        else
+        {
+            return view('admin.orders.create');
+        }        
     }
 
     /**
@@ -68,6 +77,9 @@ class CourierOrderController extends Controller
      */
     public function store(CourierRequest $request)
     {
+        $type='Forward';
+        $type=isset($_GET['ordertype'])?$_GET['ordertype']:'';
+
         $resonse = DB::transaction(function () use ($request) {
             $courier = new Courier();
             $courier->order_id = $request->order_id;

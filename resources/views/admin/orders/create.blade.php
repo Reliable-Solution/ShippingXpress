@@ -16,7 +16,7 @@
 @endsection
 
 @section('content')
-<form action="{{ route('admin.orders.store') }}" method="POST" class="needs-validation" novalidate>
+<form action="{{ route('admin.orders.store',['ordertype' => 'Forward']) }}" method="POST" class="needs-validation" novalidate>
   @csrf
   <div class="row">
     <div class="col-lg-12 mb-4">
