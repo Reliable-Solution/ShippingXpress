@@ -16,5 +16,6 @@ use App\Http\Controllers\Admin\SettingController;
 */
 
 Route::resource('orders', CourierOrderController::class);
+Route::POST('/storeNew', [CourierOrderController::class,'storeNew'])->name('storeNew');
 Route::get('/setting', [SettingController::class,'index'])->name('get_setting');
 Route::POST('/add_setting', [SettingController::class,'addSetting'])->name('add_Setting');

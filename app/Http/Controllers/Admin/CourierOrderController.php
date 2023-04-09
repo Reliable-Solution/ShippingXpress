@@ -11,6 +11,7 @@ use App\Http\Requests\CourierRequest;
 use App\Models\CourierBillingDetail;
 use App\Models\CourierProduct;
 use App\Models\CourierShippingDetail;
+use App\Models\courier_qc_question;
 
 class CourierOrderController extends Controller
 {
@@ -65,6 +66,11 @@ class CourierOrderController extends Controller
         if($orderType=='Reverse')
         {
             return view('admin.orders.reverseOrderCreate');
+        }
+        else if($orderType=='QCReverse')
+        {
+            $product_categories = DB::select("SELECT * FROM product_categories ORDER BY name ASC");            
+            return view('admin.orders.reverseQcOrderCreate',compact('product_categories'));
         }
         else
         {
@@ -139,6 +145,169 @@ class CourierOrderController extends Controller
                 $courierProduct->save();
             }
 
+            return true;
+        });
+
+        if ($resonse == true) {
+            return redirect()->route('admin.orders.index')->with('success', __('Order Created Successfully'));
+        }
+
+        return redirect()->back()->with('error', __('Something Went Wrong.'));
+    }
+    public function storeNew(Request $request)
+    {        
+        // dd($request->all());die;        
+        if($request->qccheck==1){
+            $this->validate($request,[
+            'order_id' => 'required|string|max:254|unique:couriers,order_id',
+            'payment_method' => 'required|in:COD,prepaid,reverse',
+            'shipping_name' => 'required|string|max:254',
+            'shipping_lname' => 'nullable|string|max:254',
+            'shipping_company_name' => 'nullable|string|max:254',
+            'shipping_address_1' => 'required',
+            'shipping_address_2' => 'nullable',
+            'shipping_pincode' => 'required',
+            'shipping_city' => 'required|string|max:254',
+            'shipping_state' => 'required|string|max:254',
+            'shipping_phone' => 'required|string|max:254',
+            'order_category_id' => 'required',            
+            'weight' => 'required|numeric|min:0',
+            'length' => 'required|numeric|min:0',
+            'breadth' => 'required|numeric|min:0',
+            'height' => 'required|numeric|min:0',
+            'volumetric_weight' => 'required|numeric|min:0',
+            'vol_weight' => 'required|numeric|min:0',
+            'product_usage' => 'required|string|min:0',
+            'brandname' => 'required|string|min:0',
+            'productsize' => 'required|string|min:0',
+            'productcolor' => 'required',
+            'product_img_1' => 'required',
+         ]);    
+        }
+        else
+        {
+            $this->validate($request,[
+                'order_id' => 'required|string|max:254|unique:couriers,order_id',
+                'payment_method' => 'required|in:COD,prepaid,reverse',
+                'shipping_name' => 'required|string|max:254',
+                'shipping_lname' => 'nullable|string|max:254',
+                'shipping_company_name' => 'nullable|string|max:254',
+                'shipping_address_1' => 'required',
+                'shipping_address_2' => 'nullable',
+                'shipping_pincode' => 'required',
+                'shipping_city' => 'required|string|max:254',
+                'shipping_state' => 'required|string|max:254',
+                'shipping_phone' => 'required|string|max:254',       
+                'weight' => 'required|numeric|min:0',
+                'length' => 'required|numeric|min:0',
+                'breadth' => 'required|numeric|min:0',
+                'height' => 'required|numeric|min:0',
+                'vol_weight' => 'required|numeric|min:0',                
+             ]); 
+        }        
+
+        $resonse = DB::transaction(function () use ($request) {
+            $courier = new Courier();
+            $courier->order_id = $request->order_id;
+            $courier->courier_category = 'B2C';
+            $courier->courier_type = isset($_GET['ordertype'])?$_GET['ordertype']:'Forward';
+            $courier->payment_method = $request->payment_method;
+            $courier->weight = $request->weight;
+            $courier->length = $request->length;
+            $courier->breadth = $request->breadth;
+            $courier->height = $request->height;
+            $courier->volumetric_weight = $request->volumetric_weight; // In Grams
+            $courier->vol_weight = $request->vol_weight; // In KG
+            $courier->shipping_charges = $request->shipping_charges ?? 0;
+            $courier->cod_charges = $request->cod_charges ?? 0;
+            $courier->tax_amount = $request->tax_amount ?? 0;
+            $courier->discount = $request->discount ?? 0;
+            $courier->status = 0; // 0 = Orders, 1 = Shipments
+            $courier->save();
+
+            $courierShippingDetail = new CourierShippingDetail();
+            $courierShippingDetail->courier_id = $courier->id;
+            $courierShippingDetail->first_name = $request->shipping_name;
+            $courierShippingDetail->last_name = $request->shipping_lname;
+            $courierShippingDetail->company_name = $request->shipping_company_name;
+            $courierShippingDetail->address_1 = $request->shipping_address_1;
+            $courierShippingDetail->address_2 = $request->shipping_address_2;
+            $courierShippingDetail->pin_code = $request->shipping_pincode;
+            $courierShippingDetail->city = $request->shipping_city;
+            $courierShippingDetail->state = $request->shipping_state;
+            $courierShippingDetail->phone = $request->shipping_phone;
+            $courierShippingDetail->save();
+
+            $courierBillingDetail = new CourierBillingDetail();
+            $courierBillingDetail->courier_id = $courier->id;
+            if ($request->toshipping_checkbox) {
+                $courierBillingDetail->same_as_shipping = "YES"; // enum
+            }
+            $courierBillingDetail->first_name = $request->billing_name;
+            $courierBillingDetail->last_name = $request->billing_lname;
+            $courierBillingDetail->company_name = $request->billing_company_name;
+            $courierBillingDetail->address_1 = $request->billing_address_1;
+            $courierBillingDetail->address_2 = $request->billing_address_2;
+            $courierBillingDetail->pin_code = $request->billing_pincode;
+            $courierBillingDetail->city = $request->billing_city;
+            $courierBillingDetail->state = $request->billing_state;
+            $courierBillingDetail->phone = $request->billing_phone;
+            $courierBillingDetail->gst_number = $request->billing_gst_number;
+            $courierBillingDetail->save();
+
+            $courierProduct = new CourierProduct();
+            $courierProduct->courier_id = $courier->id;
+            $courierProduct->name = $request->product_name ?? 0;
+            $courierProduct->qty = $request->product_qty ?? 1;
+            $courierProduct->amount = $request->product_price;
+            $courierProduct->sku = $request->product_sku ?? NULL;
+            $courierProduct->save();            
+            if($request->qccheck == 1){                
+                if ($request->hasFile('product_img_1')) {
+                    $image=$request->product_img_1;
+                    $logo1=$image->getClientOriginalName();
+                    $image->storeAs('public/img', $logo1);
+                    $request->product_img_1=$logo1;
+                }
+                if ($request->hasFile('product_img_2')) {
+                    $image=$request->product_img_2;
+                    $logo2=$image->getClientOriginalName();
+                    $image->storeAs('public/img', $logo2);
+                    $request->product_img_2=$logo2;
+                }
+                if ($request->hasFile('product_img_3')) {
+                    $image=$request->product_img_3;
+                    $logo3=$image->getClientOriginalName();
+                    $image->storeAs('public/img', $logo3);
+                    $request->product_img_3=$logo3;
+                }
+                if ($request->hasFile('product_img_4')) {
+                    $image=$request->product_img_4;
+                    $logo4=$image->getClientOriginalName();
+                    $image->storeAs('public/img', $logo4);
+                    $request->product_img_4=$logo4;
+                }
+
+                $DateandTime=date("Y-m-d H:i:s");
+                $courier_qc_question = new courier_qc_question();
+                $courier_qc_question->courier_id = $courier->id;
+                $courier_qc_question->product_category_id = $request->order_category_id;
+                $courier_qc_question->used_product = $request->product_usage;
+                $courier_qc_question->damaged_product = $request->product_damage;
+                $courier_qc_question->match_brand_name = $request->brandname;
+                $courier_qc_question->match_product_size = $request->productsize;
+                $courier_qc_question->match_product_color = $request->productcolor;
+                $courier_qc_question->image1 = $request->product_img_1;
+                $courier_qc_question->image2 = $request->product_img_2;
+                $courier_qc_question->image3 = $request->product_img_3;
+                $courier_qc_question->image4 = $request->product_img_4;
+                $courier_qc_question->save();                
+                // DB::select("Insert into courier_qc_questions (product_category_id,
+                // used_product,damaged_product,match_brand_name,match_product_size,match_product_color,
+                // image1,image2,image3,image4,updated_at) values ($request->order_category_id,'$request->product_usage',
+                // '$request->product_damage','$request->brandname','$request->productsize','$request->productcolor',
+                // '$request->product_img_1','$request->product_img_2','$request->product_img_3','$request->uploadedimage_4','$DateandTime')");
+            }
             return true;
         });
 
