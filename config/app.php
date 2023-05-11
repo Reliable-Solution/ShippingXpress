@@ -223,6 +223,7 @@ return [
          * Custom Aliases...
          */
         'DataTables' => Yajra\DataTables\Facades\DataTables::class,
+        'Helper' => App\Helpers\Helper::class,
     ])->toArray(),
 
 ];

@@ -67,7 +67,7 @@
               <th>{{ __('Customer') }}</th>
               <th>{{ __('Phone') }}</th>
               <th>{{ __('Weight') }}</th>
-              {{-- <th>{{ __('Action') }}</th> --}}
+              <th>{{ __('Action') }}</th>
             </tr>
           </thead>
         </table>
@@ -75,6 +75,29 @@
     </div>
   </div>
 </div>
+
+<!-- model -->
+<div class="modal fade shipmentmodel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Ship Your Package Now</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class='row array-append'>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary">Save changes</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- model end -->
 @endsection
 
 @section('page-script')
@@ -119,7 +142,11 @@ $(function() {
           value = value / 1000; // Convert grams to kg
           value = roundToTwo(value);
           return value + ' Kg'; 
-        } },        
+        } },
+        { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {     
+          // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
+          return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'">Ship</button>';
+        } },
       ],      
       displayLength: 50,
       lengthMenu: [50, 75, 100, 250],      
@@ -159,5 +186,30 @@ $(function() {
     // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
   }
 });
+
+
+// ajax call for courier api call
+
+function myAjax($OrderId) 
+{
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.token_generate') }}",
+        data: { 
+            id: $OrderId,
+            type:'web'
+        },     
+        dataType: "json",
+        success: function(result) {
+          $('.shipmentmodel').modal('toggle');
+          $('.array-append').empty();
+          $('.array-append').append(result.data.html);
+        },
+        error: function(result) {
+            alert('error');
+        }
+    });
+}
+
 </script>
 @endsection
