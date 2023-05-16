@@ -86,14 +86,17 @@
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
+      <form id="idForm" action="" method="POST">
+      @csrf
       <div class="modal-body">
         <div class='row array-append'>
         </div>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-primary">Save changes</button>
+        <button type="submit" class="btn btn-primary">Save changes</button>
       </div>
+      <form>
     </div>
   </div>
 </div>
@@ -210,6 +213,28 @@ function myAjax($OrderId)
         }
     });
 }
+
+$("#idForm").submit(function(e) {
+
+  e.preventDefault(); // avoid to execute the actual submit of the form.
+
+  var form = $(this);
+
+  $.ajax({
+      type: "POST",
+      url: "{{ route('admin.shipment_create') }}",
+      data: form.serialize(),
+      success: function(result)
+      {
+        alert(result.message);
+      },
+      error: function(result) 
+      {
+        alert(result.message);
+      }
+  });
+
+});
 
 </script>
 @endsection
