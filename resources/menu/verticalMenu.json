@@ -24,6 +24,12 @@
       "name": "Setting",
       "icon": "menu-icon tf-icons bx bx-cog",
       "slug": "admin.get_setting.*"
+    },
+    {
+      "url": "track_order",
+      "name": "track_order",
+      "icon": "menu-icon tf-icons bx bx-cog",
+      "slug": "admin.track_order.*"
     }
   ]
 }

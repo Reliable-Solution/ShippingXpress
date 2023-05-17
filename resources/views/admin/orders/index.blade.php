@@ -94,7 +94,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary">Save changes</button>
+        <button type="submit" class="btn btn-primary btn-disable">Save changes</button>
       </div>
       <form>
     </div>
@@ -148,7 +148,19 @@ $(function() {
         } },
         { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {     
           // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
-          return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'">Ship</button>';
+
+          if(row.courier_status == 0)
+          {
+            return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>';
+          }
+          else if(row.courier_status == 1)
+          {
+            return '<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'">pickup Shipment</button>';
+          }
+          else
+          {
+              return '';
+          }
         } },
       ],      
       displayLength: 50,
@@ -193,8 +205,11 @@ $(function() {
 
 // ajax call for courier api call
 
+// show pop up
 function myAjax($OrderId) 
 {
+  
+    $('.btn-disable').prop('disabled', true);
     $.ajax({
         type: "GET",
         url: "{{ route('admin.token_generate') }}",
@@ -204,20 +219,23 @@ function myAjax($OrderId)
         },     
         dataType: "json",
         success: function(result) {
+          $('.btn-disable').prop('disabled', false);
           $('.shipmentmodel').modal('toggle');
           $('.array-append').empty();
           $('.array-append').append(result.data.html);
         },
         error: function(result) {
+          $('.btn-disable').prop('disabled', false);
             alert('error');
         }
     });
 }
 
+// order create
 $("#idForm").submit(function(e) {
 
   e.preventDefault(); // avoid to execute the actual submit of the form.
-
+  $('.btn-disable').prop('disabled', true);
   var form = $(this);
 
   $.ajax({
@@ -226,15 +244,48 @@ $("#idForm").submit(function(e) {
       data: form.serialize(),
       success: function(result)
       {
+        $('.btn-disable').prop('disabled', false);
         alert(result.message);
+        location.reload();
       },
       error: function(result) 
       {
+        $('.btn-disable').prop('disabled', false);
         alert(result.message);
       }
   });
 
 });
+
+//order cancel
+function cancelOrder($OrderId) 
+{
+    // location.reload(); 
+    $('.btn-disable').prop('disabled', true);   
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.cancel_order') }}",
+        data: { 
+            id: $OrderId,
+        },     
+        dataType: "json",
+        success: function(result) {
+          $('.btn-disable').prop('disabled', false);
+          alert(result.message);
+          location.reload();
+        },
+        error: function(result) {
+          $('.btn-disable').prop('disabled', false);
+            alert('error');
+        }
+    });
+}
+
+// pickupShipment
+function pickupShipment($OrderId) 
+{
+    location.reload();
+}
 
 </script>
 @endsection

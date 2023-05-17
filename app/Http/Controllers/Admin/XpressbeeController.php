@@ -45,10 +45,17 @@ class XpressbeeController extends Controller
                     curl_close($curl);
                     if($resule->status)
                     {
-                        if($_GET['type'] == 'web')
+                        $type=isset($_GET['type'])?$_GET['type']:'';
+                        
+                        if($type == 'web')
                         {
                             $rateFind =$this->rate_calculate($resule->data,$_GET['id']);
                             $reponse = $rateFind;                            
+                        }
+                        elseif($type == 'token')
+                        {
+                            //  echo $resule->data;
+                            return $resule->data;
                         }
                         else
                         {
@@ -243,7 +250,7 @@ class XpressbeeController extends Controller
         {
             $date=date('Y-m-d');
             $destination        = $product_categories[0]->pin_code;
-            $weight             = $product_categories[0]->weight/1000;
+            $weight             = $product_categories[0]->weight;
             $length             = $product_categories[0]->length;
             $height             = $product_categories[0]->height;
             $breadth            = $product_categories[0]->breadth;
@@ -331,7 +338,7 @@ class XpressbeeController extends Controller
             
             if($resule->response)
             {
-                $updateSql="update couriers set awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
+                $updateSql="update couriers set courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
                 $updateData = DB::select($updateSql);
                 
                 $reponse = array(
@@ -348,6 +355,200 @@ class XpressbeeController extends Controller
                     'message' => isset($resule->message)?$resule->message:'Issue in API'
                 );
             }
+        }
+
+        return $reponse;
+    }
+
+    public function xpressbee_cancel_order()
+    {
+        $_GET['type']='token';
+        $token = $this->token_generate($_GET['type']);
+        
+        $OrderId = $_GET['id'];
+
+        $courierDetailSql="SELECT * FROM `couriers` WHERE couriers.order_id=$OrderId";
+        $courierDetails = DB::select($courierDetailSql);
+        // echo "<pre>";print_r($productDetails);die;
+        if(empty($courierDetails))
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Data Not Found"
+            );
+        }
+        else
+        {
+            $awb_number        = $courierDetails[0]->awb_number;
+
+            $curl = curl_init();
+
+            curl_setopt_array($curl, array(
+            CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments/cancel_shipment',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS =>'{
+            "awb_number": "'.$awb_number.'"
+            }',
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/json',
+                'Authorization: Bearer '.$token,
+                'Cookie: ci_session=uou3cla15hbl6mjmp8rfvretn1g0slpv'
+            ),
+            ));
+
+            $resule = json_decode(curl_exec($curl));
+            curl_close($curl);
+            
+            if($resule->response)
+            {
+                $updateSql="update couriers set courier_status=2 where order_id=".$OrderId;
+                $updateData = DB::select($updateSql);
+                
+                $reponse = array(
+                    'status' => true,
+                    'data' => array(),
+                    'message' => "Order cancel successfully"
+                );
+            }
+            else
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => isset($resule->message)?$resule->message:'Issue in API'
+                );
+            }
+        }
+
+        return $reponse;
+    }
+
+    public function xpressbee_track_order()
+    {
+        if (Auth::check() && Auth::user()->hasRole('Admin')) {            
+            return view('admin.orders.track_courier');
+        }
+        abort(403, 'You are not allowed to access this page.'); 
+    }
+
+    public function xpressbee_track_order_ajax()
+    {
+        $_GET['type']='token';
+        $token = $this->token_generate($_GET['type']);
+        
+        $awb_number = $_POST['awb_number'];
+
+        $curl = curl_init();
+
+        curl_setopt_array($curl, array(
+        CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments/track_shipment',
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_ENCODING => '',
+        CURLOPT_MAXREDIRS => 10,
+        CURLOPT_TIMEOUT => 0,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+        CURLOPT_CUSTOMREQUEST => 'POST',
+        CURLOPT_POSTFIELDS =>'{
+        "awb_number": "'.$awb_number.'"
+        }',
+        CURLOPT_HTTPHEADER => array(
+            'Content-Type: application/json',
+            'Authorization: Bearer '.$token,
+            'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
+        ),
+        ));
+
+        $resule = json_decode(curl_exec($curl));
+        curl_close($curl);
+        $arrayKey="pending pickup";
+        //  print_r($resule->tracking_data->$h);die;
+        if($resule->response)
+        {
+            $str ="";
+            $str .= '<table class="table table-bordered">';
+            $str .= '<thead>';
+            $str .= '<tr>';
+            $str .= '<th scope="col">Stage</th>';
+            $str .= '<th scope="col">Status</th>';
+            $str .= '<th scope="col">Ship Status</th>';
+            $str .= '<th scope="col">Message</th>';
+            $str .= '</tr>';
+            $str .= '</thead>';
+            $str .= '<tbody>';
+
+            for($i=0;$i<count($resule->tracking_data->$arrayKey);$i++)
+            {
+                $str .='<tr>';
+                $str .='<th scope="row">'.$resule->tracking_data->$arrayKey[$i]->ship_status.'</th>';
+                $str .='<td>'.$resule->tracking_data->$arrayKey[$i]->status.'</td>';
+                $str .='<td>'.$resule->tracking_data->$arrayKey[$i]->ship_status.'</td>';
+                $str .='<td>'.$resule->tracking_data->$arrayKey[$i]->message.'</td>';
+                $str .='</tr> ';
+            }
+            $intransit="in transit";
+            if(isset($resule->tracking_data->$intransit))
+            {
+                for($i=0;$i<count($resule->tracking_data->$intransit);$i++)
+                {
+                    $str .='<tr>';
+                    $str .='<th scope="row">'.$resule->tracking_data->$intransit[$i]->ship_status.'</th>';
+                    $str .='<td>'.$resule->tracking_data->$intransit[$i]->status.'</td>';
+                    $str .='<td>'.$resule->tracking_data->$intransit[$i]->ship_status.'</td>';
+                    $str .='<td>'.$resule->tracking_data->$intransit[$i]->message.'</td>';
+                    $str .='</tr> ';
+                }
+            }
+            $outfordelivery="out foroutfordelivery delivery";
+            if(isset($resule->tracking_data->$outfordelivery))
+            {
+                for($i=0;$i<count($resule->tracking_data->$outfordelivery);$i++)
+                {
+                    $str .='<tr>';
+                    $str .='<th scope="row">'.$resule->tracking_data->$outfordelivery[$i]->ship_status.'</th>';
+                    $str .='<td>'.$resule->tracking_data->$outfordelivery[$i]->status.'</td>';
+                    $str .='<td>'.$resule->tracking_data->$outfordelivery[$i]->ship_status.'</td>';
+                    $str .='<td>'.$resule->tracking_data->$outfordelivery[$i]->message.'</td>';
+                    $str .='</tr> ';
+                }
+            }
+            if(isset($resule->tracking_data->delivered))
+            {
+                for($i=0;$i<count($resule->tracking_data->delivered);$i++)
+                {
+                    $str .='<tr>';
+                    $str .='<th scope="row">'.$resule->tracking_data->delivered[$i]->ship_status.'</th>';
+                    $str .='<td>'.$resule->tracking_data->delivered[$i]->status.'</td>';
+                    $str .='<td>'.$resule->tracking_data->delivered[$i]->ship_status.'</td>';
+                    $str .='<td>'.$resule->tracking_data->delivered[$i]->message.'</td>';
+                    $str .=' </tr> ';
+                }
+            }
+            
+            $str .='</tbody>
+            </table>';
+            $reponse = array(
+                'status' => true,
+                'data' => array(
+                    "trackingDetail" => $str
+                ),
+                'message' => "Tracking Detail Find successfully"
+            );
+        }
+        else
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => isset($resule->message)?$resule->message:'Issue in API'
+            );
         }
 
         return $reponse;
