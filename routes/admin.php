@@ -25,6 +25,7 @@ Route::POST('/add_setting', [SettingController::class,'addSetting'])->name('add_
 Route::get('/token_generate', [XpressbeeController::class,'token_generate'])->name('token_generate');
 Route::POST('/shipment_create', [XpressbeeController::class,'xpressbee_order_create'])->name('shipment_create');
 Route::get('/cancel_order', [XpressbeeController::class,'xpressbee_cancel_order'])->name('cancel_order');
+Route::get('/pickup_shipment', [XpressbeeController::class,'xpressbee_pickup_shipment'])->name('pickup_shipment');
 Route::get('/track_order', [XpressbeeController::class,'xpressbee_track_order'])->name('track_order');
 Route::post('/track_order_ajax', [XpressbeeController::class,'xpressbee_track_order_ajax'])->name('track_order_ajax');
 // Route::get('/rate_calculate', [XpressbeeController::class,'rate_calculate'])->name('rate_calculate');

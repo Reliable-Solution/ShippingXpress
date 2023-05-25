@@ -94,7 +94,7 @@
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary btn-disable">Save changes</button>
+        <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
       </div>
       <form>
     </div>
@@ -157,6 +157,14 @@ $(function() {
           {
             return '<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'">pickup Shipment</button>';
           }
+          else if(row.courier_status == 2)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
+          }
+          else if(row.courier_status == 3)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+          }
           else
           {
               return '';
@@ -206,7 +214,7 @@ $(function() {
 // ajax call for courier api call
 
 // show pop up
-function myAjax($OrderId) 
+function myAjax($OrderId)
 {
   
     $('.btn-disable').prop('disabled', true);
@@ -218,15 +226,21 @@ function myAjax($OrderId)
             type:'web'
         },     
         dataType: "json",
+        beforeSend: function () {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
         success: function(result) {
           $('.btn-disable').prop('disabled', false);
           $('.shipmentmodel').modal('toggle');
           $('.array-append').empty();
           $('.array-append').append(result.data.html);
+          $('.loader-main').hide();
         },
         error: function(result) {
           $('.btn-disable').prop('disabled', false);
             alert('error');
+            $('.loader-main').hide();
         }
     });
 }
@@ -242,14 +256,22 @@ $("#idForm").submit(function(e) {
       type: "POST",
       url: "{{ route('admin.shipment_create') }}",
       data: form.serialize(),
+      beforeSend: function () {
+          $('.btn-disable').prop('disabled', true);
+          $('.loader-main').show();
+      },
       success: function(result)
       {
+        $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
         alert(result.message);
-        location.reload();
+        
+        if(result.status)
+          location.reload();
       },
       error: function(result) 
       {
+        $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
         alert(result.message);
       }
@@ -260,8 +282,6 @@ $("#idForm").submit(function(e) {
 //order cancel
 function cancelOrder($OrderId) 
 {
-    // location.reload(); 
-    $('.btn-disable').prop('disabled', true);   
     $.ajax({
         type: "GET",
         url: "{{ route('admin.cancel_order') }}",
@@ -269,14 +289,22 @@ function cancelOrder($OrderId)
             id: $OrderId,
         },     
         dataType: "json",
+        beforeSend: function () {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
         success: function(result) {
+          $('.loader-main').hide();
           $('.btn-disable').prop('disabled', false);
           alert(result.message);
-          location.reload();
+
+          if(result.status)
+            location.reload();
         },
         error: function(result) {
+          $('.loader-main').hide();
           $('.btn-disable').prop('disabled', false);
-            alert('error');
+          alert('error');
         }
     });
 }
@@ -284,7 +312,31 @@ function cancelOrder($OrderId)
 // pickupShipment
 function pickupShipment($OrderId) 
 {
-    location.reload();
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.pickup_shipment') }}",
+        data: { 
+            id: $OrderId,
+        },     
+        dataType: "json",
+        beforeSend: function () {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          alert(result.message);
+
+          if(result.status)
+            location.reload();
+        },
+        error: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          alert('error');
+        }
+    });
 }
 
 </script>
