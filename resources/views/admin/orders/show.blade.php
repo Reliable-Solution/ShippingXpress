@@ -17,10 +17,21 @@
                         </h4>
                     </div>
                     <div class="col-md-8 text-end">
-                        <button class="btn btn-primary shipnowbtn disabled" data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('Ship') }}</button>
-                        <a href="orders/update/{{ $courier->id }}" class="btn btn-dark disabled"> <i class="fas fa-pencil me-1"></i> {{ __('Edit') }}</a>
-                        <button class="btn btn-danger cancel_order disabled" data-order-id="{{ $courier->id }}"> <i class="fas fa-cancel me-1"></i> {{ __('Cancel Order') }}</button>
-
+                        @if($courier->courier_status == 0)
+                        <button class="btn btn-primary shipnowbtn" onclick='myAjax({{ $courier->order_id }})' data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('Ship') }}</button>
+                        @elseif($courier->courier_status == 1)
+                        <button class="btn btn-primary shipnowbtn" onclick='pickupShipment({{ $courier->order_id }})' data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('pickup Shipment') }}</button>
+                        @elseif($courier->courier_status == 2)
+                        <button class="btn btn-danger shipnowbtn disabled" ><i class="fas fa-package-variant-closed"></i> {{ __('Order Cancel') }}</button>
+                        @elseif($courier->courier_status == 3)
+                        <button class="btn btn-success shipnowbtn disabled"><i class="fas fa-package-variant-closed"></i> {{ __('Ready For Pickup') }}</button>
+                        @endif
+                        <!-- <button class="btn btn-primary shipnowbtn disabled" data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('Ship') }}</button> -->
+                        
+                        <a href="{{ route('admin.orders.edit',['order' => $courier->id]) }}" class="btn btn-dark"> <i class="fas fa-pencil me-1"></i> {{ __('Edit') }}</a>
+                        @if($courier->courier_status == 1)
+                        <button class="btn btn-danger cancel_order" onclick='cancelOrder({{ $courier->order_id }})' data-order-id="{{ $courier->id }}"> <i class="fas fa-cancel me-1"></i> {{ __('Cancel Order') }}</button>
+                        @endif
                         <a href="javascript:;" class="btn btn-secondary dropdown-toggle btn-label-primary mx-1 disabled" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="fas fa-content-copy"></i> {{ __('Clone') }}</a>
 
                         <div class="dropdown-menu" aria-labelledby="dropdownMenuLink" x-placement="bottom-start" style="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(743px, 28px, 0px);">
@@ -128,6 +139,168 @@
         </div>
     </div>
 </div>
+
+<!-- model -->
+<div class="modal fade shipmentmodel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Ship Your Package Now</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="idForm" action="" method="POST">
+      @csrf
+      <div class="modal-body">
+        <div class='row array-append'>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
+      </div>
+      <form>
+    </div>
+  </div>
+</div>
+<!-- model end -->
 @endsection
 @section('page-script')
+
+<script>
+    // show pop up
+function myAjax($OrderId)
+{
+  
+    $('.btn-disable').prop('disabled', true);
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.token_generate') }}",
+        data: { 
+            id: $OrderId,
+            type:'web'
+        },     
+        dataType: "json",
+        beforeSend: function () {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.btn-disable').prop('disabled', false);
+          if(result.status)
+          {
+            $('.shipmentmodel').modal('toggle');
+            $('.array-append').empty();
+            $('.array-append').append(result.data.html);
+          }
+          else
+          {
+            alert(result.message);
+          }
+          
+          $('.loader-main').hide();
+        },
+        error: function(result) {
+          $('.btn-disable').prop('disabled', false);
+            alert('error');
+            $('.loader-main').hide();
+        }
+    });
+}
+
+// order create
+$("#idForm").submit(function(e) {
+
+e.preventDefault(); // avoid to execute the actual submit of the form.
+$('.btn-disable').prop('disabled', true);
+var form = $(this);
+
+$.ajax({
+    type: "POST",
+    url: "{{ route('admin.shipment_create') }}",
+    data: form.serialize(),
+    beforeSend: function () {
+        $('.btn-disable').prop('disabled', true);
+        $('.loader-main').show();
+    },
+    success: function(result)
+    {
+      $('.loader-main').hide();
+      $('.btn-disable').prop('disabled', false);
+      alert(result.message);
+      
+      if(result.status)
+        location.reload();
+    },
+    error: function(result) 
+    {
+      $('.loader-main').hide();
+      $('.btn-disable').prop('disabled', false);
+      alert(result.message);
+    }
+});
+
+});
+
+//order cancel
+function cancelOrder($OrderId) 
+{
+  $.ajax({
+      type: "GET",
+      url: "{{ route('admin.cancel_order') }}",
+      data: { 
+          id: $OrderId,
+      },     
+      dataType: "json",
+      beforeSend: function () {
+          $('.btn-disable').prop('disabled', true);
+          $('.loader-main').show();
+      },
+      success: function(result) {
+        $('.loader-main').hide();
+        $('.btn-disable').prop('disabled', false);
+        alert(result.message);
+
+        if(result.status)
+          location.reload();
+      },
+      error: function(result) {
+        $('.loader-main').hide();
+        $('.btn-disable').prop('disabled', false);
+        alert('error');
+      }
+  });
+}
+
+// pickupShipment
+function pickupShipment($OrderId) 
+{
+  $.ajax({
+      type: "GET",
+      url: "{{ route('admin.pickup_shipment') }}",
+      data: { 
+          id: $OrderId,
+      },     
+      dataType: "json",
+      beforeSend: function () {
+          $('.btn-disable').prop('disabled', true);
+          $('.loader-main').show();
+      },
+      success: function(result) {
+        $('.loader-main').hide();
+        $('.btn-disable').prop('disabled', false);
+        alert(result.message);
+
+        if(result.status)
+          location.reload();
+      },
+      error: function(result) {
+        $('.loader-main').hide();
+        $('.btn-disable').prop('disabled', false);
+        alert('error');
+      }
+  });
+}
+</script>
 @endsection

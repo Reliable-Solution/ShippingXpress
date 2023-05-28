@@ -232,9 +232,17 @@ function myAjax($OrderId)
         },
         success: function(result) {
           $('.btn-disable').prop('disabled', false);
-          $('.shipmentmodel').modal('toggle');
-          $('.array-append').empty();
-          $('.array-append').append(result.data.html);
+          if(result.status)
+          {
+            $('.shipmentmodel').modal('toggle');
+            $('.array-append').empty();
+            $('.array-append').append(result.data.html);
+          }
+          else
+          {
+            alert(result.message);
+          }
+          
           $('.loader-main').hide();
         },
         error: function(result) {
