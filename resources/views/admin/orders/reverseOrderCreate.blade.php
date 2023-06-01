@@ -59,7 +59,7 @@
                   </div>
                   <div class="form-group col-sm-6">
                       <label>{{ __('Last name') }}</label>
-                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
+                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" required="" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_lname' ])
                   </div>
               </div>
@@ -138,7 +138,7 @@
           <div class="card-header">
               <h5 class="mb-0">{{ __('Billing Information') }}</h5>
               <br>
-              <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox">
+              <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" checked>
               <em>{{ __('Check this box if Shipping and Billing Information are the same.') }}</em>
           </div>
           <div class="card-body ">
@@ -150,7 +150,7 @@
                   </div>
                   <div class="form-group col-sm-6">
                       <label>{{ __('Last name') }}</label>
-                      <input type="text" name="billing_lname" autocomplete="nope" id="billing_shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('billing_lname') }}">
+                      <input type="text" name="billing_lname" autocomplete="nope" id="billing_shipping_lname" required="" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('billing_lname') }}">
                       @include('layouts.sections.input-error', [ 'field' => 'billing_lname' ])
                   </div>
               </div>
@@ -164,7 +164,7 @@
               <div class="row">
                   <div class="form-group col-sm-6">
                       <label>{{ __('Address') }}</label>
-                      <textarea class="form-control" autocomplete="nope" name="billing_address_1" id="billing_shipping_address_1" placeholder="{{ __('Shipping Address') }}">{{ old('billing_address_1') }}</textarea>
+                      <textarea class="form-control" autocomplete="nope" name="billing_address_1" required="" id="billing_shipping_address_1" placeholder="{{ __('Shipping Address') }}">{{ old('billing_address_1') }}</textarea>
                       @include('layouts.sections.input-error', [ 'field' => 'billing_address_1' ])
                   </div>
                   <div class="form-group col-sm-6">
@@ -262,7 +262,7 @@
                             <th style="margin-top: 7px;display: block;">{{ __('Weight') }}*</th>
                             <td>
                                 <div class="input-group">
-                                    <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') }}">
+                                    <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" required="" id="weight" class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') }}">
                                 </div>
                                 @include('layouts.sections.input-error', [ 'field' => 'weight' ])
                                 <p>{{ __('eg: 500, 300 (in grams)') }}</p>
@@ -272,9 +272,9 @@
                             <th style="margin-top: 7px;display: block;">{{ __('Dimensions') }}*</th>
                             <td>
                                 <div class="input-group">
-                                    <input type="number" min="0" onkeypress="return /[0-9]/i.test(event.key)" id="length" name="length" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('length') ?: '0' }}">
-                                    <input type="number" min="0" onkeypress="return /[0-9]/i.test(event.key)" id="breadth" name="breadth" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('breadth') ?: '0' }}">
-                                    <input type="number" min="0" onkeypress="return /[0-9]/i.test(event.key)" id="height" name="height" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('height') ?: '0' }}">
+                                    <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="length" required="" name="length" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('length') ?: '' }}">
+                                    <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="breadth" required="" name="breadth" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('breadth') ?: '' }}">
+                                    <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="height" required="" name="height" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('height') ?: '' }}">
                                 </div>
                                 @include('layouts.sections.input-error', [ 'field' => 'length' ])
                                 @include('layouts.sections.input-error', [ 'field' => 'breadth' ])
@@ -336,6 +336,72 @@
 
 @section('page-script')
 <script type="text/javascript">
+
+$(document).ready(function() {
+        $("#shipping_name").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_name").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_lname").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_lname").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_company_name").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_company_name").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_address_1").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_address_1").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_address_2").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_address_2").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_pincode").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_pincode").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_getcity").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_getcity").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_getstate").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_getstate").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_phone").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_phone").val(firstNameValue);
+            }
+        });
+    });
+
     function alertFunction() {
         var total_weight = $("#weight").val();
 
@@ -428,9 +494,11 @@
                     if (data == '') {
                         if (_eThis.closest('.card').find('.city').val() != '') {
                             _eThis.closest('.card').find('.city').val('');
+                            $("#billing_shipping_getcity").val('');
                         }
                         if (_eThis.closest('.card').find('.state').val() != '') {
                             _eThis.closest('.card').find('.state').val('');
+                            $("#billing_shipping_getstate").val('');
                         }
                         return false;
                     } else {
@@ -440,9 +508,11 @@
                         }
                         if (getData.city != '' && _eThis.closest('.card').find('.city').val() != getData.city) {
                             _eThis.closest('.card').find('.city').val(getData.city);
+                            $("#billing_shipping_getcity").val(getData.city);
                         }
                         if (getData.state != '' && _eThis.closest('.card').find('.state').val() != getData.state) {
                             _eThis.closest('.card').find('.state').val(getData.state);
+                            $("#billing_shipping_getstate").val(getData.state);
                         }
                     }
                 },

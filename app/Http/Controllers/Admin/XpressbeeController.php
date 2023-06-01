@@ -53,29 +53,45 @@ class XpressbeeController extends Controller
                             $rateFind =$this->rate_calculate($resule->data,$_GET['id']);
                             $rateFindNew = $this->rate_calculate_delhivery_api($_GET['id']); 
                             
+                            $sql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=".$_GET['id'];
+                            $product_categories = DB::select($sql);
+                            
+                            $shipping_charges = 0;
+                            if(!empty($product_categories))
+                            {
+                                $shipping_charges=$product_categories[0]->shipping_charges;
+                            }
+                            
                             if($rateFind['status'] && $rateFindNew['status'])
                             {
+                                $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
+                                $newResult['status']=$rateFind['message'].' , '.$rateFindNew['message'];
                                 $newResult['data']['name']=$rateFind['data']['name'].','.$rateFindNew['data']['name'];
                                 $newResult['data']['price']=$rateFind['data']['price'].','.$rateFindNew['data']['price'];
                                 $newResult['data']['html']=$rateFind['data']['html'].$rateFindNew['data']['html'];
                             }
                             else if($rateFind['status'])
                             {
+                                $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
+                                $newResult['status']=$rateFind['message'];
                                 $newResult['data']['name']=$rateFind['data']['name'];
                                 $newResult['data']['price']=$rateFind['data']['price'];
                                 $newResult['data']['html']=$rateFind['data']['html'];
                             }
                             else if($rateFindNew['status'])
                             {
+                                $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
+                                $newResult['status']=$rateFindNew['message'];
                                 $newResult['data']['name']=$rateFindNew['data']['name'];
                                 $newResult['data']['price']=$rateFindNew['data']['price'];
                                 $newResult['data']['html']=$rateFindNew['data']['html'];
                             }
                             else
                             {
+                                $rateFind['shipping_charges']=$shipping_charges;
                                 $newResult = $rateFind;
                             }
 
@@ -184,7 +200,7 @@ class XpressbeeController extends Controller
                     ));
     
                     $resule = json_decode(curl_exec($curl));
-    
+                    // echo "<pre>";print_r($resule);die;
                     curl_close($curl);
     
                     if($resule->status)
@@ -384,7 +400,10 @@ class XpressbeeController extends Controller
                     // echo "<pre>";print_r($resule);die;
                     if(isset($resule->response) && $resule->response !="")
                     {
-                        $updateSql="update couriers set courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
+                        if($_POST['shippingrate'] =="" || $_POST['shippingrate'] < 0)
+                            $_POST['shippingrate']=0;
+
+                        $updateSql="update couriers set shipping_charges=".$_POST['shippingrate'].",courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
                         $updateData = DB::select($updateSql);
                         
                         $reponse = array(

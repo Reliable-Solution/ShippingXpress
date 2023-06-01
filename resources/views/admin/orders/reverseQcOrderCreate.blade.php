@@ -221,7 +221,7 @@ input[type=checkbox], input[type=radio] {
                   </div>
                   <div class="form-group col-sm-6">
                       <label>{{ __('Last name') }}</label>
-                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
+                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" required="" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_lname' ])
                   </div>
               </div>
@@ -336,7 +336,7 @@ input[type=checkbox], input[type=radio] {
                                     <th style="margin-top: 7px;display: block;">{{ __('Weight') }}*</th>
                                     <td>
                                         <div class="input-group">
-                                            <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') }}">
+                                            <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" required="" class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') }}">
                                         </div>
                                         @include('layouts.sections.input-error', [ 'field' => 'weight' ])
                                         <p>{{ __('eg: 500, 300 (in grams)') }}</p>
@@ -346,9 +346,9 @@ input[type=checkbox], input[type=radio] {
                                     <th style="margin-top: 7px;display: block;">{{ __('Dimensions') }}*</th>
                                     <td>
                                         <div class="input-group">
-                                            <input type="number" min="0" onkeypress="return /[0-9]/i.test(event.key)" id="length" name="length" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('length') ?: '0' }}">
-                                            <input type="number" min="0" onkeypress="return /[0-9]/i.test(event.key)" id="breadth" name="breadth" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('breadth') ?: '0' }}">
-                                            <input type="number" min="0" onkeypress="return /[0-9]/i.test(event.key)" id="height" name="height" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('height') ?: '0' }}">
+                                            <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="length" required="" name="length" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('length') ?: '' }}">
+                                            <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="breadth" required="" name="breadth" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('breadth') ?: '' }}">
+                                            <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="height" required="" name="height" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('height') ?: '' }}">
                                         </div>
                                         @include('layouts.sections.input-error', [ 'field' => 'length' ])
                                         @include('layouts.sections.input-error', [ 'field' => 'breadth' ])

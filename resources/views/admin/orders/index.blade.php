@@ -11,6 +11,14 @@
 @endsection
 
 @section('content')
+
+@if (\Session::has('success'))
+    <div class="alert alert-success">
+        <ul>
+            <li>{!! \Session::get('success') !!}</li>
+        </ul>
+    </div>
+@endif
 <div class="row">
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">
@@ -92,7 +100,10 @@
         <div class='row array-append'>
         </div>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" style="display: -webkit-inline-box; !important">
+        <div class="form-group float-left" style="margin-right:300px">
+          <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate" style="">    
+        </div>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
       </div>
@@ -148,22 +159,23 @@ $(function() {
         } },
         { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {     
           // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
-
+          var url = "{{ route('admin.orders.show', ':id') }}";
+          url = url.replace(':id', row.id);
           if(row.courier_status == 0)
           {
             return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>';
           }
           else if(row.courier_status == 1)
           {
-            return '<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'">pickup Shipment</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>';
           }
           else if(row.courier_status == 2)
           {
-            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
           }
           else if(row.courier_status == 3)
           {
-            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
           }
           else
           {
@@ -237,6 +249,7 @@ function myAjax($OrderId)
             $('.shipmentmodel').modal('toggle');
             $('.array-append').empty();
             $('.array-append').append(result.data.html);
+            $('#shippingrate').val(result.shipping_charges);
           }
           else
           {

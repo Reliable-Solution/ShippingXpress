@@ -6,10 +6,23 @@
 @endsection
 
 @section('content')
+<style>
+    @media print {
+  .no-print {
+    visibility: hidden;
+  }
+  #section-to-print {
+    visibility: visible;
+    /* position: absolute; */
+    left: 0;
+    top: 0;
+  }
+}
+</style>
 <div class="row">
     <div class="col-lg-12 mb-4">
         <div class="card">
-            <div class="card-header border-bottom mb-4">
+            <div class="card-header border-bottom mb-4 no-print">
                 <div class="row">
                     <div class="col-md-4">
                         <h4 class="mb-0">
@@ -20,10 +33,13 @@
                         @if($courier->courier_status == 0)
                         <button class="btn btn-primary shipnowbtn" onclick='myAjax({{ $courier->order_id }})' data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('Ship') }}</button>
                         @elseif($courier->courier_status == 1)
+                        <button class="btn btn-primary shipnowbtn" onclick="window.print();"><i class="fas fa-package-variant-closed"></i> {{ __('Print') }}</button>
                         <button class="btn btn-primary shipnowbtn" onclick='pickupShipment({{ $courier->order_id }})' data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('pickup Shipment') }}</button>
                         @elseif($courier->courier_status == 2)
+                        <button class="btn btn-primary shipnowbtn" onclick="window.print();"><i class="fas fa-package-variant-closed"></i> {{ __('Print') }}</button>
                         <button class="btn btn-danger shipnowbtn disabled" ><i class="fas fa-package-variant-closed"></i> {{ __('Order Cancel') }}</button>
                         @elseif($courier->courier_status == 3)
+                        <button class="btn btn-primary shipnowbtn" onclick="window.print();"><i class="fas fa-package-variant-closed"></i> {{ __('Print') }}</button>
                         <button class="btn btn-success shipnowbtn disabled"><i class="fas fa-package-variant-closed"></i> {{ __('Ready For Pickup') }}</button>
                         @endif
                         <!-- <button class="btn btn-primary shipnowbtn disabled" data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('Ship') }}</button> -->
@@ -42,9 +58,9 @@
                     </div>
                 </div>
             </div>
-            <div class="card-body">
+            <div class="card-body" id="section-to-print">
                 <div class="row mb-4">
-                    <div class="col-md-3">
+                    <div class="col-md-6">
                         <h4 class="font-primary">{{ __('Order') }}</h4>
                         <div class="">
                             <strong>{{ __('Order No') }}:</strong>
@@ -88,7 +104,7 @@
                         </div>
                     </div>
 
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <h5>{{ __('Shipping & Billing Details') }}</h5>
                         <address class="mt-0" id="oldinfo">
                             {{ $courier->shippingDetail->first_name . ' ' . $courier->shippingDetail->last_name ?? '' }} <br>
@@ -129,8 +145,12 @@
                             </tr>
                             @endforeach
                             <tr class="bg-light">
+                                <td colspan="3" class="text-end">{{ __('Shipping Charge') }}</td>
+                                <td colspan="3" class="text-end">{{ $courier->shipping_charges }} {{ env('CURRENCY', 'Rs.') }}</td>
+                            </tr>
+                            <tr class="bg-light">
                                 <td colspan="3" class="text-end">{{ __('Grand Total') }}</td>
-                                <td colspan="3" class="text-end">{{ $courier->grand_total }} {{ env('CURRENCY', 'Rs.') }}</td>
+                                <td colspan="3" class="text-end">{{ $courier->grand_total+$courier->shipping_charges }} {{ env('CURRENCY', 'Rs.') }}</td>
                             </tr>
                         </tbody>
                     </table>
@@ -169,6 +189,12 @@
 @section('page-script')
 
 <script>
+    $(document).ready(function() {
+        var printPage = "{{$courier->courier_status}}";
+
+        if(printPage !=0)
+            window.print()
+    });
     // show pop up
 function myAjax($OrderId)
 {
