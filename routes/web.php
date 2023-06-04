@@ -26,6 +26,8 @@ Route::post('/otpverification', [HomeController::class,'otpverification'])->name
 
 Route::get('/userorder', [HomeController::class,'orderPage'])->name('userorder');
 Route::get('/orderDataFetch', [HomeController::class,'orderDataFetch'])->name('orderDataFetch');
+Route::get('/trackOrder', [HomeController::class,'trackOrder'])->name('trackOrder');
+Route::post('/trackorderajax', [HomeController::class,'xpressbee_track_order_ajax'])->name('trackorderajax');
 
 Route::middleware([
     'auth:sanctum',

@@ -674,7 +674,7 @@ class XpressbeeController extends Controller
                         $str .='</tr> ';
                     }
                 }
-                $outfordelivery="out foroutfordelivery delivery";
+                $outfordelivery="out for delivery";
                 if(isset($resule->tracking_data->$outfordelivery))
                 {
                     for($i=0;$i<count($resule->tracking_data->$outfordelivery);$i++)

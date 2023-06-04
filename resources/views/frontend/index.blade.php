@@ -42,6 +42,7 @@
               <li class="nav-item px-2"><a class="nav-link" href="#findUs">Find Us</a></li>
               @if(Session::get('phone_no'))
               <li class="nav-item px-2"><a class="nav-link" href="{{ route('userorder') }}">My Order</a></li>
+              <li class="nav-item px-2"><a class="nav-link" href="{{ route('trackOrder') }}">Track Order</a></li>
               @endif
             </ul>
             <div class="dropdown d-none d-lg-block">

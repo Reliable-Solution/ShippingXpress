@@ -25,10 +25,16 @@
     <!-- ===============================================-->
     <link href="frontend/assets/css/theme.css" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+
+    <style>
+      .card .col-md-6{
+        background-color: #ffc48d !important;
+      }   
+    </style>
   </head>
   <body>
 
@@ -46,6 +52,7 @@
               <li class="nav-item px-2"><a class="nav-link" href="#findUs">Find Us</a></li>
               @if(Session::get('phone_no'))
               <li class="nav-item px-2"><a class="nav-link" href="{{ route('userorder') }}">My Order</a></li>
+              <li class="nav-item px-2"><a class="nav-link" href="{{ route('trackOrder') }}">Track Order</a></li>
               @endif
             </ul>
             <div class="dropdown d-none d-lg-block">
@@ -80,7 +87,7 @@
                 <div class="col-lg-12 mb-4 order-0">
                     <div class="card">                                       
 
-                    <div class="card-datatable table-responsive">
+                    <div class="card-datatable table-responsive" >
                         <table class="datatables-basic table border-top">
                         <thead>
                             <tr>
@@ -268,28 +275,11 @@ $(function() {
         } },
         { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {     
           // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
-          var url = "{{ route('admin.orders.show', ':id') }}";
-          url = url.replace(':id', row.id);
-          // if(row.courier_status == 0)
-          // {
-          //   return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>';
-          // }
-          // else if(row.courier_status == 1)
-          // {
-          //   return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>';
-          // }
-          // else if(row.courier_status == 2)
-          // {
-          //   return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
-          // }
-          // else if(row.courier_status == 3)
-          // {
-          //   return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
-          // }
-          // else
-          // {
-              return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>';
-          // }
+          var url = "{{ route('trackOrder','awbno=:awbno') }}";
+          url = url.replace(':awbno', row.awb_number);
+          
+            return '<a href="'+ url +'"><i class="fas fa fa-truck" aria-hidden="true"></i></a>';
+          
         } },
       ],      
       displayLength: 50,
