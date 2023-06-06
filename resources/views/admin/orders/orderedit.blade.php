@@ -33,14 +33,18 @@
                 <label>{{ __('Order ID') }}</label>
                 <input type="hidden" name="couriersDataId" placeholder="Courier Id" value="{{ !empty($couriersData)?$couriersData[0]->id:'' }}">
                 <input type="hidden" name="courier_type" placeholder="Courier Id" value="{{ !empty($couriersData)?$couriersData[0]->courier_type:'' }}">
-                <input type="text" required="" class="form-control" name="order_id" placeholder="Courier Id" value="{{ !empty($couriersData)?$couriersData[0]->order_id:time() }}">
+                <input type="text" required="" class="form-control" name="order_id" placeholder="Courier Id" value="{{ !empty($couriersData)?$couriersData[0]->order_id:time() }}" readonly>
                 @include('layouts.sections.input-error', [ 'field' => 'order_id' ])
             </div>
             <div class="form-group col-lg-3">
                 <label>{{ __('Order Type') }}</label>
                 <select id="paymenttype" required="" name="payment_method" class="form-control">
+                    @if(!empty($couriersData) && $couriersData[0]->courier_type=='reverse')
+                    <option value="reverse" {{ !empty($couriersData) && $couriersData[0]->payment_method=='reverse'?'selected':"" }}>{{ __('Reverse') }}</option>
+                    @else
                     <option value="COD" {{ !empty($couriersData) && $couriersData[0]->payment_method=='COD'?'selected':"" }}>{{ __('Cash on Delivery') }}</option>
                     <option value="prepaid" {{ !empty($couriersData) && $couriersData[0]->payment_method=='prepaid'?'selected':"" }}>{{ __('Prepaid') }}</option>
+                    @endif
                     <!-- <option  value="reverse">Reverse</option> -->
                 </select>
                 @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
@@ -349,6 +353,70 @@
 
 @section('page-script')
 <script type="text/javascript">
+    $(document).ready(function() {
+        $("#shipping_name").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_name").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_lname").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_lname").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_company_name").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_company_name").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_address_1").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_address_1").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_address_2").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_address_2").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_pincode").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_pincode").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_getcity").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_getcity").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_getstate").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_getstate").val(firstNameValue);
+            }
+        });
+
+        $("#shipping_phone").blur(function() {
+            var firstNameValue = $(this).val();
+            if($("#toshipping_checkbox").prop('checked') == true){
+                $("#billing_shipping_phone").val(firstNameValue);
+            }
+        });
+    });
     function alertFunction() {
         var total_weight = $("#weight").val();
 
