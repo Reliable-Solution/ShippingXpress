@@ -388,11 +388,11 @@ input[type=checkbox], input[type=radio] {
                     @include('layouts.sections.input-error', [ 'field' => 'order_category_id' ])
                     @include('layouts.sections.input-error', [ 'field' => 'product_img_1' ])
                     <label class="cstm-switch" style="margin-bottom: 25px;font-weight: bold;">
-                        <input type="checkbox" onclick="toggleText()" name="qccheck" value='0'  class="cstm-switch-input" id="qccheck" {{ !empty($couriersQCQuestionData)?'checked':'' }}>
+                        <input type="checkbox" onclick="toggleText()" name="qccheck" value='0'  class="cstm-switch-input" id="qccheck" {{ !empty($couriersQCQuestionData) && $couriersQCQuestionData[0]->courier_qc_status==0?'checked':'' }}>
                         <span class="cstm-switch-indicator"></span>
                         <span class="cstm-switch-description">QC Check Information</span>
                     </label>
-                    <div class="row" id="qc" style="{{ !empty($couriersQCQuestionData)?'':'display:none' }}">
+                    <div class="row" id="qc" style="{{ !empty($couriersQCQuestionData) && $couriersQCQuestionData[0]->courier_qc_status==0?'':'display:none' }}">
                         <div class="col-sm-6">
                             <div class="row">
                                 <div class="col-lg-12">
@@ -406,6 +406,7 @@ input[type=checkbox], input[type=radio] {
                                             <div class="row">
                                                 <div class="form-group col-sm-12">
                                                     <label>Product Category</label>
+                                                    <input type="hidden" name="qcQuestionId" value="{{ !empty($couriersQCQuestionData)?$couriersQCQuestionData[0]->id:'' }}">
                                                     <select name="order_category_id" class="form-control js-select2" style="width: 100% !important;">
                                                         <option value="">Select</option>
                                                         @for ($i = 0; $i < count($product_categories); $i++)
@@ -513,7 +514,7 @@ input[type=checkbox], input[type=radio] {
                                                 <div class="col-lg-6">
                                                     <div class="input-group mb-3">
                                                         <div class="custom-file">
-                                                            <input type="file" class="custom-file-input" name="product_img_1" id="firstimgupload">
+                                                            <input type="file" class="custom-file-input" name="product_img_1" id="firstimgupload" accept="image/png, image/jpg, image/jpeg" />
                                                             <input type="hidden" name="uploadedimage" value="" id="uploadedfirstimg" {{ !empty($couriersQCQuestionData) && $couriersQCQuestionData[0]->image1!=''?$couriersQCQuestionData[0]->image1:"" }}>
                                                             <label class="custom-file-label">Image 1</label>                                                            
                                                         </div>
@@ -521,21 +522,21 @@ input[type=checkbox], input[type=radio] {
                                                     </div>
                                                     <div class="input-group mb-3">
                                                         <div class="custom-file">
-                                                            <input type="file" class="custom-file-input" name="product_img_2" id="secondimgupload">
+                                                            <input type="file" class="custom-file-input" name="product_img_2" id="secondimgupload" accept="image/png, image/jpg, image/jpeg">
                                                             <input type="hidden" name="uploadedimage_2" value="" id="uploadedsecondimg" {{ !empty($couriersQCQuestionData) && $couriersQCQuestionData[0]->image2!=''?$couriersQCQuestionData[0]->image2:"" }}>
                                                             <label class="custom-file-label">Image 2</label>
                                                         </div>
                                                     </div>
                                                     <div class="input-group mb-3">
                                                         <div class="custom-file">
-                                                            <input type="file" class="custom-file-input" name="product_img_3" id="thirdimgupload">
+                                                            <input type="file" class="custom-file-input" name="product_img_3" id="thirdimgupload" accept="image/png, image/jpg, image/jpeg">
                                                             <input type="hidden" name="uploadedimage_3" value="" id="uploadedthirdimg" {{ !empty($couriersQCQuestionData) && $couriersQCQuestionData[0]->image3!=''?$couriersQCQuestionData[0]->image3:"" }}>
                                                             <label class="custom-file-label">Image 3</label>
                                                         </div>
                                                     </div>
                                                     <div class="input-group mb-3">
                                                         <div class="custom-file">
-                                                            <input type="file" class="custom-file-input" name="product_img_4" id="fourthimgupload">
+                                                            <input type="file" class="custom-file-input" name="product_img_4" id="fourthimgupload" accept="image/png, image/jpg, image/jpeg">
                                                             <input type="hidden" name="uploadedimage_4" value="" id="uploadedfourthimg" {{ !empty($couriersQCQuestionData) && $couriersQCQuestionData[0]->image4!=''?$couriersQCQuestionData[0]->image4:"" }}>
                                                             <label class="custom-file-label">Image 4</label>
                                                         </div>
