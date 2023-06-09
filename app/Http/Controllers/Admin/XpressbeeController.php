@@ -638,65 +638,78 @@ class XpressbeeController extends Controller
             curl_close($curl);
             $arrayKey="pending pickup";
             //  print_r($resule->tracking_data->$h);die;
+            // echo "<pre>";print_r($resule);
             if($resule->response)
             {
-                $str ="";
-                $str .= '<table class="table table-bordered">';
-                $str .= '<thead>';
-                $str .= '<tr>';
-                $str .= '<th scope="col">Stage</th>';
-                $str .= '<th scope="col">Status</th>';
-                $str .= '<th scope="col">Ship Status</th>';
-                $str .= '<th scope="col">Message</th>';
-                $str .= '</tr>';
-                $str .= '</thead>';
-                $str .= '<tbody>';
-
-                for($i=0;$i<count($resule->tracking_data->$arrayKey);$i++)
+                $str ="<h3>Tracking History</h3>";
+                $str .= '<div class="timeline">';                
+                
+                $ii = count($resule->tracking_data->$arrayKey)-1;
+                // echo $ii;die;
+                while($ii>=0)
                 {
-                    $str .='<tr>';
-                    $str .='<th scope="row">'.$resule->tracking_data->$arrayKey[$i]->ship_status.'</th>';
-                    $str .='<td>'.$resule->tracking_data->$arrayKey[$i]->status.'</td>';
-                    $str .='<td>'.$resule->tracking_data->$arrayKey[$i]->ship_status.'</td>';
-                    $str .='<td>'.$resule->tracking_data->$arrayKey[$i]->message.'</td>';
-                    $str .='</tr> ';
+                  $str .='<div class="time-label">';
+                  $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
+                  $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                  $str .='<div class="timeline-item">';
+                  $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
+                  $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$arrayKey[$ii]->status.'</h3>';
+                  $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
+                  $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$arrayKey[$ii]->message.'</h3>';
+                  $str .='</div></div>';
+                  $ii--;
                 }
                 $intransit="in transit";
                 if(isset($resule->tracking_data->$intransit))
                 {
-                    for($i=0;$i<count($resule->tracking_data->$intransit);$i++)
+                    $jj=count($resule->tracking_data->$intransit)-1;
+                    while($jj>=0)
                     {
-                        $str .='<tr>';
-                        $str .='<th scope="row">'.$resule->tracking_data->$intransit[$i]->ship_status.'</th>';
-                        $str .='<td>'.$resule->tracking_data->$intransit[$i]->status.'</td>';
-                        $str .='<td>'.$resule->tracking_data->$intransit[$i]->ship_status.'</td>';
-                        $str .='<td>'.$resule->tracking_data->$intransit[$i]->message.'</td>';
-                        $str .='</tr> ';
+                        $str .='<div class="time-label">';
+                        $str .='<span class="bg-red" style="background-color: #ffb369 !important;">In-Transit '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$jj]->event_time).'</span>';
+                        $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                        $str .='<div class="timeline-item">';
+                        $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
+                        $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$jj]->status.'</h3>';
+                        $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
+                        $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$jj]->message.'</h3>';
+                        $str .='</div></div>';
+                        $jj--;
                     }
                 }
                 $outfordelivery="out for delivery";
                 if(isset($resule->tracking_data->$outfordelivery))
                 {
-                    for($i=0;$i<count($resule->tracking_data->$outfordelivery);$i++)
+                    $cc=count($resule->tracking_data->$outfordelivery)-1;
+                    while($cc>=0)
                     {
-                        $str .='<tr>';
-                        $str .='<th scope="row">'.$resule->tracking_data->$outfordelivery[$i]->ship_status.'</th>';
-                        $str .='<td>'.$resule->tracking_data->$outfordelivery[$i]->status.'</td>';
-                        $str .='<td>'.$resule->tracking_data->$outfordelivery[$i]->ship_status.'</td>';
-                        $str .='<td>'.$resule->tracking_data->$outfordelivery[$i]->message.'</td>';
-                        $str .='</tr> ';
+                      $str .='<div class="time-label">';
+                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Out For Delivery '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
+                      $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                      $str .='<div class="timeline-item">';
+                      $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
+                      $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$cc]->status.'</h3>';
+                      $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
+                      $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$cc]->message.'</h3>';
+                      $str .='</div></div>';
+                      $cc--;
                     }
                 }
                 if(isset($resule->tracking_data->delivered))
                 {
-                    for($i=0;$i<count($resule->tracking_data->delivered);$i++)
+                    $dd=count($resule->tracking_data->delivered)-1;
+                    while($dd>=0)
                     {
-                        $str .='<tr>';
-                        $str .='<th scope="row">'.$resule->tracking_data->delivered[$i]->ship_status.'</th>';
-                        $str .='<td>'.$resule->tracking_data->delivered[$i]->status.'</td>';
-                        $str .='<td>'.$resule->tracking_data->delivered[$i]->ship_status.'</td>';
-                        $str .='<td>'.$resule->tracking_data->delivered[$i]->message.'</td>';
-                        $str .=' </tr> ';
+                      $str .='<div class="time-label">';
+                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Delivered '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$dd]->event_time).'</span>';
+                      $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                      $str .='<div class="timeline-item">';
+                      $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
+                      $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$dd]->status.'</h3>';
+                      $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
+                      $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$dd]->message.'</h3>';
+                      $str .='</div></div>';
+                      $dd--;
                     }
                 }
                 

@@ -197,7 +197,7 @@ class HomeController extends Controller
                 while($ii>=0)
                 {
                   $str .='<div class="time-label">';
-                  $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
+                  $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
                   $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
                   $str .='<div class="timeline-item">';
                   $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
@@ -214,7 +214,7 @@ class HomeController extends Controller
                     while($jj>=0)
                     {
                         $str .='<div class="time-label">';
-                        $str .='<span class="bg-red" style="background-color: #ffb369 !important;">'.date("d M. Y",$resule->tracking_data->$intransit[$jj]->event_time).' in transit</span>';
+                        $str .='<span class="bg-red" style="background-color: #ffb369 !important;">In-Transit '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$jj]->event_time).'</span>';
                         $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
                         $str .='<div class="timeline-item">';
                         $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
@@ -232,7 +232,7 @@ class HomeController extends Controller
                     while($cc>=0)
                     {
                       $str .='<div class="time-label">';
-                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">'.date("d M. Y",$resule->tracking_data->$intransit[$cc]->event_time).' out for delivery</span>';
+                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Out For Delivery '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
                       $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
                       $str .='<div class="timeline-item">';
                       $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
@@ -249,7 +249,7 @@ class HomeController extends Controller
                     while($dd>=0)
                     {
                       $str .='<div class="time-label">';
-                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">'.date("d M. Y",$resule->tracking_data->$intransit[$dd]->event_time).' delivered</span>';
+                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Delivered '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$dd]->event_time).'</span>';
                       $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
                       $str .='<div class="timeline-item">';
                       $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';

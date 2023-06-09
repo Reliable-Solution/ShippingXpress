@@ -17,7 +17,7 @@
       "name": "Shipments",
       "icon": "menu-icon tf-icons la la-shipping-fast",
       "slug": "admin.shipments.*",
-      "disabled" : true
+      "disabled" : false
     },
     {
       "url": "setting",

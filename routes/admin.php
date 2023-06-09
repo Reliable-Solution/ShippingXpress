@@ -29,3 +29,5 @@ Route::get('/pickup_shipment', [XpressbeeController::class,'xpressbee_pickup_shi
 Route::get('/track_order', [XpressbeeController::class,'xpressbee_track_order'])->name('track_order');
 Route::post('/track_order_ajax', [XpressbeeController::class,'xpressbee_track_order_ajax'])->name('track_order_ajax');
 // Route::get('/rate_calculate', [XpressbeeController::class,'rate_calculate'])->name('rate_calculate');
+
+Route::get('shipments', [CourierOrderController::class,'shipmentShow'])->name('shipments');
