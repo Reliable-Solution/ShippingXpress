@@ -324,7 +324,9 @@ class CourierOrderController extends Controller
     public function show(string $id)
     {
         $courier = Courier::findOrFail($id);
-        return view('admin.orders.show', compact('courier'));
+        $settingData = DB::select("SELECT * FROM `general_settings` order by id DESC LIMIT 1");
+
+        return view('admin.orders.show', compact('courier','settingData'));
     }
 
     /**

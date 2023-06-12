@@ -58,7 +58,7 @@
                     </div>
                 </div>
             </div>
-            <div class="card-body" id="section-to-print">
+            <!-- <div class="card-body" id="section-to-print">
                 <div class="row mb-4">
                     <div class="col-md-6">
                         <h4 class="font-primary">{{ __('Order') }}</h4>
@@ -155,7 +155,130 @@
                         </tbody>
                     </table>
                 </div>
-            </div>
+            </div> -->
+
+            <!-- new bill format -->
+            <div class="container-fluid" id="section-to-print>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="callout callout-info">
+                            <center><h5><strong>TAX INVOICE</strong></h5></center>
+                            <div class="col-12">
+                                <p class="mb-0" style="float: right;">Invoice Number : {{ $courier->order_id }}</p><br>
+                                <p class="mb-0" style="float: right;">Invoice Date : {{ \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $courier->created_at)->format('M d, Y') }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="invoice p-3 mb-3">
+                        <hr>                            
+                            <div class="row invoice-info">
+                                <div class="col-sm-6 invoice-col">
+                                <strong>{{ __('Shipping & Billing Details') }} :</strong>
+                                    <address>
+                                        {{ $courier->shippingDetail->first_name . ' ' . $courier->shippingDetail->last_name ?? '' }}<br>
+                                        @if(($courier->shippingDetail->address_2 ?? '') == '')
+                                        {{ $courier->shippingDetail->address_1 ?? '' }}<br>
+                                        @else
+                                        {{ __('Address 1') }}: {{ $courier->shippingDetail->address_1 ?? '' }}<br>
+                                        {{ __('Address 2') }}: {{ $courier->shippingDetail->address_2 ?? '' }}<br>
+                                        @endif
+                                        {{ $courier->shippingDetail->city ?? '' }}, {{ $courier->shippingDetail->state ?? '' }} {{ $courier->shippingDetail->pin_code ?? '' }}<br>
+                                        Phone: {{ $courier->shippingDetail->phone ?? '' }}<br>
+                                    </address>
+                                </address>
+                                </div>
+
+                                <div class="col-sm-6 invoice-col">
+                                    <strong>Sold By :</strong>
+                                    <address>
+                                    {{ $settingData[0]->company_name}}<br>
+                                    {{ $settingData[0]->company_address}}<br>
+                                    Phone: {{ $settingData[0]->company_mobile_no}}<br>
+                                    Email: {{ $settingData[0]->company_email}}
+                                    </address>
+                                </div>
+                            </div>
+
+                            <div class="row invoice-info">
+                                <div class="col-sm-6 invoice-col">
+                                <strong>Payment Method</strong> : {{ $courier->payment_method ?? '' }}    <br>
+                                <strong>AWS No</strong> : {{ $courier->awb_number ?? '' }}
+                                </div>
+
+                                <div class="col-sm-6 invoice-col">
+                                <strong>Order Date</strong> :  {{ \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $courier->created_at)->format('M d, Y') }}<br>
+                                <!-- <strong>Shipped By</strong>: -->
+                                </div>
+                            </div>
+
+                            <div class="row" style="margin-top: 11px;">
+                                <div class="col-12 table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                        <tr>
+                                            <th><strong>Product Name</th>
+                                            <th><strong>Product SKU</strong></th>
+                                            <th><strong>Quantity</strong></th>
+                                            <th><strong>Item Price</strong></th>
+                                            <th><strong>Tax Amount</strong></th>
+                                            <th><strong>Product Total</strong></th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>                                            
+                                            @foreach($courier->products ?? [] as $key => $product)
+                                            <tr>
+                                                <td>{{ $product->name }}</td>
+                                                <td>{{ $product->sku }}</td>
+                                                <td>{{ $product->qty }}</td>
+                                                <td>{{ $product->amount }}</td>
+                                                <td>0</td>
+                                                <td>{{ $product->total }}</td>                                                
+                                            </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-6">
+                                </div>
+
+                                <div class="col-6">
+                                    <div class="table-responsive">
+                                        <table class="table">
+                                            <tbody>
+                                                <tr>
+                                                    <th style="width:50%"><strong>Shipping Charge:</strong></th>
+                                                    <td>{{ $courier->shipping_charges }} {{ env('CURRENCY', 'Rs.') }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="width:50%"><strong>COD Charge:</strong></th>
+                                                    <td>{{ $courier->shipping_charges }} {{ env('CURRENCY', 'Rs.') }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th style="width:50%"><strong>Tax Amount:</strong></th>
+                                                    <td>{{ $courier->tax_amount }} {{ env('CURRENCY', 'Rs.') }}</td>
+                                                </tr>
+                                                <tr>
+                                                    <th><strong>Grand Total:</strong></th>
+                                                    <td>{{ $courier->grand_total+$courier->shipping_charges+$courier->tax_amount }} {{ env('CURRENCY', 'Rs.') }}</td>
+                                                </tr>
+                                            <tr>                                            
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        </div>
+                    </div>
+                </div>
+            <!-- new bill format end -->
         </div>
     </div>
 </div>

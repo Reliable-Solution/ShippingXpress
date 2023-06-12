@@ -75,6 +75,7 @@
               <th>{{ __('Customer') }}</th>
               <th>{{ __('Phone') }}</th>
               <th>{{ __('Weight') }}</th>
+              <th>{{ __('Label') }}</th>
               <th>{{ __('Action') }}</th>
             </tr>
           </thead>
@@ -157,6 +158,19 @@ $(function() {
           value = roundToTwo(value);
           return value + ' Kg'; 
         } },
+        {
+          data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {       
+          var url = row.label;
+          // url = url.replace(':id', row.id);
+            if(row.courier_status >= 1){
+              return '<a href="'+ url +'" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
+            }
+            else
+            {
+              return '';
+            }
+          }
+        },
         { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {     
           // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
           var url = "{{ route('admin.orders.show', ':id') }}";
