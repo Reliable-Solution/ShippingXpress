@@ -15,7 +15,12 @@ class HomeController extends Controller
   public function index()
   {
     if (Auth::check() && Auth::user()->hasRole('Admin')) {
-      return view('admin.dashboard');
+      $totalShipments     = DB::select("SELECT count(id) as total_record FROM couriers where courier_type='forward'");
+      $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where courier_status=8");
+      $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where courier_status=8");
+      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where courier_type='QCReverse' || courier_type='reverse'");
+
+      return view('admin.dashboard',compact('totalShipments','deliveredShipments','totalRevenue','totalRTO'));
     }
     abort(403, 'You are not allowed to access this page.'); 
   }
