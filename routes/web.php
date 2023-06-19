@@ -35,6 +35,8 @@ Route::middleware([
     'verified'
 ])->group(function () {
     Route::get('/dashboard', [ HomeController::class, 'index' ])->name('dashboard');
+    Route::get('/CourierWiseDaraGet', [ HomeController::class, 'getCourierWiseDataCount' ])->name('CourierWiseDaraGet');
+    Route::get('/ProductWiseDaraGet', [ HomeController::class, 'getCourierProductWiseDataCount' ])->name('ProductWiseDaraGet');
 });
  
 // Third-party APIs 

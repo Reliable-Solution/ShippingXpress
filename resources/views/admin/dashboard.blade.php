@@ -6,6 +6,11 @@
 <link rel="stylesheet" href="{{asset('assets/vendor/libs/apex-charts/apex-charts.css')}}">
 <!-- sjr add -->
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 @endsection
 
 @section('vendor-script')
@@ -18,6 +23,7 @@
 <script type="text/javascript" src="https://cdn.jsdelivr.net/jquery/latest/jquery.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script type="text/javascript">
 $(function() {
 
@@ -27,14 +33,8 @@ $(function() {
     function cb(start, end) {      
         $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
 
-        const urlParams = new URLSearchParams(window.location.search);
-        var currentUrl = window.location.href;
-        var url = new URL(currentUrl);
-
-        url.searchParams.set('startDate', start.format('YYYY-MM-D'));
-        url.searchParams.set('endDate', start.format('YYYY-MM-D'));
-        newUrl = url.href; 
-        // window.location.replace(newUrl);
+        $('#startDate').val(start.format('YYYY-MM-DD'));
+        $('#endDate').val(end.format('YYYY-MM-DD'));
     }
 
     $('#reportrange').daterangepicker({
@@ -55,6 +55,134 @@ $(function() {
 
 });
 
+// datatable data fetch
+$(function() {
+  'use strict';
+  var dt_basic_table = $('.datatables-basic');
+
+  if (dt_basic_table.length) {
+    var dt_basic = dt_basic_table.DataTable({
+      ajax: "{{ route('CourierWiseDaraGet',$_GET) }}",
+      deferRender: true,
+      columns: [
+        { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+        { data: 'courier_company', name: 'courier_company' },
+        { data: 'total', name: 'total' },        
+        { data: 'pendingShipment', name: 'pendingShipment' },
+        { data: 'pendingPickup', name: 'pendingPickup' },
+        { data: 'inTransit', name: 'inTransit' },
+        { data: 'delived', name: 'delived' },
+        { data: 'totalRto', name: 'totalRto' },
+      ],      
+      displayLength: 50,
+      lengthMenu: [50, 75, 100, 250],      
+      responsive: {
+        details: {
+          display: $.fn.dataTable.Responsive.display.modal({
+            header: function(row) {
+              var data = row.data();
+              return 'Details of ' + data['full_name'];
+            }
+          }),
+          type: 'column',
+          renderer: function(api, rowIdx, columns) {
+            var data = $.map(columns, function(col, i) {
+              return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
+                ? '<tr data-dt-row="' +
+                    col.rowIndex +
+                    '" data-dt-column="' +
+                    col.columnIndex +
+                    '">' +
+                    '<td>' +
+                    col.title +
+                    ':' +
+                    '</td> ' +
+                    '<td>' +
+                    col.data +
+                    '</td>' +
+                    '</tr>'
+                : '';
+            }).join('');
+
+            return data ? $('<table class="table"/><tbody />').append(data) : false;
+          }
+        }
+      }
+    });
+    // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
+  }
+});
+
+$(function() {
+  'use strict';
+  var dt_basic_table = $('.datatables-basic-product');
+
+  if (dt_basic_table.length) {
+    var dt_basic = dt_basic_table.DataTable({
+      ajax: "{{ route('ProductWiseDaraGet',$_GET) }}",
+      deferRender: true,
+      columns: [
+        { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+        { data: 'name', name: 'name' },
+        { data: 'sku', name: 'sku' },
+        { data: 'total', name: 'total' },        
+        { data: 'pendingShipment', name: 'pendingShipment' },
+        { data: 'pendingPickup', name: 'pendingPickup' },
+        { data: 'inTransit', name: 'inTransit' },
+        { data: 'delived', name: 'delived' },
+        { data: 'totalRto', name: 'totalRto' },
+      ],      
+      displayLength: 50,
+      lengthMenu: [50, 75, 100, 250],      
+      responsive: {
+        details: {
+          display: $.fn.dataTable.Responsive.display.modal({
+            header: function(row) {
+              var data = row.data();
+              return 'Details of ' + data['full_name'];
+            }
+          }),
+          type: 'column',
+          renderer: function(api, rowIdx, columns) {
+            var data = $.map(columns, function(col, i) {
+              return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
+                ? '<tr data-dt-row="' +
+                    col.rowIndex +
+                    '" data-dt-column="' +
+                    col.columnIndex +
+                    '">' +
+                    '<td>' +
+                    col.title +
+                    ':' +
+                    '</td> ' +
+                    '<td>' +
+                    col.data +
+                    '</td>' +
+                    '</tr>'
+                : '';
+            }).join('');
+
+            return data ? $('<table class="table"/><tbody />').append(data) : false;
+          }
+        }
+      }
+    });
+    // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
+  }
+});
+
+$('#reportrange').on('apply.daterangepicker', function(ev, picker) {
+  var startDate = $('#startDate').val();
+  var endDate = $('#endDate').val();
+  const urlParams = new URLSearchParams(window.location.search);
+  var currentUrl = window.location.href;
+  var url = new URL(currentUrl);
+
+  url.searchParams.set('startDate', startDate);
+  url.searchParams.set('endDate', endDate);
+  newUrl = url.href; 
+  window.location.replace(newUrl);
+});
 </script>
 @endsection
 
@@ -67,7 +195,9 @@ $(function() {
       <div class="d-flex align-items-end row">
         <div class="col-sm-7">
           <div class="card-body">
-            <form method="get" action="#" class="date_filter_form">                
+            <form method="get" action="#" class="date_filter_form">    
+                <input type="hidden" name="startDate" id="startDate" value="{{ isset($_GET['startDate'])?$_GET['startDate']:''}}">
+                <input type="hidden" name="endDate" id="endDate" value="{{ isset($_GET['endDate'])?$_GET['endDate']:''}}">
                 <div id="reportrange" class="form-control date-range-picker col-sm-12" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 50%">
                   <i class="fa fa-calendar"></i>&nbsp;
                   <span></span> <i class="fa fa-caret-down"></i>
@@ -85,7 +215,7 @@ $(function() {
   </div>
 </div>
 
-<div class="row">    
+<div class="row mb-4">    
       <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2">
         <div class="card dashboard-card-1">
           <div class="card-body">            
@@ -135,6 +265,67 @@ $(function() {
           </div>
         </div>
       </div>
+</div>
+<!-- sjr end -->
+
+<!-- sjr add datatable for show booking -->
+<div class="row">
+  <div class="col-lg-12 mb-4 order-0">
+    <div class="card">
+      <div class="card-header border-bottom dataTables_custom_header">
+          <div class="head-label text-center">
+            <h5 class="card-title mb-0">{{ __('Courier Wise Status') }}</h5>
+          </div>          
+      </div>
+
+      <div class="card-datatable table-responsive">
+        <table class="datatables-basic table border-top">
+          <thead>
+            <tr>
+              <th></th>
+              <th>{{ __('COURIER') }}</th>
+              <th>{{ __('TOTAL') }}</th>
+              <th>{{ __('UNSHIPPED') }}</th>
+              <th>{{ __('PENDING PICKUP') }}</th>
+              <th>{{ __('IN TRANSIT') }}</th>
+              <th>{{ __('DELIVERED') }}</th>
+              <th>{{ __('RTO') }}</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-lg-12 mb-4 order-0">
+    <div class="card">
+      <div class="card-header border-bottom dataTables_custom_header">
+          <div class="head-label text-center">
+            <h5 class="card-title mb-0">{{ __('Product Wise Status') }}</h5>
+          </div>          
+      </div>
+
+      <div class="card-datatable table-responsive">
+        <table class="datatables-basic-product table border-top">
+          <thead>
+            <tr>
+              <th></th>
+              <th>{{ __('PRODUCT NAME') }}</th>
+              <th>{{ __('PRODUCT SKU') }}</th>
+              <th>{{ __('TOTAL SHIPMENTS') }}</th>
+              <th>{{ __('NOT SHIPPED') }}</th>
+              <th>{{ __('PENDING PICKUP') }}</th>
+              <th>{{ __('IN TRANSIT') }}</th>
+              <th>{{ __('DELIVERED') }}</th>
+              <th>{{ __('RTO') }}</th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </div>
+  </div>
 </div>
 <!-- sjr end -->
 

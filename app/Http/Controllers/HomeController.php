@@ -9,16 +9,28 @@ use App\Models\Courier;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
+use App\Models\CourierBillingDetail;
+use App\Models\CourierProduct;
+use App\Models\CourierShippingDetail;
+use App\Models\courier_qc_question;
 
 class HomeController extends Controller
 {
   public function index()
   {
     if (Auth::check() && Auth::user()->hasRole('Admin')) {
-      $totalShipments     = DB::select("SELECT count(id) as total_record FROM couriers where courier_type='forward'");
-      $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where courier_status=8");
-      $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where courier_status=8");
-      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where courier_type='QCReverse' || courier_type='reverse'");
+      $stratDate = isset($_GET['startDate'])?$_GET['startDate']:'';
+      $endDate = isset($_GET['endDate'])?$_GET['endDate']:'';
+      $str="";
+      if($stratDate !="" && $endDate !="")
+      {
+        $str = "AND couriers.created_at >= '$stratDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
+      }
+
+      $totalShipments     = DB::select("SELECT count(id) as total_record FROM couriers where courier_type='forward' $str");
+      $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where courier_status=8 $str");
+      $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where courier_status=8 $str");
+      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where courier_type='QCReverse' || courier_type='reverse' $str");
 
       return view('admin.dashboard',compact('totalShipments','deliveredShipments','totalRevenue','totalRTO'));
     }
@@ -157,271 +169,323 @@ class HomeController extends Controller
   }
 
   public function xpressbee_track_order_ajax()
-    {
-        $_GET['type']='token';
-        $token = '';
-        $token = $this->token_generate($_GET['type']);
-        
-        $awb_number = isset($_POST['awb_number'])?$_POST['awb_number']:'';
+  {
+      $_GET['type']='token';
+      $token = '';
+      $token = $this->token_generate($_GET['type']);
+      
+      $awb_number = isset($_POST['awb_number'])?$_POST['awb_number']:'';
 
-        if($awb_number !="" && $token !="")
-        {
-            $curl = curl_init();
+      if($awb_number !="" && $token !="")
+      {
+          $curl = curl_init();
 
-            curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments/track_shipment',
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS =>'{
-            "awb_number": "'.$awb_number.'"
-            }',
-            CURLOPT_HTTPHEADER => array(
-                'Content-Type: application/json',
-                'Authorization: Bearer '.$token,
-                'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
-            ),
-            ));
+          curl_setopt_array($curl, array(
+          CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments/track_shipment',
+          CURLOPT_RETURNTRANSFER => true,
+          CURLOPT_ENCODING => '',
+          CURLOPT_MAXREDIRS => 10,
+          CURLOPT_TIMEOUT => 0,
+          CURLOPT_FOLLOWLOCATION => true,
+          CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+          CURLOPT_CUSTOMREQUEST => 'POST',
+          CURLOPT_POSTFIELDS =>'{
+          "awb_number": "'.$awb_number.'"
+          }',
+          CURLOPT_HTTPHEADER => array(
+              'Content-Type: application/json',
+              'Authorization: Bearer '.$token,
+              'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
+          ),
+          ));
 
-            $resule = json_decode(curl_exec($curl));
-            curl_close($curl);
-            $arrayKey="pending pickup";
-            //  print_r($resule->tracking_data->$h);die;
-            // echo "<pre>";print_r($resule);
-            if($resule->response)
-            {
-                $str ="<h3>Tracking History</h3>";
-                $str .= '<div class="timeline">';                
-                
-                $ii = count($resule->tracking_data->$arrayKey)-1;
-                // echo $ii;die;
-                while($ii>=0)
-                {
-                  $str .='<div class="time-label">';
-                  $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
-                  $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                  $str .='<div class="timeline-item">';
-                  $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
-                  $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$arrayKey[$ii]->status.'</h3>';
-                  $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
-                  $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$arrayKey[$ii]->message.'</h3>';
-                  $str .='</div></div>';
-                  $ii--;
-                }
-                $intransit="in transit";
-                if(isset($resule->tracking_data->$intransit))
-                {
-                    $jj=count($resule->tracking_data->$intransit)-1;
-                    while($jj>=0)
-                    {
-                        $str .='<div class="time-label">';
-                        $str .='<span class="bg-red" style="background-color: #ffb369 !important;">In-Transit '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$jj]->event_time).'</span>';
-                        $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                        $str .='<div class="timeline-item">';
-                        $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
-                        $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$jj]->status.'</h3>';
-                        $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
-                        $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$jj]->message.'</h3>';
-                        $str .='</div></div>';
-                        $jj--;
-                    }
-                }
-                $outfordelivery="out for delivery";
-                if(isset($resule->tracking_data->$outfordelivery))
-                {
-                    $cc=count($resule->tracking_data->$outfordelivery)-1;
-                    while($cc>=0)
-                    {
+          $resule = json_decode(curl_exec($curl));
+          curl_close($curl);
+          $arrayKey="pending pickup";
+          //  print_r($resule->tracking_data->$h);die;
+          // echo "<pre>";print_r($resule);
+          if($resule->response)
+          {
+              $str ="<h3>Tracking History</h3>";
+              $str .= '<div class="timeline">';                
+              
+              $ii = count($resule->tracking_data->$arrayKey)-1;
+              // echo $ii;die;
+              while($ii>=0)
+              {
+                $str .='<div class="time-label">';
+                $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
+                $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                $str .='<div class="timeline-item">';
+                $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
+                $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$arrayKey[$ii]->status.'</h3>';
+                $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
+                $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$arrayKey[$ii]->message.'</h3>';
+                $str .='</div></div>';
+                $ii--;
+              }
+              $intransit="in transit";
+              if(isset($resule->tracking_data->$intransit))
+              {
+                  $jj=count($resule->tracking_data->$intransit)-1;
+                  while($jj>=0)
+                  {
                       $str .='<div class="time-label">';
-                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Out For Delivery '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
+                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">In-Transit '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$jj]->event_time).'</span>';
                       $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
                       $str .='<div class="timeline-item">';
-                      $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
-                      $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$cc]->status.'</h3>';
-                      $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
-                      $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$cc]->message.'</h3>';
+                      $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
+                      $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$jj]->status.'</h3>';
+                      $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
+                      $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$jj]->message.'</h3>';
                       $str .='</div></div>';
-                      $cc--;
-                    }
-                }
-                if(isset($resule->tracking_data->delivered))
-                {
-                    $dd=count($resule->tracking_data->delivered)-1;
-                    while($dd>=0)
-                    {
-                      $str .='<div class="time-label">';
-                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Delivered '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$dd]->event_time).'</span>';
-                      $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                      $str .='<div class="timeline-item">';
-                      $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
-                      $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$dd]->status.'</h3>';
-                      $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
-                      $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$dd]->message.'</h3>';
-                      $str .='</div></div>';
-                      $dd--;
-                    }
-                }
-                
-                $str .='</tbody>
-                </table>';
-                $reponse = array(
-                    'status' => true,
-                    'data' => array(
-                        "trackingDetail" => $str
-                    ),
-                    'message' => "Tracking Detail Find successfully"
-                );
-            }
-            else
-            {
-                $reponse = array(
-                    'status' => false,
-                    'data' => array(),
-                    'message' => isset($resule->message)?$resule->message:'Issue in API'
-                );
-            }
-        }
-        else
-        {
-            $reponse = array(
-                'status' => false,
-                'data' => array(),
-                'message' => "Please Add Awb No."
-            );
-        }
-        return $reponse;
-    }
+                      $jj--;
+                  }
+              }
+              $outfordelivery="out for delivery";
+              if(isset($resule->tracking_data->$outfordelivery))
+              {
+                  $cc=count($resule->tracking_data->$outfordelivery)-1;
+                  while($cc>=0)
+                  {
+                    $str .='<div class="time-label">';
+                    $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Out For Delivery '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
+                    $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                    $str .='<div class="timeline-item">';
+                    $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
+                    $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$cc]->status.'</h3>';
+                    $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
+                    $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$cc]->message.'</h3>';
+                    $str .='</div></div>';
+                    $cc--;
+                  }
+              }
+              if(isset($resule->tracking_data->delivered))
+              {
+                  $dd=count($resule->tracking_data->delivered)-1;
+                  while($dd>=0)
+                  {
+                    $str .='<div class="time-label">';
+                    $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Delivered '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$dd]->event_time).'</span>';
+                    $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                    $str .='<div class="timeline-item">';
+                    $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
+                    $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$dd]->status.'</h3>';
+                    $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
+                    $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$dd]->message.'</h3>';
+                    $str .='</div></div>';
+                    $dd--;
+                  }
+              }
+              
+              $str .='</tbody>
+              </table>';
+              $reponse = array(
+                  'status' => true,
+                  'data' => array(
+                      "trackingDetail" => $str
+                  ),
+                  'message' => "Tracking Detail Find successfully"
+              );
+          }
+          else
+          {
+              $reponse = array(
+                  'status' => false,
+                  'data' => array(),
+                  'message' => isset($resule->message)?$resule->message:'Issue in API'
+              );
+          }
+      }
+      else
+      {
+          $reponse = array(
+              'status' => false,
+              'data' => array(),
+              'message' => "Please Add Awb No."
+          );
+      }
+      return $reponse;
+  }
 
-    public function token_generate()
-    {     
-            try
-            {
-                $data=DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
-                //echo "<pre>";print_r($data);die;
-                if(!empty($data))
-                {
-                    $curl = curl_init();
+  public function token_generate()
+  {     
+          try
+          {
+              $data=DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
+              //echo "<pre>";print_r($data);die;
+              if(!empty($data))
+              {
+                  $curl = curl_init();
 
-                    curl_setopt_array($curl, array(
-                    CURLOPT_URL => 'https://ship.xpressbees.com/api/users/franchise_login',
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_ENCODING => '',
-                    CURLOPT_MAXREDIRS => 10,
-                    CURLOPT_TIMEOUT => 0,
-                    CURLOPT_FOLLOWLOCATION => true,
-                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                    CURLOPT_CUSTOMREQUEST => 'POST',
-                    CURLOPT_POSTFIELDS =>'{
-                        "email": "'.$data[0]->user_name.'",
-                        "password": '.$data[0]->password.'
-                    }',
-                    CURLOPT_HTTPHEADER => array(
-                        'content-type: application/json',
-                        'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
-                    ),
-                    ));
+                  curl_setopt_array($curl, array(
+                  CURLOPT_URL => 'https://ship.xpressbees.com/api/users/franchise_login',
+                  CURLOPT_RETURNTRANSFER => true,
+                  CURLOPT_ENCODING => '',
+                  CURLOPT_MAXREDIRS => 10,
+                  CURLOPT_TIMEOUT => 0,
+                  CURLOPT_FOLLOWLOCATION => true,
+                  CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                  CURLOPT_CUSTOMREQUEST => 'POST',
+                  CURLOPT_POSTFIELDS =>'{
+                      "email": "'.$data[0]->user_name.'",
+                      "password": '.$data[0]->password.'
+                  }',
+                  CURLOPT_HTTPHEADER => array(
+                      'content-type: application/json',
+                      'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
+                  ),
+                  ));
 
-                    $resule = json_decode(curl_exec($curl));
-                    
-                    curl_close($curl);
-                    if($resule->status)
-                    {
-                        $type=isset($_GET['type'])?$_GET['type']:'';
-                        
-                        if($type == 'web')
-                        {
-                            $newResult=array();
-                            $rateFind =$this->rate_calculate($resule->data,$_GET['id']);
-                            $rateFindNew = $this->rate_calculate_delhivery_api($_GET['id']); 
-                            
-                            $sql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=".$_GET['id'];
-                            $product_categories = DB::select($sql);
-                            
-                            $shipping_charges = 0;
-                            if(!empty($product_categories))
-                            {
-                                $shipping_charges=$product_categories[0]->shipping_charges;
-                            }
-                            
-                            if($rateFind['status'] && $rateFindNew['status'])
-                            {
-                                $newResult['shipping_charges']=$shipping_charges;
-                                $newResult['status']=1;
-                                $newResult['status']=$rateFind['message'].' , '.$rateFindNew['message'];
-                                $newResult['data']['name']=$rateFind['data']['name'].','.$rateFindNew['data']['name'];
-                                $newResult['data']['price']=$rateFind['data']['price'].','.$rateFindNew['data']['price'];
-                                $newResult['data']['html']=$rateFind['data']['html'].$rateFindNew['data']['html'];
-                            }
-                            else if($rateFind['status'])
-                            {
-                                $newResult['shipping_charges']=$shipping_charges;
-                                $newResult['status']=1;
-                                $newResult['status']=$rateFind['message'];
-                                $newResult['data']['name']=$rateFind['data']['name'];
-                                $newResult['data']['price']=$rateFind['data']['price'];
-                                $newResult['data']['html']=$rateFind['data']['html'];
-                            }
-                            else if($rateFindNew['status'])
-                            {
-                                $newResult['shipping_charges']=$shipping_charges;
-                                $newResult['status']=1;
-                                $newResult['status']=$rateFindNew['message'];
-                                $newResult['data']['name']=$rateFindNew['data']['name'];
-                                $newResult['data']['price']=$rateFindNew['data']['price'];
-                                $newResult['data']['html']=$rateFindNew['data']['html'];
-                            }
-                            else
-                            {
-                                $rateFind['shipping_charges']=$shipping_charges;
-                                $newResult = $rateFind;
-                            }
+                  $resule = json_decode(curl_exec($curl));
+                  
+                  curl_close($curl);
+                  if($resule->status)
+                  {
+                      $type=isset($_GET['type'])?$_GET['type']:'';
+                      
+                      if($type == 'web')
+                      {
+                          $newResult=array();
+                          $rateFind =$this->rate_calculate($resule->data,$_GET['id']);
+                          $rateFindNew = $this->rate_calculate_delhivery_api($_GET['id']); 
+                          
+                          $sql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=".$_GET['id'];
+                          $product_categories = DB::select($sql);
+                          
+                          $shipping_charges = 0;
+                          if(!empty($product_categories))
+                          {
+                              $shipping_charges=$product_categories[0]->shipping_charges;
+                          }
+                          
+                          if($rateFind['status'] && $rateFindNew['status'])
+                          {
+                              $newResult['shipping_charges']=$shipping_charges;
+                              $newResult['status']=1;
+                              $newResult['status']=$rateFind['message'].' , '.$rateFindNew['message'];
+                              $newResult['data']['name']=$rateFind['data']['name'].','.$rateFindNew['data']['name'];
+                              $newResult['data']['price']=$rateFind['data']['price'].','.$rateFindNew['data']['price'];
+                              $newResult['data']['html']=$rateFind['data']['html'].$rateFindNew['data']['html'];
+                          }
+                          else if($rateFind['status'])
+                          {
+                              $newResult['shipping_charges']=$shipping_charges;
+                              $newResult['status']=1;
+                              $newResult['status']=$rateFind['message'];
+                              $newResult['data']['name']=$rateFind['data']['name'];
+                              $newResult['data']['price']=$rateFind['data']['price'];
+                              $newResult['data']['html']=$rateFind['data']['html'];
+                          }
+                          else if($rateFindNew['status'])
+                          {
+                              $newResult['shipping_charges']=$shipping_charges;
+                              $newResult['status']=1;
+                              $newResult['status']=$rateFindNew['message'];
+                              $newResult['data']['name']=$rateFindNew['data']['name'];
+                              $newResult['data']['price']=$rateFindNew['data']['price'];
+                              $newResult['data']['html']=$rateFindNew['data']['html'];
+                          }
+                          else
+                          {
+                              $rateFind['shipping_charges']=$shipping_charges;
+                              $newResult = $rateFind;
+                          }
 
-                            // echo "<pre>";print_r($rateFind);print_r($rateFindNew);die;
-                            $reponse = $newResult;                            
-                        }
-                        elseif($type == 'token')
-                        {
-                            //  echo $resule->data;
-                            return $resule->data;
-                        }
-                        else
-                        {
-                            $reponse = array(
-                                'status' => true,
-                                'data' => array(
-                                    "toekn" => $resule->data
-                                ),
-                                'message' => "Token Generated"
-                            );
-                        }
-                    }
-                    else
-                    {
-                        $reponse = array(
-                            'status' => false,
-                            'data' => array(),
-                            'message' => $resule->message   
-                        );
-                    }
-                }
-                else
-                {
-                    $reponse = array(
-                        'status' => false,
-                        'data' => array(),
-                        'message' => "API Data Not Found."
-                    );
-                }
-                header('Content-Type: application/json; charset=utf-8');
-    			      echo json_encode($reponse);
-                
-            }
-            catch(Exception $e){
-                return back()->with('error',"Setting Data Not Inserted!");
-            }            
-    }
+                          // echo "<pre>";print_r($rateFind);print_r($rateFindNew);die;
+                          $reponse = $newResult;                            
+                      }
+                      elseif($type == 'token')
+                      {
+                          //  echo $resule->data;
+                          return $resule->data;
+                      }
+                      else
+                      {
+                          $reponse = array(
+                              'status' => true,
+                              'data' => array(
+                                  "toekn" => $resule->data
+                              ),
+                              'message' => "Token Generated"
+                          );
+                      }
+                  }
+                  else
+                  {
+                      $reponse = array(
+                          'status' => false,
+                          'data' => array(),
+                          'message' => $resule->message   
+                      );
+                  }
+              }
+              else
+              {
+                  $reponse = array(
+                      'status' => false,
+                      'data' => array(),
+                      'message' => "API Data Not Found."
+                  );
+              }
+              header('Content-Type: application/json; charset=utf-8');
+              echo json_encode($reponse);
+              
+          }
+          catch(Exception $e){
+              return back()->with('error',"Setting Data Not Inserted!");
+          }            
+  }
+
+  // datatable data fetch using ajax
+  public function getCourierWiseDataCount(Request $request)
+  {         
+      if ($request->ajax()) {       
+          $stratDate = isset($_GET['startDate'])?$_GET['startDate']:'';
+          $endDate = isset($_GET['amp;endDate'])?$_GET['amp;endDate']:'';
+          $str="";
+          if($stratDate !="" && $endDate !="")
+          {
+            $str = "WHERE couriers.created_at >= '$stratDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
+          }
+
+          $data = DB::select("SELECT courier_company,COUNT(id) as total,SUM(IF(courier_status=1 || courier_status=0,1,0)) AS pendingShipment,SUM(IF(courier_status=3,1,0)) AS pendingPickup,SUM(IF(courier_status=5,1,0)) AS inTransit,SUM(IF(courier_status=8,1,0)) AS delived,SUM(IF(courier_type='reverse' || courier_type='QCReverse',1,0)) AS totalRto FROM `couriers` $str GROUP By courier_company");
+
+          return DataTables::of($data)
+              ->addIndexColumn()
+              ->addColumn('action', function($row){
+
+                      $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
+  
+                      return $btn;
+              })
+              ->rawColumns(['action']) 
+              ->make(true);
+      }      
+  }
+
+  public function getCourierProductWiseDataCount(Request $request)
+  {         
+      if ($request->ajax()) {       
+          $stratDate = isset($_GET['startDate'])?$_GET['startDate']:'';
+          $endDate = isset($_GET['amp;endDate'])?$_GET['amp;endDate']:'';
+          $str="";
+          if($stratDate !="" && $endDate !="")
+          {
+            $str = "AND couriers.created_at >= '$stratDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
+          }
+
+          $data = DB::select("SELECT courier_products.name,courier_products.sku,COUNT(couriers.id) as total,SUM(IF(courier_status=1 || courier_status=0,1,0)) AS pendingShipment,SUM(IF(courier_status=3,1,0)) AS pendingPickup,SUM(IF(courier_status=5,1,0)) AS inTransit,SUM(IF(courier_status=8,1,0)) AS delived,SUM(IF(courier_type='reverse' || courier_type='QCReverse',1,0)) AS totalRto FROM `couriers` JOIN courier_products ON couriers.id=courier_products.courier_id $str GROUP BY courier_products.name");
+          return DataTables::of($data)
+              ->addIndexColumn()
+              ->addColumn('action', function($row){
+
+                      $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
+  
+                      return $btn;
+              })
+              ->rawColumns(['action']) 
+              ->make(true);
+      }      
+  }
 }
