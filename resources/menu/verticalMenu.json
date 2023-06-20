@@ -27,9 +27,15 @@
     },
     {
       "url": "track_order",
-      "name": "track_order",
+      "name": "Track Order",
       "icon": "menu-icon tf-icons bx bx-cog",
       "slug": "admin.track_order.*"
+    },
+    {
+      "url": "report",
+      "name": "Report",
+      "icon": "menu-icon tf-icons bx bx-cog",
+      "slug": "admin.report.*"
     }
   ]
 }

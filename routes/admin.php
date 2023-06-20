@@ -31,3 +31,4 @@ Route::post('/track_order_ajax', [XpressbeeController::class,'xpressbee_track_or
 // Route::get('/rate_calculate', [XpressbeeController::class,'rate_calculate'])->name('rate_calculate');
 
 Route::get('shipments', [CourierOrderController::class,'shipmentShow'])->name('shipments');
+Route::get('/report', [CourierOrderController::class,'report'])->name('report');
