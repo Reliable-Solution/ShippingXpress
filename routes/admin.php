@@ -17,9 +17,17 @@ use App\Http\Controllers\Admin\XpressbeeController;
 */
 
 Route::resource('orders', CourierOrderController::class);
+Route::get('/labelPrint', [XpressbeeController::class,'labelPrint'])->name('labelPrint');
+Route::get('/labelDownload', [XpressbeeController::class,'labelDownload'])->name('labelDownload');
+
 Route::POST('/storeNew', [CourierOrderController::class,'storeNew'])->name('storeNew');
 Route::get('/setting', [SettingController::class,'index'])->name('get_setting');
 Route::POST('/add_setting', [SettingController::class,'addSetting'])->name('add_Setting');
+
+// vendor route
+Route::GET('/vendorIndex', [SettingController::class,'vendorIndex'])->name('vendorIndex');
+Route::GET('/vendorAdd', [SettingController::class,'vendorAdd'])->name('vendorAdd');
+Route::POST('/storeVendor', [SettingController::class,'storeVendor'])->name('storeVendor');
 
 // Xpressbee API route
 Route::get('/token_generate', [XpressbeeController::class,'token_generate'])->name('token_generate');
@@ -28,7 +36,10 @@ Route::get('/cancel_order', [XpressbeeController::class,'xpressbee_cancel_order'
 Route::get('/pickup_shipment', [XpressbeeController::class,'xpressbee_pickup_shipment'])->name('pickup_shipment');
 Route::get('/track_order', [XpressbeeController::class,'xpressbee_track_order'])->name('track_order');
 Route::post('/track_order_ajax', [XpressbeeController::class,'xpressbee_track_order_ajax'])->name('track_order_ajax');
+Route::post('/delhivery_pickup_shipment_request', [XpressbeeController::class,'delhivery_pickup_shipment_request'])->name('delhivery_pickup_shipment_request');
 // Route::get('/rate_calculate', [XpressbeeController::class,'rate_calculate'])->name('rate_calculate');
 
 Route::get('shipments', [CourierOrderController::class,'shipmentShow'])->name('shipments');
 Route::get('/report', [CourierOrderController::class,'report'])->name('report');
+
+Route::get('/deliveryShipmentCount', [CourierOrderController::class,'deliveryShipmentCount'])->name('deliveryShipmentCount');

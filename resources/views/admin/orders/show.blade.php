@@ -158,7 +158,7 @@
             </div> -->
 
             <!-- new bill format -->
-            <div class="container-fluid" id="section-to-print>
+            <div class="container-fluid" id="section-to-print">
                 <div class="row">
                     <div class="col-12">
                         <div class="callout callout-info">

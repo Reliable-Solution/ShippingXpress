@@ -248,25 +248,26 @@ $(function() {
         { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
           var url = "{{ route('admin.orders.show', ':id') }}";
           url = url.replace(':id', row.id);
-          return '<a style="color: black;" href="'+ url +'">' + data + '</a>';
+          return '<a style="color: black;" href="#">' + data + '</a>';
         } },
         { data: 'created_date', name: 'created_date' },
-        {
-          data: 'products',
-          name: 'products',
-          render: {
-            _: '[, ].name_qty',
-            sb:'[].name_qty'
-          },
-          // "render": function (data) {
-          //     return data;
-          // },
-          searchBuilderType: 'array'
-        },
+        { data: 'productName', name: 'productName' },
+        // {
+        //   data: 'productName',
+        //   name: 'productName',
+        //   render: {
+        //     _: '[, ].name_qty',
+        //     sb:'[].name_qty'
+        //   },
+        //   // "render": function (data) {
+        //   //     return data;
+        //   // },
+        //   searchBuilderType: 'array'
+        // },
         { data: 'grand_total', name: 'grand_total' },
         { data: 'payment_method', name: 'payment_method' },
-        { data: 'billing_detail.first_name', name: 'billing_detail.first_name' },
-        { data: 'billing_detail.phone', name: 'billing_detail.phone' },
+        { data: 'customerName', name: 'customerName' },
+        { data: 'mobileNo', name: 'mobileNo' },
         { data: 'weight', name: 'weight', "render": function ( data, type, row, meta ) {
           var value = parseInt(data);
           value = value / 1000; // Convert grams to kg

@@ -139,6 +139,7 @@ class HomeController extends Controller
   {                
       if ($request->ajax()) {    
           $OrderId = DB::select("SELECT courier_id FROM `courier_billing_details` WHERE phone='".Session::get('phone_no')."'");
+
           $ids="";
           for($i=0;$i<count($OrderId);$i++)
           {
@@ -148,8 +149,36 @@ class HomeController extends Controller
               $ids .=$OrderId[$i]->courier_id.',';
           }
           
-          $data = Courier::with(['billingDetail', 'firstProduct' ])->whereIn('id',[$ids])->latest()->get();
+          // $data = Courier::with(['billingDetail', 'firstProduct' ])->whereIn('id',[$ids])->latest()->get();
+          $data = DB::select("SELECT * FROM couriers WHERE id IN (".$ids.")");
+          for($i=0;$i<count($data);$i++)
+          {
+              $productName=""; $productPrice=0;
+              $data[$i]->created_date = date('d-m-Y', strtotime($data[$i]->created_at));
+              $courier_billing_detail_Data = DB::select("SELECT * FROM courier_billing_details WHERE courier_id =".$data[$i]->id);
+              
+              if(!empty($courier_billing_detail_Data))
+              {
+                $data[$i]->mobileNo = $courier_billing_detail_Data[0]->phone;
+                $data[$i]->customerName = $courier_billing_detail_Data[0]->first_name;
+              }
+              else
+              {
+                $data[$i]->mobileNo = '';
+                $data[$i]->customerName = '';
+              }
 
+              $product_Data = DB::select("SELECT * FROM courier_products WHERE courier_id =".$data[$i]->id);
+
+              for($j=0;$j<count($product_Data);$j++)
+              {
+                  $productPrice += $product_Data[$j]->amount;
+                  $productName .= $product_Data[$j]->name.'('.$product_Data[$j]->qty.'),';
+              }
+              $data[$i]->grand_total = $productPrice;
+              $data[$i]->productName = $productName;
+          }
+          // echo "<pre>";print_r($data);die;
           return DataTables::of($data)
               ->addIndexColumn()
               ->addColumn('action', function($row){
@@ -178,122 +207,147 @@ class HomeController extends Controller
 
       if($awb_number !="" && $token !="")
       {
-          $curl = curl_init();
-
-          curl_setopt_array($curl, array(
-          CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments/track_shipment',
-          CURLOPT_RETURNTRANSFER => true,
-          CURLOPT_ENCODING => '',
-          CURLOPT_MAXREDIRS => 10,
-          CURLOPT_TIMEOUT => 0,
-          CURLOPT_FOLLOWLOCATION => true,
-          CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-          CURLOPT_CUSTOMREQUEST => 'POST',
-          CURLOPT_POSTFIELDS =>'{
-          "awb_number": "'.$awb_number.'"
-          }',
-          CURLOPT_HTTPHEADER => array(
-              'Content-Type: application/json',
-              'Authorization: Bearer '.$token,
-              'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
-          ),
-          ));
-
-          $resule = json_decode(curl_exec($curl));
-          curl_close($curl);
-          $arrayKey="pending pickup";
-          //  print_r($resule->tracking_data->$h);die;
-          // echo "<pre>";print_r($resule);
-          if($resule->response)
+          $orderSql="select * from couriers where awb_number=".$awb_number;
+          $oredrData = DB::select($orderSql);
+          if(empty($oredrData))
           {
-              $str ="<h3>Tracking History</h3>";
-              $str .= '<div class="timeline">';                
-              
-              $ii = count($resule->tracking_data->$arrayKey)-1;
-              // echo $ii;die;
-              while($ii>=0)
-              {
-                $str .='<div class="time-label">';
-                $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
-                $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                $str .='<div class="timeline-item">';
-                $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
-                $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$arrayKey[$ii]->status.'</h3>';
-                $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
-                $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$arrayKey[$ii]->message.'</h3>';
-                $str .='</div></div>';
-                $ii--;
-              }
-              $intransit="in transit";
-              if(isset($resule->tracking_data->$intransit))
-              {
-                  $jj=count($resule->tracking_data->$intransit)-1;
-                  while($jj>=0)
-                  {
+              $reponse = array(
+                  'status' => false,
+                  'data' => array(),
+                  'message' => "Data Not Found.Please Check Awb Number."
+              );
+          }
+          else if($oredrData[0]->courier_company == 'xpressbee')
+          {
+            $curl = curl_init();
+  
+            curl_setopt_array($curl, array(
+            CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments/track_shipment',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS =>'{
+            "awb_number": "'.$awb_number.'"
+            }',
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/json',
+                'Authorization: Bearer '.$token,
+                'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
+            ),
+            ));
+  
+            $resule = json_decode(curl_exec($curl));
+            curl_close($curl);
+            $arrayKey="pending pickup";
+            //  print_r($resule->tracking_data->$h);die;
+            // echo "<pre>";print_r($resule);
+            if($resule->response)
+            {
+                $str ="<h3>Tracking History</h3>";
+                $str .= '<div class="timeline">';                
+                
+                $ii = count($resule->tracking_data->$arrayKey)-1;
+                // echo $ii;die;
+                while($ii>=0)
+                {
+                  $str .='<div class="time-label">';
+                  $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
+                  $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                  $str .='<div class="timeline-item">';
+                  $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
+                  $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$arrayKey[$ii]->status.'</h3>';
+                  $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
+                  $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$arrayKey[$ii]->message.'</h3>';
+                  $str .='</div></div>';
+                  $ii--;
+                }
+                $intransit="in transit";
+                if(isset($resule->tracking_data->$intransit))
+                {
+                    $jj=count($resule->tracking_data->$intransit)-1;
+                    while($jj>=0)
+                    {
+                        $str .='<div class="time-label">';
+                        $str .='<span class="bg-red" style="background-color: #ffb369 !important;">In-Transit '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$jj]->event_time).'</span>';
+                        $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                        $str .='<div class="timeline-item">';
+                        $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
+                        $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$jj]->status.'</h3>';
+                        $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
+                        $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$jj]->message.'</h3>';
+                        $str .='</div></div>';
+                        $jj--;
+                    }
+                }
+                $outfordelivery="out for delivery";
+                if(isset($resule->tracking_data->$outfordelivery))
+                {
+                    $cc=count($resule->tracking_data->$outfordelivery)-1;
+                    while($cc>=0)
+                    {
                       $str .='<div class="time-label">';
-                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">In-Transit '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$jj]->event_time).'</span>';
+                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Out For Delivery '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
                       $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
                       $str .='<div class="timeline-item">';
-                      $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
-                      $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$jj]->status.'</h3>';
-                      $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
-                      $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$jj]->message.'</h3>';
+                      $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
+                      $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$cc]->status.'</h3>';
+                      $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
+                      $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$cc]->message.'</h3>';
                       $str .='</div></div>';
-                      $jj--;
-                  }
-              }
-              $outfordelivery="out for delivery";
-              if(isset($resule->tracking_data->$outfordelivery))
-              {
-                  $cc=count($resule->tracking_data->$outfordelivery)-1;
-                  while($cc>=0)
-                  {
-                    $str .='<div class="time-label">';
-                    $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Out For Delivery '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
-                    $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                    $str .='<div class="timeline-item">';
-                    $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
-                    $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$cc]->status.'</h3>';
-                    $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
-                    $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$cc]->message.'</h3>';
-                    $str .='</div></div>';
-                    $cc--;
-                  }
-              }
-              if(isset($resule->tracking_data->delivered))
-              {
-                  $dd=count($resule->tracking_data->delivered)-1;
-                  while($dd>=0)
-                  {
-                    $str .='<div class="time-label">';
-                    $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Delivered '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$dd]->event_time).'</span>';
-                    $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                    $str .='<div class="timeline-item">';
-                    $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
-                    $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$dd]->status.'</h3>';
-                    $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
-                    $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$dd]->message.'</h3>';
-                    $str .='</div></div>';
-                    $dd--;
-                  }
-              }
-              
-              $str .='</tbody>
-              </table>';
-              $reponse = array(
-                  'status' => true,
-                  'data' => array(
-                      "trackingDetail" => $str
-                  ),
-                  'message' => "Tracking Detail Find successfully"
-              );
+                      $cc--;
+                    }
+                }
+                if(isset($resule->tracking_data->delivered))
+                {
+                    $dd=count($resule->tracking_data->delivered)-1;
+                    while($dd>=0)
+                    {
+                      $str .='<div class="time-label">';
+                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Delivered '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$dd]->event_time).'</span>';
+                      $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                      $str .='<div class="timeline-item">';
+                      $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
+                      $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$dd]->status.'</h3>';
+                      $str .='<h3 class="timeline-header">SHIP STATUS : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
+                      $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$dd]->message.'</h3>';
+                      $str .='</div></div>';
+                      $dd--;
+                    }
+                }
+                
+                $str .='</tbody>
+                </table>';
+                $reponse = array(
+                    'status' => true,
+                    'data' => array(
+                        "trackingDetail" => $str
+                    ),
+                    'message' => "Tracking Detail Find successfully"
+                );
+            }
+            else
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => isset($resule->message)?$resule->message:'Issue in API'
+                );
+            }
+          }
+          else if($oredrData[0]->courier_company == 'delhivery')
+          {
+              $reponse = $this->delivery_track_order_ajax($_POST);
           }
           else
           {
               $reponse = array(
                   'status' => false,
                   'data' => array(),
-                  'message' => isset($resule->message)?$resule->message:'Issue in API'
+                  'message' => "Data Not Found.Please Check Awb Number."
               );
           }
       }
@@ -488,4 +542,84 @@ class HomeController extends Controller
               ->make(true);
       }      
   }
+
+  public function delivery_track_order_ajax($POST)
+    {
+        
+        $awb_number = isset($POST['awb_number'])?$POST['awb_number']:'';
+
+        if($awb_number !="")
+        {
+            $curl = curl_init();
+
+            curl_setopt_array($curl, array(
+            CURLOPT_URL => 'https://staging-express.delhivery.com/api/v1/packages/json/?token=0388d2d078528af6c514bc729b53cc5027fd6c27&waybill=6409910000055',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'GET',
+            CURLOPT_POSTFIELDS =>'{"waybill":"6409910000066","cancellation":"true"}',
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/json',
+                'accept: application/json',
+                'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
+            ),
+            ));
+
+            $resule = json_decode(curl_exec($curl));
+            curl_close($curl);
+            $arrayKey="pending pickup";
+            //  print_r($resule->tracking_data->$h);die;
+            // echo "<pre>";print_r($resule);die;
+            if(!isset($resule->Error))
+            {
+                $str ="<h3>Tracking History</h3>";
+                $str .= '<div class="timeline">';                
+                
+                $ii = count($resule->ShipmentData[0]->Shipment->Scans)-1;
+                // echo $ii;die;
+                while($ii>=0)
+                {
+                  $str .='<div class="time-label">';
+                  $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.substr(str_replace('T',' ',$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanDateTime),0,strpos(str_replace('T',' ',$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanDateTime), ".")).'</span>';
+                  $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                  $str .='<div class="timeline-item">';                  
+                  $str .='<h3 class="timeline-header">MESSAGE : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.'</h3>';
+                  $str .='<h3 class="timeline-header">MESSAGE CODE : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->StatusCode.'</h3>';
+                  $str .='</div></div>';
+                  $ii--;
+                }
+                
+                $str .='</tbody>
+                </table>';
+                $reponse = array(
+                    'status' => true,
+                    'data' => array(
+                        "trackingDetail" => $str
+                    ),
+                    'message' => "Tracking Detail Find successfully"
+                );
+            }
+            else
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => isset($resule->Error)?$resule->Error:'Issue in API'
+                );
+            }
+        }
+        else
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Please Add Awb No."
+            );
+        }
+        return $reponse;
+    }
 }

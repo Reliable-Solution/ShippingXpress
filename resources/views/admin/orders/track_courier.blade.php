@@ -154,7 +154,7 @@ svg:not(:root).svg-inline--fa {
                                 <div class="col-12">
                                     <div class="row">
                                         <div class="col-md-6">
-                                            <button type="submit" class="btn btn-dark w-100 fw-bold" >Submit</button>
+                                            <button type="submit" class="btn btn-dark w-100 fw-bold btn-disable" >Submit</button>
                                         </div>
                                     </div>
                                 </div>
@@ -203,6 +203,7 @@ $.ajax({
 
 $(document).ready(function(){
     var awbNo = $('#awb_number').val();
+
     if(awbNo !="")
     {
         $('#idForm').submit();

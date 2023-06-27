@@ -7,6 +7,12 @@
       "slug": "dashboard"
     },
     {
+      "url": "vendorIndex",
+      "name": "Vendor",
+      "icon": "menu-icon tf-icons fa fa-user-circle",
+      "slug": "admin.get_setting.*"
+    },
+    {
       "url": "orders",
       "name": "Orders",
       "icon": "menu-icon tf-icons bx bx-box",

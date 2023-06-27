@@ -28,6 +28,12 @@
           </div>
           <div class="dt-action-buttons text-end">
               <div class="dt-buttons btn-group flex-wrap">
+                  <!-- <a href="{{ route('admin.vendorAdd')}}"> -->
+                    <button class="btn btn-secondary create-new btn-primary" tabindex="0" aria-controls="DataTables_Table_0" type="button">
+                      <span><i class="bx bx-plus me-1"></i> <span class="d-none d-lg-inline-block" onclick="deliveryPickupShipmentOrder()">Delivery Shipment Pickup Request</span></span>
+                    </button>
+                  <!-- </a> -->
+                  &nbsp;&nbsp;
                   <div class="btn-group disabled">
                     <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
                       <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
@@ -108,11 +114,64 @@
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
       </div>
-      <form>
+      </form>
     </div>
   </div>
 </div>
 <!-- model end -->
+
+<!-- delivery pickup request model start-->
+<div class="modal fade pickupshipmentmodel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Delivery Shipment Request</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="deliveryPickupForm" action="" method="POST">
+      @csrf
+      <div class="modal-body">
+        <div class='row'>
+            <div class="form-check col-md-6">
+                <div style="margin-left:20px;margin-top:20px;">
+                    <label class="form-check-label" for="flexCheckDefault">
+                    Pickup Time
+                    </label>                    
+                    <input class="form-control form-input" type="time" id="pickuptime" name="pickuptime" required>
+                    
+                </div>
+            </div>
+            <div class="form-check col-md-6">
+                <div style="margin-left:20px;margin-top:20px;">
+                    <label class="form-check-label" for="flexCheckDefault">
+                    Pickup Date
+                    </label>                    
+                    <input class="form-control form-input" type="date" id="pickupdate" name="pickupdate" min="{{ date('Y-m-d') }}" required>
+                    
+                </div>
+            </div>
+            <div class="form-check col-md-6">
+                <div style="margin-left:20px;margin-top:20px;">
+                    <label class="form-check-label" for="flexCheckDefault">
+                    Pickup Shipment Count
+                    </label>                    
+                    <input class="form-control form-input" type="number" id="pickupcount" name="pickupcount" min="1" max="" value="" required>
+                    
+                </div>
+            </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="display: -webkit-inline-box; !important">        
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary btn-disable">Pickup Request</button>
+      </div>
+      </form>
+    </div>
+  </div>
+</div>
+<!-- delivery pickup request model end-->
 @endsection
 
 @section('page-script')
@@ -161,9 +220,14 @@ $(function() {
         {
           data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {       
           var url = row.label;
+          var NewUrl = "{{ route('admin.labelPrint', 'orderId=:id') }}";
+          NewUrl = NewUrl.replace(':id', row.id);
           // url = url.replace(':id', row.id);
-            if(row.courier_status >= 1){
+            if(row.courier_status >= 1 && row.courier_company =='xpressbee'){
               return '<a href="'+ url +'" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
+            }
+            else if(row.courier_status >= 1 && row.courier_company =='delhivery'){
+              return '<a href="'+ NewUrl +'" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
             }
             else
             {
@@ -179,13 +243,17 @@ $(function() {
           {
             return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>';
           }
-          else if(row.courier_status == 1)
+          else if(row.courier_status == 1 && row.courier_company == 'xpressbee')
           {
             return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>';
           }
+          else if(row.courier_status == 1 && row.courier_company == 'delhivery')
+          {
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>';
+          }
           else if(row.courier_status == 2)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>';
           }
           else if(row.courier_status == 3)
           {
@@ -374,5 +442,66 @@ function pickupShipment($OrderId)
     });
 }
 
+// delivery pickup request found
+function deliveryPickupShipmentOrder()
+{
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.deliveryShipmentCount') }}",   
+        dataType: "json",
+        beforeSend: function () {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          alert(result.message);
+          if(result.status)
+          {
+            $('.pickupshipmentmodel').modal('toggle');
+            $('#pickupcount').val(result.data.count);
+            $('#pickupcount').attr("max",result.data.count);
+          }
+        },
+        error: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          alert('error');
+        }
+    });
+}
+
+// order create
+$("#deliveryPickupForm").submit(function(e) {
+  e.preventDefault();
+  $('.btn-disable').prop('disabled', true);
+  var form = $(this);
+
+  $.ajax({
+      type: "POST",
+      url: "{{ route('admin.delhivery_pickup_shipment_request') }}",
+      data: form.serialize(),
+      beforeSend: function () {
+          $('.btn-disable').prop('disabled', true);
+          $('.loader-main').show();
+      },
+      success: function(result)
+      {
+        $('.loader-main').hide();
+        $('.btn-disable').prop('disabled', false);
+        alert(result.message);
+        
+        if(result.status)
+          location.reload();
+      },
+      error: function(result) 
+      {
+        $('.loader-main').hide();
+        $('.btn-disable').prop('disabled', false);
+        alert(result.message);
+      }
+  });
+});
 </script>
 @endsection

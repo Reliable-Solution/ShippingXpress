@@ -54,7 +54,7 @@ class CourierOrderController extends Controller
         $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->latest()->count();        
         
         return view('admin.orders.index',compact('type','nonShipCount','cancelCount','allCount'));
-    }
+    }    
 
     /**
      * Show the form for creating a new resource.
@@ -399,46 +399,48 @@ class CourierOrderController extends Controller
                 $courierProduct->amount = $request->product_price;
                 $courierProduct->save();
                 
-                $courierQCQuestion = new courier_qc_question();
-                $courierQCQuestion = courier_qc_question::find($request->qcQuestionId);
-                $courierQCQuestion->product_category_id = $request->order_category_id;
-                $courierQCQuestion->used_product = $request->product_usage;
-                $courierQCQuestion->damaged_product = $request->product_damage;
-                $courierQCQuestion->match_brand_name = $request->brandname;
-                $courierQCQuestion->match_product_size = $request->productsize;
-                $courierQCQuestion->match_product_color = $request->productcolor;
-                if ($request->hasFile('product_img_1')) {
-                    $image=$request->product_img_1;
-                    $logo1=$image->getClientOriginalName();
-                    $image->storeAs('public/img', $logo1);
-                    $courierQCQuestion->image1=$logo1;
-                }
-                if ($request->hasFile('product_img_2')) {
-                    $image=$request->product_img_2;
-                    $logo2=$image->getClientOriginalName();
-                    $image->storeAs('public/img', $logo2);
-                    $courierQCQuestion->image2=$logo2;
-                }
-                if ($request->hasFile('product_img_3')) {
-                    $image=$request->product_img_3;
-                    $logo3=$image->getClientOriginalName();
-                    $image->storeAs('public/img', $logo3);
-                    $courierQCQuestion->image3=$logo3;
-                }
-                if ($request->hasFile('product_img_4')) {
-                    $image=$request->product_img_4;
-                    $logo4=$image->getClientOriginalName();
-                    $image->storeAs('public/img', $logo4);
-                    $courierQCQuestion->image4=$logo4;
-                }
+                if($request->qcQuestionId !="")
+                {
+                    $courierQCQuestion = new courier_qc_question();
+                    $courierQCQuestion = courier_qc_question::find($request->qcQuestionId);
+                    $courierQCQuestion->product_category_id = $request->order_category_id;
+                    $courierQCQuestion->used_product = $request->product_usage;
+                    $courierQCQuestion->damaged_product = $request->product_damage;
+                    $courierQCQuestion->match_brand_name = $request->brandname;
+                    $courierQCQuestion->match_product_size = $request->productsize;
+                    $courierQCQuestion->match_product_color = $request->productcolor;
+                    if ($request->hasFile('product_img_1')) {
+                        $image=$request->product_img_1;
+                        $logo1=$image->getClientOriginalName();
+                        $image->storeAs('public/img', $logo1);
+                        $courierQCQuestion->image1=$logo1;
+                    }
+                    if ($request->hasFile('product_img_2')) {
+                        $image=$request->product_img_2;
+                        $logo2=$image->getClientOriginalName();
+                        $image->storeAs('public/img', $logo2);
+                        $courierQCQuestion->image2=$logo2;
+                    }
+                    if ($request->hasFile('product_img_3')) {
+                        $image=$request->product_img_3;
+                        $logo3=$image->getClientOriginalName();
+                        $image->storeAs('public/img', $logo3);
+                        $courierQCQuestion->image3=$logo3;
+                    }
+                    if ($request->hasFile('product_img_4')) {
+                        $image=$request->product_img_4;
+                        $logo4=$image->getClientOriginalName();
+                        $image->storeAs('public/img', $logo4);
+                        $courierQCQuestion->image4=$logo4;
+                    }
 
-                if(isset($request->qccheck))
-                    $courierQCQuestion->courier_qc_status=0;
-                else
-                    $courierQCQuestion->courier_qc_status=1;
+                    if(isset($request->qccheck))
+                        $courierQCQuestion->courier_qc_status=0;
+                    else
+                        $courierQCQuestion->courier_qc_status=1;
 
-                $courierQCQuestion->save();
-
+                    $courierQCQuestion->save();
+                }
                 return true;
             }
             else
@@ -597,5 +599,32 @@ class CourierOrderController extends Controller
         $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->latest()->count();        
         
         return view('admin.orders.reports',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount'));
+    }
+
+    // delivery order pickup count count
+    public function deliveryShipmentCount()
+    {        
+        $courierDetailSql="SELECT id FROM `couriers` WHERE courier_status=1 AND courier_company='delhivery'";
+        $courierDetails = DB::select($courierDetailSql);
+        // echo "<pre>";print_r($courierDetails);die;
+        if(empty($courierDetails))
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Data Not Found"
+            );
+        }
+        else
+        {
+            $reponse = array(
+                'status' => true,
+                'data' => array(
+                    'count' => count($courierDetails)
+                ),
+                'message' => "Shipment Found successfully"
+            );
+        }        
+        return $reponse;
     }
 }
