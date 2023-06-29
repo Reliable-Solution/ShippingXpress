@@ -264,6 +264,7 @@ class XpressbeeController extends Controller
             }
             else
             {
+                $companyPincode ="395009";
                 $OrderId = $newvalue[0];
                 $sql="SELECT *,SUM(courier_products.amount) as totalamount,courier_shipping_details.first_name as first_name1,courier_shipping_details.phone as phone1
                 ,courier_shipping_details.pin_code as pin_code1,courier_shipping_details.city as city1,courier_shipping_details.state as state1,
@@ -334,13 +335,23 @@ class XpressbeeController extends Controller
                     $consignee_state = $product_categories[0]->state1;
                     $consignee_address = $product_categories[0]->address_11 ." ".$product_categories[0]->address_21;
 
+                    $pincodeMiddel="";
+                    if(!empty($productDetails))
+                    {
+                        if($productDetails[0]->courier_type !='forward')
+                        {
+                            $pincodeMiddel = $consignee_pincode;
+                            $consignee_pincode = $companyPincode;
+                            $companyPincode = $pincodeMiddel;
+                        }
+                    }
                     $request="";
                     $request='{
                         "id": "'.$OrderId.'",
                         "payment_method": "'.$cod.'",
                         "consigner_name": "GLOBAL NETWORK",
                         "consigner_phone": "8690690690",
-                        "consigner_pincode": "395009",
+                        "consigner_pincode": "'.$companyPincode.'",
                         "consigner_city": "SURAT",
                         "consigner_state": "gujarat",
                         "consigner_address": "Shop",
@@ -373,6 +384,7 @@ class XpressbeeController extends Controller
                         "order_amount":"'.$cod_amount.'",
                         "collectable_amount":"'.$collectable_amount.'"
                     }';
+
                     $curl = curl_init();
 
                     curl_setopt_array($curl, array(
@@ -989,6 +1001,13 @@ class XpressbeeController extends Controller
                 else
                     $cod='Pre-paid';
 
+                if(!empty($product_categories))
+                {
+                    if($product_categories[0]->courier_type !='forward')
+                    {
+                        $cod='Pickup';
+                    }
+                }
                 $shipping_charges         = $product_categories[0]->shipping_charges;
                 $cod_charges              = $product_categories[0]->cod_charges;
                 $discount                 = $product_categories[0]->discount;

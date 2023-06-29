@@ -3,6 +3,7 @@
 @section('title', __('Create Order'))
 
 @section('page-style')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
   .form-group {
     margin-bottom: 0.5rem;
@@ -11,6 +12,9 @@
     width: 36px;
     height: 36px;
     font-size: 10px;
+  }
+  .select2-selection--single{
+    height: 38px !important
   }
 </style>
 @endsection
@@ -41,6 +45,15 @@
                     <!-- <option  value="reverse">Reverse</option> -->
                 </select>
                 @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
+            </div>
+            <div class="form-group col-lg-3">
+                <label>{{ __('Vendor Name') }}</label>
+                <select id="paymenttype" name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
+                    <option value="">Select</option>
+                    @foreach($vendorData as $key=>$value)
+                    <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
+                    @endforeach
+                </select>
             </div>
           </div>
         </div>
@@ -336,7 +349,11 @@
 @endsection
 
 @section('page-script')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script type="text/javascript">
+    $(document).ready(function() {
+        $('.js-example-basic-single').select2();
+    });
     $(document).ready(function() {
         $("#shipping_name").blur(function() {
             var firstNameValue = $(this).val();

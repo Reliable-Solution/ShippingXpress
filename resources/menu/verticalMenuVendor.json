@@ -1,0 +1,16 @@
+{
+  "menu": [
+    {
+      "url": "dashboard",
+      "name": "Dashboard",
+      "icon": "menu-icon tf-icons bx bx-home-circle",
+      "slug": "dashboard"
+    },
+    {
+      "url": "vendorOrder",
+      "name": "Orders",
+      "icon": "menu-icon tf-icons bx bx-box",
+      "slug": "admin.orders.*"
+    }    
+  ]
+}

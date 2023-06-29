@@ -27,10 +27,17 @@ class HomeController extends Controller
         $str = "AND couriers.created_at >= '$stratDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
       }
 
-      $totalShipments     = DB::select("SELECT count(id) as total_record FROM couriers where courier_type='forward' $str");
-      $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where courier_status=8 $str");
-      $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where courier_status=8 $str");
-      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where courier_type='QCReverse' || courier_type='reverse' $str");
+      $userType = Auth::user()->type;
+      $userId = Auth::id();
+      $vendorData ="";
+      if($userType == 1)
+      {
+         $vendorData = 'AND couriers.vendor_id ='.$userId;
+      }
+      $totalShipments     = DB::select("SELECT count(id) as total_record FROM couriers where courier_type='forward' $str $vendorData");
+      $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where courier_status=8 $str $vendorData");
+      $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where courier_status=8 $str $vendorData");
+      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where (courier_type='QCReverse' || courier_type='reverse') $str $vendorData");
 
       return view('admin.dashboard',compact('totalShipments','deliveredShipments','totalRevenue','totalRTO'));
     }
@@ -494,16 +501,27 @@ class HomeController extends Controller
   // datatable data fetch using ajax
   public function getCourierWiseDataCount(Request $request)
   {         
+      $userType = Auth::user()->type;
+      $userId = Auth::id();
+      $vendorData ="";
+      if($userType == 1)
+      {
+        $vendorData = 'AND couriers.vendor_id ='.$userId;
+      }
       if ($request->ajax()) {       
           $stratDate = isset($_GET['startDate'])?$_GET['startDate']:'';
           $endDate = isset($_GET['amp;endDate'])?$_GET['amp;endDate']:'';
           $str="";
           if($stratDate !="" && $endDate !="")
           {
-            $str = "WHERE couriers.created_at >= '$stratDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
+            $str = "couriers.created_at >= '$stratDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
+          }
+          else
+          {
+            $str = "couriers.id !=''";
           }
 
-          $data = DB::select("SELECT courier_company,COUNT(id) as total,SUM(IF(courier_status=1 || courier_status=0,1,0)) AS pendingShipment,SUM(IF(courier_status=3,1,0)) AS pendingPickup,SUM(IF(courier_status=5,1,0)) AS inTransit,SUM(IF(courier_status=8,1,0)) AS delived,SUM(IF(courier_type='reverse' || courier_type='QCReverse',1,0)) AS totalRto FROM `couriers` $str GROUP By courier_company");
+          $data = DB::select("SELECT courier_company,COUNT(id) as total,SUM(IF(courier_status=1 || courier_status=0,1,0)) AS pendingShipment,SUM(IF(courier_status=3,1,0)) AS pendingPickup,SUM(IF(courier_status=5,1,0)) AS inTransit,SUM(IF(courier_status=8,1,0)) AS delived,SUM(IF(courier_type='reverse' || courier_type='QCReverse',1,0)) AS totalRto FROM `couriers` WHERE $str $vendorData GROUP By courier_company");
 
           return DataTables::of($data)
               ->addIndexColumn()
@@ -520,16 +538,26 @@ class HomeController extends Controller
 
   public function getCourierProductWiseDataCount(Request $request)
   {         
+      $userType = Auth::user()->type;
+      $userId = Auth::id();
+      $vendorData ="";
+      if($userType == 1)
+      {
+        $vendorData = 'AND couriers.vendor_id ='.$userId;
+      }
       if ($request->ajax()) {       
           $stratDate = isset($_GET['startDate'])?$_GET['startDate']:'';
           $endDate = isset($_GET['amp;endDate'])?$_GET['amp;endDate']:'';
           $str="";
           if($stratDate !="" && $endDate !="")
           {
-            $str = "AND couriers.created_at >= '$stratDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
+            $str = " couriers.created_at >= '$stratDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
           }
-
-          $data = DB::select("SELECT courier_products.name,courier_products.sku,COUNT(couriers.id) as total,SUM(IF(courier_status=1 || courier_status=0,1,0)) AS pendingShipment,SUM(IF(courier_status=3,1,0)) AS pendingPickup,SUM(IF(courier_status=5,1,0)) AS inTransit,SUM(IF(courier_status=8,1,0)) AS delived,SUM(IF(courier_type='reverse' || courier_type='QCReverse',1,0)) AS totalRto FROM `couriers` JOIN courier_products ON couriers.id=courier_products.courier_id $str GROUP BY courier_products.name");
+          else
+          {
+            $str = "couriers.id !=''";
+          }
+          $data = DB::select("SELECT courier_products.name,courier_products.sku,COUNT(couriers.id) as total,SUM(IF(courier_status=1 || courier_status=0,1,0)) AS pendingShipment,SUM(IF(courier_status=3,1,0)) AS pendingPickup,SUM(IF(courier_status=5,1,0)) AS inTransit,SUM(IF(courier_status=8,1,0)) AS delived,SUM(IF(courier_type='reverse' || courier_type='QCReverse',1,0)) AS totalRto FROM `couriers` JOIN courier_products ON couriers.id=courier_products.courier_id Where $str $vendorData GROUP BY courier_products.name");
           return DataTables::of($data)
               ->addIndexColumn()
               ->addColumn('action', function($row){

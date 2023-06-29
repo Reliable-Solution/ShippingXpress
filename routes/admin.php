@@ -17,6 +17,7 @@ use App\Http\Controllers\Admin\XpressbeeController;
 */
 
 Route::resource('orders', CourierOrderController::class);
+Route::get('/vendorOrder', [CourierOrderController::class,'vendorOrder'])->name('vendorOrder');
 Route::get('/labelPrint', [XpressbeeController::class,'labelPrint'])->name('labelPrint');
 Route::get('/labelDownload', [XpressbeeController::class,'labelDownload'])->name('labelDownload');
 

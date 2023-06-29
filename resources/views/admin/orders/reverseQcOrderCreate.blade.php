@@ -3,7 +3,11 @@
 @section('title', __('Create Order'))
 
 @section('page-style')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
+   .select2-selection--single{
+    height: 38px !important
+   }
   .form-group {
     margin-bottom: 0.5rem;
   }
@@ -213,6 +217,15 @@ input[type=checkbox], input[type=radio] {
                             <option value="reverse" {{ old('payment_method') == "reverse" ? "selected" : "" }}>{{ __('Reverse') }}</option>
                         </select>
                         @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
+                    </div>
+                    <div class="form-group col-sm-6">
+                        <label>{{ __('Vendor Id') }}</label>
+                        <select id="paymenttype" name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
+                            <option value="">Select</option>
+                            @foreach($vendorData as $key=>$value)
+                            <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
+                            @endforeach
+                        </select>
                     </div>
                   <div class="form-group col-sm-6">
                       <label>{{ __('First Name') }}</label>
@@ -587,8 +600,11 @@ input[type=checkbox], input[type=radio] {
 @endsection
 
 @section('page-script')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script type="text/javascript">
-
+    $(document).ready(function() {
+        $('.js-example-basic-single').select2();
+    });
     firstimgupload.onchange = evt => {
     const [file] = firstimgupload.files
         if (file) {

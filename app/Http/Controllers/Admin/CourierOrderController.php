@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use DataTables;
+use Auth;
 use App\Models\Courier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -62,19 +63,22 @@ class CourierOrderController extends Controller
     public function create()
     {
         $orderType=isset($_GET['ordertype'])?$_GET['ordertype']:'';
+
+        $vendorSql="SELECT * FROM `users` WHERE type=1";
+        $vendorData = DB::select($vendorSql);
         
         if($orderType=='Reverse')
         {
-            return view('admin.orders.reverseOrderCreate');
+            return view('admin.orders.reverseOrderCreate',compact('vendorData'));
         }
         else if($orderType=='QCReverse')
         {
             $product_categories = DB::select("SELECT * FROM product_categories ORDER BY name ASC");            
-            return view('admin.orders.reverseQcOrderCreate',compact('product_categories'));
+            return view('admin.orders.reverseQcOrderCreate',compact('product_categories','vendorData'));
         }
         else
         {
-            return view('admin.orders.create');
+            return view('admin.orders.create',compact('vendorData'));
         }        
     }
 
@@ -83,6 +87,7 @@ class CourierOrderController extends Controller
      */
     public function store(CourierRequest $request)
     {        
+        // echo "<pre>";print_r($request->all());die;
         $resonse = DB::transaction(function () use ($request) {
             $type='';
             $type = isset($request->payment_method) && $request->payment_method == 'reverse'?'reverse':'forward';
@@ -103,6 +108,7 @@ class CourierOrderController extends Controller
             $courier->tax_amount = $request->tax_amount;
             $courier->discount = $request->discount;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
+            $courier->vendor_id = $request->vendor_id;
             $courier->save();
 
             $courierShippingDetail = new CourierShippingDetail();
@@ -223,6 +229,7 @@ class CourierOrderController extends Controller
             $courier->tax_amount = $request->tax_amount ?? 0;
             $courier->discount = $request->discount ?? 0;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
+            $courier->vendor_id = $request->vendor_id;
             $courier->save();
 
             $courierShippingDetail = new CourierShippingDetail();
@@ -626,5 +633,45 @@ class CourierOrderController extends Controller
             );
         }        
         return $reponse;
+    }
+
+    // vendor order show
+    public function vendorOrder(Request $request)
+    {                
+        $userId = Auth::id();
+        if ($request->ajax()) {            
+            $type=isset($request->type)?$request->type:'';
+
+            if($type=='not-ship')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',0)->where('vendor_id','=',$userId)->latest()->get();
+            }
+            else if($type=='cancel')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',2)->where('vendor_id','=',$userId)->latest()->get();
+            }
+            else
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->latest()->get();
+            }
+            
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function($row){
+
+                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
+    
+                        return $btn;
+                })
+                ->rawColumns(['action']) 
+                ->make(true);
+        }
+        $type=isset($_GET['type'])?$_GET['type']:'all';
+        
+        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',0)->where('vendor_id','=',$userId)->latest()->count();        
+        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',2)->where('vendor_id','=',$userId)->latest()->count();        
+        $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->latest()->count();        
+        
+        return view('admin.orders.vendorOrder',compact('type','nonShipCount','cancelCount','allCount'));
     }
 }
