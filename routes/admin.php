@@ -29,7 +29,7 @@ Route::POST('/add_setting', [SettingController::class,'addSetting'])->name('add_
 Route::GET('/vendorIndex', [SettingController::class,'vendorIndex'])->name('vendorIndex');
 Route::GET('/vendorAdd', [SettingController::class,'vendorAdd'])->name('vendorAdd');
 Route::POST('/storeVendor', [SettingController::class,'storeVendor'])->name('storeVendor');
-
+Route::GET('/vendorRange', [SettingController::class,'vendorRange'])->name('vendorRange');
 // Xpressbee API route
 Route::get('/token_generate', [XpressbeeController::class,'token_generate'])->name('token_generate');
 Route::POST('/shipment_create', [XpressbeeController::class,'xpressbee_order_create'])->name('shipment_create');

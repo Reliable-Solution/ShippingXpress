@@ -160,4 +160,12 @@ class SettingController extends Controller
         
         abort(403, 'You are not allowed to access this page.');
     }
+
+    public function vendorRange()
+    {
+        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+            return view('admin.setting.vendor_range_add');
+        }
+        abort(403, 'You are not allowed to access this page.'); 
+    }
 }

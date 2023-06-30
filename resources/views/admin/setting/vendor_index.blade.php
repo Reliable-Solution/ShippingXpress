@@ -51,6 +51,7 @@
               <th>{{ __('Mobile No') }}</th>
               <!-- <th>{{ __('Type') }}</th> -->
               <th>{{ __('Created At') }}</th>
+              <th>{{ __('Action') }}</th>
             </tr>
           </thead>
         </table>
@@ -78,8 +79,12 @@ $(function() {
         { data: 'name', name: 'name' },
         { data: 'email', name: 'email' },
         { data: 'mobile_no', name: 'mobile_no' },
-        // { data: 'Vendor' },
         { data: 'created_at', name: 'created_at' },
+        { data: 'id', name: 'id', "render": function ( data, type, row, meta ) {
+          var url = "{{ route('admin.vendorRange') }}";     
+          return '<a href="'+ url +'"><button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add Range</button></a>';
+          
+        } },
       ],      
       displayLength: 50,
       lengthMenu: [50, 75, 100, 250],      
