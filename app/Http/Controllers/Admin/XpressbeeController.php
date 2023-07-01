@@ -17,13 +17,22 @@ class XpressbeeController extends Controller
             try
             {
                 $data=DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
-                //echo "<pre>";print_r($data);die;
+                // echo config('variables.description');die;
+                $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->xpressbess_live_api_use == 1)
+                        $XpressbeeTokenUrl=config('variables.XpressbeeTokenUrlLive');
+                }
                 if(!empty($data))
                 {
                     $curl = curl_init();
 
                     curl_setopt_array($curl, array(
-                    CURLOPT_URL => 'https://ship.xpressbees.com/api/users/franchise_login',
+                    CURLOPT_URL => $XpressbeeTokenUrl,
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_ENCODING => '',
                     CURLOPT_MAXREDIRS => 10,
@@ -160,6 +169,16 @@ class XpressbeeController extends Controller
                 }
                 else
                 {
+                    $XpressbeeRateCalculateUrl = config('variables.XpressbeeRateCalculateUrlTest');
+                    $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                    
+                    if(!empty($SettingData))
+                    {
+                        // live Url enter here
+                        if($SettingData[0]->xpressbess_live_api_use == 1)
+                            $XpressbeeRateCalculateUrl = config('variables.XpressbeeRateCalculateUrlLive');
+                    }
+
                     $destination=$product_categories[0]->pin_code;
                     $weight=$product_categories[0]->weight/1000;
                     $length=$product_categories[0]->length;
@@ -174,7 +193,7 @@ class XpressbeeController extends Controller
                     $curl = curl_init();
             
                     curl_setopt_array($curl, array(
-                    CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments/calculate_pricing',
+                    CURLOPT_URL => $XpressbeeRateCalculateUrl,
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_ENCODING => '',
                     CURLOPT_MAXREDIRS => 10,
@@ -385,10 +404,20 @@ class XpressbeeController extends Controller
                         "collectable_amount":"'.$collectable_amount.'"
                     }';
 
+                    $XpressbeeOrderCreateUrl = config('variables.XpressbeeOrderCreateUrlTest');
+                    $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                    
+                    if(!empty($SettingData))
+                    {
+                        // live Url enter here
+                        if($SettingData[0]->xpressbess_live_api_use == 1)
+                            $XpressbeeOrderCreateUrl = config('variables.XpressbeeOrderCreateUrlLive');
+                    }
+
                     $curl = curl_init();
 
                     curl_setopt_array($curl, array(
-                    CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments',
+                    CURLOPT_URL => $XpressbeeOrderCreateUrl,
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_ENCODING => '',
                     CURLOPT_MAXREDIRS => 10,
@@ -473,10 +502,20 @@ class XpressbeeController extends Controller
                 {
                     $awb_number        = $courierDetails[0]->awb_number;
 
+                    $XpressbeeCancelOrderUrl = config('variables.XpressbeeCancelOrderUrlTest');
+                    $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                    
+                    if(!empty($SettingData))
+                    {
+                        // live Url enter here
+                        if($SettingData[0]->xpressbess_live_api_use == 1)
+                            $XpressbeeCancelOrderUrl = config('variables.XpressbeeCancelOrderUrlLive');
+                    }
+
                     $curl = curl_init();
 
                     curl_setopt_array($curl, array(
-                    CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments/cancel_shipment',
+                    CURLOPT_URL => $XpressbeeCancelOrderUrl,
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_ENCODING => '',
                     CURLOPT_MAXREDIRS => 10,
@@ -534,10 +573,23 @@ class XpressbeeController extends Controller
     {
         $awb_number        = $awsNo;        
 
+        $delhiveryCancelOrderUrl = config('variables.delhiveryCancelOrderUrlTest');
+        $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+        $delhiveryToken = config('variables.delhiveryAPITokenTest');
+        
+        if(!empty($SettingData))
+        {
+            // live Url enter here
+            if($SettingData[0]->delhivery_live_api_use == 1){
+                $delhiveryCancelOrderUrl = config('variables.delhiveryCancelOrderUrlLive');
+                $delhiveryToken = config('variables.delhiveryAPITokenLive');
+            }
+        }
+
         $curl = curl_init();
 
         curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://staging-express.delhivery.com/api/p/edit',
+        CURLOPT_URL => $delhiveryCancelOrderUrl,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_ENCODING => '',
         CURLOPT_MAXREDIRS => 10,
@@ -550,7 +602,7 @@ class XpressbeeController extends Controller
             "cancellation":"true"
         }',
         CURLOPT_HTTPHEADER => array(
-            'Authorization: Token 0388d2d078528af6c514bc729b53cc5027fd6c27',
+            'Authorization: Token '.$delhiveryToken,
             'Content-Type: application/json',
             'accept: application/json',
             'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
@@ -607,10 +659,20 @@ class XpressbeeController extends Controller
             {
                 $awb_number        = $courierDetails[0]->awb_number;
 
+                $xpressbeesPickupOrderUrl = config('variables.xpressbeesPickupOrderUrlTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->xpressbess_live_api_use == 1)
+                        $xpressbeesPickupOrderUrl = config('variables.xpressbeesPickupOrderUrlLive');
+                }
+
                 $curl = curl_init();
 
                 curl_setopt_array($curl, array(
-                CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments/pickup',
+                CURLOPT_URL => $xpressbeesPickupOrderUrl,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => '',
                 CURLOPT_MAXREDIRS => 10,
@@ -694,10 +756,20 @@ class XpressbeeController extends Controller
             }
             else if($oredrData[0]->courier_company == 'xpressbee')
             {
+                $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->xpressbess_live_api_use == 1)
+                        $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlLive');
+                }
+
                 $curl = curl_init();
     
                 curl_setopt_array($curl, array(
-                CURLOPT_URL => 'https://ship.xpressbees.com/api/franchise/shipments/track_shipment',
+                CURLOPT_URL => $xpressbeesTrackOrderUrl,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => '',
                 CURLOPT_MAXREDIRS => 10,
@@ -869,10 +941,21 @@ class XpressbeeController extends Controller
                         $cod='no';
 
                     // 
+
+                    $delhiveryRateCalculateUrl = config('variables.delhiveryRateCalculateUrlTest');
+                    $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                    
+                    if(!empty($SettingData))
+                    {
+                        // live Url enter here
+                        if($SettingData[0]->delhivery_live_api_use == 1)
+                            $delhiveryRateCalculateUrl = config('variables.delhiveryRateCalculateUrlLive');
+                    }
+
                     $curl = curl_init();
 
                     curl_setopt_array($curl, array(
-                    CURLOPT_URL => 'https://track.delhivery.com/api/kinko/v1/invoice/charges/.json?md=E&cgm='.$weight.'&o_pin=395003&d_pin='.$destination.'&ss=Delivered',
+                    CURLOPT_URL => $delhiveryRateCalculateUrl.$weight.'&o_pin=395003&d_pin='.$destination.'&ss=Delivered',
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_ENCODING => '',
                     CURLOPT_MAXREDIRS => 10,
@@ -1043,11 +1126,24 @@ class XpressbeeController extends Controller
                     "pickup_location": {
                         "name": "GLOBAL101 FRANCHISE"
                     }
-                }';                
+                }';
+
+                $delhiveryOrderCreateUrl = config('variables.delhiveryOrderCreateUrlTest');
+                $delhiveryToken = config('variables.delhiveryAPITokenTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->delhivery_live_api_use == 1){
+                        $delhiveryOrderCreateUrl = config('variables.delhiveryOrderCreateUrlLive');
+                        $delhiveryToken = config('variables.delhiveryAPITokenLive');
+                    }
+                }
 
                 $curl = curl_init();
                 curl_setopt_array($curl, array(
-                CURLOPT_URL => 'https://staging-express.delhivery.com/api/cmu/create.json',
+                CURLOPT_URL => $delhiveryOrderCreateUrl,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => '',
                 CURLOPT_MAXREDIRS => 10,
@@ -1057,7 +1153,7 @@ class XpressbeeController extends Controller
                 CURLOPT_CUSTOMREQUEST => 'POST',
                 CURLOPT_POSTFIELDS =>$request,
                 CURLOPT_HTTPHEADER => array(
-                    'Authorization: Token 0388d2d078528af6c514bc729b53cc5027fd6c27',
+                    'Authorization: Token '.$delhiveryToken,
                     'Content-Type: application/json',
                     'Cookie: sessionid=uhovngg3tcy9kd479gpcs498ouq5zlgq; sessionid=95ap6k67o6l9ho9cz0ne5nwm6zxaqyon'
                 ),
@@ -1129,9 +1225,22 @@ class XpressbeeController extends Controller
 
     public function DeliveryLabelPrint($awbNo,$id)
     {
+        $delhiveryPrintLabelUrl = config('variables.delhiveryPrintLabelUrlTest');
+        $delhiveryToken = config('variables.delhiveryAPITokenTest');
+        $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+        
+        if(!empty($SettingData))
+        {
+            // live Url enter here
+            if($SettingData[0]->delhivery_live_api_use == 1){
+                $delhiveryPrintLabelUrl = config('variables.delhiveryPrintLabelUrlLive');
+                $delhiveryToken = config('variables.delhiveryAPITokenLive');
+            }
+        }
+
         $curl = curl_init();
         curl_setopt_array($curl, array(
-        CURLOPT_URL => 'https://staging-express.delhivery.com/api/p/packing_slip?wbns='.$awbNo,
+        CURLOPT_URL => $delhiveryPrintLabelUrl.$awbNo,
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_ENCODING => '',
         CURLOPT_MAXREDIRS => 10,
@@ -1144,7 +1253,7 @@ class XpressbeeController extends Controller
             "cancellation":"true"
         }',
         CURLOPT_HTTPHEADER => array(
-            'Authorization: Token 0388d2d078528af6c514bc729b53cc5027fd6c27',
+            'Authorization: Token '.$delhiveryToken,
             'Content-Type: application/json',
             'accept: application/json',
             'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
@@ -1166,10 +1275,20 @@ class XpressbeeController extends Controller
 
         if($awb_number !="")
         {
+            $delhiverytrackOrderUrl = config('variables.delhiverytrackOrderUrlTest');
+            $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+            
+            if(!empty($SettingData))
+            {
+                // live Url enter here
+                if($SettingData[0]->delhivery_live_api_use == 1)
+                    $delhiverytrackOrderUrl = config('variables.delhiverytrackOrderUrlLive');
+            }
+
             $curl = curl_init();
 
             curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://staging-express.delhivery.com/api/v1/packages/json/?token=0388d2d078528af6c514bc729b53cc5027fd6c27&waybill=6409910000055',
+            CURLOPT_URL => $delhiverytrackOrderUrl.$awb_number,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -1177,7 +1296,7 @@ class XpressbeeController extends Controller
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
             CURLOPT_CUSTOMREQUEST => 'GET',
-            CURLOPT_POSTFIELDS =>'{"waybill":"6409910000066","cancellation":"true"}',
+            CURLOPT_POSTFIELDS =>'{"waybill":"'.$awb_number.'","cancellation":"true"}',
             CURLOPT_HTTPHEADER => array(
                 'Content-Type: application/json',
                 'accept: application/json',
@@ -1272,10 +1391,23 @@ class XpressbeeController extends Controller
         }
         else
         {
+            $delhiveryPickupShipmentUrl = config('variables.delhiveryPickupShipmentUrlTest');
+            $delhiveryToken = config('variables.delhiveryAPITokenTest');
+            $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+
+            if(!empty($SettingData))
+            {
+                // live Url enter here
+                if($SettingData[0]->delhivery_live_api_use == 1){
+                    $delhiveryPickupShipmentUrl = config('variables.delhiveryPickupShipmentUrlLive');
+                    $delhiveryToken = config('variables.delhiveryAPITokenLive');
+                }
+            }
+            
             $curl = curl_init();
 
             curl_setopt_array($curl, array(
-            CURLOPT_URL => 'https://staging-express.delhivery.com/fm/request/new/',
+            CURLOPT_URL => $delhiveryPickupShipmentUrl,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_ENCODING => '',
             CURLOPT_MAXREDIRS => 10,
@@ -1290,7 +1422,7 @@ class XpressbeeController extends Controller
                 "expected_package_count":'.$count.'
             }',
             CURLOPT_HTTPHEADER => array(
-                'Authorization: Token 0388d2d078528af6c514bc729b53cc5027fd6c27',
+                'Authorization: Token '.$delhiveryToken,
                 'Content-Type: application/json',
                 'accept: application/json',
                 'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'

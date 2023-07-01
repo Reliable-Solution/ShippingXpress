@@ -33,9 +33,11 @@ class SettingController extends Controller
                 'companyLogo' => 'image|mimes:png,jpg,jpeg',
                 'companyName' => 'required|string|min:3|max:255',
                 'companyMobileNo' => 'numeric|digits:10',
-            ]);                                       
+            ]);
             
-            $data = $request->input();            
+            // echo "<pre>";print_r($request->all());die;
+            $data = $request->input();
+
             try{
 
                 $GeneralSetting = new GeneralSetting;
@@ -50,6 +52,17 @@ class SettingController extends Controller
                 $GeneralSetting->company_mobile_no = $data['companyMobileNo'];
                 $GeneralSetting->company_email = $data['companyEmail'];
                 $GeneralSetting->company_gst_no = $data['companyGstNo'];
+
+                if(isset($data['xpressbessLiveAPI']))
+                    $GeneralSetting->xpressbess_live_api_use = 1;
+                else
+                    $GeneralSetting->xpressbess_live_api_use = 0;
+
+                if(isset($data['delhiveryLiveAPI']))
+                    $GeneralSetting->delhivery_live_api_use = 1;
+                else
+                    $GeneralSetting->delhivery_live_api_use = 0;
+
                 if ($request->hasFile('companyLogo')) {
                     $image=$request->companyLogo;
                     $logo=$image->getClientOriginalName();
