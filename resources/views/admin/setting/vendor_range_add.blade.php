@@ -44,24 +44,46 @@
                             <div class="row g-3"> 
                                 <div id="field_wrapper" class="row">
                                     <div id="customerfield0" class="row">
+                                        @if(!empty($vendorRanageData))
+                                        <div class="col-md-12">
+                                            <h4>Already Added Range</h4>
+                                        </div>
+                                        @endif
+                                        @for ($i = 0; $i < count($vendorRanageData); $i++)
                                         <div class="col-md-4">
-                                            <label for="your-name" class="form-label">{{ __('Start Range') }}</label>
-                                            <input type="number" class="form-control" id="vendorName" name="vendorName" placeholder="Enter Start Range" value="" min="1" required>
-                                            @if($errors->has('vendorName'))
-                                                <div class="error">{{ $errors->first('vendorName') }}</div>
+                                            <label for="startRange" class="form-label">{{ __('Start Range') }}</label>
+                                            <input type="text" class="form-control"  value="{{ $vendorRanageData[$i]->start_range }}" disabled>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="endRange" class="form-label">{{ __('End Range') }}</label>
+                                            <input type="text" class="form-control" value="{{ $vendorRanageData[$i]->end_range }}" disabled>
+                                        </div>
+                                        <div class="col-md-4">
+                                        </div>
+                                        @endfor
+
+                                        <div class="col-md-12 mt-5">
+                                            <h4>New Range Add</h4>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label for="startRange" class="form-label">{{ __('Start Range') }}</label>
+                                            <input type="hidden" name="vendorId" value="{{ $_GET['vendorId']}}">
+                                            <input type="number" class="form-control" id="startRange" name="startRange" placeholder="Enter Start Range" value="{{ old('startRange') }}" min="1" required>
+                                            @if($errors->has('startRange'))
+                                                <div class="error">{{ $errors->first('startRange') }}</div>
                                             @endif
                                         </div>
                                         <div class="col-md-4">
-                                            <label for="your-email" class="form-label">{{ __('End Range') }}</label>
-                                            <input type="number" class="form-control" id="Email" name="Email" placeholder="Enter End Range" value="" min="1" required>
-                                            @if($errors->has('Email'))
-                                                <div class="error">{{ $errors->first('Email') }}</div>
+                                            <label for="endRange" class="form-label">{{ __('End Range') }}</label>
+                                            <input type="number" class="form-control" id="endRange" name="endRange" placeholder="Enter End Range" value="{{ old('endRange') }}" min="1" required>
+                                            @if($errors->has('endRange'))
+                                                <div class="error">{{ $errors->first('endRange') }}</div>
                                             @endif
                                         </div>
-                                        <div class="col-md-4">
+                                        <!-- <div class="col-md-4">
                                             <label for="your-name" class="form-label">{{ __('Add More') }}</label>
                                             <a class="btn btn-primary btn-sm btn-square" id="addmorefields" href="javascript:void(0);" title="Product" style="display: table-cell;"><i class="fas fa-plus"></i><i class="fas fa-1"></i></a>
-                                        </div>
+                                        </div> -->
                                     </div>
                                 </div>                        
                                 <div class="col-12">
