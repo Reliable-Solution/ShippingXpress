@@ -46,8 +46,9 @@ class SettingController extends Controller
                 
                 if(count($SettingData)>0)
                 {
-                    $GeneralSetti::find($SettingData[0]['id']);
+                    $GeneralSetting = GeneralSetting::find($SettingData[0]['id']);
                 }
+
                 $GeneralSetting->company_name = $data['companyName'];
                 $GeneralSetting->user_id = Auth::id();
                 $GeneralSetting->company_mobile_no = $data['companyMobileNo'];

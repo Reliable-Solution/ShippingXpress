@@ -42,5 +42,6 @@ Route::post('/delhivery_pickup_shipment_request', [XpressbeeController::class,'d
 
 Route::get('shipments', [CourierOrderController::class,'shipmentShow'])->name('shipments');
 Route::get('/report', [CourierOrderController::class,'report'])->name('report');
+Route::get('/dailyReport', [CourierOrderController::class,'dailyReport'])->name('dailyReport');
 
 Route::get('/deliveryShipmentCount', [CourierOrderController::class,'deliveryShipmentCount'])->name('deliveryShipmentCount');

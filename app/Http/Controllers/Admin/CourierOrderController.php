@@ -674,6 +674,44 @@ class CourierOrderController extends Controller
         return view('admin.orders.reports',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount'));
     }
 
+    public function dailyReport(Request $request)
+    {                        
+        if ($request->ajax()) {            
+            $type=isset($request->type)?$request->type:'';
+
+            if($type=='pendingPickup')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->latest()->get();
+            }
+            else if($type=='inTransit')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->latest()->get();
+            }
+            else if($type=='outForDelivery')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->latest()->get();
+            }
+            else if($type=='delivered')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->latest()->get();
+            }            
+            else
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->latest()->get();
+            }
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function($row){
+
+                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
+    
+                        return $btn;
+                })
+                ->rawColumns(['action']) 
+                ->make(true);
+        }        
+    }
+
     // delivery order pickup count count
     public function deliveryShipmentCount()
     {        

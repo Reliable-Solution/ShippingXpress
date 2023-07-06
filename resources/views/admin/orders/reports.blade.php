@@ -43,12 +43,7 @@
       <div class="card-header border-bottom order-type dataTables_custom_header">
           <div class="head-label text-center">
               <div class="btn-group" role="group">
-                  <a href="{{ route('admin.report',['type' => 'daily_summary']) }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">Daily Summary</a>
-                  <!-- <a href="{{ route('admin.shipments',['type' => 'pendingPickup']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='pendingPickup'?'btn-dark':'btn-outline-dark'}}">Pending Pickup ({{$pendingPickupCount}})</a>
-                  <a href="{{ route('admin.shipments',['type' => 'inTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}">In Transit ({{$inTransitCount}})</a>
-                  <a href="{{ route('admin.shipments',['type' => 'outForDelivery']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='outForDelivery'?'btn-dark':'btn-outline-dark'}}">Out For Delivery ({{$outForDeliveryCount}})</a>
-                  <a href="{{ route('admin.shipments',['type' => 'delivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$deliveredCount}})</a>
-                  <a href="#" class="btn {{ isset($_GET['type']) && $_GET['type']=='calcel'?'btn-dark':'btn-outline-dark'}}">More <i class="fa fa-sort-desc" aria-hidden="true" style="align-self: start;"></i></a> -->
+                  <a href="{{ route('admin.report',['type' => 'daily_summary']) }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">Daily Summary</a>                  
               </div>
           </div>
       </div>   
@@ -56,7 +51,7 @@
 
       <div class="card-header border-bottom order-type dataTables_custom_header">
           <div class="row col-12 text-center">
-            <form method="get" action="https://ship.nimbuspost.com/reports/v/daily_summary">
+            <form method="get" action="#">
                 <div class="row m-b-10" id="filter_row">
                     <div class="col-sm-12">
                         <div class="row m-b-10">
@@ -92,9 +87,6 @@
 
                         </div>
                     </div>
-
-
-
                 </div>
             </form>
           </div>
@@ -200,70 +192,7 @@ $(function() {
           var url = "{{ route('admin.orders.show', ':id') }}";
           url = url.replace(':id', row.id);
           return '<a href="'+ url +'">' + data + '</a>';
-        } },
-        { data: 'awb_number', name: 'awb_number', "render": function ( data, type, row, meta ) {
-          var url = "{{ route('admin.track_order', 'awbno=:id') }}";
-          url = url.replace(':id', row.awb_number);
-          if(data==null)
-            data="";
-          return '<a href="'+ url +'" target="_blank">' + data + '</a>';
-        } },
-        { data: 'created_date', name: 'created_date' },
-        {
-          data: 'products',
-          name: 'products',
-          render: {
-            _: '[, ].name_qty',
-            sb:'[].name_qty'
-          },
-          // "render": function (data) {
-          //     return data;
-          // },
-          searchBuilderType: 'array'
-        },
-        { data: 'grand_total', name: 'grand_total' },
-        { data: 'payment_method', name: 'payment_method' },
-        { data: 'billing_detail.first_name', name: 'billing_detail.first_name' },
-        { data: 'billing_detail.phone', name: 'billing_detail.phone' },
-        { data: 'weight', name: 'weight', "render": function ( data, type, row, meta ) {
-          var value = parseInt(data);
-          value = value / 1000; // Convert grams to kg
-          value = roundToTwo(value);
-          return value + ' Kg'; 
-        } },
-        { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {     
-          // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
-          var url = "{{ route('admin.orders.show', ':id') }}";
-          url = url.replace(':id', row.id);
-          if(row.courier_status == 0)
-          {
-            return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>';
-          }
-          else if(row.courier_status == 1)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>';
-          }
-          else if(row.courier_status == 2)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
-          }
-          else if(row.courier_status == 3 || row.courier_status == 4 ||row.courier_status == 5 || row.courier_status == 6)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
-          }
-          else if(row.courier_status == 7)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
-          }
-          else if(row.courier_status == 8)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>';
-          }
-          else
-          {
-              return '';
-          }
-        } },
+        } },        
       ],      
       displayLength: 50,
       lengthMenu: [50, 75, 100, 250],      
@@ -304,143 +233,6 @@ $(function() {
   }
 });
 
-
-// ajax call for courier api call
-
-// show pop up
-function myAjax($OrderId)
-{
-  
-    $('.btn-disable').prop('disabled', true);
-    $.ajax({
-        type: "GET",
-        url: "{{ route('admin.token_generate') }}",
-        data: { 
-            id: $OrderId,
-            type:'web'
-        },     
-        dataType: "json",
-        beforeSend: function () {
-            $('.btn-disable').prop('disabled', true);
-            $('.loader-main').show();
-        },
-        success: function(result) {
-          $('.btn-disable').prop('disabled', false);
-          if(result.status)
-          {
-            $('.shipmentmodel').modal('toggle');
-            $('.array-append').empty();
-            $('.array-append').append(result.data.html);
-            $('#shippingrate').val(result.shipping_charges);
-          }
-          else
-          {
-            alert(result.message);
-          }
-          
-          $('.loader-main').hide();
-        },
-        error: function(result) {
-          $('.btn-disable').prop('disabled', false);
-            alert('error');
-            $('.loader-main').hide();
-        }
-    });
-}
-
-// order create
-$("#idForm").submit(function(e) {
-
-  e.preventDefault(); // avoid to execute the actual submit of the form.
-  $('.btn-disable').prop('disabled', true);
-  var form = $(this);
-
-  $.ajax({
-      type: "POST",
-      url: "{{ route('admin.shipment_create') }}",
-      data: form.serialize(),
-      beforeSend: function () {
-          $('.btn-disable').prop('disabled', true);
-          $('.loader-main').show();
-      },
-      success: function(result)
-      {
-        $('.loader-main').hide();
-        $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-        
-        if(result.status)
-          location.reload();
-      },
-      error: function(result) 
-      {
-        $('.loader-main').hide();
-        $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-      }
-  });
-
-});
-
-//order cancel
-function cancelOrder($OrderId) 
-{
-    $.ajax({
-        type: "GET",
-        url: "{{ route('admin.cancel_order') }}",
-        data: { 
-            id: $OrderId,
-        },     
-        dataType: "json",
-        beforeSend: function () {
-            $('.btn-disable').prop('disabled', true);
-            $('.loader-main').show();
-        },
-        success: function(result) {
-          $('.loader-main').hide();
-          $('.btn-disable').prop('disabled', false);
-          alert(result.message);
-
-          if(result.status)
-            location.reload();
-        },
-        error: function(result) {
-          $('.loader-main').hide();
-          $('.btn-disable').prop('disabled', false);
-          alert('error');
-        }
-    });
-}
-
-// pickupShipment
-function pickupShipment($OrderId) 
-{
-    $.ajax({
-        type: "GET",
-        url: "{{ route('admin.pickup_shipment') }}",
-        data: { 
-            id: $OrderId,
-        },     
-        dataType: "json",
-        beforeSend: function () {
-            $('.btn-disable').prop('disabled', true);
-            $('.loader-main').show();
-        },
-        success: function(result) {
-          $('.loader-main').hide();
-          $('.btn-disable').prop('disabled', false);
-          alert(result.message);
-
-          if(result.status)
-            location.reload();
-        },
-        error: function(result) {
-          $('.loader-main').hide();
-          $('.btn-disable').prop('disabled', false);
-          alert('error');
-        }
-    });
-}
 
 </script>
 @endsection

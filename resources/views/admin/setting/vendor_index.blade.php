@@ -83,7 +83,7 @@ $(function() {
         { data: 'id', name: 'id', "render": function ( data, type, row, meta ) {
           var url = "{{ route('admin.vendorRange','vendorId=:id') }}";
           url = url.replace(':id', row.id);
-          return '<a href="'+ url +'"><button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add Range</button></a>';
+          return '<a href="'+ url +'"><button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add / View Range</button></a>';
           
         } },
       ],      
