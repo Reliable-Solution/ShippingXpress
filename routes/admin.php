@@ -30,6 +30,7 @@ Route::GET('/vendorIndex', [SettingController::class,'vendorIndex'])->name('vend
 Route::GET('/vendorAdd', [SettingController::class,'vendorAdd'])->name('vendorAdd');
 Route::POST('/storeVendor', [SettingController::class,'storeVendor'])->name('storeVendor');
 Route::GET('/vendorRange', [SettingController::class,'vendorRange'])->name('vendorRange');
+Route::GET('/vendorRangeShow', [SettingController::class,'vendorRangeShow'])->name('vendorRangeShow');
 // Xpressbee API route
 Route::get('/token_generate', [XpressbeeController::class,'token_generate'])->name('token_generate');
 Route::POST('/shipment_create', [XpressbeeController::class,'xpressbee_order_create'])->name('shipment_create');

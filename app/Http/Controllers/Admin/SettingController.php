@@ -164,4 +164,28 @@ class SettingController extends Controller
         }
         abort(403, 'You are not allowed to access this page.'); 
     }
+
+    public function vendorRangeShow(Request $request)
+    {
+        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+            $userId=Auth::id();
+
+            if ($request->ajax()) {
+                $data = DB::select("SELECT * FROM `vendor_ranges` JOIN users ON vendor_ranges.user_id = users.id ORDER BY vendor_ranges.id DESC");
+                return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function($row){
+
+                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
+    
+                        return $btn;
+                })
+                ->rawColumns(['action']) 
+                ->make(true);
+            }
+            
+            return view('admin.setting.vendor_range');
+        }
+        abort(403, 'You are not allowed to access this page.'); 
+    }
 }

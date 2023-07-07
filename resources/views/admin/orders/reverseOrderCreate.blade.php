@@ -278,7 +278,7 @@
                                     <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" required="" id="weight" class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') }}">
                                 </div>
                                 @include('layouts.sections.input-error', [ 'field' => 'weight' ])
-                                <p>{{ __('eg: 500, 300 (in grams)') }}</p>
+                                <p>{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>
                             </td>
                         </tr>
                         <tr>
@@ -423,7 +423,12 @@ $(document).ready(function() {
 
         $('#errmsgbox').html('');
 
-        if (total_weight >= 50001) {
+        // if (total_weight >= 50001) {
+        //     $("#errmsgbox").html("<b>Note:</b> Enter weight is greater then 50 kg please cross verify before order created");
+        // }
+
+        // weight change in gm to kg
+        if (total_weight >= 50.1) {
             $("#errmsgbox").html("<b>Note:</b> Enter weight is greater then 50 kg please cross verify before order created");
         }
 

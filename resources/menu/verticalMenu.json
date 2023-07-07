@@ -13,6 +13,12 @@
       "slug": "admin.get_setting.*"
     },
     {
+      "url": "vendorRangeShow",
+      "name": "Vendor Range",
+      "icon": "menu-icon tf-icons fa fa-user-circle",
+      "slug": "admin.vendorRangeShow.*"
+    },
+    {
       "url": "orders",
       "name": "Orders",
       "icon": "menu-icon tf-icons bx bx-box",

@@ -44,7 +44,7 @@
                             <div class="row g-3"> 
                                 <div id="field_wrapper" class="row">
                                     <div id="customerfield0" class="row">
-                                        @if(!empty($vendorRanageData))
+                                        <!-- @if(!empty($vendorRanageData))
                                         <div class="col-md-12">
                                             <h4>Already Added Range</h4>
                                         </div>
@@ -60,7 +60,7 @@
                                         </div>
                                         <div class="col-md-4">
                                         </div>
-                                        @endfor
+                                        @endfor -->
 
                                         <div class="col-md-12 mt-5">
                                             <h4>New Range Add</h4>

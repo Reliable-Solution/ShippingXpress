@@ -152,7 +152,7 @@ $(function() {
 var start = moment().subtract(29, 'days');
 var end = moment();
 
-function cb(start, end) {      
+function cb(start, end) {
     $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
 
     $('#startDate').val(start.format('YYYY-MM-DD'));
@@ -163,6 +163,9 @@ $('#reportrange').daterangepicker({
     startDate: start,
     endDate: end,
     "showDropdowns": true,
+    locale: {
+            format: 'DD/MM/YYYY'
+        },
     ranges: {
        'Today': [moment(), moment()],
        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
@@ -181,10 +184,12 @@ $(function() {
   'use strict';
 
   var dt_basic_table = $('.datatables-basic');
-
+  var rangeDate = $('#reportrange').val();
+  var url = "{{ route('admin.dailyReport',['type' => $type]) }}";
   if (dt_basic_table.length) {
     var dt_basic = dt_basic_table.DataTable({
-      ajax: "{{ route('admin.shipments',['type' => $type]) }}",      
+      ajax: url+'&range='+rangeDate,
+      data : {'range' : rangeDate},
       deferRender: true,
       columns: [
         { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },

@@ -82,6 +82,7 @@
             <tr>
               <th></th>
               <th>{{ __('Order') }}</th>
+              <th>{{ __('GlobalShip Tracking number') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Product') }}</th>
               <th>{{ __('Payment') }}</th>
@@ -202,6 +203,7 @@ $(function() {
           url = url.replace(':id', row.id);
           return '<a href="'+ url +'">' + data + '</a>';
         } },
+        { data: 'vendor_order_no', name: 'vendor_order_no' },
         { data: 'created_date', name: 'created_date' },
         {
           data: 'products',

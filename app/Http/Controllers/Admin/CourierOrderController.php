@@ -128,7 +128,7 @@ class CourierOrderController extends Controller
             $courier->courier_category = 'B2C';
             $courier->courier_type = $type;
             $courier->payment_method = $request->payment_method;
-            $courier->weight = $request->weight;
+            $courier->weight = $request->weight * 1000;
             $courier->length = $request->length;
             $courier->breadth = $request->breadth;
             $courier->height = $request->height;
@@ -283,7 +283,7 @@ class CourierOrderController extends Controller
             $courier->courier_category = 'B2C';
             $courier->courier_type = isset($_GET['ordertype'])?$_GET['ordertype']:'Forward';
             $courier->payment_method = $request->payment_method;
-            $courier->weight = $request->weight;
+            $courier->weight = $request->weight * 1000;
             $courier->length = $request->length;
             $courier->breadth = $request->breadth;
             $courier->height = $request->height;
@@ -441,7 +441,7 @@ class CourierOrderController extends Controller
                 $courier->courier_category = 'B2C';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
-                $courier->weight = $request->weight;
+                $courier->weight = $request->weight * 1000;
                 $courier->length = $request->length;
                 $courier->breadth = $request->breadth;
                 $courier->height = $request->height;
@@ -523,7 +523,7 @@ class CourierOrderController extends Controller
                 $courier->courier_category = 'B2C';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
-                $courier->weight = $request->weight;
+                $courier->weight = $request->weight * 1000;
                 $courier->length = $request->length;
                 $courier->breadth = $request->breadth;
                 $courier->height = $request->height;
@@ -678,6 +678,28 @@ class CourierOrderController extends Controller
     {                        
         if ($request->ajax()) {            
             $type=isset($request->type)?$request->type:'';
+            $getDate=isset($request->range)?$request->range:'';
+            $dateArray = explode('-',$getDate);
+            $startDate = date('Y-m-d');
+            $endDate = date('Y-m-d', strtotime('-30 days'));
+            if(isset($dateArray[0]))
+            {
+                $dateArray1 = explode('/',$dateArray[0]);
+                $startDate = trim($dateArray1[2]).'-'.trim($dateArray1[1]).'-'.trim($dateArray1[0]);
+            }
+
+            if(isset($dateArray[1]))
+            {
+                $dateArray2 = explode('/',$dateArray[1]);
+                $endDate = trim($dateArray2[2]).'-'.trim($dateArray2[1]).'-'.trim($dateArray2[0]);
+            }
+        //     echo $startDate.' = '.$endDate;
+        //     $period = new DatePeriod(
+        //         new DateTime('2010-10-01'),
+        //         new DateInterval('P1D'),
+        //         new DateTime('2010-10-05')
+        //    );
+        //     echo "<pre>";print_r($dateArray);die;
 
             if($type=='pendingPickup')
             {
@@ -694,7 +716,7 @@ class CourierOrderController extends Controller
             else if($type=='delivered')
             {
                 $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->latest()->get();
-            }            
+            }
             else
             {
                 $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->latest()->get();
