@@ -39,7 +39,7 @@
             <div class="container my-5">
                 <div class="row justify-content-center">
                     <div class="col-lg-9">
-                        <form action="{{ route('admin.storeVendor') }}" method="POST" enctype="multipart/form-data">
+                        <form action="{{ route('admin.storeVendorRange') }}" method="POST" enctype="multipart/form-data">
                         @csrf
                             <div class="row g-3"> 
                                 <div id="field_wrapper" class="row">

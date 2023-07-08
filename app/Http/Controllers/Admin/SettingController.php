@@ -115,7 +115,7 @@ class SettingController extends Controller
         abort(403, 'You are not allowed to access this page.'); 
     }
 
-    public function storeVendor(Request $request)
+    public function storeVendorRange(Request $request)
     {
         if (Auth::check() && Auth::user()->hasRole('Admin')) {
             $baseUrl = url('/').'/login';
@@ -154,6 +154,68 @@ class SettingController extends Controller
         
         abort(403, 'You are not allowed to access this page.');
     }
+
+    public function storeVendor(Request $request)
+    {
+        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+            $baseUrl = url('/').'/login';
+
+            $request->validate([
+                'vendorName' => 'required|string|min:3|max:255',
+                'MobileNo' => 'numeric|digits:10',
+                'Email' => "required|unique:users|email"
+            ]);
+            
+            $data = $request->input();            
+            try{
+                $password = Str::random(10);
+                $GeneralSetting = new User;
+                
+                $GeneralSetting->name = $request->vendorName;
+                $GeneralSetting->email = $request->Email;
+                // $GeneralSetting->password = Hash::make($password);
+                $GeneralSetting->password = Hash::make('12345678');
+                $GeneralSetting->type = 1;
+                $GeneralSetting->mobile_no = $request->MobileNo;
+
+                if($GeneralSetting->save())
+                {
+                    $sql="INSERT INTO `model_has_roles`(role_id,model_id) VALUES(1,$GeneralSetting->id)";
+                    DB::insert($sql);
+                    // $email_data = array(
+                    //     'recipient' => $request->Email,
+                    //     'subject' => 'Vendor Login Detail'
+                    // );
+        
+                    // $view_data = array(
+                    //     'name' => $request->vendorName,
+                    //     'url' => $baseUrl,
+                    //     'email' => $request->Email,
+                    //     'password' => '11111111',
+                    //     'email_signature' => 'Globle Network',
+                    //     'company_name' => 'Globle Network',
+                    // );
+           
+                    // Mail::send('admin.setting.login_mail', $view_data, function($message) use ($email_data) {
+                    //     $message->to( $email_data['recipient'] )
+                    //             ->subject( $email_data['subject'] );
+                    // });
+
+                    return view('admin.setting.vendor_index')->with('success',"Setting Data Insert Successfully");
+                }
+                else
+                {
+                    return view('admin.setting.vendor_index')->with('success',"The following errors occurred")->withErrors($validator)->withInput();
+                }
+            }
+            catch(Exception $e){
+                return back()->with('error',"Setting Data Not Inserted!");
+            }            
+        }
+        
+        abort(403, 'You are not allowed to access this page.');
+    }
+
 
     public function vendorRange()
     {

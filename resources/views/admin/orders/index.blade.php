@@ -77,7 +77,7 @@
       <!-- sjr end -->
 
       <div class="card-datatable table-responsive">
-        <table class="datatables-basic table border-top">
+        <table class="datatables-basic table border-top" style="overflow-x: auto !important;">
           <thead>
             <tr>
               <th></th>
