@@ -77,7 +77,7 @@
       <!-- sjr end -->
 
       <div class="card-datatable table-responsive">
-        <table class="datatables-basic table border-top" style="overflow-x: auto !important;">
+        <table class="datatables-basic table border-top">
           <thead>
             <tr>
               <th></th>
@@ -276,39 +276,39 @@ $(function() {
         } },
       ],      
       displayLength: 50,
-      lengthMenu: [50, 75, 100, 250],      
-      responsive: {
-        details: {
-          display: $.fn.dataTable.Responsive.display.modal({
-            header: function(row) {
-              var data = row.data();
-              return 'Details of ' + data['full_name'];
-            }
-          }),
-          type: 'column',
-          renderer: function(api, rowIdx, columns) {
-            var data = $.map(columns, function(col, i) {
-              return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-                ? '<tr data-dt-row="' +
-                    col.rowIndex +
-                    '" data-dt-column="' +
-                    col.columnIndex +
-                    '">' +
-                    '<td>' +
-                    col.title +
-                    ':' +
-                    '</td> ' +
-                    '<td>' +
-                    col.data +
-                    '</td>' +
-                    '</tr>'
-                : '';
-            }).join('');
+      lengthMenu: [50, 75, 100, 250],
+      // responsive: {
+      //   details: {
+      //     display: $.fn.dataTable.Responsive.display.modal({
+      //       header: function(row) {
+      //         var data = row.data();
+      //         return 'Details of ' + data['full_name'];
+      //       }
+      //     }),
+      //     type: 'column',
+      //     renderer: function(api, rowIdx, columns) {
+      //       var data = $.map(columns, function(col, i) {
+      //         return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
+      //           ? '<tr data-dt-row="' +
+      //               col.rowIndex +
+      //               '" data-dt-column="' +
+      //               col.columnIndex +
+      //               '">' +
+      //               '<td>' +
+      //               col.title +
+      //               ':' +
+      //               '</td> ' +
+      //               '<td>' +
+      //               col.data +
+      //               '</td>' +
+      //               '</tr>'
+      //           : '';
+      //       }).join('');
 
-            return data ? $('<table class="table"/><tbody />').append(data) : false;
-          }
-        }
-      }
+      //       return data ? $('<table class="table"/><tbody />').append(data) : false;
+      //     }
+      //   }
+      // }
     });
     // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
   }
