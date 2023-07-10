@@ -19,6 +19,15 @@
 <div>
   <img src="{{ $courierDetailsNew[0]->label}}" alt="No Data Found" />
 </div>
+<table style="border: 1px solid;">
+  <tr>
+    <td><img src="{{ $courierDetailsNew[0]->label}}" alt="No Data Found" /></td>
+    <td><img src="{{ $courierDetailsNew[0]->label}}" alt="No Data Found" /></td>
+  </tr>
+  <tr>
+    <td><img src="{{ $courierDetailsNew[0]->label}}" alt="No Data Found" /></td>
+  </tr>
+</table>
 <!-- <div class="pull-right no-print">
     <a class="btn btn-primary" href="{{route('admin.labelDownload',['orderId'=>$courierDetailsNew[0]->id])}}">Download PDF</a>
 </div> -->

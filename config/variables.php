@@ -48,7 +48,7 @@
     "delhiveryPrintLabelUrlLive"      => "https://track.delhivery.com/api/p/packing_slip?wbns=",
 
     "delhiverytrackOrderUrlTest"      => "https://staging-express.delhivery.com/api/v1/packages/json/?token=0388d2d078528af6c514bc729b53cc5027fd6c27&waybill=",
-    "delhiverytrackOrderUrlLive"      => "https://track.delhivery.com/api/v1/packages/json/?token=0388d2d078528af6c514bc729b53cc5027fd6c27&waybill=",
+    "delhiverytrackOrderUrlLive"      => "https://track.delhivery.com/api/v1/packages/json/?token=7797f0f37df10c77d0c1d254973d547df1517054&waybill=",
 
     "delhiveryPickupShipmentUrlTest"  => "https://staging-express.delhivery.com/fm/request/new/",
     "delhiveryPickupShipmentUrlLive"  => "https://track.delhivery.com/​fm/request/new/",

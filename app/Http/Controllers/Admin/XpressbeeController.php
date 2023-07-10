@@ -743,7 +743,7 @@ class XpressbeeController extends Controller
 
         if($awb_number !="" && $token !="")
         {
-            $orderSql="select * from couriers where awb_number=".$awb_number;
+            $orderSql="select * from couriers where awb_number=".$awb_number." or vendor_order_no=".$awb_number;
             $oredrData = DB::select($orderSql);
             // echo "<pre>";print_r($oredrData);die;
             if(empty($oredrData))
@@ -756,6 +756,7 @@ class XpressbeeController extends Controller
             }
             else if($oredrData[0]->courier_company == 'xpressbee')
             {
+                $_POST['awb_number'] = $oredrData[0]->awb_number;
                 $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
                 $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
                 
@@ -888,6 +889,7 @@ class XpressbeeController extends Controller
             }
             else if($oredrData[0]->courier_company == 'delhivery')
             {
+                $_POST['awb_number'] = $oredrData[0]->awb_number;
                 $reponse = $this->delivery_track_order_ajax($_POST);
             }
             else
@@ -1201,16 +1203,16 @@ class XpressbeeController extends Controller
     {                
         $courierDetailSql="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];
         $courierDetails = DB::select($courierDetailSql);
-
+        $packageSlipData = array();
         if(!empty($courierDetails))
         {
-            if($courierDetails[0]->label == "")
-                $this->DeliveryLabelPrint($courierDetails[0]->awb_number,$_GET['orderId']);
+            // if($courierDetails[0]->label == "")
+            $packageSlipData = $this->DeliveryLabelPrint($courierDetails[0]->awb_number,$_GET['orderId']);
         }
 
         $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];
         $courierDetailsNew = DB::select($courierDetailSqlNew);
-        return view('admin.orders.label',compact('courierDetailsNew'));
+        return view('admin.orders.label',compact('courierDetailsNew','packageSlipData'));
     }
 
     public function labelDownload()
@@ -1237,7 +1239,7 @@ class XpressbeeController extends Controller
                 $delhiveryToken = config('variables.delhiveryAPITokenLive');
             }
         }
-
+        // echo $delhiveryPrintLabelUrl.$awbNo.' - '.$delhiveryToken;
         $curl = curl_init();
         curl_setopt_array($curl, array(
         CURLOPT_URL => $delhiveryPrintLabelUrl.$awbNo,
@@ -1260,12 +1262,14 @@ class XpressbeeController extends Controller
         ),
         ));
         $resule = json_decode(curl_exec($curl));
-        
+        // echo "<pre>";print_r($resule);die;
         if(isset($resule->packages[0]->barcode))
         {
             $courierDetailSql="UPDATE `couriers` set label='".$resule->packages[0]->barcode."' WHERE couriers.id=".$id;
             $courierDetails = DB::select($courierDetailSql);
-        }        
+        }
+        if(!empty($resule))
+            return $resule;
     }
 
     public function delivery_track_order_ajax($POST)
@@ -1277,7 +1281,7 @@ class XpressbeeController extends Controller
         {
             $delhiverytrackOrderUrl = config('variables.delhiverytrackOrderUrlTest');
             $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-            
+
             if(!empty($SettingData))
             {
                 // live Url enter here
@@ -1309,7 +1313,7 @@ class XpressbeeController extends Controller
             $arrayKey="pending pickup";
             //  print_r($resule->tracking_data->$h);die;
             // echo "<pre>";print_r($resule);die;
-            if(!isset($resule->Error))
+            if(!isset($resule->Error) && !empty($resule))
             {
                 $str ="<h3>Tracking History</h3>";
                 $str .= '<div class="timeline">';                
@@ -1343,7 +1347,7 @@ class XpressbeeController extends Controller
                 $reponse = array(
                     'status' => false,
                     'data' => array(),
-                    'message' => isset($resule->Error)?$resule->Error:'Issue in API'
+                    'message' => isset($resule->Error)?$resule->Error:'Issue in API Or Data not get in API.'
                 );
             }
         }
