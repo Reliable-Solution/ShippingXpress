@@ -116,6 +116,12 @@ class CourierOrderController extends Controller
                         $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
                     }
                 }
+                else
+                {
+                    if(!empty($vendorMinRanage))
+                        $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
+                }
+
                 if($lastVendorOrderNo >= $vendorMaxRanage[0]->end_range_limit)
                 {
                     return redirect()->route('admin.orders.index')->with('error', __('Vendor Bill Limit Range Over Please Add Range Again.'));
