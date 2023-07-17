@@ -279,7 +279,7 @@
                             <th style="margin-top: 7px;display: block;">{{ __('Weight') }}*</th>
                             <td>
                                 <div class="input-group">
-                                    <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" class="form-control" placeholder="{{ __('in grams') }}" value="{{ !empty($couriersData)?$couriersData[0]->weight/1000:'' }}">
+                                    <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" class="form-control" placeholder="{{ __('in grams') }}" value="{{ !empty($couriersData)?$couriersData[0]->weight/1000:'' }}" step="0.01">
                                 </div>
                                 @include('layouts.sections.input-error', [ 'field' => 'weight' ])
                                 <p>{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>
