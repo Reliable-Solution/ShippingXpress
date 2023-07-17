@@ -943,7 +943,7 @@ class XpressbeeController extends Controller
                 else
                 {
                     $destination=$product_categories[0]->pin_code;
-                    $weight=$product_categories[0]->weight/1000;
+                    $weight=$product_categories[0]->weight;
                     $length=$product_categories[0]->length;
                     $height=$product_categories[0]->height;
                     $breadth=$product_categories[0]->breadth;
@@ -952,8 +952,6 @@ class XpressbeeController extends Controller
                         $cod='yes';
                     else
                         $cod='no';
-
-                    // 
 
                     $delhiveryRateCalculateUrl = config('variables.delhiveryRateCalculateUrlTest');
                     $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
