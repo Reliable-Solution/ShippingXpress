@@ -61,7 +61,8 @@ class XpressbeeController extends Controller
                         {
                             $newResult=array();
                             $rateFind =$this->rate_calculate($resule->data,$_GET['id']);
-                            $rateFindNew = $this->rate_calculate_delhivery_api($_GET['id']); 
+                            $rateFindNew = $this->rate_calculate_delhivery_api($_GET['id']);
+                            $rateFindNew2 = $this->rate_calculate_surface_delhivery_api($_GET['id']);
                             
                             $sql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=".$_GET['id'];
                             $product_categories = DB::select($sql);
@@ -72,14 +73,14 @@ class XpressbeeController extends Controller
                                 $shipping_charges=$product_categories[0]->shipping_charges;
                             }
                             
-                            if($rateFind['status'] && $rateFindNew['status'])
+                            if($rateFind['status'] && $rateFindNew['status'] && $rateFindNew2['status'])
                             {
                                 $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
-                                $newResult['status']=$rateFind['message'].' , '.$rateFindNew['message'];
-                                $newResult['data']['name']=$rateFind['data']['name'].','.$rateFindNew['data']['name'];
-                                $newResult['data']['price']=$rateFind['data']['price'].','.$rateFindNew['data']['price'];
-                                $newResult['data']['html']=$rateFind['data']['html'].$rateFindNew['data']['html'];
+                                $newResult['status']=$rateFind['message'].' , '.$rateFindNew['message'].' , '.$rateFindNew2['message'];
+                                $newResult['data']['name']=$rateFind['data']['name'].','.$rateFindNew['data']['name'].','.$rateFindNew2['data']['name'];
+                                $newResult['data']['price']=$rateFind['data']['price'].','.$rateFindNew['data']['price'].','.$rateFindNew2['data']['price'];
+                                $newResult['data']['html']=$rateFind['data']['html'].$rateFindNew['data']['html'].$rateFindNew2['data']['html'];
                             }
                             else if($rateFind['status'])
                             {
@@ -98,6 +99,15 @@ class XpressbeeController extends Controller
                                 $newResult['data']['name']=$rateFindNew['data']['name'];
                                 $newResult['data']['price']=$rateFindNew['data']['price'];
                                 $newResult['data']['html']=$rateFindNew['data']['html'];
+                            }
+                            else if($rateFindNew2['status'])
+                            {
+                                $newResult['shipping_charges']=$shipping_charges;
+                                $newResult['status']=1;
+                                $newResult['status']=$rateFindNew2['message'];
+                                $newResult['data']['name']=$rateFindNew2['data']['name'];
+                                $newResult['data']['price']=$rateFindNew2['data']['price'];
+                                $newResult['data']['html']=$rateFindNew2['data']['html'];
                             }
                             else
                             {
@@ -276,10 +286,14 @@ class XpressbeeController extends Controller
         if($OrderId != "")
         {
             $newvalue= explode('-',$_POST['xpressbee']);
-            // echo "<pre>";print_r($newvalue);die;
+            // echo "<pre>";print_r($newvalue);die;  
             if($newvalue[1] == 'delhivery')
             {
-                $reponse = $this->delhivery_order_create($_POST);
+                $reponse = $this->delhivery_order_create($_POST,'EXPRESS');
+            }
+            else if($newvalue[1] == 'delhivery_Surface')
+            {
+                $reponse = $this->delhivery_order_create($_POST,'SURFACE');
             }
             else
             {
@@ -993,7 +1007,113 @@ class XpressbeeController extends Controller
                                 <div style='margin-left:20px;margin-top:20px;'>
                                     <input class='form-check-input' type='radio' value='".$OrderId."-delhivery' id='flexCheckdelhivery' name='xpressbee'>
                                     <label class='form-check-label' for='flexCheckdelhivery'>
-                                    Delhivery (₹ ".$resule[0]->total_amount.")
+                                    Delhivery Express (₹ ".$resule[0]->total_amount.")
+                                    </label>
+                                </div>
+                            </div>
+                        ";
+    
+                        $reponse = array(
+                            'status' => true,
+                            'data' => array(
+                                "name" => 'Delhivery',
+                                "price" => $resule[0]->total_amount,
+                                "html" => $str,
+                            ),
+                            'message' => "Price calculate"
+                        );
+                    }
+                    else
+                    {
+                        $reponse = array(
+                            'status' => false,
+                            'data' => array(),
+                            'message' => "error"
+                        );
+                    }
+                }
+                
+                return $reponse;
+                // header('Content-Type: application/json; charset=utf-8');
+    			// echo json_encode($reponse);                
+            }
+            catch(Exception $e){
+                return back()->with('error',"Setting Data Not Inserted!");
+            }            
+        }
+    }
+
+    // Surface DELHIVERY API rate calculate
+    public function rate_calculate_surface_delhivery_api($OrderId)
+    {
+        if (Auth::check()) {           
+            try
+            {
+                $sql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderId";
+                $product_categories = DB::select($sql);
+
+                if(empty($product_categories))
+                {
+                    $reponse = array(
+                        'status' => false,
+                        'data' => array(),
+                        'message' => "Data Not Found"
+                    );
+                }
+                else
+                {
+                    $destination=$product_categories[0]->pin_code;
+                    $weight=$product_categories[0]->weight;
+                    $length=$product_categories[0]->length;
+                    $height=$product_categories[0]->height;
+                    $breadth=$product_categories[0]->breadth;
+                    $cod_amount=$product_categories[0]->totalamount;
+                    if($product_categories[0]->payment_method == 'COD')
+                        $cod='yes';
+                    else
+                        $cod='no';
+
+                    $delhiveryRateCalculateUrl = config('variables.delhiverySARFACERateCalculateUrlTest');
+                    $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                    
+                    if(!empty($SettingData))
+                    {
+                        // live Url enter here
+                        if($SettingData[0]->delhivery_live_api_use == 1)
+                            $delhiveryRateCalculateUrl = config('variables.delhiverySARFACERateCalculateUrlLive');
+                    }
+
+                    $curl = curl_init();
+
+                    curl_setopt_array($curl, array(
+                    CURLOPT_URL => $delhiveryRateCalculateUrl.$weight.'&o_pin=395003&d_pin='.$destination.'&ss=Delivered',
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'GET',
+                    CURLOPT_HTTPHEADER => array(
+                        'Content-Type: application/json',
+                        'accept: application/json',
+                        'Authorization: Token 7797f0f37df10c77d0c1d254973d547df1517054'
+                    ),
+                    ));
+
+                    $resule = json_decode(curl_exec($curl));
+                    // echo "<pre>";print_r($resule[0]->total_amount);die;
+                    curl_close($curl);
+                    // 
+    
+                    if(isset($resule[0]->total_amount) && $resule[0]->total_amount >0)
+                    {
+                        $str="                   
+                            <div class='form-check col-md-6'>
+                                <div style='margin-left:20px;margin-top:20px;'>
+                                    <input class='form-check-input' type='radio' value='".$OrderId."-delhivery_Surface' id='flexCheckdelhiverysurface' name='xpressbee'>
+                                    <label class='form-check-label' for='flexCheckdelhiverysurface'>
+                                    Delhivery Surface (₹ ".$resule[0]->total_amount.")
                                     </label>
                                 </div>
                             </div>
@@ -1030,7 +1150,7 @@ class XpressbeeController extends Controller
     }
 
     // DELHIVERY API Order Create
-    public function delhivery_order_create($Data)
+    public function delhivery_order_create($Data,$type)
     {
         $OrderId = isset($Data['xpressbee'])?$Data['xpressbee']:'';
 
@@ -1133,13 +1253,15 @@ class XpressbeeController extends Controller
                             "hsn_code": "",
                             "gst_cess_amount": "0",
                             "pin":"'.$consignee_pincode.'",
-                            "cod_amount":"'.$collectable_amount.'"
+                            "cod_amount":"'.$collectable_amount.'",
+                            "shipping_mode":"'.$type.'"
                         }
                     ],
                     "pickup_location": {
                         "name": "GLOBAL101 FRANCHISE"
                     }
                 }';
+                // EXPRESS SURFACE
 
                 $delhiveryOrderCreateUrl = config('variables.delhiveryOrderCreateUrlTest');
                 $delhiveryToken = config('variables.delhiveryAPITokenTest');
@@ -1173,7 +1295,7 @@ class XpressbeeController extends Controller
                 ));
 
                 $resule = json_decode(curl_exec($curl));
-                
+                // echo "<pre>";print_r($resule);die;
                 if(isset($resule->success) && $resule->success == true)
                 {
                     if($Data['shippingrate'] =="" || $Data['shippingrate'] < 0)

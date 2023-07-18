@@ -41,6 +41,9 @@
     "delhiveryRateCalculateUrlTest"   => "https://track.delhivery.com/api/kinko/v1/invoice/charges/.json?md=E&cgm=",
     "delhiveryRateCalculateUrlLive"   => "https://track.delhivery.com/api/kinko/v1/invoice/charges/.json?md=E&cgm=",
 
+    "delhiverySARFACERateCalculateUrlTest"   => "https://track.delhivery.com/api/kinko/v1/invoice/charges/.json?md=S&cgm=",
+    "delhiverySARFACERateCalculateUrlLive"   => "https://track.delhivery.com/api/kinko/v1/invoice/charges/.json?md=S&cgm=",
+
     "delhiveryOrderCreateUrlTest"     => "https://staging-express.delhivery.com/api/cmu/create.json",
     "delhiveryOrderCreateUrlLive"     => "https://track.delhivery.com/api/cmu/create.json",
 
