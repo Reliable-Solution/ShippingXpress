@@ -822,75 +822,115 @@ class XpressbeeController extends Controller
                 {
                     $str ="<h3>Tracking History</h3>";
                     $str .= '<div class="timeline">';                
-                    
+                    $intransit="in transit";
+                    $outfordelivery="out for delivery";
                     $ii = count($resule->tracking_data->$arrayKey)-1;
                     // echo $ii;die;
-                    while($ii>=0)
+                    if(isset($resule->tracking_data->delivered))
                     {
-                      $str .='<div class="time-label">';
-                      $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
-                      $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                      $str .='<div class="timeline-item">';
-                      $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
-                      $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$arrayKey[$ii]->status.'</h3>';
-                      $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$arrayKey[$ii]->location.'</h3>';
-                      $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$arrayKey[$ii]->message.'</h3>';
-                      $str .='</div></div>';
-                      $ii--;
+                        $dd=count($resule->tracking_data->delivered)-1;
+
+                        while($dd>=0)
+                        {
+                        //   $str .='<div class="time-label">';
+                        //   $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Delivered '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$dd]->event_time).'</span>';
+                        //   $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                        //   $str .='<div class="timeline-item">';
+                        //   $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
+                        //   $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$dd]->status.'</h3>';
+                        //   $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$intransit[$dd]->location.'</h3>';
+                        //   $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$dd]->message.'</h3>';
+                        //   $str .='</div></div>';
+                        //   $dd--;
+                            $str .='<div class="time-label">';
+                            $str .='<span class="bg-red" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->delivered[$dd]->event_time).'</span>';
+                            $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                            $str .='<div class="timeline-item">';
+                            $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->delivered[$dd]->status.'</h3>';
+                            $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->delivered[$dd]->location.'('.$resule->tracking_data->delivered[$dd]->message.')</h3>';
+                            $str .='</div></div>';
+                            $dd--;
+                        }
+
                     }
-                    $intransit="in transit";
+                    
+                    if(isset($resule->tracking_data->$outfordelivery))
+                    {
+                        $cc=count($resule->tracking_data->$outfordelivery)-1;
+
+                        while($cc>=0)
+                        {
+                        //   $str .='<div class="time-label">';
+                        //   $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Out For Delivery '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
+                        //   $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                        //   $str .='<div class="timeline-item">';
+                        //   $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
+                        //   $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$cc]->status.'</h3>';
+                        //   $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$intransit[$cc]->location.'</h3>';
+                        //   $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$cc]->message.'</h3>';
+                        //   $str .='</div></div>';
+                        //   $cc--;
+                            $str .='<div class="time-label">';
+                            $str .='<span class="bg-red" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
+                            $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                            $str .='<div class="timeline-item">';
+                            $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$outfordelivery[$cc]->status.'</h3>';
+                            $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$outfordelivery[$cc]->location.'('.$resule->tracking_data->$outfordelivery[$cc]->message.')</h3>';
+                            $str .='</div></div>';
+                            $cc--;
+                        }
+                    }
+                    
                     if(isset($resule->tracking_data->$intransit))
                     {
                         $jj=count($resule->tracking_data->$intransit)-1;
                         while($jj>=0)
                         {
+                            // $str .='<div class="time-label">';
+                            // $str .='<span class="bg-red" style="background-color: #ffb369 !important;">In-Transit '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$jj]->event_time).'</span>';
+                            // $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                            // $str .='<div class="timeline-item">';
+                            // $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
+                            // $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$jj]->status.'</h3>';
+                            // $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$intransit[$jj]->location.'</h3>';
+                            // $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$jj]->message.'</h3>';
+                            // $str .='</div></div>';
+                            // $jj--;
                             $str .='<div class="time-label">';
-                            $str .='<span class="bg-red" style="background-color: #ffb369 !important;">In-Transit '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$jj]->event_time).'</span>';
+                            $str .='<span class="bg-red" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$jj]->event_time).'</span>';
                             $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
                             $str .='<div class="timeline-item">';
-                            $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$jj]->ship_status.'</h3>';
-                            $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$jj]->status.'</h3>';
-                            $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$intransit[$jj]->location.'</h3>';
-                            $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$jj]->message.'</h3>';
+                            $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$jj]->status.'</h3>';
+                            $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$jj]->location.'('.$resule->tracking_data->$intransit[$jj]->message.')</h3>';
                             $str .='</div></div>';
                             $jj--;
                         }
                     }
-                    $outfordelivery="out for delivery";
-                    if(isset($resule->tracking_data->$outfordelivery))
+                    while($ii>=0)
                     {
-                        $cc=count($resule->tracking_data->$outfordelivery)-1;
-                        while($cc>=0)
-                        {
-                          $str .='<div class="time-label">';
-                          $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Out For Delivery '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
-                          $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                          $str .='<div class="timeline-item">';
-                          $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$cc]->ship_status.'</h3>';
-                          $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$cc]->status.'</h3>';
-                          $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$intransit[$cc]->location.'</h3>';
-                          $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$cc]->message.'</h3>';
-                          $str .='</div></div>';
-                          $cc--;
-                        }
+                        //   $str .='<div class="time-label">';
+                        //   $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
+                        //   $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                        //   $str .='<div class="timeline-item">';
+                        //   $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$arrayKey[$ii]->ship_status.'</h3>';
+                        //   $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$arrayKey[$ii]->status.'</h3>';
+                        //   $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$arrayKey[$ii]->location.'</h3>';
+                        //   $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$arrayKey[$ii]->message.'</h3>';
+                        //   $str .='</div></div>';
+                        //   $ii--;
+
+                        $str .='<div class="time-label">';
+                        $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
+                        $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                        $str .='<div class="timeline-item">';
+                        $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$arrayKey[$ii]->status.'</h3>';
+                        $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$arrayKey[$ii]->location.'('.$resule->tracking_data->$arrayKey[$ii]->message.')</h3>';
+                        $str .='</div></div>';
+                        $ii--;
                     }
-                    if(isset($resule->tracking_data->delivered))
-                    {
-                        $dd=count($resule->tracking_data->delivered)-1;
-                        while($dd>=0)
-                        {
-                          $str .='<div class="time-label">';
-                          $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Delivered '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$dd]->event_time).'</span>';
-                          $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                          $str .='<div class="timeline-item">';
-                          $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$dd]->ship_status.'</h3>';
-                          $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$dd]->status.'</h3>';
-                          $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$intransit[$dd]->location.'</h3>';
-                          $str .='<h3 class="timeline-header">MESSAGE : '.$resule->tracking_data->$intransit[$dd]->message.'</h3>';
-                          $str .='</div></div>';
-                          $dd--;
-                        }
-                    }
+                    
+                    
+                    
                     
                     $str .='</tbody>
                     </table>';

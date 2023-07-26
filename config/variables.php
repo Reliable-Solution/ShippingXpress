@@ -1,8 +1,8 @@
 <?php
   // Variables
   return [
-    "creatorName" => "Reliable Solution",
-    "creatorUrl" => "https://reliablesolution.in",
+    "creatorName" => "Global Ship",
+    "creatorUrl" => "#",
     "name" => config('app.name'),
     "description" => "Most Powerful & Comprehensive Bootstrap 5 HTML Admin Dashboard Template built for developers!",
     "keywords" => "Global Network",
