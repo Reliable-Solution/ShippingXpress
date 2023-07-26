@@ -824,13 +824,13 @@ class XpressbeeController extends Controller
                     $str .= '<div class="timeline">';                
                     $intransit="in transit";
                     $outfordelivery="out for delivery";
-                    $ii = count($resule->tracking_data->$arrayKey)-1;
+                    // $ii = count($resule->tracking_data->$arrayKey)-1;
                     // echo $ii;die;
                     if(isset($resule->tracking_data->delivered))
                     {
-                        $dd=count($resule->tracking_data->delivered)-1;
-
-                        while($dd>=0)
+                        // $dd=count($resule->tracking_data->delivered)-1;
+                        $dd=0;
+                        while($dd<count($resule->tracking_data->delivered))
                         {
                         //   $str .='<div class="time-label">';
                         //   $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Delivered '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$dd]->event_time).'</span>';
@@ -846,19 +846,19 @@ class XpressbeeController extends Controller
                             $str .='<span class="bg-red" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->delivered[$dd]->event_time).'</span>';
                             $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
                             $str .='<div class="timeline-item">';
-                            $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->delivered[$dd]->status.'</h3>';
-                            $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->delivered[$dd]->location.'('.$resule->tracking_data->delivered[$dd]->message.')</h3>';
+                            $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->delivered[$dd]->status.'</h3>';
+                            $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->delivered[$dd]->location.'('.$resule->tracking_data->delivered[$dd]->message.')</h3>';
                             $str .='</div></div>';
-                            $dd--;
+                            $dd++;
                         }
 
                     }
                     
                     if(isset($resule->tracking_data->$outfordelivery))
                     {
-                        $cc=count($resule->tracking_data->$outfordelivery)-1;
-
-                        while($cc>=0)
+                        // $cc=count($resule->tracking_data->$outfordelivery)-1;
+                        $cc=0;
+                        while($cc<count($resule->tracking_data->$outfordelivery))
                         {
                         //   $str .='<div class="time-label">';
                         //   $str .='<span class="bg-red" style="background-color: #ffb369 !important;">Out For Delivery '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
@@ -874,17 +874,18 @@ class XpressbeeController extends Controller
                             $str .='<span class="bg-red" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$cc]->event_time).'</span>';
                             $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
                             $str .='<div class="timeline-item">';
-                            $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$outfordelivery[$cc]->status.'</h3>';
-                            $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$outfordelivery[$cc]->location.'('.$resule->tracking_data->$outfordelivery[$cc]->message.')</h3>';
+                            $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$outfordelivery[$cc]->status.'</h3>';
+                            $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$outfordelivery[$cc]->location.'('.$resule->tracking_data->$outfordelivery[$cc]->message.')</h3>';
                             $str .='</div></div>';
-                            $cc--;
+                            $cc++;
                         }
                     }
                     
                     if(isset($resule->tracking_data->$intransit))
                     {
-                        $jj=count($resule->tracking_data->$intransit)-1;
-                        while($jj>=0)
+                        // $jj=count($resule->tracking_data->$intransit)-1;
+                        $jj=0;
+                        while($jj<count($resule->tracking_data->$intransit))
                         {
                             // $str .='<div class="time-label">';
                             // $str .='<span class="bg-red" style="background-color: #ffb369 !important;">In-Transit '.date("d M. Y h:i:s A",$resule->tracking_data->$intransit[$jj]->event_time).'</span>';
@@ -903,10 +904,11 @@ class XpressbeeController extends Controller
                             $str .='<h3 class="timeline-header">STAGE : '.$resule->tracking_data->$intransit[$jj]->status.'</h3>';
                             $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$intransit[$jj]->location.'('.$resule->tracking_data->$intransit[$jj]->message.')</h3>';
                             $str .='</div></div>';
-                            $jj--;
+                            $jj++;
                         }
                     }
-                    while($ii>=0)
+                    $ii=0;
+                    while($ii<count($resule->tracking_data->$arrayKey))
                     {
                         //   $str .='<div class="time-label">';
                         //   $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.date("d M. Y h:i:s A",$resule->tracking_data->$arrayKey[$ii]->event_time).'</span>';
@@ -926,7 +928,7 @@ class XpressbeeController extends Controller
                         $str .='<h3 class="timeline-header">STATUS : '.$resule->tracking_data->$arrayKey[$ii]->status.'</h3>';
                         $str .='<h3 class="timeline-header">LOCATION : '.$resule->tracking_data->$arrayKey[$ii]->location.'('.$resule->tracking_data->$arrayKey[$ii]->message.')</h3>';
                         $str .='</div></div>';
-                        $ii--;
+                        $ii++;
                     }
                     
                     
