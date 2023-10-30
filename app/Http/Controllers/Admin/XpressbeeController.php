@@ -998,17 +998,19 @@ class XpressbeeController extends Controller
                 }
                 else
                 {
+                    $payment_method = 'Pre-paid';
                     $destination=$product_categories[0]->pin_code;
                     $weight=$product_categories[0]->weight;
                     $length=$product_categories[0]->length;
                     $height=$product_categories[0]->height;
                     $breadth=$product_categories[0]->breadth;
                     $cod_amount=$product_categories[0]->totalamount;
-                    if($product_categories[0]->payment_method == 'COD')
+                    if($product_categories[0]->payment_method == 'COD'){
+                        $payment_method = 'COD';
                         $cod='yes';
-                    else
+                    }else{
                         $cod='no';
-
+                    }
                     $delhiveryRateCalculateUrl = config('variables.delhiveryRateCalculateUrlTest');
                     $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
                     
@@ -1022,7 +1024,7 @@ class XpressbeeController extends Controller
                     $curl = curl_init();
 
                     curl_setopt_array($curl, array(
-                    CURLOPT_URL => $delhiveryRateCalculateUrl.$weight.'&o_pin=395003&d_pin='.$destination.'&ss=Delivered',
+                    CURLOPT_URL => $delhiveryRateCalculateUrl.$weight.'&o_pin=395003&d_pin='.$destination.'&ss=Delivered&pt='.$payment_method,
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_ENCODING => '',
                     CURLOPT_MAXREDIRS => 10,
@@ -1038,7 +1040,7 @@ class XpressbeeController extends Controller
                     ));
 
                     $resule = json_decode(curl_exec($curl));
-                    // echo "<pre>";print_r($resule[0]->total_amount);die;
+                    // echo "<pre>";print_r($resule);die;
                     curl_close($curl);
                     // 
     
@@ -1104,17 +1106,19 @@ class XpressbeeController extends Controller
                 }
                 else
                 {
+                    $payment_method = 'Pre-paid';
                     $destination=$product_categories[0]->pin_code;
                     $weight=$product_categories[0]->weight;
                     $length=$product_categories[0]->length;
                     $height=$product_categories[0]->height;
                     $breadth=$product_categories[0]->breadth;
                     $cod_amount=$product_categories[0]->totalamount;
-                    if($product_categories[0]->payment_method == 'COD')
+                    if($product_categories[0]->payment_method == 'COD'){
+                        $payment_method = 'COD';
                         $cod='yes';
-                    else
+                    }else{
                         $cod='no';
-
+                    }
                     $delhiveryRateCalculateUrl = config('variables.delhiverySARFACERateCalculateUrlTest');
                     $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
                     
@@ -1128,7 +1132,7 @@ class XpressbeeController extends Controller
                     $curl = curl_init();
 
                     curl_setopt_array($curl, array(
-                    CURLOPT_URL => $delhiveryRateCalculateUrl.$weight.'&o_pin=395003&d_pin='.$destination.'&ss=Delivered',
+                    CURLOPT_URL => $delhiveryRateCalculateUrl.$weight.'&o_pin=395003&d_pin='.$destination.'&ss=Delivered&pt='.$payment_method,
                     CURLOPT_RETURNTRANSFER => true,
                     CURLOPT_ENCODING => '',
                     CURLOPT_MAXREDIRS => 10,
@@ -1659,5 +1663,11 @@ class XpressbeeController extends Controller
         }
         
         return $reponse;
+    }
+
+    // all company common label print
+    public function alllabelPrint()
+    {                        
+        return view('admin.orders.label_custom');
     }
 }
