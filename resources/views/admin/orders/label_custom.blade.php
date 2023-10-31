@@ -32,8 +32,8 @@
             <div class="row p-1">
               <p style="margin: 0 !important;font-size: 12px"> <b> To:</b></p>
               <p style="margin: 0 !important;font-size: 12px"><b>samundar</b></p>
-              <p style="margin: 0 !important;font-size: 12px !important;"> AAE JIVADNI APARTMENT ROOM NO 204 AAI JIVADNI APARTMENT GURUDA RSHSN NAGAR MUMBADEVI COLONY DIVA MAHARASHTRA, ,</p>
-              <p style="margin: 0 !important;font-size: 12px !important;"> surat,gujarat pin:395010</p>
+              <p style="margin: 0 !important;font-size: 12px !important;"> AAE JIVADNI APARTMENT ROOM NO 204 AAI JIVADNI APARTMENT GURUDA RSHSN NAGAR MUMBADEVI COLONY DIVA MAHARASHTRA,</p>
+              <p style="margin: 0 !important;font-size: 12px !important;"> surat,gujarat pin:395010 , Mo. 7043644543</p>
             </div>
           </td>
           <td style="width: 20%;"><img src="{{ asset('storage/img/logo.svg')}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
@@ -47,7 +47,8 @@
           </td>
           <td style="width: 50% !important;padding: 5px;">
           <center>
-            <img src="data:image/png;base64,{{DNS1D::getBarcodePNG('111', 'C39+',true)}}" alt="No Data Found" style="height: 47px;width: 139px;">
+            <!-- <img src="data:image/png;base64,{{DNS1D::getBarcodePNG('8989', 'C39+',true)}}" alt="No Data Found" style="height: 47px;width: 139px;"> -->
+            <img src="data:image/png;base64,{{DNS1D::getBarcodePNG('1234567', 'C128',1,70,array(0,0,0),true)}}" alt="No Data Found" style="height: 47px;width: 139px;">
           </center>
           </td>
         </tr>
@@ -61,7 +62,7 @@
           </td>
           <td style="width: 50%;padding: 5px;">
           <center>
-            <img src="{{ asset('storage/img/barcode.png')}}" alt="No Data Found" style="height: 47px;width: 139px;">
+            <img src="{{ asset('storage/img/barcode111.png')}}" alt="No Data Found" style="height: 47px;width: 139px;">
             <p style="margin: 0 !important;font-size: 12px !important;margin-left: -27% !important;">Dimensions (cm): 42 X 34 X 16</p>
           </td></center>
         </tr>        
