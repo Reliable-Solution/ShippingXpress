@@ -37,7 +37,7 @@
               <p style="margin: 0 !important;font-size: 12px !important;">MOBILE NO: {{ isset($courierShippingData[0]->phone)?$courierShippingData[0]->phone:''; }}</p>
             </div>
           </td>
-          <td style="width: 20%;"><img src="{{ asset('storage/img/logo.svg')}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
+          <td style="width: 20%;"><img src="{{ asset('/img/logo.svg')}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
         </tr>
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">
