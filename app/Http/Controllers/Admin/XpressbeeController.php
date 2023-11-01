@@ -1380,22 +1380,28 @@ class XpressbeeController extends Controller
     // label print
     public function labelPrint()
     {                
-        $courierDetailSql="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];
-        $courierDetails = DB::select($courierDetailSql);
-        $packageSlipData = array();
-        if(!empty($courierDetails))
-        {
-            // if($courierDetails[0]->label == "")
-            $packageSlipData = $this->DeliveryLabelPrint($courierDetails[0]->awb_number,$_GET['orderId']);
-        }
+        // $courierDetailSql="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];
+        // $courierDetails = DB::select($courierDetailSql);
+
+        // $packageSlipData = array();
+        // if(!empty($courierDetails))
+        // {
+        //     $packageSlipData = $this->DeliveryLabelPrint($courierDetails[0]->awb_number,$_GET['orderId']);
+        // }
 
         $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];
         $courierDetailsNew = DB::select($courierDetailSqlNew);
 
         $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$_GET['orderId'];
         $courierProductData = DB::select($courierProductSql);
-        // echo '<pre>';print_r($courierProductData);print_r($packageSlipData);die;
-        return view('admin.orders.label',compact('courierDetailsNew','packageSlipData','courierProductData'));
+
+        $courierShippingSql="SELECT * FROM `courier_shipping_details` WHERE courier_id=".$_GET['orderId'];
+        $courierShippingData = DB::select($courierShippingSql);
+
+        $settingSql="SELECT * FROM `general_settings` order by id DESC limit 1";
+        $settingData = DB::select($settingSql);
+
+        return view('admin.orders.label',compact('settingData','courierDetailsNew','courierProductData','courierShippingData'));
     }
 
     public function labelDownload()

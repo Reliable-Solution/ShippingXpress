@@ -242,7 +242,7 @@ $(function() {
           NewUrl = NewUrl.replace(':id', row.id);
           // url = url.replace(':id', row.id);
             if(row.courier_status >= 1 && row.courier_company =='xpressbee'){
-              return '<a href="'+ url +'" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
+              return '<a href="'+ NewUrl +'" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
             }
             else if(row.courier_status >= 1 && row.courier_company =='delhivery'){
               return '<a href="'+ NewUrl +'" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
