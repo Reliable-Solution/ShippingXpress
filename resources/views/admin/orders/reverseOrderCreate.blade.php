@@ -72,7 +72,7 @@
                   </div>
                   <div class="form-group col-sm-6">
                       <label>{{ __('Last name') }}</label>
-                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" required="" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
+                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_lname' ])
                   </div>
               </div>
@@ -163,7 +163,7 @@
                   </div>
                   <div class="form-group col-sm-6">
                       <label>{{ __('Last name') }}</label>
-                      <input type="text" name="billing_lname" autocomplete="nope" id="billing_shipping_lname" required="" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('billing_lname') }}">
+                      <input type="text" name="billing_lname" autocomplete="nope" id="billing_shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('billing_lname') }}">
                       @include('layouts.sections.input-error', [ 'field' => 'billing_lname' ])
                   </div>
               </div>

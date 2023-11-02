@@ -105,13 +105,14 @@ class CourierOrderController extends Controller
                     {
                         if($vendorRanageData[0]->vendor_order_no > 0 && $vendorRanageData[0]->vendor_order_no !=""){
                             $lastVendorOrderNo = $vendorRanageData[0]->vendor_order_no;
-                            $vendorRangeLastData = DB::select("SELECT * FROM `vendor_ranges` WHERE user_id=".$request->vendor_id." AND start_range >= ".$vendorRanageData[0]->vendor_order_no." AND end_range>=".$vendorRanageData[0]->vendor_order_no);
+                            $vendorRangeLastData = DB::select("SELECT * FROM `vendor_ranges` WHERE user_id=".$request->vendor_id." AND start_range <= ".$vendorRanageData[0]->vendor_order_no." AND end_range>=".$vendorRanageData[0]->vendor_order_no);
+
                             if(!empty($vendorRangeLastData))
                             {
                                 if($vendorRangeLastData[0]->start_range > $vendorRanageData[0]->vendor_order_no)
                                     $nextVendorOrderNo = $vendorRangeLastData[0]->start_range;
                                 else
-                                    $nextVendorOrderNo = $vendorRangeLastData[0]->start_range + 1;
+                                    $nextVendorOrderNo = $vendorRanageData[0]->vendor_order_no + 1;
                             }
                                 
                         }
@@ -132,6 +133,7 @@ class CourierOrderController extends Controller
                     }
                 }
             }
+
             $courier = new Courier();
             $courier->order_id = $request->order_id;
             $courier->courier_category = 'B2C';
@@ -209,7 +211,7 @@ class CourierOrderController extends Controller
             'order_id' => 'required|string|max:254|unique:couriers,order_id',
             'payment_method' => 'required|in:COD,prepaid,reverse',
             'shipping_name' => 'required|string|max:254',
-            'shipping_lname' => 'nullable|string|max:254',
+            // 'shipping_lname' => 'nullable|string|max:254',
             'shipping_company_name' => 'nullable|string|max:254',
             'shipping_address_1' => 'required',
             'shipping_address_2' => 'nullable',
@@ -237,7 +239,7 @@ class CourierOrderController extends Controller
                 'order_id' => 'required|string|max:254|unique:couriers,order_id',
                 'payment_method' => 'required|in:COD,prepaid,reverse',
                 'shipping_name' => 'required|string|max:254',
-                'shipping_lname' => 'nullable|string|max:254',
+                // 'shipping_lname' => 'nullable|string|max:254',
                 'shipping_company_name' => 'nullable|string|max:254',
                 'shipping_address_1' => 'required',
                 'shipping_address_2' => 'nullable',
