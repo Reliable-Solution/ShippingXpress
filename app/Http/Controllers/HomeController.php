@@ -34,10 +34,10 @@ class HomeController extends Controller
       {
          $vendorData = 'AND couriers.vendor_id ='.$userId;
       }
-      $totalShipments     = DB::select("SELECT count(id) as total_record FROM couriers where courier_type='forward' $str $vendorData");
-      $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where courier_status=8 $str $vendorData");
-      $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where courier_status=8 $str $vendorData");
-      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where (courier_type='QCReverse' || courier_type='reverse') $str $vendorData");
+      $totalShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_type='forward' $str $vendorData");
+      $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND  courier_status=8 $str $vendorData");
+      $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where is_deleted = 0 AND courier_status=8 $str $vendorData");
+      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND  (courier_type='QCReverse' || courier_type='reverse') $str $vendorData");
 
       return view('admin.dashboard',compact('totalShipments','deliveredShipments','totalRevenue','totalRTO'));
     }
