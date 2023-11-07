@@ -39,7 +39,7 @@
       </div>
 
       <!-- sjr add 01 apr 2023 -->
-      <div class="card-header border-bottom order-type dataTables_custom_header">
+      <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
           <div class="head-label text-center">
               <div class="btn-group" role="group">
                   <a href="{{ route('admin.shipments') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">Booked ({{$nonShipCount}})</a>
@@ -50,14 +50,28 @@
                   <a href="#" class="btn {{ isset($_GET['type']) && $_GET['type']=='calcel'?'btn-dark':'btn-outline-dark'}}">More <i class="fa fa-sort-desc" aria-hidden="true" style="align-self: start;"></i></a>
               </div>
           </div>
-      </div>      
+      </div>
+
+      <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
+          <div class="head-label text-center">
+              <div class="btn-group" role="group">
+                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark">selected</a>
+                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
+                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark"><i class="fa fa-id-card-o" aria-hidden="true"></i>&nbsp; Print Invoice</a>
+                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
+                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
+                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
+              </div>
+          </div>
+      </div>
       <!-- sjr end -->
 
       <div class="card-datatable table-responsive">
         <table class="datatables-basic table border-top">
           <thead>
             <tr>
-              <th></th>
+              <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);" ></th>
+              <!-- <th></th> -->
               <th>{{ __('Order') }}</th>
               <th>{{ __('AWB') }}</th>
               <th>{{ __('Date') }}</th>
@@ -120,7 +134,18 @@ $(function() {
       ajax: "{{ route('admin.shipments',['type' => $type]) }}",      
       deferRender: true,
       columns: [
-        { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+        {
+            data: "",
+            visible: true,
+            searchable:false,
+            sortable: false,
+            render: function (data, type, row, meta){
+                var button = '';
+                button = '<input type="checkbox" class="checkbox styled order-check-box"  name="delete"  id="'+row.id+'">';
+                return button;
+            }
+        },
+        // { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
         { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
           var url = "{{ route('admin.orders.show', ':id') }}";
           url = url.replace(':id', row.id);

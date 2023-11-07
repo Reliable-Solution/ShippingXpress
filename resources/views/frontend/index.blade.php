@@ -40,9 +40,9 @@
               <li class="nav-item px-2"><a class="nav-link" aria-current="page" href="#top">Home</a></li>
               <li class="nav-item px-2"><a class="nav-link" href="#services">Our Services</a></li>
               <li class="nav-item px-2"><a class="nav-link" href="#findUs">Find Us</a></li>
+              <li class="nav-item px-2"><a class="nav-link" href="{{ route('trackOrder') }}">Track Order</a></li>
               @if(Session::get('phone_no'))
               <li class="nav-item px-2"><a class="nav-link" href="{{ route('userorder') }}">My Order</a></li>
-              <li class="nav-item px-2"><a class="nav-link" href="{{ route('trackOrder') }}">Track Order</a></li>
               @endif
             </ul>
             <div class="dropdown d-none d-lg-block">

@@ -70,3 +70,33 @@ $.ajaxSetup({
 function roundToTwo(num) {
     return +(Math.round(num + "e+2")  + "e-2");
 }
+
+function select_all(obj) {
+
+    if (obj.checked) {
+        $(".checkbox").each(function() {
+            $(this).prop("checked", "checked");
+            $(this).parent().addClass("checked");
+        });
+    } else {
+        $('.checkbox').each(function() {
+            this.checked = false;
+            $(this).parent().removeClass("checked");
+        });
+    }
+}
+
+$(document).on('click', '.styled', function () 
+{    
+    var numberOfChecked = $('.order-check-box:checked').length;
+    if(numberOfChecked > 0)
+    {
+        $('.tab-2').removeClass("d-none");
+        $('.tab-1').addClass("d-none");
+    }
+    else
+    {
+        $('.tab-2').addClass("d-none");
+        $('.tab-1').removeClass("d-none");
+    }
+});
