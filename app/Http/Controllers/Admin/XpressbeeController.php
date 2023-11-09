@@ -782,6 +782,7 @@ class XpressbeeController extends Controller
             else if($oredrData[0]->courier_company == 'xpressbee')
             {
                 $_POST['awb_number'] = $oredrData[0]->awb_number;
+                $awb_number = $oredrData[0]->awb_number;
                 $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
                 $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
                 
@@ -1341,6 +1342,12 @@ class XpressbeeController extends Controller
                 ));
 
                 $resule = json_decode(curl_exec($curl));
+                // echo "<pre>";
+                // echo $delhiveryOrderCreateUrl;
+                // echo "<pre>";
+                // echo $request;
+                // echo "<pre>";
+                // echo $delhiveryToken;
                 // echo "<pre>";print_r($resule);die;
                 if(isset($resule->success) && $resule->success == true)
                 {
