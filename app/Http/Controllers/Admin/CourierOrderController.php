@@ -26,11 +26,11 @@ class CourierOrderController extends Controller
 
             if($type=='not-ship')
             {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',0)->where('is_deleted','=',0)->latest()->get();
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
             }
             else if($type=='cancel')
             {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',2)->where('is_deleted','=',0)->latest()->get();
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
             }
             else
             {
@@ -50,8 +50,8 @@ class CourierOrderController extends Controller
         }
         $type=isset($_GET['type'])?$_GET['type']:'all';
         
-        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',0)->where('is_deleted','=',0)->latest()->count();
-        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',2)->where('is_deleted','=',0)->latest()->count();        
+        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->count();
+        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->count();        
         $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->count();        
         
         return view('admin.orders.index',compact('type','nonShipCount','cancelCount','allCount'));
@@ -637,7 +637,11 @@ class CourierOrderController extends Controller
             else if($type=='delivered')
             {
                 $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->get();
-            }            
+            }
+            else if($type=='cancel')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
+            }          
             else
             {
                 $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
@@ -663,6 +667,7 @@ class CourierOrderController extends Controller
         
 
         $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->count();
+
         $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->latest()->where('is_deleted','=',0)->count();        
         
         return view('admin.orders.shipments',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount'));
