@@ -1309,7 +1309,7 @@ class XpressbeeController extends Controller
                         "name": "GLOBAL101 FRANCHISE"
                     }
                 }';
-                echo "<pre>";echo $request;die;
+                // echo "<pre>";echo $request;die;
                 // EXPRESS SURFACE
 
                 $delhiveryOrderCreateUrl = config('variables.delhiveryOrderCreateUrlTest');
