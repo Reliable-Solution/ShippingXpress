@@ -1282,11 +1282,12 @@ class XpressbeeController extends Controller
                 $consignee_address = $product_categories[0]->address_11 ." ".$product_categories[0]->address_21;
 
                 $request="";
-
+                $replace_array = array("&","/\/","%","#",";");
+                
                 $request='format=json&data={
                     "shipments": [
                         {
-                            "add": "'.$consignee_address.'",
+                            "add": "'.str_replace($replace_array,'',preg_replace('/\s+/', ' ',$consignee_address)).'",
                             "payment_mode": "'.$cod.'",
                             "phone": "'.$consignee_phone.'",
                             "city": "'.$consignee_city.'",
@@ -1308,6 +1309,7 @@ class XpressbeeController extends Controller
                         "name": "GLOBAL101 FRANCHISE"
                     }
                 }';
+                echo "<pre>";echo $request;die;
                 // EXPRESS SURFACE
 
                 $delhiveryOrderCreateUrl = config('variables.delhiveryOrderCreateUrlTest');
