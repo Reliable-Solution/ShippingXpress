@@ -56,12 +56,12 @@
       <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
           <div class="head-label text-center">
               <div class="btn-group" role="group">
-                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark">selected</a>
-                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
-                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark"><i class="fa fa-id-card-o" aria-hidden="true"></i>&nbsp; Print Invoice</a>
-                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
-                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
-                  <a href="{{ route('admin.shipments') }}" class="btn btn-outline-dark"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark"><i class="fa fa-id-card-o" aria-hidden="true"></i>&nbsp; Print Invoice</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
               </div>
           </div>
       </div>
@@ -124,7 +124,7 @@
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
-
+var print_label_route = "{{ route('admin.labelPrintAll',['orderId']) }}";
 $(function() {
   'use strict';
 

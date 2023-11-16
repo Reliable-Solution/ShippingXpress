@@ -1413,6 +1413,25 @@ class XpressbeeController extends Controller
         return view('admin.orders.label',compact('settingData','courierDetailsNew','courierProductData','courierShippingData'));
     }
 
+    public function labelPrintAll()
+    {
+        $orderId = $_GET['orderId'];
+
+        $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id IN (".$orderId.")";
+        $courierDetailsNew = DB::select($courierDetailSqlNew);
+
+        // $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$_GET['orderId'];
+        // $courierProductData = DB::select($courierProductSql);
+
+        $courierShippingSql="SELECT * FROM `courier_shipping_details` WHERE courier_id IN (".$orderId.")";
+        $courierShippingData = DB::select($courierShippingSql);
+
+        $settingSql="SELECT * FROM `general_settings` order by id DESC limit 1";
+        $settingData = DB::select($settingSql);
+        // echo "<pre>";print_r($courierShippingData);die;
+        return view('admin.orders.label',compact('settingData','courierDetailsNew','courierShippingData'));
+    }
+
     public function labelDownload()
     {
         $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];

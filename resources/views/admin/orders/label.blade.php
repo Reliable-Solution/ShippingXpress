@@ -24,17 +24,19 @@
 </style>
 </head>
 <body id="section-to-print">
+
   <div class="row p-3">
+  @for ($i = 0; $i < count($courierDetailsNew); $i++)
     <div class="col-md-6 col-6 mt-2">
       <table style="border: 1px solid;">
         <tr style="max-height: 125px !important;">
           <td style="width: 80%;">
             <div class="row p-1">
               <p style="margin: 0 !important;font-size: 12px"> <b> To:</b></p>
-              <p style="margin: 0 !important;font-size: 12px"><b>{{ isset($courierShippingData[0]->first_name)?$courierShippingData[0]->first_name.' '.$courierShippingData[0]->last_name:''; }}</b></p>
-              <p style="margin: 0 !important;font-size: 12px !important;"> {{ isset($courierShippingData[0]->address_1)?$courierShippingData[0]->address_1.','.$courierShippingData[0]->address_2:''; }},</p>
-              <p style="margin: 0 !important;font-size: 12px !important;">{{ isset($courierShippingData[0]->city)?$courierShippingData[0]->city:''; }},{{ isset($courierShippingData[0]->state)?$courierShippingData[0]->state:''; }} pin:{{ isset($courierShippingData[0]->pin_code)?$courierShippingData[0]->pin_code:''; }}</p>
-              <p style="margin: 0 !important;font-size: 12px !important;">MOBILE NO: {{ isset($courierShippingData[0]->phone)?$courierShippingData[0]->phone:''; }}</p>
+              <p style="margin: 0 !important;font-size: 12px"><b>{{ isset($courierShippingData[$i]->first_name)?$courierShippingData[$i]->first_name.' '.$courierShippingData[$i]->last_name:''; }}</b></p>
+              <p style="margin: 0 !important;font-size: 12px !important;"> {{ isset($courierShippingData[$i]->address_1)?$courierShippingData[$i]->address_1.','.$courierShippingData[$i]->address_2:''; }},</p>
+              <p style="margin: 0 !important;font-size: 12px !important;">{{ isset($courierShippingData[$i]->city)?$courierShippingData[$i]->city:''; }},{{ isset($courierShippingData[$i]->state)?$courierShippingData[$i]->state:''; }} pin:{{ isset($courierShippingData[$i]->pin_code)?$courierShippingData[$i]->pin_code:''; }}</p>
+              <p style="margin: 0 !important;font-size: 12px !important;">MOBILE NO: {{ isset($courierShippingData[$i]->phone)?$courierShippingData[$i]->phone:''; }}</p>
             </div>
           </td>
           <td style="width: 20%;"><img src="{{ asset('/img/logo.svg')}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
@@ -42,29 +44,31 @@
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">
             <div class="row" style="margin-left: 2px;">
-              <p style="margin: 0 !important;font-size: 12px;"> Order Date<b> {{ isset($courierDetailsNew[0]->created_at)?date_format(date_create($courierDetailsNew[0]->created_at),"M d,Y"):date('M d,Y'); }}</b></p>
-              <p style="margin: 0 !important;font-size: 12px;">Invoice No.<b> {{ isset($courierDetailsNew[0]->vendor_order_no) && $courierDetailsNew[0]->vendor_order_no > 0?$courierDetailsNew[0]->vendor_order_no:$courierDetailsNew[0]->order_id; }}</b></p>
-              <p style="margin: 0 !important;font-size: 12px;">Company Name. <b>{{ isset($courierDetailsNew[0]->courier_company)?strtoupper($courierDetailsNew[0]->courier_company):''; }}</b></p>
+              <p style="margin: 0 !important;font-size: 12px;"> Order Date<b> {{ isset($courierDetailsNew[$i]->created_at)?date_format(date_create($courierDetailsNew[$i]->created_at),"M d,Y"):date('M d,Y'); }}</b></p>
+              <p style="margin: 0 !important;font-size: 12px;">Invoice No.<b> {{ isset($courierDetailsNew[$i]->vendor_order_no) && $courierDetailsNew[$i]->vendor_order_no > 0?$courierDetailsNew[$i]->vendor_order_no:$courierDetailsNew[$i]->order_id; }}</b></p>
+              <p style="margin: 0 !important;font-size: 12px;">Company Name. <b>{{ isset($courierDetailsNew[$i]->courier_company)?strtoupper($courierDetailsNew[$i]->courier_company):''; }}</b></p>
             </div>
           </td>
           <td style="width: 50% !important;padding: 5px;">
           <center>
-            <img src="data:image/png;base64,{{DNS1D::getBarcodePNG(isset($courierDetailsNew[0]->vendor_order_no) && $courierDetailsNew[0]->vendor_order_no > 0?$courierDetailsNew[0]->vendor_order_no:$courierDetailsNew[0]->order_id, 'C128',1,70,array(0,0,0),true)}}" alt="No Data Found" style="height: 47px;width: 139px;">
+            <img src="data:image/png;base64,{{DNS1D::getBarcodePNG(isset($courierDetailsNew[$i]->vendor_order_no) && $courierDetailsNew[$i]->vendor_order_no > 0?$courierDetailsNew[$i]->vendor_order_no:$courierDetailsNew[$i]->order_id, 'C128',1,70,array(0,0,0),true)}}" alt="No Data Found" style="height: 47px;width: 139px;">
           </center>
           </td>
         </tr>
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50%;">
             <div class="row">
-              <p style="margin: 0 !important;margin-left: 5% !important;"> <b> {{ isset($courierDetailsNew[0]->payment_method)?strtoupper($courierDetailsNew[0]->payment_method):''; }}</b></p>
-              <p style="margin: 0 !important;margin-left: 5% !important;"><b> {{ isset($courierProductData[0]->amount)?$courierProductData[0]->amount:''; }}</b></p>
-              <p style="margin: 0 !important;font-size: 12px !important;margin-left: 5% !important;">WEIGHT: {{ isset($courierDetailsNew[0]->weight) && $courierDetailsNew[0]->weight > 0?($courierDetailsNew[0]->weight/1000):''; }} KG</p>
+              <p style="margin: 0 !important;margin-left: 5% !important;"> <b> {{ isset($courierDetailsNew[$i]->payment_method)?strtoupper($courierDetailsNew[$i]->payment_method):''; }}</b></p>
+              <p style="margin: 0 !important;margin-left: 5% !important;"><b> {{ isset($courierProductData[$i]->amount)?$courierProductData[$i]->amount:''; }}</b></p>
+              <p style="margin: 0 !important;font-size: 12px !important;margin-left: 5% !important;">WEIGHT: {{ isset($courierDetailsNew[$i]->weight) && $courierDetailsNew[$i]->weight > 0?($courierDetailsNew[$i]->weight/1000):''; }} KG</p>
             </div>
           </td>
           <td style="width: 50%;padding: 5px;">
           <center>
-            <img src="data:image/png;base64,{{DNS1D::getBarcodePNG(isset($courierDetailsNew[0]->awb_number)?$courierDetailsNew[0]->awb_number:'', 'C128',1,70,array(0,0,0),true)}}" alt="No Data Found" style="height: 47px;width: 139px;">
-            <p style="margin: 0 !important;font-size: 12px !important;margin-left: -27% !important;">Dimensions (cm): {{ !empty($courierDetailsNew)?$courierDetailsNew[0]->length.'*'.$courierDetailsNew[0]->breadth.'*'.$courierDetailsNew[0]->height:''; }}</p>
+            @if(isset($courierDetailsNew[$i]->awb_number))
+            <img src="data:image/png;base64,{{DNS1D::getBarcodePNG(isset($courierDetailsNew[$i]->awb_number)?$courierDetailsNew[$i]->awb_number:'', 'C128',1,70,array(0,0,0),true)}}" alt="No Data Found" style="height: 47px;width: 139px;">
+            @endif
+            <p style="margin: 0 !important;font-size: 12px !important;margin-left: -27% !important;">Dimensions (cm): {{ !empty($courierDetailsNew)?$courierDetailsNew[$i]->length.'*'.$courierDetailsNew[$i]->breadth.'*'.$courierDetailsNew[$i]->height:''; }}</p>
           </td></center>
         </tr>        
         <tr>
@@ -78,14 +82,16 @@
               </tr>        
               @php
                 $orderTotalAmount = 0;
+                $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$courierDetailsNew[$i]->id;
+                $courierProductData = DB::select($courierProductSql);
               @endphp
-              @for ($i = 0; $i < count($courierProductData); $i++)
+              @for ($j = 0; $j < count($courierProductData); $j++)
               <tr>
-                <td>{{ $courierProductData[$i]->name}}</td>
-                <td>{{ $courierProductData[$i]->qty}}</td>
-                <td>{{ ($courierProductData[$i]->amount * $courierProductData[$i]->qty)}}</td>
+                <td>{{ $courierProductData[$j]->name}}</td>
+                <td>{{ $courierProductData[$j]->qty}}</td>
+                <td>{{ ($courierProductData[$j]->amount * $courierProductData[$j]->qty)}}</td>
                 @php
-                  $orderTotalAmount =$orderTotalAmount + ($courierProductData[$i]->amount * $courierProductData[$i]->qty)
+                  $orderTotalAmount =$orderTotalAmount + ($courierProductData[$j]->amount * $courierProductData[$j]->qty)
                 @endphp
                 </tr>
               @endfor
@@ -94,12 +100,12 @@
               <tr>
                 <td>Extra Charge</td>
                 <td></td>
-                <td>{{isset($packageSlipData->packages[0]->cod) && $packageSlipData->packages[0]->pt == 'COD'?$packageSlipData->packages[0]->cod - $orderTotalAmount:0}}</td>
+                <td>{{isset($packageSlipData->packages[$i]->cod) && $packageSlipData->packages[$i]->pt == 'COD'?$packageSlipData->packages[$i]->cod - $orderTotalAmount:0}}</td>
               </tr>
               <tr>
                 <td>Order Total</td>
                 <td></td>
-                <td>{{(isset($packageSlipData->packages[0]->cod) && $packageSlipData->packages[0]->pt == 'COD'?$packageSlipData->packages[0]->cod - $orderTotalAmount:0) + $orderTotalAmount}}</td>
+                <td>{{(isset($packageSlipData->packages[$i]->cod) && $packageSlipData->packages[$i]->pt == 'COD'?$packageSlipData->packages[$i]->cod - $orderTotalAmount:0) + $orderTotalAmount}}</td>
               </tr>
             </tfoot>
           </table>
@@ -127,6 +133,7 @@
         </tr>
       </table>
     </div>
+  @endfor
   </div>
 
 <div class="pull-right no-print" style="margin-top: 10px;">
@@ -134,4 +141,11 @@
 </div>
 </body>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm" crossorigin="anonymous"></script>
+<script src="{{ asset('assets/vendor/libs/jquery/jquery.js') }}"></script>
+<script>
+  $(document).ready(function() {
+        window.print()
+  });
+</script>
+
 </html>

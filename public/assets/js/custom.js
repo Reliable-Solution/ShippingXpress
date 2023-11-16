@@ -89,6 +89,7 @@ function select_all(obj) {
 $(document).on('click', '.styled', function () 
 {    
     var numberOfChecked = $('.order-check-box:checked').length;
+    $('#count_row').html(numberOfChecked);
     if(numberOfChecked > 0)
     {
         $('.tab-2').removeClass("d-none");
@@ -99,4 +100,13 @@ $(document).on('click', '.styled', function ()
         $('.tab-2').addClass("d-none");
         $('.tab-1').removeClass("d-none");
     }
+});
+
+$(document).on('click', '.label-print', function () 
+{
+    var newArray=[];
+    $(".order-check-box:checked").each(function(){
+        newArray.push($(this).attr('id'));
+    });
+    window.open(print_label_route+'='+newArray, '_blank');
 });
