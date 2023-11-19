@@ -110,3 +110,12 @@ $(document).on('click', '.label-print', function ()
     });
     window.open(print_label_route+'='+newArray, '_blank');
 });
+
+$(document).on('click', '.invoice-print', function () 
+{
+    var newArray=[];
+    $(".order-check-box:checked").each(function(){
+        newArray.push($(this).attr('id'));
+    });
+    window.open(print_invoice_route+'='+newArray, '_blank');
+});

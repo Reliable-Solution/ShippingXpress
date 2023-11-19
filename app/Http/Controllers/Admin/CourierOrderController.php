@@ -837,4 +837,18 @@ class CourierOrderController extends Controller
 
         return 0;
     }
+
+    // sjr add for print multiple invoice 17-11-2023
+    public function invoicePrintAll()
+    {
+        $orderId = $_GET['orderId'];
+
+        $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id IN (".$orderId.")";
+        $courier = DB::select($courierDetailSqlNew);
+
+        $settingData = DB::select("SELECT * FROM `general_settings` order by id DESC LIMIT 1");
+        // echo "<pre>";print_r($courier);die;
+        return view('admin.orders.showAllInvoice', compact('courier','settingData'));
+    }
+    // sjr end
 }

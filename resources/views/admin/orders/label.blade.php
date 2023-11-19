@@ -26,7 +26,7 @@
 <body id="section-to-print">
 
   <div class="row p-3">
-  @for ($i = 0; $i < count($courierDetailsNew); $i++)
+  @for ($i = 0; $i < count($courier); $i++)
     @php
     $topspace="";
     @endphp
