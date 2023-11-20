@@ -26,14 +26,14 @@
 <body id="section-to-print">
 
   <div class="row p-3">
-  @for ($i = 0; $i < count($courier); $i++)
+  @for ($i = 0; $i < count($courierDetailsNew); $i++)
     @php
     $topspace="";
     @endphp
 
     @if($i>0 && $i%4 == 0)
       @php
-      $topspace = "margin-top: 230px !important;";
+      $topspace = "margin-top: 155px !important;";
       @endphp
     @endif
     @if($topspace !="")
