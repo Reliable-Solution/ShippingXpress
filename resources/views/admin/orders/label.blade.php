@@ -33,13 +33,13 @@
 
     @if($i>0 && $i%4 == 0)
       @php
-      $topspace = "margin-top: 155px !important;";
+      //$topspace = "margin-top: 155px !important;";
       @endphp
     @endif
     @if($topspace !="")
     <div class="col-md-12 col-12" style="{{$topspace}}"></div>
     @endif
-    <div class="col-md-6 col-6 mt-2">
+    <div class="col-md-6 col-6 mt-2" style="height: 555px !important;max-height: 555px !important;">
       <table style="border: 1px solid;">
         <tr style="max-height: 125px !important;">
           <td style="width: 80%;">
