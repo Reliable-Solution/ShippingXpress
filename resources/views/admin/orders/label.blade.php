@@ -41,7 +41,7 @@
     @endif
     <div class="col-md-6 col-6 mt-2" style="height: 555px !important;max-height: 555px !important;">
       <table style="border: 1px solid;">
-        <tr style="max-height: 125px !important;">
+        <tr style="height: 125px !important;max-height: 125px !important;">
           <td style="width: 80%;">
             <div class="row p-1">
               <p style="margin: 0 !important;font-size: 12px"> <b> To:</b></p>
@@ -53,7 +53,7 @@
           </td>
           <td style="width: 20%;"><img src="{{ asset('/img/logo.svg')}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
         </tr>
-        <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
+        <tr style="height: 125px !important;max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">
             <div class="row" style="margin-left: 2px;">
               <p style="margin: 0 !important;font-size: 12px;"> Order Date<b> {{ isset($courierDetailsNew[$i]->created_at)?date_format(date_create($courierDetailsNew[$i]->created_at),"M d,Y"):date('M d,Y'); }}</b></p>
@@ -67,7 +67,7 @@
           </center>
           </td>
         </tr>
-        <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
+        <tr style="height: 125px !important;max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50%;">
             <div class="row">
               <p style="margin: 0 !important;margin-left: 5% !important;"> <b> {{ isset($courierDetailsNew[$i]->payment_method)?strtoupper($courierDetailsNew[$i]->payment_method):''; }}</b></p>
