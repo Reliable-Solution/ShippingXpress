@@ -27,15 +27,18 @@
 @for ($i = 0; $i < count($courier); $i++)
 @php
     $topspace="";
+    $topspace2="";
 @endphp
 
 @if($i==0)
     @php
         $topspace = "margin-top: -40px !important;background-color: #fff;";
+        $topspace2 = "height:1050px !important;";
     @endphp
 @else
     @php
         $topspace1 = "margin-top: 5px !important;";
+        $topspace2 = "height:1075px !important;";
     @endphp
 @endif
 
@@ -47,7 +50,7 @@
 <div class="row">
     <div class="col-lg-12 mb-4">
         <div class="card" style="{{$topspace}}">
-            <div class="container-fluid section-to-print" style="{{$topspace}}height:1075px !important;">
+            <div class="container-fluid section-to-print" style="{{$topspace}}{{$topspace2}}">
                 <div class="row">
                     <div class="col-12">
                         <div class="callout callout-info">

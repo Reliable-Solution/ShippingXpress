@@ -72,7 +72,7 @@
             <div class="row">
               <p style="margin: 0 !important;margin-left: 5% !important;"> <b> {{ isset($courierDetailsNew[$i]->payment_method)?strtoupper($courierDetailsNew[$i]->payment_method):''; }}</b></p>
               <p style="margin: 0 !important;margin-left: 5% !important;"><b> {{ isset($courierProductData[$i]->amount)?$courierProductData[$i]->amount:''; }}</b></p>
-              <p style="margin: 0 !important;font-size: 12px !important;margin-left: 5% !important;">WEIGHT: {{ isset($courierDetailsNew[$i]->weight) && $courierDetailsNew[$i]->weight > 0?($courierDetailsNew[$i]->weight/1000):''; }} KG</p>
+              {{--<p style="margin: 0 !important;font-size: 12px !important;margin-left: 5% !important;">WEIGHT: {{ isset($courierDetailsNew[$i]->weight) && $courierDetailsNew[$i]->weight > 0?($courierDetailsNew[$i]->weight/1000):''; }} KG</p>--}}
             </div>
           </td>
           <td style="width: 50%;padding: 5px;">
@@ -80,7 +80,7 @@
             @if(isset($courierDetailsNew[$i]->awb_number))
             <img src="data:image/png;base64,{{DNS1D::getBarcodePNG(isset($courierDetailsNew[$i]->awb_number)?$courierDetailsNew[$i]->awb_number:'', 'C128',1,70,array(0,0,0),true)}}" alt="No Data Found" style="height: 47px;width: 139px;">
             @endif
-            <p style="margin: 0 !important;font-size: 12px !important;margin-left: -27% !important;">Dimensions (cm): {{ !empty($courierDetailsNew)?$courierDetailsNew[$i]->length.'*'.$courierDetailsNew[$i]->breadth.'*'.$courierDetailsNew[$i]->height:''; }}</p>
+            {{--<p style="margin: 0 !important;font-size: 12px !important;margin-left: -27% !important;">Dimensions (cm): {{ !empty($courierDetailsNew)?$courierDetailsNew[$i]->length.'*'.$courierDetailsNew[$i]->breadth.'*'.$courierDetailsNew[$i]->height:''; }}</p>--}}
           </td></center>
         </tr>        
         <tr>

@@ -750,6 +750,111 @@ class XpressbeeController extends Controller
         return $reponse;
     }
 
+    // delivery pick up request
+    public function delhivery_pickup_shipment_request()
+    {
+        $time = isset($_POST['pickuptime'])?$_POST['pickuptime']:'';
+        $date = isset($_POST['pickupdate'])?$_POST['pickupdate']:'';
+        $count = isset($_POST['pickupcount'])?$_POST['pickupcount']:'';
+
+        if($time == "")
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Please Select Pickup Shipment Time."
+            );
+        }
+        else if($date =="")
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Please Select Pickup Shipment Date."
+            );
+        }
+        else if($count < 0)
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Pickup Shipment Count always Greate then 0."
+            );
+        }
+        else
+        {
+            $delhiveryPickupShipmentUrl = config('variables.delhiveryPickupShipmentUrlTest');
+            $delhiveryToken = config('variables.delhiveryAPITokenTest');
+            $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+
+            if(!empty($SettingData))
+            {
+                // live Url enter here
+                if($SettingData[0]->delhivery_live_api_use == 1){
+                    $delhiveryPickupShipmentUrl = config('variables.delhiveryPickupShipmentUrlLive');
+                    $delhiveryToken = config('variables.delhiveryAPITokenLive');
+                }
+            }
+            
+            $curl = curl_init();
+
+            curl_setopt_array($curl, array(
+            CURLOPT_URL => $delhiveryPickupShipmentUrl,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS =>'{
+                "pickup_time":"'.$time.':00",
+                "pickup_date":"'.$date.'",
+                "pickup_location":"GLOBAL101 FRANCHISE",
+                "expected_package_count":'.$count.'
+            }',
+            CURLOPT_HTTPHEADER => array(
+                'Authorization: Token '.$delhiveryToken,
+                'Content-Type: application/json',
+                'accept: application/json',
+                'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
+            ),
+            ));
+
+            $resule = json_decode(curl_exec($curl));
+
+            if(!isset($resule->error) && !isset($resule->status) && isset($resule->pickup_id))
+            {
+                $updateSql="update couriers set pickup_id=".$resule->pickup_id.",courier_status=3 where courier_company='delhivery' AND courier_status=1 LIMIT $count";
+                $updateData = DB::select($updateSql);
+                
+                $reponse = array(
+                    'status' => true,
+                    'data' => array(),
+                    'message' => "Pickup shipment request created successfully"
+                );
+            }
+            else if(isset($resule->status) && $resule->status)
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => isset($resule->error->message)?$resule->error->message:'Issue in API'
+                );
+            }
+            else
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => isset($resule->error)?$resule->error:'Issue in API'
+                );
+            }
+        }
+        
+        return $reponse;
+    }
+
     public function xpressbee_track_order()
     {
         if (Auth::check() && Auth::user()->hasRole('Admin')) {            
@@ -1594,110 +1699,7 @@ class XpressbeeController extends Controller
         return $reponse;
     }
 
-    // delivery pick up request
-    public function delhivery_pickup_shipment_request()
-    {
-        $time = isset($_POST['pickuptime'])?$_POST['pickuptime']:'';
-        $date = isset($_POST['pickupdate'])?$_POST['pickupdate']:'';
-        $count = isset($_POST['pickupcount'])?$_POST['pickupcount']:'';
-
-        if($time == "")
-        {
-            $reponse = array(
-                'status' => false,
-                'data' => array(),
-                'message' => "Please Select Pickup Shipment Time."
-            );
-        }
-        else if($date =="")
-        {
-            $reponse = array(
-                'status' => false,
-                'data' => array(),
-                'message' => "Please Select Pickup Shipment Date."
-            );
-        }
-        else if($count < 0)
-        {
-            $reponse = array(
-                'status' => false,
-                'data' => array(),
-                'message' => "Pickup Shipment Count always Greate then 0."
-            );
-        }
-        else
-        {
-            $delhiveryPickupShipmentUrl = config('variables.delhiveryPickupShipmentUrlTest');
-            $delhiveryToken = config('variables.delhiveryAPITokenTest');
-            $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-
-            if(!empty($SettingData))
-            {
-                // live Url enter here
-                if($SettingData[0]->delhivery_live_api_use == 1){
-                    $delhiveryPickupShipmentUrl = config('variables.delhiveryPickupShipmentUrlLive');
-                    $delhiveryToken = config('variables.delhiveryAPITokenLive');
-                }
-            }
-            
-            $curl = curl_init();
-
-            curl_setopt_array($curl, array(
-            CURLOPT_URL => $delhiveryPickupShipmentUrl,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_ENCODING => '',
-            CURLOPT_MAXREDIRS => 10,
-            CURLOPT_TIMEOUT => 0,
-            CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-            CURLOPT_CUSTOMREQUEST => 'POST',
-            CURLOPT_POSTFIELDS =>'{
-                "pickup_time":"'.$time.':00",
-                "pickup_date":"'.$date.'",
-                "pickup_location":"GLOBAL101 FRANCHISE",
-                "expected_package_count":'.$count.'
-            }',
-            CURLOPT_HTTPHEADER => array(
-                'Authorization: Token '.$delhiveryToken,
-                'Content-Type: application/json',
-                'accept: application/json',
-                'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
-            ),
-            ));
-
-            $resule = json_decode(curl_exec($curl));
-
-            if(!isset($resule->error) && !isset($resule->status) && isset($resule->pickup_id))
-            {
-                $updateSql="update couriers set pickup_id=".$resule->pickup_id.",courier_status=3 where courier_company='delhivery' AND courier_status=1 LIMIT $count";
-                $updateData = DB::select($updateSql);
-                
-                $reponse = array(
-                    'status' => true,
-                    'data' => array(),
-                    'message' => "Pickup shipment request created successfully"
-                );
-            }
-            else if(isset($resule->status) && $resule->status)
-            {
-                $reponse = array(
-                    'status' => false,
-                    'data' => array(),
-                    'message' => isset($resule->error->message)?$resule->error->message:'Issue in API'
-                );
-            }
-            else
-            {
-                $reponse = array(
-                    'status' => false,
-                    'data' => array(),
-                    'message' => isset($resule->error)?$resule->error:'Issue in API'
-                );
-            }
-        }
-        
-        return $reponse;
-    }
+    
 
     // all company common label print
     public function alllabelPrint()
