@@ -41,6 +41,7 @@ Route::get('/token_generate', [XpressbeeController::class,'token_generate'])->na
 Route::POST('/shipment_create', [XpressbeeController::class,'xpressbee_order_create'])->name('shipment_create');
 Route::get('/cancel_order', [XpressbeeController::class,'xpressbee_cancel_order'])->name('cancel_order');
 Route::get('/pickup_shipment', [XpressbeeController::class,'xpressbee_pickup_shipment'])->name('pickup_shipment');
+Route::get('/pickup_shipment_selected', [XpressbeeController::class,'xpressbee_pickup_shipment_selected'])->name('pickup_shipment_selected');
 Route::get('/track_order', [XpressbeeController::class,'xpressbee_track_order'])->name('track_order');
 Route::post('/track_order_ajax', [XpressbeeController::class,'xpressbee_track_order_ajax'])->name('track_order_ajax');
 Route::post('/delhivery_pickup_shipment_request', [XpressbeeController::class,'delhivery_pickup_shipment_request'])->name('delhivery_pickup_shipment_request');

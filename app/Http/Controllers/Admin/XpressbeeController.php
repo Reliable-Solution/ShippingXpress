@@ -1706,4 +1706,194 @@ class XpressbeeController extends Controller
     {                        
         return view('admin.orders.label_custom');
     }
+
+    public function xpressbee_pickup_shipment_selected()
+    {
+        $orderId = $_GET['orderId'];
+
+        $delhiveryOrderSql = "SELECT * FROM `couriers` WHERE couriers.courier_company='delhivery' AND couriers.id IN (".$orderId.")";
+        $delhiveryCourier = DB::select($delhiveryOrderSql);
+
+        $xpressbeeOrderSql = "SELECT * FROM `couriers` WHERE couriers.courier_company='xpressbee' AND couriers.id IN (".$orderId.")";
+        $xpressbeecourier = DB::select($xpressbeeOrderSql);
+
+        // 
+        $reponse = array();
+        $reponse1 = array();
+        if(!empty($delhiveryCourier))
+        {
+            $time = '10:00';
+            $date = date('Y-m-d', strtotime(date('Y-m-d'). ' + 2 days'));;
+            $count = count($delhiveryCourier);
+            
+            $delhiveryPickupShipmentUrl = config('variables.delhiveryPickupShipmentUrlTest');
+            $delhiveryToken = config('variables.delhiveryAPITokenTest');
+            $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+
+            if(!empty($SettingData))
+            {
+                // live Url enter here
+                if($SettingData[0]->delhivery_live_api_use == 1){
+                    $delhiveryPickupShipmentUrl = config('variables.delhiveryPickupShipmentUrlLive');
+                    $delhiveryToken = config('variables.delhiveryAPITokenLive');
+                }
+            }
+            
+            $curl = curl_init();
+
+            curl_setopt_array($curl, array(
+            CURLOPT_URL => $delhiveryPickupShipmentUrl,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'POST',
+            CURLOPT_POSTFIELDS =>'{
+                "pickup_time":"'.$time.':00",
+                "pickup_date":"'.$date.'",
+                "pickup_location":"GLOBAL101 FRANCHISE",
+                "expected_package_count":'.$count.'
+            }',
+            CURLOPT_HTTPHEADER => array(
+                'Authorization: Token '.$delhiveryToken,
+                'Content-Type: application/json',
+                'accept: application/json',
+                'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
+            ),
+            ));
+
+            $resule = json_decode(curl_exec($curl));
+
+            if(!isset($resule->error) && !isset($resule->status) && isset($resule->pickup_id))
+            {
+                $updateSql="update couriers set pickup_id=".$resule->pickup_id.",courier_status=3 where courier_company='delhivery' AND courier_status=1 LIMIT $count";
+                $updateData = DB::select($updateSql);
+                
+                $reponse = array(
+                    'status' => true,
+                    'data' => array(),
+                    'message' => "Pickup shipment request created successfully"
+                );
+            }
+            else if(isset($resule->status) && $resule->status)
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => isset($resule->error->message)?$resule->error->message:'Issue in delhivery pickup API'
+                );
+            }
+            else
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => isset($resule->error)?$resule->error:'Issue in delhivery pickup API'
+                );
+            }
+        }
+
+        if(!empty($xpressbeecourier))
+        {
+            $_GET['type']='token';
+            $token = '';
+            $token = $this->token_generate($_GET['type']);
+            
+            if($token !="")
+            {
+                $awb_number="";
+                    for($z=0;$z<count($xpressbeecourier);$z++)
+                    {
+                        if($xpressbeecourier[$z]->awb_number !="")
+                        {
+                            if($z== count($xpressbeecourier)-1)
+                            {
+                                $awb_number .= $xpressbeecourier[$z]->awb_number;
+                            }
+                            else
+                            {
+                                $awb_number .= $xpressbeecourier[$z]->awb_number.',';
+                            }
+                        }
+                        
+                    }
+                    if($awb_number !="")
+                    {
+                        $xpressbeesPickupOrderUrl = config('variables.xpressbeesPickupOrderUrlTest');
+                        $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                        
+                        if(!empty($SettingData))
+                        {
+                            // live Url enter here
+                            if($SettingData[0]->xpressbess_live_api_use == 1)
+                                $xpressbeesPickupOrderUrl = config('variables.xpressbeesPickupOrderUrlLive');
+                        }
+        
+                        $curl = curl_init();
+        
+                        curl_setopt_array($curl, array(
+                        CURLOPT_URL => $xpressbeesPickupOrderUrl,
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_ENCODING => '',
+                        CURLOPT_MAXREDIRS => 10,
+                        CURLOPT_TIMEOUT => 0,
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                        CURLOPT_CUSTOMREQUEST => 'POST',
+                        CURLOPT_POSTFIELDS =>'{
+                        "awb_numbers": "'.$awb_number.'"
+                        }',
+                        CURLOPT_HTTPHEADER => array(
+                            'Content-Type: application/json',
+                            'Authorization: Bearer '.$token,
+                            'Cookie: ci_session=uou3cla15hbl6mjmp8rfvretn1g0slpv'
+                        ),
+                        ));
+        
+                        $resule = json_decode(curl_exec($curl));
+                        curl_close($curl);
+        
+                        if(isset($resule->response) && $resule->response)
+                        {
+                            $updateSql="update couriers set courier_status=3,manifest_url='".$resule->data."' where order_id=".$OrderId;
+                            $updateData = DB::select($updateSql);
+                            
+                            $reponse1 = array(
+                                'status1' => true,
+                                'data1' => array(),
+                                'message1' => "Pickup Request Generated successfully"
+                            );
+                        }
+                        else
+                        {
+                            $reponse1 = array(
+                                'status1' => false,
+                                'data1' => array(),
+                                'message1' => isset($resule->message)?$resule->message:'Issue in xpress pickup API'
+                            );
+                        }
+                    }
+                    else
+                    {
+                        $reponse1 = array(
+                            'status1' => false,
+                            'data1' => array(),
+                            'message1' => 'Issue in xpress pickup API'
+                        );
+                    }
+            }
+            else
+            {
+                $reponse1 = array(
+                    'status1' => false,
+                    'data1' => array(),
+                    'message1' => "xpress API token not create for pickup."
+                );
+            }
+        }
+
+        return array_merge($reponse,$reponse1);
+    }
 }

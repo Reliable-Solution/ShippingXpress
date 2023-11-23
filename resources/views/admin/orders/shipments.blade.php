@@ -59,7 +59,7 @@
                   <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a>
-                  <a href="javascript:void(0)" class="btn btn-outline-dark"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
               </div>
@@ -394,5 +394,39 @@ function pickupShipment($OrderId)
     });
 }
 
+$(document).on('click', '.schedule-pickup', function () 
+{
+    var newArray=[];
+    $(".order-check-box:checked").each(function(){
+        newArray.push($(this).attr('id'));
+    });
+    
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.pickup_shipment_selected',['orderId']) }}="+newArray,
+        // data: { 
+        //     id: newArray,
+        // },     
+        dataType: "json",
+        beforeSend: function () {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          alert("Delivery Pickup API Message = "+result.message);
+          alert("Xpressbee Pickup API Message = "+result.message1);
+
+          if(result.status ||result.status1)
+            location.reload();
+        },
+        error: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          alert('error');
+        }
+    });
+});
 </script>
 @endsection
