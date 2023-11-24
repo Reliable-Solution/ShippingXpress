@@ -24,7 +24,9 @@
 </style>
 </head>
 <body id="section-to-print">
-
+    @php
+      $logoName = config('variables.logo');;
+    @endphp
   <div class="row p-3">
   @for ($i = 0; $i < count($courierDetailsNew); $i++)
     @php
@@ -51,7 +53,7 @@
               <p style="margin: 0 !important;font-size: 12px !important;">MOBILE NO: {{ isset($courierShippingData[$i]->phone)?$courierShippingData[$i]->phone:''; }}</p>
             </div>
           </td>
-          <td style="width: 20%;"><img src="{{ asset('/img/logo.svg')}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
+          <td style="width: 20%;"><img src="{{ asset('/img/'.$logoName)}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
         </tr>
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">

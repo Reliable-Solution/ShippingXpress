@@ -23,6 +23,9 @@
 }
 </style>
 </head>
+@php
+  $logoName = config('variables.logo');;
+@endphp
 <body id="section-to-print">
   <div class="row p-3">
     <div class="col-md-6 col-6 mt-2">
@@ -37,7 +40,7 @@
               <p style="margin: 0 !important;font-size: 12px !important;">MOBILE NO: 1111111111</p>
             </div>
           </td>
-          <td style="width: 20%;"><img src="{{ asset('storage/img/logo.svg')}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
+          <td style="width: 20%;"><img src="{{ asset('storage/img/'.$logoName)}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
         </tr>
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">
@@ -131,7 +134,7 @@
               <p style="margin: 0 !important;font-size: 12px !important;"> surat,gujarat pin:395010</p>
             </div>
           </td>
-          <td style="width: 20%;"><img src="{{ asset('storage/img/logo.svg')}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
+          <td style="width: 20%;"><img src="{{ asset('storage/img/'.$logoName)}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
         </tr>
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">
@@ -219,7 +222,7 @@
               <p style="margin: 0 !important;font-size: 12px !important;"> surat,gujarat pin:395010</p>
             </div>
           </td>
-          <td style="width: 20%;"><img src="{{ asset('storage/img/logo.svg')}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
+          <td style="width: 20%;"><img src="{{ asset('storage/img/'.$logoName)}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
         </tr>
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">
@@ -307,7 +310,7 @@
               <p style="margin: 0 !important;font-size: 12px !important;"> surat,gujarat pin:395010</p>
             </div>
           </td>
-          <td style="width: 20%;"><img src="{{ asset('storage/img/logo.svg')}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
+          <td style="width: 20%;"><img src="{{ asset('storage/img/'.$logoName)}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
         </tr>
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">

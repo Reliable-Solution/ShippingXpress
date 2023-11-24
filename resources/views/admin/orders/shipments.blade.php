@@ -61,7 +61,7 @@
                   <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
-                  <a href="javascript:void(0)" class="btn btn-outline-dark"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
               </div>
           </div>
       </div>
@@ -126,6 +126,7 @@
 <script>
 var print_label_route = "{{ route('admin.labelPrintAll',['orderId']) }}";
 var print_invoice_route = "{{ route('admin.invoicePrintAll',['orderId']) }}";
+var print_pickup_list_route = "{{ route('admin.printPickList',['orderId']) }}";
 $(function() {
   'use strict';
 
