@@ -1896,4 +1896,190 @@ class XpressbeeController extends Controller
 
         return array_merge($reponse,$reponse1);
     }
+
+    public function cancelMultipleOrder()
+    {
+        $orderId = $_GET['orderId'];
+
+        $delhiveryOrderSql = "SELECT * FROM `couriers` WHERE couriers.courier_company='delhivery' AND couriers.id IN (".$orderId.")";
+        $delhiveryCourier = DB::select($delhiveryOrderSql);
+
+        $xpressbeeOrderSql = "SELECT * FROM `couriers` WHERE couriers.courier_company='xpressbee' AND couriers.id IN (".$orderId.")";
+        $xpressbeecourier = DB::select($xpressbeeOrderSql);
+
+        // 
+        $reponse = array();
+        $reponse1 = array();
+        if(!empty($delhiveryCourier))
+        {
+            $awb_number = '';
+            for($z=0;$z<count($delhiveryCourier);$z++)
+            {
+                if($delhiveryCourier[$z]->awb_number !="")
+                {
+                    if($z== count($delhiveryCourier)-1)
+                    {
+                        $awb_number .= $delhiveryCourier[$z]->awb_number;
+                    }
+                    else
+                    {
+                        $awb_number .= $delhiveryCourier[$z]->awb_number.',';
+                    }
+                }
+                
+            }
+            if($awb_number !="")
+            {
+                $delhiveryCancelOrderUrl = config('variables.delhiveryCancelOrderUrlTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                $delhiveryToken = config('variables.delhiveryAPITokenTest');
+                
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->delhivery_live_api_use == 1){
+                        $delhiveryCancelOrderUrl = config('variables.delhiveryCancelOrderUrlLive');
+                        $delhiveryToken = config('variables.delhiveryAPITokenLive');
+                    }
+                }
+
+                $curl = curl_init();
+
+                curl_setopt_array($curl, array(
+                CURLOPT_URL => $delhiveryCancelOrderUrl,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_POSTFIELDS =>'{
+                    "waybill":"'.$awb_number.'",
+                    "cancellation":"true"
+                }',
+                CURLOPT_HTTPHEADER => array(
+                    'Authorization: Token '.$delhiveryToken,
+                    'Content-Type: application/json',
+                    'accept: application/json',
+                    'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
+                ),
+                ));
+
+                $resule = json_decode(curl_exec($curl));
+
+                if(isset($resule->status))
+                {
+                    $updateSql="update couriers set courier_status=2 where couriers.courier_company='delhivery' AND couriers.id IN (".$orderId.")";
+                    $updateData = DB::select($updateSql);
+                    
+                    $reponse = array(
+                        'status' => true,
+                        'data' => array(),
+                        'message' => "Order cancel successfully"
+                    );
+                }
+                else
+                {
+                    $reponse = array(
+                        'status' => false,
+                        'data' => array(),
+                        'message' => isset($resule->error)?$resule->error:'Issue in delhivery cancel order API'
+                    );
+                }
+            }
+            else
+            {
+                $reponse1 = array(
+                    'status1' => false,
+                    'data1' => array(),
+                    'message1' => 'Issue in delhivery cancel order API'
+                );
+            }
+        }
+
+        $cancelOrderCount = 0;
+        $notCancelOrderCount = 0;
+        if(!empty($xpressbeecourier))
+        {
+            $_GET['type']='token';
+            $token = $this->token_generate($_GET['type']);
+
+            if($token !="")
+            {
+
+               // $awb_number  = $courierDetails[0]->awb_number;
+
+                $XpressbeeCancelOrderUrl = config('variables.XpressbeeCancelOrderUrlTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->xpressbess_live_api_use == 1)
+                        $XpressbeeCancelOrderUrl = config('variables.XpressbeeCancelOrderUrlLive');
+                }
+
+                for($z=0;$z<count($xpressbeecourier);$z++)
+                {
+                    $curl = curl_init();
+
+                    curl_setopt_array($curl, array(
+                    CURLOPT_URL => $XpressbeeCancelOrderUrl,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS =>'{
+                    "awb_number": "'.$xpressbeecourier[$z]->awb_number.'"
+                    }',
+                    CURLOPT_HTTPHEADER => array(
+                        'Content-Type: application/json',
+                        'Authorization: Bearer '.$token,
+                        'Cookie: ci_session=uou3cla15hbl6mjmp8rfvretn1g0slpv'
+                    ),
+                    ));
+
+                    $resule = json_decode(curl_exec($curl));
+                    curl_close($curl);
+                    // echo "<pre>";print_r($resule);die;
+
+                    if(isset($resule->response))
+                    {
+                        $updateSql="update couriers set courier_status=2 where order_id=".$xpressbeecourier[$z]->order_id;
+                        $updateData = DB::select($updateSql);
+
+                        $cancelOrderCount++;
+                    }
+                    else
+                    {
+                        $notCancelOrderCount++;
+                    }
+                }
+            }
+            else
+            {
+                $reponse1 = array(
+                    'status1' => false,
+                    'data1' => array(),
+                    'message1' => "xpress API token not create for cancel order."
+                );
+            }
+        }
+
+        if(empty($reponse1))
+        {
+            $reponse1 = array(
+                'status1' => true,
+                'cancelOrderCount' => $cancelOrderCount,
+                'notCancelOrderCount' => $notCancelOrderCount,
+                'message1' => "Total cancel order =".$cancelOrderCount." and Total not cancel order=".$notCancelOrderCount
+            );
+        }
+
+        return array_merge($reponse,$reponse1);
+    }
 }
