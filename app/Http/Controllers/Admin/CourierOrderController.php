@@ -838,6 +838,39 @@ class CourierOrderController extends Controller
         return 0;
     }
 
+    public function deleteMultipleOrder(Request $request)
+    {
+        $resonse = DB::transaction(function () use ($request) 
+        {
+            $ids = '';
+            for($i=0;$i<count($request->id);$i++)
+            {
+                if($i == count($request->id)-1)
+                {
+                    $ids .=$request->id[$i];
+                }
+                else
+                {
+                    $ids .=$request->id[$i].',';
+                }
+            }
+            // echo "<pre>";print_r($ids);die;
+            // $courier = new Courier();
+            // $courier = Courier::whereIn("id",array($ids))->update("is_deleted",1);
+            // return true;
+
+            $delhiveryOrderSql = "update `couriers` set is_deleted=1 WHERE couriers.id IN (".$ids.")";
+            $delhiveryCourier = DB::select($delhiveryOrderSql);
+            return true;
+        });
+
+        if ($resonse == true) {
+            return 1;
+        }
+
+        return 0;
+    }
+
     // sjr add for print multiple invoice 17-11-2023
     public function invoicePrintAll()
     {

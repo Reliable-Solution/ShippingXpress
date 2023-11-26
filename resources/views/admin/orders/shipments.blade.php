@@ -62,6 +62,7 @@
                   <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
               </div>
           </div>
       </div>
@@ -128,14 +129,14 @@ var print_label_route = "{{ route('admin.labelPrintAll',['orderId']) }}";
 var print_invoice_route = "{{ route('admin.invoicePrintAll',['orderId']) }}";
 var print_pickup_list_route = "{{ route('admin.printPickList',['orderId']) }}";
 var cancel_multiple_order_route = "{{ route('admin.cancelMultipleOrder',['orderId']) }}";
-
+var dt_basic;
 $(function() {
   'use strict';
 
   var dt_basic_table = $('.datatables-basic');
 
   if (dt_basic_table.length) {
-    var dt_basic = dt_basic_table.DataTable({
+      dt_basic = dt_basic_table.DataTable({
       ajax: "{{ route('admin.shipments',['type' => $type]) }}",      
       deferRender: true,
       columns: [
@@ -468,5 +469,52 @@ $(document).on('click', '.cancel-order', function ()
         }
     });
 });
+
+// delete courier
+// sjr add new function for delete courier 05-11-2023
+$(document).on('click', '.delete-shipment', function () 
+{
+  if (confirm("Are you sure?")) 
+  {
+    var newArray=[];
+    $(".order-check-box:checked").each(function(){
+        newArray.push($(this).attr('id'));
+    });
+
+    $('.deleteOrder').prop('disabled', true);
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.deleteMultipleOrder') }}",
+        data: { 
+            id: newArray,
+        },     
+        dataType: "json",
+        beforeSend: function () {
+            $('.deleteOrder').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.deleteOrder').prop('disabled', false);
+          if(result == 1)
+          {
+            alert("Data Delete Successfully.");
+            location.reload();
+          }
+          else
+          {
+            alert("Data Not Deleted,Please Try Again.");
+          }
+          
+          $('.loader-main').hide();
+        },
+        error: function(result) {
+          $('.deleteOrder').prop('disabled', false);
+            alert('error');
+            $('.loader-main').hide();
+        }
+    });
+  }    
+});
+// sjr end
 </script>
 @endsection
