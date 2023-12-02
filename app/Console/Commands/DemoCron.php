@@ -1,0 +1,355 @@
+<?php
+
+namespace App\Console\Commands;
+
+use Illuminate\Console\Command;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\Request;
+use Auth;
+use Illuminate\Support\Facades\DB;
+
+class DemoCron extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'demo:cron';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'Command description';
+
+    /**
+     * Execute the console command.
+     */
+    public function handle(): void
+    {
+        $this->order_status_update_cron();
+    }
+
+    public function order_status_update_cron()
+    {
+        $_GET['type']='token';
+        $token = '';
+        $token = $this->token_generate($_GET['type']);
+
+        $orderSql="SELECT * FROM `couriers` WHERE courier_status IN(3,4,5,6,7) AND awb_number IS NOT null";
+        $oredrData = DB::select($orderSql);
+        // echo "<pre>";print_r($oredrData);die;
+        $xpressbee_count_success = 0;
+        $xpressbee_count_failure = 0;
+        $delivery_count_success = 0;
+        $delivery_count_failure = 0;
+        for($i=0;$i<count($oredrData);$i++)
+        {
+            $awb_number = $oredrData[$i]->awb_number;
+
+            if($oredrData[$i]->courier_company == 'xpressbee' && $token != "")
+            {
+                $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->xpressbess_live_api_use == 1)
+                        $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlLive');
+                }
+
+                $curl = curl_init();
+    
+                curl_setopt_array($curl, array(
+                CURLOPT_URL => $xpressbeesTrackOrderUrl,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_POSTFIELDS =>'{
+                "awb_number": "'.$awb_number.'"
+                }',
+                CURLOPT_HTTPHEADER => array(
+                    'Content-Type: application/json',
+                    'Authorization: Bearer '.$token,
+                    'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
+                ),
+                ));
+    
+                $resule = json_decode(curl_exec($curl));
+                // echo "<pre>";print_r($resule);die;
+                curl_close($curl);
+                $arrayKey="pending pickup";
+
+                if($resule->response)
+                {
+                    $xpressbee_count_success++;
+
+                    $intransit="in transit";
+                    $outfordelivery="out for delivery";
+
+                    if(isset($resule->tracking_data->delivered))
+                    {
+                        $updateSql="update couriers set courier_status=8 where awb_number=".$awb_number;
+                        $updateData = DB::select($updateSql);
+                    }
+                    else if(isset($resule->tracking_data->$outfordelivery))
+                    {
+                        $updateSql="update couriers set courier_status=7 where awb_number=".$awb_number;
+                        $updateData = DB::select($updateSql);
+                    }
+                    else if(isset($resule->tracking_data->$intransit))
+                    {
+                        $updateSql="update couriers set courier_status=5 where awb_number=".$awb_number;
+                        $updateData = DB::select($updateSql);
+                    }
+                    else if(isset($resule->tracking_data->$arrayKey))
+                    {
+                        $updateSql="update couriers set courier_status=3 where awb_number=".$awb_number;
+                        $updateData = DB::select($updateSql);
+                    }
+                }
+                else
+                {
+                    $xpressbee_count_failure++;
+                }
+            }
+            else if($oredrData[$i]->courier_company == 'delhivery')
+            {
+                $delhiverytrackOrderUrl = config('variables.delhiverytrackOrderUrlTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->delhivery_live_api_use == 1)
+                        $delhiverytrackOrderUrl = config('variables.delhiverytrackOrderUrlLive');
+                }
+
+                $curl = curl_init();
+
+                curl_setopt_array($curl, array(
+                CURLOPT_URL => $delhiverytrackOrderUrl.$awb_number,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'GET',
+                CURLOPT_POSTFIELDS =>'{"waybill":"'.$awb_number.'","cancellation":"true"}',
+                CURLOPT_HTTPHEADER => array(
+                    'Content-Type: application/json',
+                    'accept: application/json',
+                    'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
+                ),
+                ));
+
+                $resule = json_decode(curl_exec($curl));
+                curl_close($curl);
+                // echo "<pre>";print_r($resule);die;
+                if(!isset($resule->Error) && !empty($resule))
+                {
+                    $delivery_count_success++;
+
+                    for($i=0;$i<count($resule->ShipmentData);$i++)
+                    {
+                        $shipment_stage = $resule->ShipmentData[$i]->Shipment->Status->Status;
+                    }
+
+                    if($shipment_stage =='In Transit')
+                    {
+                        // In Transit
+                        $updateSql="update couriers set courier_status=5 where awb_number=".$awb_number;
+                        $updateData = DB::select($updateSql);
+                    }
+                    if($shipment_stage =='Pending')
+                    {
+                        // reach at destination
+                        $updateSql="update couriers set courier_status=6 where awb_number=".$awb_number;
+                        $updateData = DB::select($updateSql);
+                    }
+                    if($shipment_stage =='Dispatched')
+                    {
+                        // Out for delivery
+                        $updateSql="update couriers set courier_status=7 where awb_number=".$awb_number;
+                        $updateData = DB::select($updateSql);
+                    }
+                    if($shipment_stage =='Delivered')
+                    {
+                        // Delivered
+                        $updateSql="update couriers set courier_status=8 where awb_number=".$awb_number;
+                        $updateData = DB::select($updateSql);
+                    }
+                }
+                else
+                {
+                    $delivery_count_failure++;
+                }
+            }
+        }
+
+        $date = date('Y-m-d H:i:s');
+        $cronSql = "INSERT INTO `crons` (`xpressbee_count_success`,`xpressbee_count_failure`,`delivery_count_success`,`delivery_count_failure`,`created_at`) VALUES('$xpressbee_count_success','$xpressbee_count_failure','$delivery_count_success','$delivery_count_failure','$date')";
+
+        // echo $cronSql;die;
+        $cronInsertData = DB::select($cronSql);
+    }
+
+    public function token_generate()
+    {        
+        if (Auth::check()) {           
+            try
+            {
+                $data=DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
+                // echo config('variables.description');die;
+                $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->xpressbess_live_api_use == 1)
+                        $XpressbeeTokenUrl=config('variables.XpressbeeTokenUrlLive');
+                }
+                if(!empty($data))
+                {
+                    $curl = curl_init();
+
+                    curl_setopt_array($curl, array(
+                    CURLOPT_URL => $XpressbeeTokenUrl,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS =>'{
+                        "email": "'.$data[0]->user_name.'",
+                        "password": '.$data[0]->password.'
+                    }',
+                    CURLOPT_HTTPHEADER => array(
+                        'content-type: application/json',
+                        'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
+                    ),
+                    ));
+
+                    $resule = json_decode(curl_exec($curl));
+
+                    curl_close($curl);
+                    if($resule->status)
+                    {
+                        $type=isset($_GET['type'])?$_GET['type']:'';
+                        
+                        if($type == 'web')
+                        {
+                            $newResult=array();
+                            $rateFind =$this->rate_calculate($resule->data,$_GET['id']);
+                            $rateFindNew = $this->rate_calculate_delhivery_api($_GET['id']);
+                            $rateFindNew2 = $this->rate_calculate_surface_delhivery_api($_GET['id']);
+                            
+                            $sql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=".$_GET['id'];
+                            $product_categories = DB::select($sql);
+                            
+                            $shipping_charges = 0;
+                            if(!empty($product_categories))
+                            {
+                                $shipping_charges=$product_categories[0]->shipping_charges;
+                            }
+                            
+                            if($rateFind['status'] && $rateFindNew['status'] && $rateFindNew2['status'])
+                            {
+                                $newResult['shipping_charges']=$shipping_charges;
+                                $newResult['status']=1;
+                                $newResult['status']=$rateFind['message'].' , '.$rateFindNew['message'].' , '.$rateFindNew2['message'];
+                                $newResult['data']['name']=$rateFind['data']['name'].','.$rateFindNew['data']['name'].','.$rateFindNew2['data']['name'];
+                                $newResult['data']['price']=$rateFind['data']['price'].','.$rateFindNew['data']['price'].','.$rateFindNew2['data']['price'];
+                                $newResult['data']['html']=$rateFind['data']['html'].$rateFindNew['data']['html'].$rateFindNew2['data']['html'];
+                            }
+                            else if($rateFind['status'])
+                            {
+                                $newResult['shipping_charges']=$shipping_charges;
+                                $newResult['status']=1;
+                                $newResult['status']=$rateFind['message'];
+                                $newResult['data']['name']=$rateFind['data']['name'];
+                                $newResult['data']['price']=$rateFind['data']['price'];
+                                $newResult['data']['html']=$rateFind['data']['html'];
+                            }
+                            else if($rateFindNew['status'])
+                            {
+                                $newResult['shipping_charges']=$shipping_charges;
+                                $newResult['status']=1;
+                                $newResult['status']=$rateFindNew['message'];
+                                $newResult['data']['name']=$rateFindNew['data']['name'];
+                                $newResult['data']['price']=$rateFindNew['data']['price'];
+                                $newResult['data']['html']=$rateFindNew['data']['html'];
+                            }
+                            else if($rateFindNew2['status'])
+                            {
+                                $newResult['shipping_charges']=$shipping_charges;
+                                $newResult['status']=1;
+                                $newResult['status']=$rateFindNew2['message'];
+                                $newResult['data']['name']=$rateFindNew2['data']['name'];
+                                $newResult['data']['price']=$rateFindNew2['data']['price'];
+                                $newResult['data']['html']=$rateFindNew2['data']['html'];
+                            }
+                            else
+                            {
+                                $rateFind['shipping_charges']=$shipping_charges;
+                                $newResult = $rateFind;
+                            }
+
+                            // echo "<pre>";print_r($rateFind);print_r($rateFindNew);die;
+                            $reponse = $newResult;                            
+                        }
+                        elseif($type == 'token')
+                        {
+                            //  echo $resule->data;
+                            return $resule->data;
+                        }
+                        else
+                        {
+                            $reponse = array(
+                                'status' => true,
+                                'data' => array(
+                                    "toekn" => $resule->data
+                                ),
+                                'message' => "Token Generated"
+                            );
+                        }
+                    }
+                    else
+                    {
+                        $reponse = array(
+                            'status' => false,
+                            'data' => array(),
+                            'message' => $resule->message   
+                        );
+                    }
+                }
+                else
+                {
+                    $reponse = array(
+                        'status' => false,
+                        'data' => array(),
+                        'message' => "API Data Not Found."
+                    );
+                }
+                header('Content-Type: application/json; charset=utf-8');
+    			echo json_encode($reponse);
+                
+            }
+            catch(Exception $e){
+                return back()->with('error',"Setting Data Not Inserted!");
+            }            
+        }
+    }
+}

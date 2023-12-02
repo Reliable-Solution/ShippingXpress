@@ -56,3 +56,5 @@ Route::get('/report', [CourierOrderController::class,'report'])->name('report');
 Route::get('/dailyReport', [CourierOrderController::class,'dailyReport'])->name('dailyReport');
 
 Route::get('/deliveryShipmentCount', [CourierOrderController::class,'deliveryShipmentCount'])->name('deliveryShipmentCount');
+
+Route::get('/order_status_update_cron', [XpressbeeController::class,'order_status_update_cron'])->name('order_status_update_cron');
