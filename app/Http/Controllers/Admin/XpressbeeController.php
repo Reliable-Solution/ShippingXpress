@@ -2235,7 +2235,7 @@ class XpressbeeController extends Controller
                     }
                     if($shipment_stage =='Delivered')
                     {
-                        // Delivered
+                        // Delivered 
                         $updateSql="update couriers set courier_status=8 where awb_number=".$awb_number;
                         $updateData = DB::select($updateSql);
                     }
