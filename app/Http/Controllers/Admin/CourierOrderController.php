@@ -899,4 +899,21 @@ class CourierOrderController extends Controller
         return view('admin.orders.showPickupList', compact('courier','settingData'));
     }
     // sjr end
+
+    // sjr add show Shipment Summary report
+    public function shipmentSummaryReport(Request $request)
+    {
+        $data = array();
+        $type = array();
+        $nonShipCount = array();
+        $cancelCount = array();
+        $allCount = 0;$nonShipCount=0;$cancelCount=0;
+
+        if ($request->isMethod('post'))
+        {
+        }
+        
+        return view('admin.orders.shipmentSummaryReport',compact('type','nonShipCount','cancelCount','allCount'));
+    }
+    // sjr end
 }
