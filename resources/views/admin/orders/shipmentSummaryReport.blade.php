@@ -18,6 +18,10 @@
     .select2{
       width: 240px !important;
     }
+
+    .dt-buttons{
+      display: block !important;
+    }
 </style>
 @endsection
 
@@ -38,6 +42,20 @@
         </ul>
     </div>
 @endif
+<!-- sjr add 01 apr 2023 -->
+<div class="card-header border-bottom order-type dataTables_custom_header" style="background-color: white;margin-bottom: 12px;border-radius: 10px;">
+    <div class="head-label text-center">
+        <div class="btn-group" role="group">
+            <a href="{{ route('admin.shipmentSummaryReport',['type' => 'shipmentsummaryreport']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='shipmentsummaryreport'?'btn-dark':'btn-outline-dark'}}">Shipment Summary Report</a>
+            <a href="{{ route('admin.orders.index',['type' => 'not-ship']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='not-ship'?'btn-dark':'btn-outline-dark'}}">Daily Summary</a>
+            <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">State Summary</a>
+            <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">Product Summary</a>
+            <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">Courier Summary</a>
+        </div>
+    </div>
+</div>      
+<!-- sjr end -->
+@if(isset($_GET['type']) && $_GET['type']=='shipmentsummaryreport')
 <div class="row">
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">
@@ -111,6 +129,7 @@
     </div>
   </div>
 </div>
+@endif
 
 @endsection
 
@@ -135,7 +154,7 @@ $(function() {
     dt_basic = dt_basic_table.DataTable({
       'dom': 'Bfrtip',
       'buttons': [
-            'copyHtml5',
+            //'copyHtml5',
             'excelHtml5',
             'csvHtml5',
             'pdfHtml5'
