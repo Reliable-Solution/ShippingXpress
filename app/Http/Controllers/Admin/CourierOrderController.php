@@ -911,9 +911,34 @@ class CourierOrderController extends Controller
 
         if ($request->isMethod('post'))
         {
+            if($request->ShipmentType == 'PENDING_PICKED')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($request->ShipmentType =='IN_TRANSIT')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($request->ShipmentType =='OUT_FOR_DELIVERY')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($request->ShipmentType =='DELIVERED')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($request->ShipmentType =='CANCEL')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
+            }          
+            else if($request->ShipmentType =='BOOKED')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
+            }
+            // echo "<pre>";print_r($data);die;
         }
         
-        return view('admin.orders.shipmentSummaryReport',compact('type','nonShipCount','cancelCount','allCount'));
+        return view('admin.orders.shipmentSummaryReport',compact('data'));
     }
     // sjr end
 }

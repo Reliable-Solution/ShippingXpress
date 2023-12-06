@@ -2205,7 +2205,7 @@ class XpressbeeController extends Controller
 
                 $resule = json_decode(curl_exec($curl));
                 curl_close($curl);
-                echo $i;echo "<pre>";print_r($resule);
+                // echo $i;echo "<pre>";print_r($resule);
                 if(!isset($resule->Error) && !empty($resule))
                 {
                     $delivery_count_success++;
