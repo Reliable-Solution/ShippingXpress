@@ -641,10 +641,14 @@ class CourierOrderController extends Controller
             else if($type=='cancel')
             {
                 $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
-            }          
-            else
+            }
+            else if($type=='book')
             {
                 $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
+            }
+            else
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->get();
             }
             return DataTables::of($data)
                 ->addIndexColumn()

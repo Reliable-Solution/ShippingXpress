@@ -1637,11 +1637,13 @@ class XpressbeeController extends Controller
             // echo "<pre>";print_r($resule);die;
             if(!isset($resule->Error) && !empty($resule))
             {
-                $str ="<h3>Tracking History</h3>";
+                $str ="<h3>Tracking History</h3>str_1";
                 $str .= '<div class="timeline">';                
                 
                 $ii = count($resule->ShipmentData[0]->Shipment->Scans)-1;
-                // echo $ii;die;
+                $delivery_date = isset($resule->ShipmentData[0]->Shipment->PromisedDeliveryDate)?$resule->ShipmentData[0]->Shipment->PromisedDeliveryDate:'';
+                $delivery_date_new = str_replace('T',' ',$delivery_date);
+
                 while($ii>=0)
                 {
                   $str .='<div class="time-label">';
@@ -1651,6 +1653,7 @@ class XpressbeeController extends Controller
                   $shipmentStatus="In Transit";
                   if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Delivered to consignee')
                   {
+                    $delivery_date_new = "";
                     $shipmentStatus="Delivered";
                   }
                   else if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Out for delivery')
@@ -1661,14 +1664,26 @@ class XpressbeeController extends Controller
                   {
                     $shipmentStatus="Manifested";
                   }
+
                   $str .='<h3 class="timeline-header">STATUS : '.$shipmentStatus.'</h3>';      
-                  $str .='<h3 class="timeline-header">LOCATION : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScannedLocation.'('.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.')'.'</h3>';            
-                //   $str .='<h3 class="timeline-header">STATUS : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.'</h3>';
-                //   $str .='<h3 class="timeline-header">LOCATION : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScannedLocation.'</h3>';
+                  $str .='<h3 class="timeline-header">LOCATION : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScannedLocation.'('.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.')'.'</h3>';
                   $str .='</div></div>';
                   $ii--;
                 }
-                
+
+                $str1="";
+
+                if($delivery_date_new !="")
+                {
+                    $str1 .='<h5>Estimated Delivery Date : '.$delivery_date_new.'</h5>';
+                    $str = str_replace('str_1',$str1,$str);
+                }
+                else
+                {
+                    $str = str_replace('str_1','',$str);
+                }
+
+                // echo $str1;die;
                 $str .='</tbody>
                 </table>';
                 $reponse = array(

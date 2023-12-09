@@ -72,6 +72,7 @@
             <tr>
               <th></th>
               <th>{{ __('Order') }}</th>
+              <th>{{ __('GlobalShip Tracking number') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Product') }}</th>
               <th>{{ __('Payment') }}</th>
@@ -191,6 +192,14 @@ $(function() {
           var url = "{{ route('admin.orders.show', ':id') }}";
           url = url.replace(':id', row.id);
           return '<a href="'+ url +'">' + data + '</a>';
+        } },
+        { data: 'vendor_order_no', name: 'vendor_order_no', "render": function ( data, type, row, meta ) {
+          var url = "{{ route('admin.track_order', 'awbno=:id') }}";
+          url = url.replace(':id', row.vendor_order_no);
+          if(row.vendor_order_no !=null && row.vendor_order_no >0)
+            return '<a href="'+ url +'" target="_blank">' + row.vendor_order_no + '</a>';
+          else
+            return '';
         } },
         { data: 'created_date', name: 'created_date' },
         {

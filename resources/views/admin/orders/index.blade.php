@@ -207,7 +207,7 @@ $(function() {
         { data: 'vendor_order_no', name: 'vendor_order_no', "render": function ( data, type, row, meta ) {
           var url = "{{ route('admin.track_order', 'awbno=:id') }}";
           url = url.replace(':id', row.vendor_order_no);
-          if(row.vendor_order_no !=null)
+          if(row.vendor_order_no !=null && row.vendor_order_no > 0)
             return '<a href="'+ url +'" target="_blank">' + row.vendor_order_no + '</a>';
           else
             return '';
