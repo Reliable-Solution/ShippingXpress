@@ -39,7 +39,7 @@ class DemoCron extends Command
         $token = '';
         $token = $this->token_generate($_GET['type']);
 
-        $orderSql="SELECT * FROM `couriers` WHERE courier_status IN(3,4,5,6,7) AND awb_number IS NOT null";
+        $orderSql="SELECT * FROM `couriers` WHERE courier_status IN(1,3,4,5,6,7) AND awb_number IS NOT null";
         $oredrData = DB::select($orderSql);
         // echo "<pre>";print_r($oredrData);die;
         $xpressbee_count_success = 0;
@@ -154,14 +154,14 @@ class DemoCron extends Command
 
                 $resule = json_decode(curl_exec($curl));
                 curl_close($curl);
-                // echo "<pre>";print_r($resule);die;
+                // echo $i;echo "<pre>";print_r($resule);
                 if(!isset($resule->Error) && !empty($resule))
                 {
                     $delivery_count_success++;
 
-                    for($i=0;$i<count($resule->ShipmentData);$i++)
+                    for($j=0;$j<count($resule->ShipmentData);$j++)
                     {
-                        $shipment_stage = $resule->ShipmentData[$i]->Shipment->Status->Status;
+                        $shipment_stage = $resule->ShipmentData[$j]->Shipment->Status->Status;
                     }
 
                     if($shipment_stage =='In Transit')
@@ -184,7 +184,7 @@ class DemoCron extends Command
                     }
                     if($shipment_stage =='Delivered')
                     {
-                        // Delivered
+                        // Delivered 
                         $updateSql="update couriers set courier_status=8 where awb_number=".$awb_number;
                         $updateData = DB::select($updateSql);
                     }
