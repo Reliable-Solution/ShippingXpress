@@ -11,6 +11,18 @@
       "name": "Orders",
       "icon": "menu-icon tf-icons bx bx-box",
       "slug": "admin.orders.*"
-    }    
+    },
+    {
+      "url": "vendorShipmentShow",
+      "name": "Shipment",
+      "icon": "menu-icon tf-icons bx bx-box",
+      "slug": "admin.vendorShipmentShow.*"
+    },
+    {
+      "url": "track_order",
+      "name": "Track Order",
+      "icon": "menu-icon tf-icons bx bx-cog",
+      "slug": "admin.track_order.*"
+    }
   ]
 }

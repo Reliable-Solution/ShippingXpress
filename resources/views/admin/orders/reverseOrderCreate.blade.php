@@ -48,7 +48,10 @@
             <div class="form-group col-lg-3">
                 <label>{{ __('Vendor Name') }}</label>
                 <select id="paymenttype" name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
+                    @if(Auth::user()->type == 0)
                     <option value="">Select</option>
+                    @endif
+
                     @foreach($vendorData as $key=>$value)
                     <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
                     @endforeach

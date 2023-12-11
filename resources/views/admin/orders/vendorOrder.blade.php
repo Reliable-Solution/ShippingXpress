@@ -28,28 +28,23 @@
           </div>
           <div class="dt-action-buttons text-end">
               <div class="dt-buttons btn-group flex-wrap">
-                    <!-- <button class="btn btn-secondary create-new btn-primary" tabindex="0" aria-controls="DataTables_Table_0" type="button">
-                      <span><i class="bx bx-plus me-1"></i> <span class="d-none d-lg-inline-block" onclick="deliveryPickupShipmentOrder()">Delivery Shipment Pickup Request</span></span>
-                    </button> -->
+
+                  <button class="btn btn-secondary create-new btn-primary" tabindex="0" aria-controls="DataTables_Table_0" type="button">
+                    <span><i class="bx bx-plus me-1"></i> <span class="d-none d-lg-inline-block" onclick="deliveryPickupShipmentOrder()">Delivery Shipment Pickup Request</span></span>
+                  </button>
                   &nbsp;&nbsp;
-                  <!-- <div class="btn-group disabled">
-                    <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
-                      <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
-                      <span class="dt-down-arrow"></span>
-                    </button>
-                  </div> -->
+
                   {{-- <button class="btn btn-secondary create-new btn-primary" tabindex="0" aria-controls="DataTables_Table_0" type="button">
                     <span><i class="bx bx-plus me-1"></i> <span class="d-none d-lg-inline-block">Add New Order</span></span>
                   </button> --}}
-                  <!-- <div class="dropdown">
+                 {{-- <div class="dropdown">
                     <a href="javascript:;" class="btn btn-primary create-new dropdown-toggle" role="button" tabindex="0" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">{{ __('Create Order') }}</a>
                     <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
                       <li><a href="{{ route('admin.orders.create',['ordertype' => 'Forward']) }}" class="dropdown-item"> <i class="fas fa-plus"></i>&nbsp;{{ __('Create Forward Order') }}</a></li>
                       <li><a href="{{ route('admin.orders.create',['ordertype' => 'Reverse']) }}" class="dropdown-item"> <i class="fas fa-plus"></i>&nbsp;{{ __('Create Reverse Order') }}</a></li>
                       <li><a href="{{ route('admin.orders.create',['ordertype' => 'QCReverse']) }}" class="dropdown-item"> <i class="fas fa-plus"></i>&nbsp;{{ __('Create Reverse QC Order') }}</a></li>
-                      {{-- <li><a href="orders/reverse_qc_create" class="dropdown-item"> <i class="fas fa-plus"></i>&nbsp;Create Reverse QC Order</a></li> --}}
                     </div>
-                  </div> -->
+                  </div>--}}
               </div>
           </div>
       </div>
@@ -251,18 +246,15 @@ $(function() {
 
           if(row.courier_status == 0)
           {
-            // return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>';
-            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>'+deleteOption;
+            return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>'+deleteOption;
           }
           else if(row.courier_status == 1 && row.courier_company == 'xpressbee')
           {
-            // return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>';
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>'+deleteOption;
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>'+deleteOption;
           }
           else if(row.courier_status == 1 && row.courier_company == 'delhivery')
           {
-            // return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>';
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>'+deleteOption;
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>'+deleteOption;
           }
           else if(row.courier_status == 2)
           {

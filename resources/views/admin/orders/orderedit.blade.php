@@ -16,6 +16,10 @@
 @endsection
 
 @section('content')
+
+@if(empty($couriersData))
+<h1 style="text-align: center;color: red;margin-top: 10%;">Data Not Found</h1>
+@else
 <form action="{{ route('admin.orders.update',['order' => !empty($couriersData)?$couriersData[0]->id:'']) }}" method="POST" class="needs-validation" novalidate>
     @method('PUT')
     @csrf
@@ -349,6 +353,7 @@
     </div>
   </div>
 </form>
+@endif
 @endsection
 
 @section('page-script')

@@ -52,6 +52,7 @@ Route::post('/delhivery_pickup_shipment_request', [XpressbeeController::class,'d
 // Route::get('/rate_calculate', [XpressbeeController::class,'rate_calculate'])->name('rate_calculate');
 
 Route::get('shipments', [CourierOrderController::class,'shipmentShow'])->name('shipments');
+Route::get('vendorShipmentShow', [CourierOrderController::class,'vendorShipmentShow'])->name('vendorShipmentShow');
 Route::get('/report', [CourierOrderController::class,'report'])->name('report');
 Route::get('/dailyReport', [CourierOrderController::class,'dailyReport'])->name('dailyReport');
 
