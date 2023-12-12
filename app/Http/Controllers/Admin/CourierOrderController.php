@@ -721,6 +721,69 @@ class CourierOrderController extends Controller
     }
 
     /**
+     * Display a listing of the remittancesShow.
+     */
+    public function remittancesShow(Request $request)
+    {                        
+        if ($request->ajax()) {            
+            $type=isset($request->type)?$request->type:'';
+
+            if($type=='pendingPickup')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($type=='inTransit')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($type=='outForDelivery')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($type=='delivered')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($type=='cancel')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($type=='book')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
+            }
+            else
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->get();
+            }
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function($row){
+
+                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
+    
+                        return $btn;
+                })
+                ->rawColumns(['action']) 
+                ->make(true);
+        }
+        $type=isset($_GET['type'])?$_GET['type']:'all';
+        
+        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->count();                
+        $pendingPickupCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('is_deleted','=',0)->latest()->count();
+        $inTransitCount = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('is_deleted','=',0)->latest()->count();
+        $outForDeliveryCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('is_deleted','=',0)->latest()->count();
+        $deliveredCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->count();
+        
+
+        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->count();
+
+        $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->latest()->where('is_deleted','=',0)->count();        
+        
+        return view('admin.orders.remittances',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount'));
+    }
+
+    /**
      * report.
      */
     public function report(Request $request)

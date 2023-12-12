@@ -282,7 +282,6 @@ class XpressbeeController extends Controller
         $token = isset($_POST['xpressbee_token'])?$_POST['xpressbee_token']:'';
         $OrderId = isset($_POST['xpressbee'])?$_POST['xpressbee']:'';
 
-
         if($OrderId != "")
         {
             $newvalue= explode('-',$_POST['xpressbee']);
@@ -343,6 +342,17 @@ class XpressbeeController extends Controller
                     }
                     else
                     {
+                        $order_id_new = "";
+
+                        if($product_categories[0]->vendor_order_no !="")
+                        {
+                            $order_id_new = $product_categories[0]->vendor_order_no;
+                        }
+                        else
+                        {
+                            $order_id_new = $product_categories[0]->order_id;
+                        }
+
                         $date=date('Y-m-d');
                         $destination        = $product_categories[0]->pin_code;
                         $weight             = $product_categories[0]->weight;
@@ -382,7 +392,7 @@ class XpressbeeController extends Controller
                         }
                         $request="";
                         $request='{
-                            "id": "'.$OrderId.'",
+                            "id": "'.$order_id_new.'",
                             "payment_method": "'.$cod.'",
                             "consigner_name": "GLOBAL NETWORK",
                             "consigner_phone": "8690690690",
@@ -401,7 +411,7 @@ class XpressbeeController extends Controller
                             "products": ['.$productStr.'],
                             "invoice": [
                                 {
-                                    "invoice_number": "'.$OrderId.'",
+                                    "invoice_number": "'.$order_id_new.'",
                                     "invoice_date": "'.$date.'",
                                     "ebill_number": "",
                                     "ebill_expiry_date": ""
@@ -417,7 +427,8 @@ class XpressbeeController extends Controller
                             "cod_charges":"'.$cod_charges.'",
                             "discount":"'.$discount.'",
                             "order_amount":"'.$cod_amount.'",
-                            "collectable_amount":"'.$collectable_amount.'"
+                            "collectable_amount":"'.$collectable_amount.'",
+                            "courier_id":"'.$order_id_new.'"
                         }';
     
                         $XpressbeeOrderCreateUrl = config('variables.XpressbeeOrderCreateUrlTest');
@@ -1352,6 +1363,17 @@ class XpressbeeController extends Controller
             }
             else
             {
+                $order_id_new = "";
+
+                if($product_categories[0]->vendor_order_no !="")
+                {
+                    $order_id_new = $product_categories[0]->vendor_order_no;
+                }
+                else
+                {
+                    $order_id_new = $product_categories[0]->order_id;
+                }
+
                 $date=date('Y-m-d');
                 $destination        = $product_categories[0]->pin_code;
                 $weight             = $product_categories[0]->weight;
@@ -1398,7 +1420,7 @@ class XpressbeeController extends Controller
                             "city": "'.str_replace($replace_array,'',preg_replace('/\s+/', ' ',$consignee_city)).'",
                             "state": "'.str_replace($replace_array,'',preg_replace('/\s+/', ' ',$consignee_state)).'",
                             "name": "'.str_replace($replace_array,'',preg_replace('/\s+/', ' ',$consignee_name)).'",
-                            "order": "'.$OrderId.'",
+                            "order": "'.$order_id_new.'",
                             "cosignee_gst_amount": "0",
                             "integrated_gst_amount": "0",
                             "ewbn": "",
