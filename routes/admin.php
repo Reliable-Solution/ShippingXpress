@@ -64,3 +64,4 @@ Route::get('/order_status_update_cron', [XpressbeeController::class,'order_statu
 Route::match(['get','post'],'/shipmentSummaryReport', [CourierOrderController::class,'shipmentSummaryReport'])->name('shipmentSummaryReport');
 
 Route::get('remittances', [CourierOrderController::class,'remittancesShow'])->name('remittances');
+Route::POST('/addRemittances', [CourierOrderController::class,'addRemittances'])->name('addRemittances');

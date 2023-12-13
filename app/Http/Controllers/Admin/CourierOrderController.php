@@ -726,36 +726,9 @@ class CourierOrderController extends Controller
     public function remittancesShow(Request $request)
     {                        
         if ($request->ajax()) {            
-            $type=isset($request->type)?$request->type:'';
+            
+            $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('payment_method','=','COD')->where('is_deleted','=',0)->latest()->get();
 
-            if($type=='pendingPickup')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='inTransit')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='outForDelivery')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='delivered')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='cancel')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='book')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
-            }
-            else
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->get();
-            }
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){
@@ -767,20 +740,8 @@ class CourierOrderController extends Controller
                 ->rawColumns(['action']) 
                 ->make(true);
         }
-        $type=isset($_GET['type'])?$_GET['type']:'all';
         
-        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->count();                
-        $pendingPickupCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('is_deleted','=',0)->latest()->count();
-        $inTransitCount = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('is_deleted','=',0)->latest()->count();
-        $outForDeliveryCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('is_deleted','=',0)->latest()->count();
-        $deliveredCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->count();
-        
-
-        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->count();
-
-        $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->latest()->where('is_deleted','=',0)->count();        
-        
-        return view('admin.orders.remittances',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount'));
+        return view('admin.orders.remittances');
     }
 
     /**
@@ -1121,6 +1082,57 @@ class CourierOrderController extends Controller
         }
         
         return view('admin.orders.shipmentSummaryReport',compact('data'));
+    }
+    // sjr end
+
+    // sjr add for Add Remittances 
+    public function addRemittances(Request $request)
+    {
+        $this->validate($request,[
+            'transactionId' => 'required',
+        ]);
+
+        $resonse = DB::transaction(function () use ($request) 
+        {
+            if ($request->hasFile('transactionSlipImage')) {
+                $image=$request->transactionSlipImage;
+                $logo1=$image->getClientOriginalName();
+                $image->storeAs('public/img', $logo1);
+                $request->transactionSlipImage=$logo1;
+            }
+            else
+            {
+                $request->transactionSlipImage = "NULL";
+            }
+
+            $courier = new Courier();
+            $courier = Courier::find($request->remittancesOrderId);
+            $courier->transaction_image = $request->transactionSlipImage;
+            $courier->remittances_status = 'Completed';
+            $courier->bank_transaction_id = $request->transactionId;
+            $courier->remittances_payment_date = date('Y-m-d H:i:s');
+            $courier->save();
+
+            return true;
+        });
+
+        if ($resonse == true) {
+            $reponse = array(
+                'status' => true,
+                'data' => array(),
+                'message' => "Remittances detail added successfully."
+            );
+        }
+        else
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Something Went Wrong."
+            );
+        }
+
+        return $reponse;
     }
     // sjr end
 }
