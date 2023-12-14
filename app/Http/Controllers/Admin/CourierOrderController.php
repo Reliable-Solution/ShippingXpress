@@ -724,10 +724,18 @@ class CourierOrderController extends Controller
      * Display a listing of the remittancesShow.
      */
     public function remittancesShow(Request $request)
-    {                        
+    {
+        $userType = Auth::user()->type;
         if ($request->ajax()) {            
             
-            $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('payment_method','=','COD')->where('is_deleted','=',0)->latest()->get();
+            if($userType == 0)
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('payment_method','=','COD')->where('is_deleted','=',0)->latest()->get();
+            }
+            else
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('payment_method','=','COD')->where('is_deleted','=',0)->where('vendor_id','=',Auth::user()->id)->latest()->get();
+            }
 
             return DataTables::of($data)
                 ->addIndexColumn()
@@ -1097,7 +1105,7 @@ class CourierOrderController extends Controller
             if ($request->hasFile('transactionSlipImage')) {
                 $image=$request->transactionSlipImage;
                 $logo1=$image->getClientOriginalName();
-                $image->storeAs('public/img', $logo1);
+                $image->storeAs('public/remittances_img', $logo1);
                 $request->transactionSlipImage=$logo1;
             }
             else

@@ -52,20 +52,30 @@
           </div>
       </div>
       <!-- sjr end -->
-
       <div class="card-datatable table-responsive">
         <table class="datatables-basic table border-top">
           <thead>
             <tr>
               <!-- <th></th> -->
-              <th>{{ __('Order') }}</th>
+              @if(Auth::user()->type ==0)
+              <th>{{ __('REMITTANCE NUMBER') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Payment') }}</th>
               <th>{{ __('Method') }}</th>
               <th>{{ __('Customer') }}</th>
               <th>{{ __('Phone') }}</th>
               <th>{{ __('Weight') }}</th>
+              <th>{{ __('Transaction Id') }}</th>
               <th>{{ __('Action') }}</th>
+              @else
+              <th>{{ __('REMITTANCE NUMBER') }}</th>
+              <th>{{ __('Date') }}</th>
+              <th>{{ __('Transaction Id') }}</th>
+              <th>{{ __('Status') }}</th>
+              <th>{{ __('Payment') }}</th>
+              <th>{{ __('Method') }}</th>
+              <th>{{ __('Image') }}</th>
+              @endif
             </tr>
           </thead>
         </table>
@@ -124,76 +134,158 @@
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
 var dt_basic;
+var user_type = "{{Auth::user()->type}}"
 $(function() {
   'use strict';
 
   var dt_basic_table = $('.datatables-basic');
-
-  if (dt_basic_table.length) {
-      dt_basic = dt_basic_table.DataTable({
-      ajax: "{{ route('admin.remittances') }}",      
-      deferRender: true,
-      columns: [
-        { data: 'order_id', name: 'id' },
-        { data: 'created_date', name: 'created_date' },
-        { data: 'grand_total', name: 'grand_total' },
-        { data: 'payment_method', name: 'payment_method' },
-        { data: 'billing_detail.first_name', name: 'billing_detail.first_name' },
-        { data: 'billing_detail.phone', name: 'billing_detail.phone' },
-        { data: 'weight', name: 'weight', "render": function ( data, type, row, meta ) {
-          var value = parseInt(data);
-          value = value / 1000; // Convert grams to kg
-          value = roundToTwo(value);
-          return value + ' Kg'; 
-        } },
-        { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
-          if(row.remittances_status == 'Pending')
-          {
-            return '<button type="button" onclick="showRemittancesModel('+row.id+')" class="btn btn-outline-primary btn-sm btn-disable">Add Remittances</button>';
-          }
-          else
-          {
-            return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>';
-          }
-          
-        } },
-      ],      
-      displayLength: 50,
-      lengthMenu: [50, 75, 100, 250],      
-      responsive: {
-        details: {
-          display: $.fn.dataTable.Responsive.display.modal({
-            header: function(row) {
-              var data = row.data();
-              return 'Details of ' + data['full_name'];
+  if(user_type == 0)
+  {
+    if (dt_basic_table.length) {
+        dt_basic = dt_basic_table.DataTable({
+        ajax: "{{ route('admin.remittances') }}",      
+        deferRender: true,
+        columns: [
+          { data: 'order_id', name: 'id' },
+          { data: 'created_date', name: 'created_date' },
+          { data: 'grand_total', name: 'grand_total' },
+          { data: 'payment_method', name: 'payment_method' },
+          { data: 'billing_detail.first_name', name: 'billing_detail.first_name' },
+          { data: 'billing_detail.phone', name: 'billing_detail.phone' },
+          { data: 'weight', name: 'weight', "render": function ( data, type, row, meta ) {
+            var value = parseInt(data);
+            value = value / 1000; // Convert grams to kg
+            value = roundToTwo(value);
+            return value + ' Kg'; 
+          } },
+          { data: 'bank_transaction_id', name: 'bank_transaction_id' },
+          { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
+            if(row.remittances_status == 'Pending')
+            {
+              return '<button type="button" onclick="showRemittancesModel('+row.id+')" class="btn btn-outline-primary btn-sm btn-disable">Add Remittances</button>';
             }
-          }),
-          type: 'column',
-          renderer: function(api, rowIdx, columns) {
-            var data = $.map(columns, function(col, i) {
-              return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-                ? '<tr data-dt-row="' +
-                    col.rowIndex +
-                    '" data-dt-column="' +
-                    col.columnIndex +
-                    '">' +
-                    '<td>' +
-                    col.title +
-                    ':' +
-                    '</td> ' +
-                    '<td>' +
-                    col.data +
-                    '</td>' +
-                    '</tr>'
-                : '';
-            }).join('');
+            else
+            {
+              var url = "{{asset('storage/remittances_img/:id')}}";
+              url = url.replace(':id', row.transaction_image);
+              return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>&nbsp;&nbsp;<a href="'+ url +'" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+            }
+            
+          } },
+        ],      
+        displayLength: 50,
+        lengthMenu: [50, 75, 100, 250],      
+        responsive: {
+          details: {
+            display: $.fn.dataTable.Responsive.display.modal({
+              header: function(row) {
+                var data = row.data();
+                return 'Details of ' + data['full_name'];
+              }
+            }),
+            type: 'column',
+            renderer: function(api, rowIdx, columns) {
+              var data = $.map(columns, function(col, i) {
+                return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
+                  ? '<tr data-dt-row="' +
+                      col.rowIndex +
+                      '" data-dt-column="' +
+                      col.columnIndex +
+                      '">' +
+                      '<td>' +
+                      col.title +
+                      ':' +
+                      '</td> ' +
+                      '<td>' +
+                      col.data +
+                      '</td>' +
+                      '</tr>'
+                  : '';
+              }).join('');
 
-            return data ? $('<table class="table"/><tbody />').append(data) : false;
+              return data ? $('<table class="table"/><tbody />').append(data) : false;
+            }
           }
         }
-      }
-    });
-    // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
+      });
+      // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
+    }
+  }
+  else
+  {
+    if (dt_basic_table.length) {
+        dt_basic = dt_basic_table.DataTable({
+        ajax: "{{ route('admin.remittances') }}",      
+        deferRender: true,
+        columns: [
+          { data: 'order_id', name: 'id' },
+          { data: 'created_date', name: 'created_date' },
+          { data: 'bank_transaction_id', name: 'bank_transaction_id' },
+          { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
+            if(row.remittances_status == 'Pending')
+            {
+              return '<button type="button" class="btn btn-outline-primary btn-sm btn-disable">Pending</button>';
+            }
+            else
+            {
+              var url = "{{asset('storage/remittances_img/:id')}}";
+              url = url.replace(':id', row.transaction_image);
+              return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>';
+            }
+            
+          } },
+          { data: 'grand_total', name: 'grand_total' },
+          { data: 'payment_method', name: 'payment_method' },
+          { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
+            if(row.remittances_status == 'Pending')
+            {
+              return '';
+            }
+            else
+            {
+              var url = "{{asset('storage/remittances_img/:id')}}";
+              url = url.replace(':id', row.transaction_image);
+              return '<a href="'+ url +'" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+            }
+            
+          } },
+        ],      
+        displayLength: 50,
+        lengthMenu: [50, 75, 100, 250],      
+        responsive: {
+          details: {
+            display: $.fn.dataTable.Responsive.display.modal({
+              header: function(row) {
+                var data = row.data();
+                return 'Details of ' + data['full_name'];
+              }
+            }),
+            type: 'column',
+            renderer: function(api, rowIdx, columns) {
+              var data = $.map(columns, function(col, i) {
+                return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
+                  ? '<tr data-dt-row="' +
+                      col.rowIndex +
+                      '" data-dt-column="' +
+                      col.columnIndex +
+                      '">' +
+                      '<td>' +
+                      col.title +
+                      ':' +
+                      '</td> ' +
+                      '<td>' +
+                      col.data +
+                      '</td>' +
+                      '</tr>'
+                  : '';
+              }).join('');
+
+              return data ? $('<table class="table"/><tbody />').append(data) : false;
+            }
+          }
+        }
+      });
+    }
   }
 });
 
