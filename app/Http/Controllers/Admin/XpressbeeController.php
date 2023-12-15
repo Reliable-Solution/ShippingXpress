@@ -1814,6 +1814,14 @@ class XpressbeeController extends Controller
                     'message' => "Pickup shipment request created successfully"
                 );
             }
+            else if(isset($resule->prepaid) && $resule->prepaid)
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => isset($resule->prepaid)?$resule->prepaid:'Delhivery Wallet Balance Low.'
+                );
+            }
             else if(isset($resule->status) && $resule->status)
             {
                 $reponse = array(
