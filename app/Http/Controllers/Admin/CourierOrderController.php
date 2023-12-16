@@ -1101,7 +1101,7 @@ class CourierOrderController extends Controller
         ]);
 
         $resonse = DB::transaction(function () use ($request) 
-        {
+        {   
             if ($request->hasFile('transactionSlipImage')) {
                 $image=$request->transactionSlipImage;
                 $logo1=$image->getClientOriginalName();
@@ -1113,14 +1113,21 @@ class CourierOrderController extends Controller
                 $request->transactionSlipImage = "NULL";
             }
 
-            $courier = new Courier();
-            $courier = Courier::find($request->remittancesOrderId);
-            $courier->transaction_image = $request->transactionSlipImage;
-            $courier->remittances_status = 'Completed';
-            $courier->bank_transaction_id = $request->transactionId;
-            $courier->remittances_payment_date = date('Y-m-d H:i:s');
-            $courier->save();
-
+            if($request->remittancesType == 'all')
+            {
+                $delhiveryOrderSql = "update `couriers` set transaction_image='".$request->transactionSlipImage."',remittances_status='Completed',bank_transaction_id='".$request->transactionId."',remittances_payment_date='".date('Y-m-d H:i:s')."' WHERE couriers.id IN (".$request->remittancesOrderId.")";
+                $delhiveryCourier = DB::select($delhiveryOrderSql);
+            }
+            else
+            {
+                $courier = new Courier();
+                $courier = Courier::find($request->remittancesOrderId);
+                $courier->transaction_image = $request->transactionSlipImage;
+                $courier->remittances_status = 'Completed';
+                $courier->bank_transaction_id = $request->transactionId;
+                $courier->remittances_payment_date = date('Y-m-d H:i:s');
+                $courier->save();
+            }
             return true;
         });
 

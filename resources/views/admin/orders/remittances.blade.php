@@ -8,6 +8,12 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+
+<style>
+    .dt-buttons{
+      display: block !important;
+    }
+</style>
 @endsection
 
 @section('content')
@@ -42,22 +48,17 @@
           <div class="head-label text-center">
               <div class="btn-group" role="group">
                   <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
-                  <a href="javascript:void(0)" class="btn btn-outline-dark label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
-                  <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a>
-                  <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
-                  <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
-                  <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
-                  <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
+                  <a href="javascript:void(0)" type="button" onclick="showRemittancesModelAll()" class="btn btn-outline-dark btn-sm btn-disable" class=" label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Add Multiple Remittances</a>
               </div>
           </div>
       </div>
       <!-- sjr end -->
-      <div class="card-datatable table-responsive">
+      <div class="card-datatable table-responsive" style="padding: 13px;">
         <table class="datatables-basic table border-top">
           <thead>
             <tr>
-              <!-- <th></th> -->
               @if(Auth::user()->type ==0)
+              <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);" ></th>
               <th>{{ __('REMITTANCE NUMBER') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Payment') }}</th>
@@ -97,6 +98,7 @@
       <form id="idForm" action="" method="POST" enctype="multipart/form-data">
       @csrf
       <input type="hidden" name="remittancesOrderId" id="remittancesOrderId" value="" required>
+      <input type="hidden" name="remittancesType" id="remittancesType" value="">
       <div class="modal-body">
         <div class='row'>
         <div class="row">
@@ -143,9 +145,31 @@ $(function() {
   {
     if (dt_basic_table.length) {
         dt_basic = dt_basic_table.DataTable({
+        dom: 'Bfrtip',
+        buttons: [
+            'excel', 'pageLength'
+        ],
         ajax: "{{ route('admin.remittances') }}",      
         deferRender: true,
         columns: [
+          {
+            data: "",
+            visible: true,
+            searchable:false,
+            sortable: false,
+            render: function (data, type, row, meta){
+                var button = '';
+                if(row.remittances_status == 'Pending')
+                {
+                  button = '<input type="checkbox" class="checkbox styled order-check-box"  name="delete"  id="'+row.id+'">';
+                }
+                else
+                {
+                  button = 'Done';
+                }
+                return button;
+            }
+          },
           { data: 'order_id', name: 'id' },
           { data: 'created_date', name: 'created_date' },
           { data: 'grand_total', name: 'grand_total' },
@@ -174,7 +198,7 @@ $(function() {
           } },
         ],      
         displayLength: 50,
-        lengthMenu: [50, 75, 100, 250],      
+        lengthMenu: [50, 100, 250, 500, 1000],
         responsive: {
           details: {
             display: $.fn.dataTable.Responsive.display.modal({
@@ -215,6 +239,10 @@ $(function() {
   {
     if (dt_basic_table.length) {
         dt_basic = dt_basic_table.DataTable({
+        dom: 'Bfrtip',
+        buttons: [
+            'excel', 'pageLength'
+        ],
         ajax: "{{ route('admin.remittances') }}",      
         deferRender: true,
         columns: [
@@ -251,7 +279,7 @@ $(function() {
           } },
         ],      
         displayLength: 50,
-        lengthMenu: [50, 75, 100, 250],      
+        lengthMenu: [50, 100, 250, 500, 1000],
         responsive: {
           details: {
             display: $.fn.dataTable.Responsive.display.modal({
@@ -292,8 +320,23 @@ $(function() {
 // show pop up
 function showRemittancesModel($OrderId)
 {
+  $('#idForm').trigger("reset");
   $('#remittancesOrderId').val($OrderId);
   $('.remittancesModel').modal('toggle');
+  $('#remittancesType').val('');
+}
+
+function showRemittancesModelAll()
+{
+  $('#idForm').trigger("reset");
+  var newArrayOrderId=[];
+  $(".order-check-box:checked").each(function(){
+    newArrayOrderId.push($(this).attr('id'));
+  });
+
+  $('#remittancesOrderId').val(newArrayOrderId);
+  $('.remittancesModel').modal('toggle');
+  $('#remittancesType').val('all');
 }
 
 $("#idForm").submit(function(e) 
@@ -305,11 +348,13 @@ $("#idForm").submit(function(e)
 
   let remittancesOrderId = $("input[name=remittancesOrderId]").val();
   let transactionId = $("input[name=transactionId]").val();
+  let remittancesType = $("input[name=remittancesType]").val();
   let _token = $('meta[name="csrf-token"]').attr('content');
   var transactionSlipImage = $('#transactionSlipImage').prop('files')[0];
   formData.append('transactionSlipImage', transactionSlipImage);
   formData.append('remittancesOrderId', remittancesOrderId);
   formData.append('transactionId', transactionId);
+  formData.append('remittancesType', remittancesType);
   $.ajax({
       type: "POST",
       url: "{{ route('admin.addRemittances') }}",
