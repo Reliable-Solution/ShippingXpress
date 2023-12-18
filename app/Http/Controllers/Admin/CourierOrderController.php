@@ -749,7 +749,25 @@ class CourierOrderController extends Controller
                 ->make(true);
         }
         
-        return view('admin.orders.remittances');
+        $currentMonth = date('m');
+        $lastMonth = date("m", strtotime("first day of previous month"));
+
+        if($userType == 0)
+        {
+            $RemittedTillDate = DB::select("SELECT SUM(courier_products.amount) AS RemittedTillDate FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0");
+            $LastRemittance = DB::select("SELECT SUM(courier_products.amount) AS LastRemittance FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND month(couriers.created_at)=$lastMonth");
+            $NextRemittance = DB::select("SELECT SUM(courier_products.amount) AS NextRemittance FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND month(couriers.created_at)=$currentMonth");
+            $RemittedPendingTill = DB::select("SELECT SUM(courier_products.amount) AS RemittedPendingTill FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND couriers.remittances_status='Pending'");
+        }
+        else
+        {
+            $RemittedTillDate = DB::select("SELECT SUM(courier_products.amount) AS RemittedTillDate FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND vendor_id =".Auth::user()->id);
+            $LastRemittance = DB::select("SELECT SUM(courier_products.amount) AS LastRemittance FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND month(couriers.created_at)=$lastMonth AND vendor_id =".Auth::user()->id);
+            $NextRemittance = DB::select("SELECT SUM(courier_products.amount) AS NextRemittance FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND month(couriers.created_at)=$currentMonth AND vendor_id =".Auth::user()->id);
+            $RemittedPendingTill = DB::select("SELECT SUM(courier_products.amount) AS RemittedPendingTill FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND couriers.remittances_status='Pending' AND vendor_id =".Auth::user()->id);
+        }
+
+        return view('admin.orders.remittances',compact('RemittedTillDate','LastRemittance','NextRemittance','RemittedPendingTill'));
     }
 
     /**
@@ -871,22 +889,22 @@ class CourierOrderController extends Controller
 
     // vendor order show
     public function vendorOrder(Request $request)
-    {                
+    {
         $userId = Auth::id();
         if ($request->ajax()) {            
             $type=isset($request->type)?$request->type:'';
 
             if($type=='not-ship')
             {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
             }
             else if($type=='cancel')
             {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',2)->where('is_deleted','=',0)->where('vendor_id','=',$userId)->latest()->get();
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->where('vendor_id','=',$userId)->latest()->get();
             }
             else
             {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->where('vendor_id','=',$userId)->latest()->get();
             }
             
             return DataTables::of($data)
@@ -902,11 +920,47 @@ class CourierOrderController extends Controller
         }
         $type=isset($_GET['type'])?$_GET['type']:'all';
         
-        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
-        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',2)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
+        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
+        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
         $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
         
         return view('admin.orders.vendorOrder',compact('type','nonShipCount','cancelCount','allCount'));
+        // =================================
+        // $userId = Auth::id();
+        // if ($request->ajax()) {            
+        //     $type=isset($request->type)?$request->type:'';
+
+        //     if($type=='not-ship')
+        //     {
+        //         $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
+        //     }
+        //     else if($type=='cancel')
+        //     {
+        //         $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',2)->where('is_deleted','=',0)->where('vendor_id','=',$userId)->latest()->get();
+        //     }
+        //     else
+        //     {
+        //         $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
+        //     }
+            
+        //     return DataTables::of($data)
+        //         ->addIndexColumn()
+        //         ->addColumn('action', function($row){
+
+        //                 $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
+    
+        //                 return $btn;
+        //         })
+        //         ->rawColumns(['action']) 
+        //         ->make(true);
+        // }
+        // $type=isset($_GET['type'])?$_GET['type']:'all';
+        
+        // $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
+        // $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',2)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
+        // $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
+        
+        // return view('admin.orders.vendorOrder',compact('type','nonShipCount','cancelCount','allCount'));
     }
 
     public function vendorShipmentShow(Request $request)

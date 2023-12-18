@@ -44,6 +44,32 @@
           </div>
       </div>
 
+      <!--  -->
+      <div class="card-header border-bottom row">
+          <div class="head-label text-center">
+            <!--  -->
+            <div class="row m-b-20">
+                <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
+                    <h5>Remitted Till Date</h5>
+                    <h5><b>₹</b>{{ isset($RemittedTillDate[0]->RemittedTillDate)?$RemittedTillDate[0]->RemittedTillDate:0; }}</h5>
+                </div>
+                <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
+                    <h5>Last Remittance</h5>
+                    <h5><b>₹</b>{{ isset($LastRemittance[0]->LastRemittance)?$LastRemittance[0]->LastRemittance:0; }}</h5>
+                </div>
+                <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
+                    <h5>Next Remittance<small>(Expected)</small></h5>
+                    <h5><b>₹</b>{{ isset($NextRemittance[0]->NextRemittance)?$NextRemittance[0]->NextRemittance:0; }}</h5>
+                </div>
+                <div class="col-sm-3 text-center">
+                    <h5>Total Remittance Due</h5>
+                    <h5><b>₹</b>{{ isset($RemittedPendingTill[0]->RemittedPendingTill)?$RemittedPendingTill[0]->RemittedPendingTill:0; }}</h5>
+                </div>
+            </div>
+            <!--  -->
+          </div>
+      </div>
+      <!--  -->
       <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
           <div class="head-label text-center">
               <div class="btn-group" role="group">
