@@ -685,6 +685,18 @@ class CourierOrderController extends Controller
             {
                 $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
             }
+            else if($type=='rto')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',9)->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($type=='rtoInTransit')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[10,11,12])->where('is_deleted','=',0)->latest()->get();
+            }
+            else if($type=='rtoDelivered')
+            {
+                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',13)->where('is_deleted','=',0)->latest()->get();
+            }
             else if($type=='book')
             {
                 $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
@@ -711,13 +723,16 @@ class CourierOrderController extends Controller
         $inTransitCount = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('is_deleted','=',0)->latest()->count();
         $outForDeliveryCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('is_deleted','=',0)->latest()->count();
         $deliveredCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->count();
+        $rtoCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',9)->where('is_deleted','=',0)->latest()->count();
+        $rtoInTransitCount = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[10,11,12])->where('is_deleted','=',0)->latest()->count();
+        $rtoDeliveredCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',13)->where('is_deleted','=',0)->latest()->count();
         
 
         $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->count();
 
         $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->latest()->where('is_deleted','=',0)->count();        
         
-        return view('admin.orders.shipments',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount'));
+        return view('admin.orders.shipments',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount','rtoCount','rtoInTransitCount','rtoDeliveredCount'));
     }
 
     /**

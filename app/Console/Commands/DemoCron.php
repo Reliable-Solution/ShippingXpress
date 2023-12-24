@@ -158,29 +158,58 @@ class DemoCron extends Command
                 if(!isset($resule->Error) && !empty($resule))
                 {
                     $delivery_count_success++;
+                    $ReturnedDate = "";
 
                     for($j=0;$j<count($resule->ShipmentData);$j++)
                     {
                         $shipment_stage = $resule->ShipmentData[$j]->Shipment->Status->Status;
+                        $ReturnedDate = $resule->ShipmentData[$j]->Shipment->ReturnedDate;
                     }
 
                     if($shipment_stage =='In Transit')
                     {
-                        // In Transit
-                        $updateSql="update couriers set courier_status=5 where awb_number=".$awb_number;
-                        $updateData = DB::select($updateSql);
+                        if($ReturnedDate != "")
+                        {
+                            // In Transit
+                            $updateSql="update couriers set courier_status=10 where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        }
+                        else
+                        {
+                            // In Transit
+                            $updateSql="update couriers set courier_status=5 where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        }
                     }
                     if($shipment_stage =='Pending')
                     {
-                        // reach at destination
-                        $updateSql="update couriers set courier_status=6 where awb_number=".$awb_number;
-                        $updateData = DB::select($updateSql);
+                        if($ReturnedDate != "")
+                        {
+                            // reach at destination
+                            $updateSql="update couriers set courier_status=11 where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        }
+                        else
+                        {
+                            // reach at destination
+                            $updateSql="update couriers set courier_status=6 where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        }
                     }
                     if($shipment_stage =='Dispatched')
                     {
-                        // Out for delivery
-                        $updateSql="update couriers set courier_status=7 where awb_number=".$awb_number;
-                        $updateData = DB::select($updateSql);
+                        if($ReturnedDate != "")
+                        {
+                            // Out for delivery
+                            $updateSql="update couriers set courier_status=12 where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        }
+                        else
+                        {
+                            // Out for delivery
+                            $updateSql="update couriers set courier_status=7 where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        }
                     }
                     if($shipment_stage =='Delivered')
                     {
@@ -188,6 +217,38 @@ class DemoCron extends Command
                         $updateSql="update couriers set courier_status=8 where awb_number=".$awb_number;
                         $updateData = DB::select($updateSql);
                     }
+
+                    if($shipment_stage =='RTO')
+                    {
+                        // Delivered RTO
+                        $updateSql="update couriers set courier_status=13 where awb_number=".$awb_number;
+                        $updateData = DB::select($updateSql);
+                    }
+
+                    // if($shipment_stage =='In Transit')
+                    // {
+                    //     // In Transit
+                    //     $updateSql="update couriers set courier_status=5 where awb_number=".$awb_number;
+                    //     $updateData = DB::select($updateSql);
+                    // }
+                    // if($shipment_stage =='Pending')
+                    // {
+                    //     // reach at destination
+                    //     $updateSql="update couriers set courier_status=6 where awb_number=".$awb_number;
+                    //     $updateData = DB::select($updateSql);
+                    // }
+                    // if($shipment_stage =='Dispatched')
+                    // {
+                    //     // Out for delivery
+                    //     $updateSql="update couriers set courier_status=7 where awb_number=".$awb_number;
+                    //     $updateData = DB::select($updateSql);
+                    // }
+                    // if($shipment_stage =='Delivered')
+                    // {
+                    //     // Delivered 
+                    //     $updateSql="update couriers set courier_status=8 where awb_number=".$awb_number;
+                    //     $updateData = DB::select($updateSql);
+                    // }
                 }
                 else
                 {
