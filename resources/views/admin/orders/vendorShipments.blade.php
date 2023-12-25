@@ -49,7 +49,10 @@
                   <a href="{{ route('admin.vendorShipmentShow',['type' => 'outForDelivery']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='outForDelivery'?'btn-dark':'btn-outline-dark'}}">Out For Delivery ({{$outForDeliveryCount}})</a>
                   <a href="{{ route('admin.vendorShipmentShow',['type' => 'delivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$deliveredCount}})</a>
                   <a href="{{ route('admin.vendorShipmentShow',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">Cancelled ({{$cancelCount}})</a>
-                  <a href="#" class="btn {{ isset($_GET['type']) && $_GET['type']=='calcel'?'btn-dark':'btn-outline-dark'}}">More <i class="fa fa-sort-desc" aria-hidden="true" style="align-self: start;"></i></a>
+                  <a href="{{ route('admin.vendorShipmentShow',['type' => 'rto']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$rtoCount}})</a>
+                  <a href="{{ route('admin.vendorShipmentShow',['type' => 'rtoInTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoInTransit'?'btn-dark':'btn-outline-dark'}}">RTO In Transit ({{$rtoInTransitCount}})</a>
+                  <a href="{{ route('admin.vendorShipmentShow',['type' => 'rtoDelivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoDelivered'?'btn-dark':'btn-outline-dark'}}">RTO Delivered({{$rtoDeliveredCount}})</a>
+                  <!-- <a href="#" class="btn {{ isset($_GET['type']) && $_GET['type']=='calcel'?'btn-dark':'btn-outline-dark'}}">More <i class="fa fa-sort-desc" aria-hidden="true" style="align-self: start;"></i></a> -->
               </div>
           </div>
       </div>
@@ -227,6 +230,26 @@ $(function() {
           else if(row.courier_status == 8)
           {
             return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>';
+          }
+          else if(row.courier_status == 9)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order created</button>';
+          }
+          else if(row.courier_status == 10)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+          }
+          else if(row.courier_status == 11)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+          }
+          else if(row.courier_status == 12)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+          }
+          else if(row.courier_status == 13)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
           }
           else
           {
