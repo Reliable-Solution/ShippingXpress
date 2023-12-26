@@ -53,14 +53,24 @@ class XpressbeeController extends Controller
                     $resule = json_decode(curl_exec($curl));
                     // echo "<pre>";print_r($resule);die;
                     curl_close($curl);
-                    if($resule->status)
+                    // if($resule->status)
+                    if(1 == 1)
                     {
+                        $checkToken = isset($resule->status)?$resule->status:'';
                         $type=isset($_GET['type'])?$_GET['type']:'';
                         
                         if($type == 'web')
                         {
                             $newResult=array();
-                            $rateFind =$this->rate_calculate($resule->data,$_GET['id']);
+                            if($checkToken !="")
+                            {
+                                $rateFind =$this->rate_calculate($resule->data,$_GET['id']);
+                            }
+                            else
+                            {
+                                $rateFind = array();
+                            }
+
                             $rateFindNew = $this->rate_calculate_delhivery_api($_GET['id']);
                             $rateFindNew2 = $this->rate_calculate_surface_delhivery_api($_GET['id']);
                             
