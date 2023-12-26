@@ -37,7 +37,6 @@ class DemoCron extends Command
     {
         $_GET['type']='token';
         $token = '';
-        $token = $this->token_generate($_GET['type']);
 
         $orderSql="SELECT * FROM `couriers` WHERE courier_status IN(1,3,4,5,6,7) AND awb_number IS NOT null";
         $oredrData = DB::select($orderSql);
@@ -50,74 +49,82 @@ class DemoCron extends Command
         {
             $awb_number = $oredrData[$i]->awb_number;
 
-            if($oredrData[$i]->courier_company == 'xpressbee' && $token != "")
+            if($oredrData[$i]->courier_company == 'xpressbee')
             {
-                $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
-                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-                
-                if(!empty($SettingData))
+                $token = $this->token_generate($_GET['type']);
+
+                if($token != "")
                 {
-                    // live Url enter here
-                    if($SettingData[0]->xpressbess_live_api_use == 1)
-                        $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlLive');
+                    $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
+                    $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                    
+                    if(!empty($SettingData))
+                    {
+                        // live Url enter here
+                        if($SettingData[0]->xpressbess_live_api_use == 1)
+                            $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlLive');
+                    }
+
+                    $curl = curl_init();
+        
+                    curl_setopt_array($curl, array(
+                    CURLOPT_URL => $xpressbeesTrackOrderUrl,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS =>'{
+                    "awb_number": "'.$awb_number.'"
+                    }',
+                    CURLOPT_HTTPHEADER => array(
+                        'Content-Type: application/json',
+                        'Authorization: Bearer '.$token,
+                        'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
+                    ),
+                    ));
+        
+                    $resule = json_decode(curl_exec($curl));
+                    // echo "<pre>";print_r($resule);die;
+                    curl_close($curl);
+                    $arrayKey="pending pickup";
+
+                    if($resule->response)
+                    {
+                        $xpressbee_count_success++;
+
+                        $intransit="in transit";
+                        $outfordelivery="out for delivery";
+
+                        if(isset($resule->tracking_data->delivered))
+                        {
+                            $updateSql="update couriers set courier_status=8 where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        }
+                        else if(isset($resule->tracking_data->$outfordelivery))
+                        {
+                            $updateSql="update couriers set courier_status=7 where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        }
+                        else if(isset($resule->tracking_data->$intransit))
+                        {
+                            $updateSql="update couriers set courier_status=5 where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        }
+                        else if(isset($resule->tracking_data->$arrayKey))
+                        {
+                            $updateSql="update couriers set courier_status=3 where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        }
+                    }
+                    else
+                    {
+                        $xpressbee_count_failure++;
+                    }
                 }
-
-                $curl = curl_init();
-    
-                curl_setopt_array($curl, array(
-                CURLOPT_URL => $xpressbeesTrackOrderUrl,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS =>'{
-                "awb_number": "'.$awb_number.'"
-                }',
-                CURLOPT_HTTPHEADER => array(
-                    'Content-Type: application/json',
-                    'Authorization: Bearer '.$token,
-                    'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
-                ),
-                ));
-    
-                $resule = json_decode(curl_exec($curl));
-                // echo "<pre>";print_r($resule);die;
-                curl_close($curl);
-                $arrayKey="pending pickup";
-
-                if($resule->response)
-                {
-                    $xpressbee_count_success++;
-
-                    $intransit="in transit";
-                    $outfordelivery="out for delivery";
-
-                    if(isset($resule->tracking_data->delivered))
-                    {
-                        $updateSql="update couriers set courier_status=8 where awb_number=".$awb_number;
-                        $updateData = DB::select($updateSql);
-                    }
-                    else if(isset($resule->tracking_data->$outfordelivery))
-                    {
-                        $updateSql="update couriers set courier_status=7 where awb_number=".$awb_number;
-                        $updateData = DB::select($updateSql);
-                    }
-                    else if(isset($resule->tracking_data->$intransit))
-                    {
-                        $updateSql="update couriers set courier_status=5 where awb_number=".$awb_number;
-                        $updateData = DB::select($updateSql);
-                    }
-                    else if(isset($resule->tracking_data->$arrayKey))
-                    {
-                        $updateSql="update couriers set courier_status=3 where awb_number=".$awb_number;
-                        $updateData = DB::select($updateSql);
-                    }
-                }
-                else
-                {
+                else{
                     $xpressbee_count_failure++;
                 }
             }
@@ -306,9 +313,10 @@ class DemoCron extends Command
                     $resule = json_decode(curl_exec($curl));
 
                     curl_close($curl);
+                    $type=isset($_GET['type'])?$_GET['type']:'';
                     if($resule->status)
                     {
-                        $type=isset($_GET['type'])?$_GET['type']:'';
+                        
                         
                         if($type == 'web')
                         {
@@ -389,11 +397,17 @@ class DemoCron extends Command
                     }
                     else
                     {
-                        $reponse = array(
-                            'status' => false,
-                            'data' => array(),
-                            'message' => $resule->message   
-                        );
+                        if($type == 'token')
+                        {
+                            return '';
+                        }
+                        else{
+                            $reponse = array(
+                                'status' => false,
+                                'data' => array(),
+                                'message' => $resule->message   
+                            );
+                        }
                     }
                 }
                 else
