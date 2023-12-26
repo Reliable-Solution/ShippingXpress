@@ -83,7 +83,7 @@ class XpressbeeController extends Controller
                                 $shipping_charges=$product_categories[0]->shipping_charges;
                             }
                             
-                            if($rateFind['status'] && $rateFindNew['status'] && $rateFindNew2['status'])
+                            if(isset($rateFind['status']) && $rateFindNew['status'] && $rateFindNew2['status'])
                             {
                                 $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
@@ -92,7 +92,7 @@ class XpressbeeController extends Controller
                                 $newResult['data']['price']=$rateFind['data']['price'].','.$rateFindNew['data']['price'].','.$rateFindNew2['data']['price'];
                                 $newResult['data']['html']=$rateFind['data']['html'].$rateFindNew['data']['html'].$rateFindNew2['data']['html'];
                             }
-                            else if($rateFind['status'])
+                            else if(isset($rateFind['status']))
                             {
                                 $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
