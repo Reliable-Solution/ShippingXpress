@@ -92,6 +92,15 @@ class XpressbeeController extends Controller
                                 $newResult['data']['price']=$rateFind['data']['price'].','.$rateFindNew['data']['price'].','.$rateFindNew2['data']['price'];
                                 $newResult['data']['html']=$rateFind['data']['html'].$rateFindNew['data']['html'].$rateFindNew2['data']['html'];
                             }
+                            else if($rateFindNew['status'] && $rateFindNew2['status'])
+                            {
+                                $newResult['shipping_charges']=$shipping_charges;
+                                $newResult['status']=1;
+                                $newResult['status']=$rateFindNew['message'].' , '.$rateFindNew2['message'];
+                                $newResult['data']['name']=$rateFindNew['data']['name'].','.$rateFindNew2['data']['name'];
+                                $newResult['data']['price']=$rateFindNew['data']['price'].','.$rateFindNew2['data']['price'];
+                                $newResult['data']['html']=$rateFindNew['data']['html'].$rateFindNew2['data']['html'];
+                            }
                             else if(isset($rateFind['status']))
                             {
                                 $newResult['shipping_charges']=$shipping_charges;
