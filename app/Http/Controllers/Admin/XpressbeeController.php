@@ -2561,7 +2561,7 @@ class XpressbeeController extends Controller
         $_GET['type']='token';
         $token = '';
 
-        $orderSql="SELECT * FROM `couriers` WHERE courier_status IN(1,3,4,5,6,7) AND awb_number IS NOT null";
+        $orderSql="SELECT * FROM `couriers` WHERE courier_status IN(1,3,4,5,6,7,9,10,11,12) AND awb_number IS NOT null";
         $oredrData = DB::select($orderSql);
         // echo "<pre>";print_r($oredrData);die;
         $xpressbee_count_success = 0;
@@ -2685,7 +2685,7 @@ class XpressbeeController extends Controller
 
                 $resule = json_decode(curl_exec($curl));
                 curl_close($curl);
-                // echo $i;echo "<pre>";print_r($resule);
+                // echo $i;echo "<pre>";print_r($resule);die;
                 if(!isset($resule->Error) && !empty($resule))
                 {
                     $delivery_count_success++;
@@ -2695,7 +2695,7 @@ class XpressbeeController extends Controller
                         $shipment_stage = $resule->ShipmentData[$j]->Shipment->Status->Status;
                         $ReturnedDate = $resule->ShipmentData[$j]->Shipment->ReturnedDate;
                     }
-
+                    // echo $shipment_stage;die;
                     if($shipment_stage =='In Transit')
                     {
                         if($ReturnedDate != "")

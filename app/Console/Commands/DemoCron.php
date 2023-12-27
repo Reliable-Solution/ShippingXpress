@@ -38,7 +38,7 @@ class DemoCron extends Command
         $_GET['type']='token';
         $token = '';
 
-        $orderSql="SELECT * FROM `couriers` WHERE courier_status IN(1,3,4,5,6,7) AND awb_number IS NOT null";
+        $orderSql="SELECT * FROM `couriers` WHERE courier_status IN(1,3,4,5,6,7,9,10,11,12) AND awb_number IS NOT null";
         $oredrData = DB::select($orderSql);
         // echo "<pre>";print_r($oredrData);die;
         $xpressbee_count_success = 0;
