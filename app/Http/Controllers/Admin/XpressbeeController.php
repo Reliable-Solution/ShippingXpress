@@ -363,7 +363,7 @@ class XpressbeeController extends Controller
                     {
                         $order_id_new = "";
 
-                        if($product_categories[0]->vendor_order_no !="")
+                        if($product_categories[0]->vendor_order_no !="" && $product_categories[0]->vendor_order_no >0)
                         {
                             $order_id_new = $product_categories[0]->vendor_order_no;
                         }
@@ -583,7 +583,7 @@ class XpressbeeController extends Controller
                 {
                     $order_id_new = "";
 
-                    if($product_categories[0]->vendor_order_no !="")
+                    if($product_categories[0]->vendor_order_no !="" && $product_categories[0]->vendor_order_no >0)
                     {
                         $order_id_new = $product_categories[0]->vendor_order_no;
                     }
@@ -762,7 +762,7 @@ class XpressbeeController extends Controller
                     {
                         $order_id_new = "";
 
-                        if($product_categories[0]->vendor_order_no !="")
+                        if($product_categories[0]->vendor_order_no !="" && $product_categories[0]->vendor_order_no >0)
                         {
                             $order_id_new = $product_categories[0]->vendor_order_no;
                         }
@@ -1751,12 +1751,12 @@ class XpressbeeController extends Controller
             $sql="SELECT *,SUM(courier_products.amount * courier_products.qty) as totalamount,courier_shipping_details.first_name as first_name1,courier_shipping_details.last_name as last_name1,courier_shipping_details.phone as phone1
             ,courier_shipping_details.pin_code as pin_code1,courier_shipping_details.city as city1,courier_shipping_details.state as state1,
             courier_shipping_details.address_1 as address_11,courier_shipping_details.address_2 as address_21 FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderId";
-            
+
             $product_categories = DB::select($sql);
             // echo "<pre>";print_r($product_categories);die;
             $productDetailSql="SELECT * FROM `couriers` JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderId";
             $productDetails = DB::select($productDetailSql);
-
+            // echo "<pre>";print_r($productDetails);die;
             $productStr ="";
             for($i=0;$i<count($productDetails);$i++)
             {
@@ -1792,7 +1792,7 @@ class XpressbeeController extends Controller
             {
                 $order_id_new = "";
 
-                if($product_categories[0]->vendor_order_no !="")
+                if($product_categories[0]->vendor_order_no !="" && $product_categories[0]->vendor_order_no >0)
                 {
                     $order_id_new = $product_categories[0]->vendor_order_no;
                 }
@@ -1800,7 +1800,7 @@ class XpressbeeController extends Controller
                 {
                     $order_id_new = $product_categories[0]->order_id;
                 }
-
+                // echo $order_id_new;die;
                 $date=date('Y-m-d');
                 $destination        = $product_categories[0]->pin_code;
                 $weight             = $product_categories[0]->weight;
