@@ -166,11 +166,15 @@ class DemoCron extends Command
                 {
                     $delivery_count_success++;
                     $ReturnedDate = "";
+                    $StatusCode = "";
+                    $Instructions = "";
 
                     for($j=0;$j<count($resule->ShipmentData);$j++)
                     {
                         $shipment_stage = $resule->ShipmentData[$j]->Shipment->Status->Status;
                         $ReturnedDate = $resule->ShipmentData[$j]->Shipment->ReturnedDate;
+                        $StatusCode = $resule->ShipmentData[$j]->Shipment->Status->StatusCode;
+                        $Instructions = $resule->ShipmentData[$j]->Shipment->Status->Instructions;
                     }
 
                     if($shipment_stage =='In Transit')
@@ -202,6 +206,15 @@ class DemoCron extends Command
                             $updateSql="update couriers set courier_status=6 where awb_number=".$awb_number;
                             $updateData = DB::select($updateSql);
                         }
+
+                        // sjr add for NDR order status add
+                        // $statusArray = array('EOD-74','EOD-15','EOD-104','EOD-43','EOD-86','EOD-11','EOD-16','EOD-69','EOD-6','ST-108');
+                        // if(in_array($StatusCode,$statusArray))
+                        // {
+                            $updateSql="update couriers set ndr_status=1,ndr_reason=concat(ndr_reason,',','$Instructions') where awb_number=".$awb_number;
+                            $updateData = DB::select($updateSql);
+                        // }
+                        // sjr end
                     }
                     if($shipment_stage =='Dispatched')
                     {
