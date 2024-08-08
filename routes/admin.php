@@ -66,3 +66,16 @@ Route::match(['get','post'],'/shipmentSummaryReport', [CourierOrderController::c
 
 Route::get('remittances', [CourierOrderController::class,'remittancesShow'])->name('remittances');
 Route::POST('/addRemittances', [CourierOrderController::class,'addRemittances'])->name('addRemittances');
+Route::POST('/todayExpectedRemittance', [CourierOrderController::class,'todayExpectedRemittance'])->name('todayExpectedRemittance');
+
+// NDR shipment route
+Route::get('ndrShipments', [CourierOrderController::class,'ndrShipmentShow'])->name('ndrShipments');
+
+// add in verticalMenu file afetr url": "shipments",
+// {
+//     "url": "ndrShipments",
+//     "name": "NDR Shipments",
+//     "icon": "menu-icon tf-icons la la-shipping-fast",
+//     "slug": "admin.shipments.*",
+//     "disabled" : false
+//   },

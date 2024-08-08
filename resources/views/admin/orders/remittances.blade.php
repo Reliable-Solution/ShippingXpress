@@ -49,19 +49,27 @@
           <div class="head-label text-center">
             <!--  -->
             <div class="row m-b-20">
-                <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
+                <div class="col-sm-2 text-center" style="border-right: 1px solid #dce4ec!important;">
+                  <a href="{{ route('admin.remittances')}}">
                     <h5>Remitted Till Date</h5>
                     <h5><b>₹</b>{{ isset($RemittedTillDate[0]->RemittedTillDate)?$RemittedTillDate[0]->RemittedTillDate:0; }}</h5>
+                  </a>
                 </div>
-                <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
+                <div class="col-sm-2 text-center" style="border-right: 1px solid #dce4ec!important;">
                     <h5>Last Remittance</h5>
                     <h5><b>₹</b>{{ isset($LastRemittance[0]->LastRemittance)?$LastRemittance[0]->LastRemittance:0; }}</h5>
+                </div>
+                <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
+                  <a href="{{ route('admin.remittances',['remittance_type' => 'today'])}}">
+                    <h5>Today Expected Remittance</h5>
+                    <h5><b>₹</b>{{ isset($TodayExpectedRemittance[0]->TodayExpectedRemittance)?$TodayExpectedRemittance[0]->TodayExpectedRemittance:0; }}</h5>
+                  </a>
                 </div>
                 <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
                     <h5>Next Remittance<small>(Expected)</small></h5>
                     <h5><b>₹</b>{{ isset($NextRemittance[0]->NextRemittance)?$NextRemittance[0]->NextRemittance:0; }}</h5>
                 </div>
-                <div class="col-sm-3 text-center">
+                <div class="col-sm-2 text-center">
                     <h5>Total Remittance Due</h5>
                     <h5><b>₹</b>{{ isset($RemittedPendingTill[0]->RemittedPendingTill)?$RemittedPendingTill[0]->RemittedPendingTill:0; }}</h5>
                 </div>
@@ -75,6 +83,7 @@
               <div class="btn-group" role="group">
                   <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
                   <a href="javascript:void(0)" type="button" onclick="showRemittancesModelAll()" class="btn btn-outline-dark btn-sm btn-disable" class=" label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Add Multiple Remittances</a>
+                  <a href="javascript:void(0)" type="button" onclick="todayExpectedRemittance()" class="btn btn-outline-dark btn-sm btn-disable" class=" label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Today Expected Remittance</a>
               </div>
           </div>
       </div>
@@ -86,6 +95,7 @@
               @if(Auth::user()->type ==0)
               <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);" ></th>
               <th>{{ __('REMITTANCE NUMBER') }}</th>
+              <th>{{ __('GlobalShip Tracking number') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Payment') }}</th>
               <th>{{ __('Method') }}</th>
@@ -96,6 +106,7 @@
               <th>{{ __('Action') }}</th>
               @else
               <th>{{ __('REMITTANCE NUMBER') }}</th>
+              <th>{{ __('GlobalShip Tracking number') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Transaction Id') }}</th>
               <th>{{ __('Status') }}</th>
@@ -125,6 +136,7 @@
       @csrf
       <input type="hidden" name="remittancesOrderId" id="remittancesOrderId" value="" required>
       <input type="hidden" name="remittancesType" id="remittancesType" value="">
+      <input type="hidden" name="next_remittance" id="next_remittance" value="{{$remittance_type}}">
       <div class="modal-body">
         <div class='row'>
         <div class="row">
@@ -175,7 +187,7 @@ $(function() {
         buttons: [
             'excel', 'pageLength'
         ],
-        ajax: "{{ route('admin.remittances') }}",      
+        ajax: "{{ route('admin.remittances',['remittance_type' => $remittance_type]) }}",      
         deferRender: true,
         columns: [
           {
@@ -197,6 +209,14 @@ $(function() {
             }
           },
           { data: 'order_id', name: 'id' },
+          { data: 'vendor_order_no', name: 'vendor_order_no', "render": function ( data, type, row, meta ) {
+            var url = "{{ route('admin.track_order', 'awbno=:id') }}";
+            url = url.replace(':id', row.vendor_order_no);
+            if(row.vendor_order_no !=null && row.vendor_order_no > 0)
+              return '<a href="'+ url +'" target="_blank">' + row.vendor_order_no + '</a>';
+            else
+              return '';
+          } },
           { data: 'created_date', name: 'created_date' },
           { data: 'grand_total', name: 'grand_total' },
           { data: 'payment_method', name: 'payment_method' },
@@ -273,6 +293,14 @@ $(function() {
         deferRender: true,
         columns: [
           { data: 'order_id', name: 'id' },
+          { data: 'vendor_order_no', name: 'vendor_order_no', "render": function ( data, type, row, meta ) {
+            var url = "{{ route('admin.track_order', 'awbno=:id') }}";
+            url = url.replace(':id', row.vendor_order_no);
+            if(row.vendor_order_no !=null && row.vendor_order_no > 0)
+              return '<a href="'+ url +'" target="_blank">' + row.vendor_order_no + '</a>';
+            else
+              return '';
+          } },
           { data: 'created_date', name: 'created_date' },
           { data: 'bank_transaction_id', name: 'bank_transaction_id' },
           { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
@@ -365,6 +393,41 @@ function showRemittancesModelAll()
   $('#remittancesType').val('all');
 }
 
+function todayExpectedRemittance() 
+{
+    var newArrayOrderId = [];
+    $(".order-check-box:checked").each(function() {
+        newArrayOrderId.push($(this).attr('id'));
+    });
+
+    $('#remittancesOrderId').val(newArrayOrderId);
+
+    $.ajax({
+        type: "POST",
+        url: "{{ route('admin.todayExpectedRemittance') }}",
+        contentType: 'application/json; charset=utf-8',
+        data: JSON.stringify(newArrayOrderId),
+        beforeSend: function() {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+            $('.loader-main').hide();
+            $('.btn-disable').prop('disabled', false);
+            alert(result.message);
+            
+            if(result.status)
+                location.reload();
+        },
+        error: function(result) {
+            $('.loader-main').hide();
+            $('.btn-disable').prop('disabled', false);
+            alert(result.message);
+        }
+    });
+}
+
+
 $("#idForm").submit(function(e) 
 {
   e.preventDefault();
@@ -381,6 +444,7 @@ $("#idForm").submit(function(e)
   formData.append('remittancesOrderId', remittancesOrderId);
   formData.append('transactionId', transactionId);
   formData.append('remittancesType', remittancesType);
+  formData.append('next_remittance', $("input[name=next_remittance]").val());
   $.ajax({
       type: "POST",
       url: "{{ route('admin.addRemittances') }}",
