@@ -49,7 +49,10 @@
             <div class="form-group col-lg-3">
                 <label>{{ __('Vendor Name') }}</label>
                 <select id="paymenttype" name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
+                    @if(Auth::user()->type == 0)
                     <option value="">Select</option>
+                    @endif
+
                     @foreach($vendorData as $key=>$value)
                     <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
                     @endforeach
@@ -73,7 +76,7 @@
                   </div>
                   <div class="form-group col-sm-6">
                       <label>{{ __('Last name') }}</label>
-                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" required="" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
+                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_lname' ])
                   </div>
               </div>
@@ -164,7 +167,7 @@
                   </div>
                   <div class="form-group col-sm-6">
                       <label>{{ __('Last name') }}</label>
-                      <input type="text" name="billing_lname" autocomplete="nope" id="billing_shipping_lname" required="" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('billing_lname') }}">
+                      <input type="text" name="billing_lname" autocomplete="nope" id="billing_shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('billing_lname') }}">
                       @include('layouts.sections.input-error', [ 'field' => 'billing_lname' ])
                   </div>
               </div>
@@ -276,7 +279,7 @@
                             <th style="margin-top: 7px;display: block;">{{ __('Weight') }}*</th>
                             <td>
                                 <div class="input-group">
-                                    <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" required="" id="weight" class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') }}">
+                                    <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" required="" id="weight" class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') }}" step="0.01">
                                 </div>
                                 @include('layouts.sections.input-error', [ 'field' => 'weight' ])
                                 <p>{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>

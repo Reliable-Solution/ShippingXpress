@@ -1,8 +1,9 @@
 <?php
   // Variables
   return [
-    "creatorName" => "Reliable Solution",
-    "creatorUrl" => "https://reliablesolution.in",
+    "creatorName" => "Global Ship",
+    "logo" => "Global_Ship_PNG.png",
+    "creatorUrl" => "#",
     "name" => config('app.name'),
     "description" => "Most Powerful & Comprehensive Bootstrap 5 HTML Admin Dashboard Template built for developers!",
     "keywords" => "Global Network",
@@ -41,6 +42,9 @@
     "delhiveryRateCalculateUrlTest"   => "https://track.delhivery.com/api/kinko/v1/invoice/charges/.json?md=E&cgm=",
     "delhiveryRateCalculateUrlLive"   => "https://track.delhivery.com/api/kinko/v1/invoice/charges/.json?md=E&cgm=",
 
+    "delhiverySARFACERateCalculateUrlTest"   => "https://track.delhivery.com/api/kinko/v1/invoice/charges/.json?md=S&cgm=",
+    "delhiverySARFACERateCalculateUrlLive"   => "https://track.delhivery.com/api/kinko/v1/invoice/charges/.json?md=S&cgm=",
+
     "delhiveryOrderCreateUrlTest"     => "https://staging-express.delhivery.com/api/cmu/create.json",
     "delhiveryOrderCreateUrlLive"     => "https://track.delhivery.com/api/cmu/create.json",
 
@@ -51,7 +55,7 @@
     "delhiverytrackOrderUrlLive"      => "https://track.delhivery.com/api/v1/packages/json/?token=7797f0f37df10c77d0c1d254973d547df1517054&waybill=",
 
     "delhiveryPickupShipmentUrlTest"  => "https://staging-express.delhivery.com/fm/request/new/",
-    "delhiveryPickupShipmentUrlLive"  => "https://track.delhivery.com/​fm/request/new/",
+    "delhiveryPickupShipmentUrlLive"  => "https://track.delhivery.com/fm/request/new/",
 
     "delhiveryAPITokenTest"           => "0388d2d078528af6c514bc729b53cc5027fd6c27",
     "delhiveryAPITokenLive"           => "7797f0f37df10c77d0c1d254973d547df1517054",

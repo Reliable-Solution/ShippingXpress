@@ -70,3 +70,61 @@ $.ajaxSetup({
 function roundToTwo(num) {
     return +(Math.round(num + "e+2")  + "e-2");
 }
+
+function select_all(obj) {
+
+    if (obj.checked) {
+        $(".checkbox").each(function() {
+            $(this).prop("checked", "checked");
+            $(this).parent().addClass("checked");
+        });
+    } else {
+        $('.checkbox').each(function() {
+            this.checked = false;
+            $(this).parent().removeClass("checked");
+        });
+    }
+}
+
+$(document).on('click', '.styled', function () 
+{    
+    var numberOfChecked = $('.order-check-box:checked').length;
+    $('#count_row').html(numberOfChecked);
+    if(numberOfChecked > 0)
+    {
+        $('.tab-2').removeClass("d-none");
+        $('.tab-1').addClass("d-none");
+    }
+    else
+    {
+        $('.tab-2').addClass("d-none");
+        $('.tab-1').removeClass("d-none");
+    }
+});
+
+$(document).on('click', '.label-print', function () 
+{
+    var newArray=[];
+    $(".order-check-box:checked").each(function(){
+        newArray.push($(this).attr('id'));
+    });
+    window.open(print_label_route+'='+newArray, '_blank');
+});
+
+$(document).on('click', '.invoice-print', function () 
+{
+    var newArray=[];
+    $(".order-check-box:checked").each(function(){
+        newArray.push($(this).attr('id'));
+    });
+    window.open(print_invoice_route+'='+newArray, '_blank');
+});
+
+// $(document).on('click', '.cancel-order', function () 
+// {
+//     var newArray=[];
+//     $(".order-check-box:checked").each(function(){
+//         newArray.push($(this).attr('id'));
+//     });
+//     window.open(cancel_multiple_order_route+'='+newArray, '_blank');
+// });

@@ -225,7 +225,7 @@ input[type=checkbox], input[type=radio] {
                   </div>
                   <div class="form-group col-sm-6">
                       <label>{{ __('Last name') }}</label>
-                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" required="" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ !empty($couriersShippingData)?$couriersShippingData[0]->last_name:old('shipping_lname') }}">
+                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ !empty($couriersShippingData)?$couriersShippingData[0]->last_name:old('shipping_lname') }}">
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_lname' ])
                   </div>
               </div>
@@ -341,7 +341,7 @@ input[type=checkbox], input[type=radio] {
                                     <th style="margin-top: 7px;display: block;">{{ __('Weight') }}*</th>
                                     <td>
                                         <div class="input-group">
-                                            <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" required="" class="form-control" placeholder="{{ __('in grams') }}" value="{{ !empty($couriersData)?$couriersData[0]->weight:old('weight') }}">
+                                            <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" required="" class="form-control" placeholder="{{ __('in grams') }}" value="{{ !empty($couriersData)?$couriersData[0]->weight/1000:old('weight') }}" step="0.01">
                                         </div>
                                         @include('layouts.sections.input-error', [ 'field' => 'weight' ])
                                         <p>{{ __('eg: 500, 300 (in grams)') }}</p>
@@ -625,7 +625,7 @@ input[type=checkbox], input[type=radio] {
 
         $('#errmsgbox').html('');
 
-        if (total_weight >= 50001) {
+        if (total_weight >= 50.1) {
             $("#errmsgbox").html("<b>Note:</b> Enter weight is greater then 50 kg please cross verify before order created");
         }
 

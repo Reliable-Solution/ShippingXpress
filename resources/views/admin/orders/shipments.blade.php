@@ -39,27 +39,47 @@
       </div>
 
       <!-- sjr add 01 apr 2023 -->
-      <div class="card-header border-bottom order-type dataTables_custom_header">
+      <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
           <div class="head-label text-center">
               <div class="btn-group" role="group">
-                  <a href="{{ route('admin.shipments') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">Booked ({{$nonShipCount}})</a>
+              <a href="{{ route('admin.shipments') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">All</a>
+                  <a href="{{ route('admin.shipments',['type' => 'book']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='book'?'btn-dark':'btn-outline-dark'}}">Booked ({{$nonShipCount}})</a>
                   <a href="{{ route('admin.shipments',['type' => 'pendingPickup']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='pendingPickup'?'btn-dark':'btn-outline-dark'}}">Pending Pickup ({{$pendingPickupCount}})</a>
                   <a href="{{ route('admin.shipments',['type' => 'inTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}">In Transit ({{$inTransitCount}})</a>
                   <a href="{{ route('admin.shipments',['type' => 'outForDelivery']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='outForDelivery'?'btn-dark':'btn-outline-dark'}}">Out For Delivery ({{$outForDeliveryCount}})</a>
                   <a href="{{ route('admin.shipments',['type' => 'delivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$deliveredCount}})</a>
-                  <a href="#" class="btn {{ isset($_GET['type']) && $_GET['type']=='calcel'?'btn-dark':'btn-outline-dark'}}">More <i class="fa fa-sort-desc" aria-hidden="true" style="align-self: start;"></i></a>
+                  <a href="{{ route('admin.shipments',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">Cancelled ({{$cancelCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'rto']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$rtoCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'rtoInTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoInTransit'?'btn-dark':'btn-outline-dark'}}">RTO In Transit ({{$rtoInTransitCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'rtoDelivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoDelivered'?'btn-dark':'btn-outline-dark'}}">RTO Delivered({{$rtoDeliveredCount}})</a>
               </div>
           </div>
-      </div>      
+      </div>
+
+      <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
+          <div class="head-label text-center">
+              <div class="btn-group" role="group">
+                  <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
+              </div>
+          </div>
+      </div>
       <!-- sjr end -->
 
       <div class="card-datatable table-responsive">
         <table class="datatables-basic table border-top">
           <thead>
             <tr>
-              <th></th>
+              <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);" ></th>
+              <!-- <th></th> -->
               <th>{{ __('Order') }}</th>
-              <th>{{ __('AWB') }}</th>
+              {{-- <th>{{ __('AWB') }}</th> --}}
+              <th>{{ __('GlobalShip Tracking number') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Product') }}</th>
               <th>{{ __('Payment') }}</th>
@@ -109,29 +129,52 @@
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
-
+var print_label_route = "{{ route('admin.labelPrintAll',['orderId']) }}";
+var print_invoice_route = "{{ route('admin.invoicePrintAll',['orderId']) }}";
+var print_pickup_list_route = "{{ route('admin.printPickList',['orderId']) }}";
+var cancel_multiple_order_route = "{{ route('admin.cancelMultipleOrder',['orderId']) }}";
+var dt_basic;
 $(function() {
   'use strict';
 
   var dt_basic_table = $('.datatables-basic');
 
   if (dt_basic_table.length) {
-    var dt_basic = dt_basic_table.DataTable({
+      dt_basic = dt_basic_table.DataTable({
       ajax: "{{ route('admin.shipments',['type' => $type]) }}",      
       deferRender: true,
       columns: [
-        { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+        {
+            data: "",
+            visible: true,
+            searchable:false,
+            sortable: false,
+            render: function (data, type, row, meta){
+                var button = '';
+                button = '<input type="checkbox" class="checkbox styled order-check-box"  name="delete"  id="'+row.id+'">';
+                return button;
+            }
+        },
+        // { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
         { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
           var url = "{{ route('admin.orders.show', ':id') }}";
           url = url.replace(':id', row.id);
           return '<a href="'+ url +'">' + data + '</a>';
         } },
-        { data: 'awb_number', name: 'awb_number', "render": function ( data, type, row, meta ) {
+        // { data: 'awb_number', name: 'awb_number', "render": function ( data, type, row, meta ) {
+        //   var url = "{{ route('admin.track_order', 'awbno=:id') }}";
+        //   url = url.replace(':id', row.awb_number);
+        //   if(data==null)
+        //     data="";
+        //   return '<a href="'+ url +'" target="_blank">' + data + '</a>';
+        // } },
+        { data: 'vendor_order_no', name: 'vendor_order_no', "render": function ( data, type, row, meta ) {
           var url = "{{ route('admin.track_order', 'awbno=:id') }}";
-          url = url.replace(':id', row.awb_number);
-          if(data==null)
-            data="";
-          return '<a href="'+ url +'" target="_blank">' + data + '</a>';
+          url = url.replace(':id', row.vendor_order_no);
+          if(row.vendor_order_no !=null && row.vendor_order_no > 0)
+            return '<a href="'+ url +'" target="_blank">' + row.vendor_order_no + '</a>';
+          else
+            return '';
         } },
         { data: 'created_date', name: 'created_date' },
         {
@@ -164,17 +207,33 @@ $(function() {
           {
             return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>';
           }
-          else if(row.courier_status == 1)
+          else if(row.courier_status == 1 && row.courier_company == 'xpressbee')
           {
             return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>';
+          }
+          else if(row.courier_status == 1 && row.courier_company == 'delhivery')
+          {
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;';
           }
           else if(row.courier_status == 2)
           {
             return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
           }
-          else if(row.courier_status == 3 || row.courier_status == 4 ||row.courier_status == 5 || row.courier_status == 6)
+          else if(row.courier_status == 3)
           {
             return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+          }
+          else if(row.courier_status == 4)
+          {
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
+          }
+          else if(row.courier_status == 5)
+          {
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
+          }
+          else if(row.courier_status == 6)
+          {
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
           }
           else if(row.courier_status == 7)
           {
@@ -182,7 +241,27 @@ $(function() {
           }
           else if(row.courier_status == 8)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>';
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="'+data+'">RTO</button>&nbsp;&nbsp;<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>';
+          }
+          else if(row.courier_status == 9)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order created</button>';
+          }
+          else if(row.courier_status == 10)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+          }
+          else if(row.courier_status == 11)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+          }
+          else if(row.courier_status == 12)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+          }
+          else if(row.courier_status == 13)
+          {
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
           }
           else
           {
@@ -367,5 +446,153 @@ function pickupShipment($OrderId)
     });
 }
 
+// rto order
+function rtoShipment($OrderId)
+{
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.rto_shipment') }}",
+        data: { 
+            id: $OrderId,
+        },     
+        dataType: "json",
+        beforeSend: function () {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          alert(result.message);
+
+          if(result.status)
+            location.reload();
+        },
+        error: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          alert('error');
+        }
+    });
+}
+
+$(document).on('click', '.schedule-pickup', function () 
+{
+    var newArray=[];
+    $(".order-check-box:checked").each(function(){
+        newArray.push($(this).attr('id'));
+    });
+    
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.pickup_shipment_selected',['orderId']) }}="+newArray,
+        // data: { 
+        //     id: newArray,
+        // },     
+        dataType: "json",
+        beforeSend: function () {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+
+          if(result.message !="")
+            alert("Delivery Pickup API Message = "+result.message);
+          if(result.message1 != "")
+            alert("Xpressbee Pickup API Message = "+result.message1);
+
+          if(result.status ||result.status1)
+            location.reload();
+        },
+        error: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          alert('error');
+        }
+    });
+});
+
+$(document).on('click', '.cancel-order', function () 
+{
+    var newArray=[];
+    $(".order-check-box:checked").each(function(){
+        newArray.push($(this).attr('id'));
+    });
+
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.cancelMultipleOrder',['orderId']) }}="+newArray,
+        dataType: "json",
+        beforeSend: function () {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          if(result.message !="")
+            alert("Delivery Pickup API Message = "+result.message);
+          if(result.message1 != "")
+            alert("Xpressbee Pickup API Message = "+result.message1);
+
+          if(result.status ||result.status1)
+            location.reload();
+        },
+        error: function(result) {
+          $('.loader-main').hide();
+          $('.btn-disable').prop('disabled', false);
+          alert('error');
+        }
+    });
+});
+
+// delete courier
+// sjr add new function for delete courier 05-11-2023
+$(document).on('click', '.delete-shipment', function () 
+{
+  if (confirm("Are you sure?")) 
+  {
+    var newArray=[];
+    $(".order-check-box:checked").each(function(){
+        newArray.push($(this).attr('id'));
+    });
+
+    $('.deleteOrder').prop('disabled', true);
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.deleteMultipleOrder') }}",
+        data: { 
+            id: newArray,
+        },     
+        dataType: "json",
+        beforeSend: function () {
+            $('.deleteOrder').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.deleteOrder').prop('disabled', false);
+          if(result == 1)
+          {
+            alert("Data Delete Successfully.");
+            location.reload();
+          }
+          else
+          {
+            alert("Data Not Deleted,Please Try Again.");
+          }
+          
+          $('.loader-main').hide();
+        },
+        error: function(result) {
+          $('.deleteOrder').prop('disabled', false);
+            alert('error');
+            $('.loader-main').hide();
+        }
+    });
+  }    
+});
+// sjr end
 </script>
 @endsection

@@ -186,14 +186,14 @@
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
-
+var dt_basic
 $(function() {
   'use strict';
 
   var dt_basic_table = $('.datatables-basic');
 
   if (dt_basic_table.length) {
-    var dt_basic = dt_basic_table.DataTable({
+    dt_basic = dt_basic_table.DataTable({
       ajax: "{{ route('admin.orders.index',['type' => $type]) }}",      
       deferRender: true,
       columns: [
@@ -207,7 +207,7 @@ $(function() {
         { data: 'vendor_order_no', name: 'vendor_order_no', "render": function ( data, type, row, meta ) {
           var url = "{{ route('admin.track_order', 'awbno=:id') }}";
           url = url.replace(':id', row.vendor_order_no);
-          if(row.vendor_order_no !=null)
+          if(row.vendor_order_no !=null && row.vendor_order_no > 0)
             return '<a href="'+ url +'" target="_blank">' + row.vendor_order_no + '</a>';
           else
             return '';
@@ -242,7 +242,7 @@ $(function() {
           NewUrl = NewUrl.replace(':id', row.id);
           // url = url.replace(':id', row.id);
             if(row.courier_status >= 1 && row.courier_company =='xpressbee'){
-              return '<a href="'+ url +'" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
+              return '<a href="'+ NewUrl +'" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
             }
             else if(row.courier_status >= 1 && row.courier_company =='delhivery'){
               return '<a href="'+ NewUrl +'" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
@@ -257,29 +257,32 @@ $(function() {
           // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
           var url = "{{ route('admin.orders.show', ':id') }}";
           url = url.replace(':id', row.id);
+
+          var deleteOption = '&nbsp;&nbsp;<a href="javascript:void" class="deleteOrder" onclick="deleteOrder('+row.id+')" style="color: red !important;"><i class="fa fa-trash" aria-hidden="true"></i></a>';
+
           if(row.courier_status == 0)
           {
-            return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>';
+            return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>'+deleteOption;
           }
           else if(row.courier_status == 1 && row.courier_company == 'xpressbee')
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>'+deleteOption;
           }
           else if(row.courier_status == 1 && row.courier_company == 'delhivery')
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>'+deleteOption;
           }
           else if(row.courier_status == 2)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>'+deleteOption;
           }
           else if(row.courier_status == 3)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>'+deleteOption;
           }
           else
           {
-              return '';
+              return deleteOption;
           }
         } },
       ],      
@@ -365,6 +368,47 @@ function myAjax($OrderId)
         }
     });
 }
+
+// sjr add new function for delete courier 05-11-2023
+function deleteOrder($OrderId)
+{
+  if (confirm("Are you sure?")) 
+  {
+    $('.deleteOrder').prop('disabled', true);
+    $.ajax({
+        type: "GET",
+        url: "{{ route('admin.deleteOrder') }}",
+        data: { 
+            id: $OrderId,
+        },     
+        dataType: "json",
+        beforeSend: function () {
+            $('.deleteOrder').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.deleteOrder').prop('disabled', false);
+          if(result == 1)
+          {
+            alert("Data Delete Successfully.");
+            dt_basic.ajax.reload();
+          }
+          else
+          {
+            alert("Data Not Deleted,Please Try Again.");
+          }
+          
+          $('.loader-main').hide();
+        },
+        error: function(result) {
+          $('.deleteOrder').prop('disabled', false);
+            alert('error');
+            $('.loader-main').hide();
+        }
+    });
+  }    
+}
+// sjr end
 
 // order create
 $("#idForm").submit(function(e) {
