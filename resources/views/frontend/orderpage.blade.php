@@ -232,7 +232,8 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@200;300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
   </body>
-  <script src="http://127.0.0.1:8000/assets/vendor/libs/jquery/jquery.js"></script>
+  {{-- <script src="http://127.0.0.1:8000/assets/vendor/libs/jquery/jquery.js"></script> --}}
+  <script src="{{asset('assets/vendor/libs/jquery/jquery.js')}}"></script>
   <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
 
