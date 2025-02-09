@@ -53,8 +53,8 @@ class XpressbeeController extends Controller
                     $resule = json_decode(curl_exec($curl));
                     // echo "<pre>";print_r($resule);die;
                     curl_close($curl);
-                    // if($resule->status)
-                    if(1 == 1)
+                    // if(1 == 1)
+                    if($resule->status)
                     {
                         $checkToken = isset($resule->status)?$resule->status:'';
                         $type=isset($_GET['type'])?$_GET['type']:'';
