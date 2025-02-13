@@ -953,7 +953,7 @@ class HomeController extends Controller
       }      
   }
 
-  public function delivery_track_order_ajax($POST)
+    public function delivery_track_order_ajax_old($POST)
     {
         
         $awb_number = isset($POST['awb_number'])?$POST['awb_number']:'';
@@ -993,14 +993,14 @@ class HomeController extends Controller
                 // echo $ii;die;
                 while($ii>=0)
                 {
-                  $str .='<div class="time-label">';
-                  $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.substr(str_replace('T',' ',$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanDateTime),0,strpos(str_replace('T',' ',$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanDateTime), ".")).'</span>';
-                  $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                  $str .='<div class="timeline-item">';                  
-                  $str .='<h3 class="timeline-header">MESSAGE : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.'</h3>';
-                  $str .='<h3 class="timeline-header">MESSAGE CODE : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->StatusCode.'</h3>';
-                  $str .='</div></div>';
-                  $ii--;
+                    $str .='<div class="time-label">';
+                    $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.substr(str_replace('T',' ',$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanDateTime),0,strpos(str_replace('T',' ',$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanDateTime), ".")).'</span>';
+                    $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                    $str .='<div class="timeline-item">';                  
+                    $str .='<h3 class="timeline-header">MESSAGE : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.'</h3>';
+                    $str .='<h3 class="timeline-header">MESSAGE CODE : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->StatusCode.'</h3>';
+                    $str .='</div></div>';
+                    $ii--;
                 }
                 
                 $str .='</tbody>
@@ -1019,6 +1019,126 @@ class HomeController extends Controller
                     'status' => false,
                     'data' => array(),
                     'message' => isset($resule->Error)?$resule->Error:'Issue in API'
+                );
+            }
+        }
+        else
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Please Add Awb No."
+            );
+        }
+        return $reponse;
+    }
+
+    public function delivery_track_order_ajax($POST)
+    {
+        
+        $awb_number = isset($POST['awb_number'])?$POST['awb_number']:'';
+
+        if($awb_number !="")
+        {
+            $delhiverytrackOrderUrl = config('variables.delhiverytrackOrderUrlTest');
+            $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+
+            if(!empty($SettingData))
+            {
+                // live Url enter here
+                if($SettingData[0]->delhivery_live_api_use == 1)
+                    $delhiverytrackOrderUrl = config('variables.delhiverytrackOrderUrlLive');
+            }
+
+            $curl = curl_init();
+
+            curl_setopt_array($curl, array(
+            CURLOPT_URL => $delhiverytrackOrderUrl.$awb_number,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'GET',
+            CURLOPT_POSTFIELDS =>'{"waybill":"'.$awb_number.'","cancellation":"true"}',
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/json',
+                'accept: application/json',
+                'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
+            ),
+            ));
+
+            $resule = json_decode(curl_exec($curl));
+            curl_close($curl);
+            $arrayKey="pending pickup";
+            //  print_r($resule->tracking_data->$h);die;
+            // echo "<pre>";print_r($resule);die;
+            if(!isset($resule->Error) && !empty($resule))
+            {
+                $str ="<h3>Tracking History</h3>str_1";
+                $str .= '<div class="timeline">';                
+                
+                $ii = count($resule->ShipmentData[0]->Shipment->Scans)-1;
+                $delivery_date = isset($resule->ShipmentData[0]->Shipment->PromisedDeliveryDate)?$resule->ShipmentData[0]->Shipment->PromisedDeliveryDate:'';
+                $delivery_date_new = str_replace('T',' ',$delivery_date);
+
+                while($ii>=0)
+                {
+                  $str .='<div class="time-label">';
+                  $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.substr(str_replace('T',' ',$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanDateTime),0,strpos(str_replace('T',' ',$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanDateTime), ".")).'</span>';
+                  $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
+                  $str .='<div class="timeline-item">';
+                  $shipmentStatus="In Transit";
+                  if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Delivered to consignee')
+                  {
+                    $delivery_date_new = "";
+                    $shipmentStatus="Delivered";
+                  }
+                  else if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Out for delivery')
+                  {
+                    $shipmentStatus="Dispatched";
+                  }
+                  else if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Manifest uploaded')
+                  {
+                    $shipmentStatus="Manifested";
+                  }
+
+                  $str .='<h3 class="timeline-header">STATUS : '.$shipmentStatus.'</h3>';      
+                  $str .='<h3 class="timeline-header">LOCATION : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScannedLocation.'('.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.')'.'</h3>';
+                  $str .='</div></div>';
+                  $ii--;
+                }
+
+                $str1="";
+
+                if($delivery_date_new !="")
+                {
+                    $str1 .='<h5>Estimated Delivery Date : '.$delivery_date_new.'</h5>';
+                    $str = str_replace('str_1',$str1,$str);
+                }
+                else
+                {
+                    $str = str_replace('str_1','',$str);
+                }
+
+                // echo $str1;die;
+                $str .='</tbody>
+                </table>';
+                $reponse = array(
+                    'status' => true,
+                    'data' => array(
+                        "trackingDetail" => $str
+                    ),
+                    'message' => "Tracking Detail Find successfully"
+                );
+            }
+            else
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => isset($resule->Error)?$resule->Error:'Issue in API Or Data not get in API.'
                 );
             }
         }
