@@ -31,30 +31,33 @@ class XpressbeeController extends Controller
                 {
                     $curl = curl_init();
 
+                    $payload = json_encode([
+                        "email" => $data[0]->user_name ?? '',
+                        "password" => $data[0]->password ?? ''
+                    ]);
+
                     curl_setopt_array($curl, array(
-                    CURLOPT_URL => $XpressbeeTokenUrl,
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_ENCODING => '',
-                    CURLOPT_MAXREDIRS => 10,
-                    CURLOPT_TIMEOUT => 0,
-                    CURLOPT_FOLLOWLOCATION => true,
-                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                    CURLOPT_CUSTOMREQUEST => 'POST',
-                    CURLOPT_POSTFIELDS =>'{
-                        "email": "'.$data[0]->user_name.'",
-                        "password": '.$data[0]->password.'
-                    }',
-                    CURLOPT_HTTPHEADER => array(
-                        'content-type: application/json',
-                        'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
-                    ),
+                        CURLOPT_URL => $XpressbeeTokenUrl,
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_ENCODING => '',
+                        CURLOPT_MAXREDIRS => 10,
+                        CURLOPT_TIMEOUT => 0,
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                        CURLOPT_CUSTOMREQUEST => 'POST',
+                        CURLOPT_POSTFIELDS =>$payload,
+                        CURLOPT_HTTPHEADER => array(
+                            'content-type: application/json',
+                            'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
+                        ),
                     ));
 
                     $resule = json_decode(curl_exec($curl));
                     // echo "<pre>";print_r($resule);die;
                     curl_close($curl);
                     // if(1 == 1)
-                    if($resule->status)
+                    // if($resule->status)
+                    if (isset($resule->status) && $resule->status) 
                     {
                         $checkToken = isset($resule->status)?$resule->status:'';
                         $type=isset($_GET['type'])?$_GET['type']:'';
@@ -73,7 +76,7 @@ class XpressbeeController extends Controller
 
                             $rateFindNew = $this->rate_calculate_delhivery_api($_GET['id']);
                             $rateFindNew2 = $this->rate_calculate_surface_delhivery_api($_GET['id']);
-                            
+
                             $sql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=".$_GET['id'];
                             $product_categories = DB::select($sql);
                             
@@ -101,7 +104,7 @@ class XpressbeeController extends Controller
                                 $newResult['data']['price']=$rateFindNew['data']['price'].','.$rateFindNew2['data']['price'];
                                 $newResult['data']['html']=$rateFindNew['data']['html'].$rateFindNew2['data']['html'];
                             }
-                            else if(isset($rateFind['status']))
+                            else if(isset($rateFind['status']) && $rateFind['status'])
                             {
                                 $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
@@ -135,7 +138,7 @@ class XpressbeeController extends Controller
                             }
 
                             // echo "<pre>";print_r($rateFind);print_r($rateFindNew);die;
-                            $reponse = $newResult;                            
+                            $reponse = $newResult;
                         }
                         elseif($type == 'token')
                         {
@@ -1588,7 +1591,14 @@ class XpressbeeController extends Controller
                     curl_close($curl);
                     // 
     
-                    if(isset($resule[0]->total_amount) && $resule[0]->total_amount >0)
+                    if (isset($resule->error)) {
+                        $reponse = array(
+                            'status' => false,
+                            'data' => array(),
+                            'message' => $resule->error
+                        );
+                    }
+                    else if(isset($resule[0]->total_amount) && $resule[0]->total_amount >0)
                     {
                         $str="                   
                             <div class='form-check col-md-6'>
@@ -1696,7 +1706,14 @@ class XpressbeeController extends Controller
                     curl_close($curl);
                     // 
     
-                    if(isset($resule[0]->total_amount) && $resule[0]->total_amount >0)
+                    if (isset($resule->error)) {
+                        $reponse = array(
+                            'status' => false,
+                            'data' => array(),
+                            'message' => $resule->error
+                        );
+                    }
+                    else if(isset($resule[0]->total_amount) && $resule[0]->total_amount >0)
                     {
                         $str="                   
                             <div class='form-check col-md-6'>
