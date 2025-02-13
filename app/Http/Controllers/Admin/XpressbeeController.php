@@ -17,25 +17,21 @@ class XpressbeeController extends Controller
             try
             {
                 $data=DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
-                // echo config('variables.description');die;
                 $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlTest');
                 $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-                
-                if(!empty($SettingData))
-                {
-                    // live Url enter here
-                    if($SettingData[0]->xpressbess_live_api_use == 1)
-                        $XpressbeeTokenUrl=config('variables.XpressbeeTokenUrlLive');
+
+                // live Url enter here
+                if (!empty($SettingData) && $SettingData[0]->xpressbess_live_api_use == 1) {
+                    $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlLive');
                 }
                 if(!empty($data))
                 {
-                    $curl = curl_init();
-
                     $payload = json_encode([
                         "email" => $data[0]->user_name ?? '',
                         "password" => $data[0]->password ?? ''
                     ]);
 
+                    $curl = curl_init();
                     curl_setopt_array($curl, array(
                         CURLOPT_URL => $XpressbeeTokenUrl,
                         CURLOPT_RETURNTRANSFER => true,
@@ -53,10 +49,8 @@ class XpressbeeController extends Controller
                     ));
 
                     $resule = json_decode(curl_exec($curl));
-                    // echo "<pre>";print_r($resule);die;
                     curl_close($curl);
-                    // if(1 == 1)
-                    // if($resule->status)
+
                     if (isset($resule->status) && $resule->status) 
                     {
                         $checkToken = isset($resule->status)?$resule->status:'';
@@ -86,7 +80,8 @@ class XpressbeeController extends Controller
                                 $shipping_charges=$product_categories[0]->shipping_charges;
                             }
                             
-                            if(isset($rateFind['status']) && $rateFindNew['status'] && $rateFindNew2['status'])
+                            // if(isset($rateFind['status']) && isset($rateFindNew['status']) && isset($rateFindNew2['status']) && $rateFind['status'] && $rateFindNew['status'] && $rateFindNew2['status'])
+                            if (!empty($rateFind['status']) && !empty($rateFindNew['status']) && !empty($rateFindNew2['status']))
                             {
                                 $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
@@ -95,7 +90,8 @@ class XpressbeeController extends Controller
                                 $newResult['data']['price']=$rateFind['data']['price'].','.$rateFindNew['data']['price'].','.$rateFindNew2['data']['price'];
                                 $newResult['data']['html']=$rateFind['data']['html'].$rateFindNew['data']['html'].$rateFindNew2['data']['html'];
                             }
-                            else if($rateFindNew['status'] && $rateFindNew2['status'])
+                            // else if(isset($rateFindNew['status']) && $rateFindNew2['status'])
+                            else if(!empty($rateFindNew['status']) && !empty($rateFindNew2['status']))
                             {
                                 $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
@@ -104,7 +100,7 @@ class XpressbeeController extends Controller
                                 $newResult['data']['price']=$rateFindNew['data']['price'].','.$rateFindNew2['data']['price'];
                                 $newResult['data']['html']=$rateFindNew['data']['html'].$rateFindNew2['data']['html'];
                             }
-                            else if(isset($rateFind['status']) && $rateFind['status'])
+                            else if(!empty($rateFind['status']))
                             {
                                 $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
@@ -113,7 +109,7 @@ class XpressbeeController extends Controller
                                 $newResult['data']['price']=$rateFind['data']['price'];
                                 $newResult['data']['html']=$rateFind['data']['html'];
                             }
-                            else if($rateFindNew['status'])
+                            else if(!empty($rateFindNew['status']))
                             {
                                 $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
@@ -122,7 +118,7 @@ class XpressbeeController extends Controller
                                 $newResult['data']['price']=$rateFindNew['data']['price'];
                                 $newResult['data']['html']=$rateFindNew['data']['html'];
                             }
-                            else if($rateFindNew2['status'])
+                            else if(!empty($rateFindNew2['status']))
                             {
                                 $newResult['shipping_charges']=$shipping_charges;
                                 $newResult['status']=1;
@@ -284,7 +280,7 @@ class XpressbeeController extends Controller
                         $reponse = array(
                             'status' => false,
                             'data' => array(),
-                            'message' => isset($resule->message)?$resule->message:'Error in Xpressbee API'   
+                            'message' => isset($resule->message)?$resule->message:'Error in Xpressbee API,Please check Pincode.'   
                         );
                     }
                 }
