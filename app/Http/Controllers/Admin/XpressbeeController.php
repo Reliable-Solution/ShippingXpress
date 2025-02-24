@@ -445,8 +445,7 @@ class XpressbeeController extends Controller
                             "cod_charges":"'.$cod_charges.'",
                             "discount":"'.$discount.'",
                             "order_amount":"'.$cod_amount.'",
-                            "collectable_amount":"'.$collectable_amount.'",
-                            "courier_id":"'.$order_id_new.'"
+                            "collectable_amount":"'.$collectable_amount.'"
                         }';
     
                         $XpressbeeOrderCreateUrl = config('variables.XpressbeeOrderCreateUrlTest');
@@ -628,6 +627,8 @@ class XpressbeeController extends Controller
                     $request="";
                     $replace_array = array("&","/\/","%","#",";");
                     
+                    $delhiveryPickupLocation = config("variables.delhiveryPickupLocation");
+                    // "name": "GLOBAL101 FRANCHISE",
                     $request='format=json&data={
                         "shipments": [
                             {
@@ -650,7 +651,7 @@ class XpressbeeController extends Controller
                             }
                         ],
                         "pickup_location": {
-                            "name": "GLOBAL101 FRANCHISE"
+                            "name": "'.$delhiveryPickupLocation.'"
                         }
                     }';
 
@@ -837,16 +838,15 @@ class XpressbeeController extends Controller
                             "length": "'.$length.'",
                             "height": "'.$height.'",
                             "breadth": "'.$breadth.'",
-                            "courier_id": "'.$order_id_new.'-R",
+                            "courier_id": "10746",
                             "pickup_location": "customer",
                             "shipping_charges":"'.$shipping_charges.'",
                             "cod_charges":"'.$cod_charges.'",
                             "discount":"'.$discount.'",
                             "order_amount":"'.$cod_amount.'",
                             "collectable_amount":"'.$collectable_amount.'",
-                            "courier_id":"'.$order_id_new.'-R"
                         }';
-    
+                        // "courier_id": "'.$order_id_new.'-R",  line number 841
                         $XpressbeeOrderCreateUrl = config('variables.XpressbeeOrderCreateUrlTest');
                         $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
                         
@@ -1219,7 +1219,8 @@ class XpressbeeController extends Controller
                     $delhiveryToken = config('variables.delhiveryAPITokenLive');
                 }
             }
-            
+            $delhiveryPickupLocation = config("variables.delhiveryPickupLocation");
+            // "pickup_location":"GLOBAL101 FRANCHISE",
             $curl = curl_init();
 
             curl_setopt_array($curl, array(
@@ -1234,7 +1235,7 @@ class XpressbeeController extends Controller
             CURLOPT_POSTFIELDS =>'{
                 "pickup_time":"'.$time.':00",
                 "pickup_date":"'.$date.'",
-                "pickup_location":"GLOBAL101 FRANCHISE",
+                "pickup_location": "'.$delhiveryPickupLocation.'",
                 "expected_package_count":'.$count.'
             }',
             CURLOPT_HTTPHEADER => array(
@@ -1850,7 +1851,8 @@ class XpressbeeController extends Controller
 
                 $request="";
                 $replace_array = array("&","/\/","%","#",";");
-                
+                $delhiveryPickupLocation = config("variables.delhiveryPickupLocation");
+                // "name": "GLOBAL101 FRANCHISE",
                 $request='format=json&data={
                     "shipments": [
                         {
@@ -1873,7 +1875,7 @@ class XpressbeeController extends Controller
                         }
                     ],
                     "pickup_location": {
-                        "name": "GLOBAL101 FRANCHISE"
+                        "name": "'.$delhiveryPickupLocation.'"
                     }
                 }';
                 // echo "<pre>";echo $request;die;
@@ -2215,7 +2217,8 @@ class XpressbeeController extends Controller
                     $delhiveryToken = config('variables.delhiveryAPITokenLive');
                 }
             }
-            
+            $delhiveryPickupLocation = config("variables.delhiveryPickupLocation");
+            // "pickup_location":"GLOBAL101 FRANCHISE",
             $curl = curl_init();
 
             curl_setopt_array($curl, array(
@@ -2230,7 +2233,7 @@ class XpressbeeController extends Controller
             CURLOPT_POSTFIELDS =>'{
                 "pickup_time":"'.$time.':00",
                 "pickup_date":"'.$date.'",
-                "pickup_location":"GLOBAL101 FRANCHISE",
+                "pickup_location":"'.$delhiveryPickupLocation.'",
                 "expected_package_count":'.$count.'
             }',
             CURLOPT_HTTPHEADER => array(

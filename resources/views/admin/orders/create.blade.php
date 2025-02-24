@@ -123,6 +123,7 @@
                   <div class="form-group col-sm-12">
                       <label>{{ __('Phone') }}</label>
                       <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone') }}">
+                      <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
                   </div>
               </div>
@@ -583,6 +584,19 @@
             var tmpID = this.id.split('billing_')[1];
             $(this).val(biil ? $("#" + tmpID).val() : "");
         });
+    });
+
+    document.getElementById('shipping_phone').addEventListener('input', function() {
+        var phoneInput = this.value;
+        var errorMsg = document.getElementById('phone-error');
+
+        if (!/^\d{10}$/.test(phoneInput)) {
+            errorMsg.style.display = 'block';
+            this.style.borderColor = '#ff3e1d';
+        } else {
+            errorMsg.style.display = 'none';
+            this.style.borderColor = '#71dd37';
+        }
     });
 </script>
 @endsection

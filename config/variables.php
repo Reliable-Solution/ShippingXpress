@@ -16,6 +16,9 @@
     "dribbbleUrl" => "https://dribbble.com/",
     "instagramUrl" => "https://www.instagram.com/",
 
+    // delhivery API pick up
+    "delhiveryPickupLocation" => "GLOBAL SHIP",  //GLOBAL101 FRANCHISE
+
     // Xpressbee API Url 
     "XpressbeeTokenUrlTest"           => "https://ship.xpressbees.com/api/users/franchise_login",
     "XpressbeeTokenUrlLive"           => "https://ship.xpressbees.com/api/users/franchise_login",
