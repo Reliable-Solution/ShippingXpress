@@ -36,11 +36,13 @@ $navbarDetached = ($navbarDetached ?? '');
 
       <div class="navbar-nav-right no-print d-flex align-items-center" id="navbar-collapse">
         <!-- Search -->
-        <form action="/search" method="GET">
+        <form action="{{ route('admin.track_order') }}" method="GET">
           <div class="navbar-nav align-items-center">
             <div class="nav-item d-flex align-items-center">
-              <i class="bx bx-search fs-4 lh-0"></i>
-              <input type="text" class="form-control border-0 shadow-none" placeholder="Search..." aria-label="Search...">
+              <input type="text" class="form-control border-0 shadow-none" placeholder="Search AWB Number(s)" aria-label="Search..." name="awbno">
+              <button type="submit" class="btn btn-icon btn-primary ms-2">
+                <i class="bx bx-search fs-4 lh-0"></i>
+              </button>
             </div>
           </div>
         </form>
