@@ -664,47 +664,37 @@ class CourierOrderController extends Controller
     {                        
         if ($request->ajax()) {            
             $type=isset($request->type)?$request->type:'';
+            $awbno=isset($request->awbno)?$request->awbno:'';
 
-            if($type=='pendingPickup')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('is_deleted','=',0)->latest()->get();
+            $query = Courier::with(['billingDetail', 'firstProduct'])->where('is_deleted', 0);
+
+            // Apply filters based on type
+            if ($type == 'pendingPickup') {
+                $query->where('courier_status', 1);
+            } else if ($type == 'inTransit') {
+                $query->whereIn('courier_status', [3, 4, 5, 6]);
+            } else if ($type == 'outForDelivery') {
+                $query->where('courier_status', 7);
+            } else if ($type == 'delivered') {
+                $query->where('courier_status', 8);
+            } else if ($type == 'cancel') {
+                $query->where('courier_status', 2);
+            } else if ($type == 'rto') {
+                $query->where('courier_status', 9);
+            } else if ($type == 'rtoInTransit') {
+                $query->whereIn('courier_status', [10, 11, 12]);
+            } else if ($type == 'rtoDelivered') {
+                $query->where('courier_status', 13);
+            } else if ($type == 'book') {
+                $query->where('courier_status', 0);
             }
-            else if($type=='inTransit')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('is_deleted','=',0)->latest()->get();
+
+            // Apply AWB number filter if it exists
+            if (!empty($awbno)) {
+                $query->where('awb_number', $awbno);
             }
-            else if($type=='outForDelivery')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='delivered')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='cancel')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='rto')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',9)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='rtoInTransit')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[10,11,12])->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='rtoDelivered')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',13)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='book')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
-            }
-            else
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->get();
-            }
+
+            $data = $query->latest()->get();
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){

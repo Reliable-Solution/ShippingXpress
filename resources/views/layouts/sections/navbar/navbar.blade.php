@@ -36,16 +36,27 @@ $navbarDetached = ($navbarDetached ?? '');
 
       <div class="navbar-nav-right no-print d-flex align-items-center" id="navbar-collapse">
         <!-- Search -->
-        <form action="{{ route('admin.track_order') }}" method="GET">
+        <form action="" method="GET" id="navbar-dropdown-form">
           <div class="navbar-nav align-items-center">
             <div class="nav-item d-flex align-items-center">
-              <input type="text" class="form-control border-0 shadow-none" placeholder="Search AWB Number(s)" aria-label="Search..." name="awbno">
-              <button type="submit" class="btn btn-icon btn-primary ms-2">
-                <i class="bx bx-search fs-4 lh-0"></i>
-              </button>
+              <select class="form-select border-0 shadow-none" id="navbar-dropdown">
+                <option value="{{ route('admin.shipments') }}">Shipment</option>
+                <option value="{{ route('admin.track_order') }}">Tracking</option>
+              </select>
+              <input type="text" class="form-control border-0 shadow-none ms-2" placeholder="Enter AWB Number(s)" aria-label="Search..." name="awbno">
+              <button type="submit" class="btn btn-icon btn-primary ms-2"><i class="bx bx-search fs-4 lh-0"></i></button>
             </div>
           </div>
         </form>
+
+        <script>
+          document.getElementById('navbar-dropdown-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const selectedRoute = document.getElementById('navbar-dropdown').value;
+            this.action = selectedRoute;
+            this.submit();
+          });
+        </script>
         <!-- /Search -->
         <ul class="navbar-nav flex-row align-items-center ms-auto">
           <!-- User -->

@@ -141,7 +141,7 @@ $(function() {
 
   if (dt_basic_table.length) {
       dt_basic = dt_basic_table.DataTable({
-      ajax: "{{ route('admin.shipments',['type' => $type]) }}",      
+      ajax: "{{ route('admin.shipments',['type' => $type]) }}&@if(isset($_GET['awbno']))awbno={{ $_GET['awbno'] }}@endif",
       deferRender: true,
       columns: [
         {
