@@ -41,11 +41,13 @@ class XpressbeeController extends Controller
                         CURLOPT_FOLLOWLOCATION => true,
                         CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                         CURLOPT_CUSTOMREQUEST => 'POST',
-                        CURLOPT_POSTFIELDS =>$payload,
+                        CURLOPT_POSTFIELDS => $payload,
                         CURLOPT_HTTPHEADER => array(
                             'content-type: application/json',
                             'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
                         ),
+                        CURLOPT_SSL_VERIFYHOST => false,
+                        CURLOPT_SSL_VERIFYPEER => false,
                     ));
 
                     $resule = json_decode(curl_exec($curl));
@@ -245,6 +247,8 @@ class XpressbeeController extends Controller
                         'Authorization: Bearer '.$token,
                         'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
                     ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
                     ));
     
                     $resule = json_decode(curl_exec($curl));
@@ -475,6 +479,8 @@ class XpressbeeController extends Controller
                             'Authorization: Bearer '.$token,
                             'Cookie: ci_session=3v5hlkkrp7ohsqaqrhpchhdts2mgg0ob'
                         ),
+                        CURLOPT_SSL_VERIFYHOST => false,
+                        CURLOPT_SSL_VERIFYPEER => false,
                         ));
     
                         $resule = json_decode(curl_exec($curl));
@@ -684,6 +690,8 @@ class XpressbeeController extends Controller
                         'Content-Type: application/json',
                         'Cookie: sessionid=uhovngg3tcy9kd479gpcs498ouq5zlgq; sessionid=95ap6k67o6l9ho9cz0ne5nwm6zxaqyon'
                     ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
                     ));
 
                     $resule = json_decode(curl_exec($curl));
@@ -874,6 +882,8 @@ class XpressbeeController extends Controller
                             'Authorization: Bearer '.$token,
                             'Cookie: ci_session=3v5hlkkrp7ohsqaqrhpchhdts2mgg0ob'
                         ),
+                        CURLOPT_SSL_VERIFYHOST => false,
+                        CURLOPT_SSL_VERIFYPEER => false,
                         ));
     
                         $resule = json_decode(curl_exec($curl));
@@ -980,6 +990,8 @@ class XpressbeeController extends Controller
                         'Authorization: Bearer '.$token,
                         'Cookie: ci_session=uou3cla15hbl6mjmp8rfvretn1g0slpv'
                     ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
                     ));
 
                     $resule = json_decode(curl_exec($curl));
@@ -1056,6 +1068,8 @@ class XpressbeeController extends Controller
             'accept: application/json',
             'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
         ),
+        CURLOPT_SSL_VERIFYHOST => false,
+        CURLOPT_SSL_VERIFYPEER => false,
         ));
 
         $resule = json_decode(curl_exec($curl));
@@ -1137,6 +1151,8 @@ class XpressbeeController extends Controller
                     'Authorization: Bearer '.$token,
                     'Cookie: ci_session=uou3cla15hbl6mjmp8rfvretn1g0slpv'
                 ),
+                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => false,
                 ));
 
                 $resule = json_decode(curl_exec($curl));
@@ -1244,6 +1260,8 @@ class XpressbeeController extends Controller
                 'accept: application/json',
                 'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
             ),
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_SSL_VERIFYPEER => false,
             ));
 
             $resule = json_decode(curl_exec($curl));
@@ -1345,6 +1363,8 @@ class XpressbeeController extends Controller
                         'Authorization: Bearer '.$token,
                         'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
                     ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
                     ));
         
                     $resule = json_decode(curl_exec($curl));
@@ -1581,6 +1601,8 @@ class XpressbeeController extends Controller
                         'accept: application/json',
                         'Authorization: Token 7797f0f37df10c77d0c1d254973d547df1517054'
                     ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
                     ));
 
                     $resule = json_decode(curl_exec($curl));
@@ -1696,6 +1718,8 @@ class XpressbeeController extends Controller
                         'accept: application/json',
                         'Authorization: Token 7797f0f37df10c77d0c1d254973d547df1517054'
                     ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
                     ));
 
                     $resule = json_decode(curl_exec($curl));
@@ -1910,6 +1934,8 @@ class XpressbeeController extends Controller
                     'Content-Type: application/json',
                     'Cookie: sessionid=uhovngg3tcy9kd479gpcs498ouq5zlgq; sessionid=95ap6k67o6l9ho9cz0ne5nwm6zxaqyon'
                 ),
+                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => false,
                 ));
 
                 $resule = json_decode(curl_exec($curl));
@@ -2046,6 +2072,8 @@ class XpressbeeController extends Controller
             'accept: application/json',
             'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
         ),
+        CURLOPT_SSL_VERIFYHOST => false,
+        CURLOPT_SSL_VERIFYPEER => false,
         ));
         $resule = json_decode(curl_exec($curl));
         // echo "<pre>";print_r($resule);die;
@@ -2092,6 +2120,8 @@ class XpressbeeController extends Controller
                 'accept: application/json',
                 'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
             ),
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_SSL_VERIFYPEER => false,
             ));
 
             $resule = json_decode(curl_exec($curl));
@@ -2242,6 +2272,8 @@ class XpressbeeController extends Controller
                 'accept: application/json',
                 'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
             ),
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_SSL_VERIFYPEER => false,
             ));
 
             $resule = json_decode(curl_exec($curl));
@@ -2338,6 +2370,8 @@ class XpressbeeController extends Controller
                             'Authorization: Bearer '.$token,
                             'Cookie: ci_session=uou3cla15hbl6mjmp8rfvretn1g0slpv'
                         ),
+                        CURLOPT_SSL_VERIFYHOST => false,
+                        CURLOPT_SSL_VERIFYPEER => false,
                         ));
         
                         $resule = json_decode(curl_exec($curl));
@@ -2452,6 +2486,8 @@ class XpressbeeController extends Controller
                     'accept: application/json',
                     'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
                 ),
+                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => false,
                 ));
 
                 $resule = json_decode(curl_exec($curl));
@@ -2529,6 +2565,8 @@ class XpressbeeController extends Controller
                         'Authorization: Bearer '.$token,
                         'Cookie: ci_session=uou3cla15hbl6mjmp8rfvretn1g0slpv'
                     ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
                     ));
 
                     $resule = json_decode(curl_exec($curl));
@@ -2623,6 +2661,8 @@ class XpressbeeController extends Controller
                         'Authorization: Bearer '.$token,
                         'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
                     ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
                     ));
         
                     $resule = json_decode(curl_exec($curl));
@@ -2697,6 +2737,8 @@ class XpressbeeController extends Controller
                     'accept: application/json',
                     'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
                 ),
+                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => false,
                 ));
 
                 $resule = json_decode(curl_exec($curl));
