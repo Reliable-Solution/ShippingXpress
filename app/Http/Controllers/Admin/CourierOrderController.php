@@ -19,7 +19,7 @@ class CourierOrderController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function indexOld(Request $request)
     {                
         if ($request->ajax()) {            
             $type=isset($request->type)?$request->type:'';
@@ -55,7 +55,195 @@ class CourierOrderController extends Controller
         $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->count();        
         
         return view('admin.orders.index',compact('type','nonShipCount','cancelCount','allCount'));
-    }    
+    }
+
+    public function index(Request $request)
+    {                
+        if ($request->ajax()) {            
+            $type = $request->input('type', '');
+
+            // Base query
+            $query = Courier::with(['billingDetail', 'firstProduct'])
+                ->where('is_deleted', 0);
+
+            // Apply filters based on type
+            if ($type == 'not-ship') {
+                $query->where('courier_status', 0);
+            } elseif ($type == 'cancel') {
+                $query->where('courier_status', 2);
+            }
+
+            // Order by latest
+            $query->latest();
+
+            return DataTables::of($query)
+                ->addIndexColumn()
+                ->filter(function ($query) use ($request) {
+                    if ($search = $request->input('search.value')) {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('order_id', 'like', "%{$search}%")
+                                ->orWhere('vendor_order_no', 'like', "%{$search}%")
+                                ->orWhere('created_at', 'like', "%{$search}%")
+                                ->orWhere(function ($q4) use ($search) {
+                                    $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
+                                })
+                                ->orWhere('payment_method', 'like', "%{$search}%")
+                                ->orWhere('weight', 'like', "%{$search}%")
+                                ->orWhereHas('billingDetail', function ($q2) use ($search) {
+                                    $q2->where('first_name', 'like', "%{$search}%")
+                                        ->orWhere('phone', 'like', "%{$search}%");
+                                })
+                                ->orWhereHas('products', function ($q3) use ($search) {
+                                    $q3->where('name', 'like', "%{$search}%"); // Make sure 'name' exists in your DB
+                                });
+                        });
+                    }
+                })
+                ->addColumn('order_id', function ($row) {
+                    $url = route('admin.orders.show', $row->id);
+                    return '<a href="' . $url . '">' . $row->order_id . '</a>';
+                })
+                ->addColumn('vendor_order_no', function ($row) {
+                    if ($row->vendor_order_no && $row->vendor_order_no > 0) {
+                        $url = route('admin.track_order', ['awbno' => $row->vendor_order_no]);
+                        return '<a href="' . $url . '" target="_blank">' . $row->vendor_order_no . '</a>';
+                    }
+                    return '';
+                })
+                ->addColumn('created_date', function ($row) {
+                    return $row->created_at->format('Y-m-d');
+                })
+                ->addColumn('products', function ($row) {
+                    return collect($row->products)->pluck('name_qty')->implode(', ');
+                })
+                ->addColumn('grand_total', function ($row) {
+                    return $row->grand_total ?? 0;
+                })
+                ->addColumn('payment_method', function ($row) {
+                    return $row->payment_method;
+                })
+                ->addColumn('billing_detail.first_name', function ($row) {
+                    return $row->billingDetail->first_name ?? '';
+                })
+                ->addColumn('billing_detail.phone', function ($row) {
+                    return $row->billingDetail->phone ?? '';
+                })
+                ->addColumn('weight', function ($row) {
+                    $weight = $row->weight / 1000; // Convert grams to kg
+                    return round($weight, 2) . ' Kg';
+                })
+                ->addColumn('label', function ($row) {
+                    $newUrl = route('admin.labelPrint', ['orderId' => $row->id]);
+                    if ($row->courier_status >= 1 && in_array($row->courier_company, ['xpressbee', 'delhivery'])) {
+                        return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
+                    }
+                    return '';
+                })
+                ->addColumn('action', function ($row) {
+                    $url = route('admin.orders.show', $row->id);
+                    $deleteOption = '&nbsp;&nbsp;<a href="javascript:void(0)" class="deleteOrder" onclick="deleteOrder(' . $row->id . ')" style="color: red !important;"><i class="fa fa-trash" aria-hidden="true"></i></a>';
+
+                    if ($row->courier_status == 0) {
+                        return '<button type="button" onclick="myAjax(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Ship</button>' . $deleteOption;
+                    } elseif ($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>' . $deleteOption;
+                    } elseif ($row->courier_status == 1 && $row->courier_company == 'delhivery') {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>' . $deleteOption;
+                    } elseif ($row->courier_status == 2) {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>' . $deleteOption;
+                    } elseif ($row->courier_status == 3) {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>' . $deleteOption;
+                    } else {
+                        return $deleteOption;
+                    }
+                })
+                ->rawColumns(['order_id', 'vendor_order_no', 'label', 'action'])
+                ->make(true);
+        }
+
+        $type = $request->query('type', 'all');
+        
+        $nonShipCount = Courier::where('courier_status', 0)->where('is_deleted', 0)->count();
+        $cancelCount = Courier::where('courier_status', 2)->where('is_deleted', 0)->count();
+        $allCount = Courier::where('is_deleted', 0)->count();
+
+        return view('admin.orders.index', compact('type', 'nonShipCount', 'cancelCount', 'allCount'));
+    }
+
+    public function getNextVendorOrderNo(Request $request)
+    {
+        $vendorId = $request->input('vendor_id');
+        $response = ['success' => false, 'message' => ''];
+
+        if ($vendorId) {
+            // Get the last vendor_order_no from couriers
+            $vendorRanageData = DB::table('couriers')
+                ->where('vendor_id', $vendorId)
+                ->orderByDesc('vendor_order_no')
+                ->first();
+
+            // Get the minimum start_range and all ranges for the vendor
+            $vendorMinRanage = DB::table('vendor_ranges')
+                ->where('user_id', $vendorId)
+                ->min('start_range');
+
+            $vendorRanges = DB::table('vendor_ranges')
+                ->where('user_id', $vendorId)
+                ->orderBy('start_range')
+                ->get();
+
+            if (!empty($vendorRanges)) {
+                if ($vendorRanageData && $vendorRanageData->vendor_order_no > 0) {
+                    $lastVendorOrderNo = $vendorRanageData->vendor_order_no;
+
+                    // Find the current range
+                    $vendorRangeLastData = DB::table('vendor_ranges')
+                        ->where('user_id', $vendorId)
+                        ->where('start_range', '<=', $lastVendorOrderNo)
+                        ->where('end_range', '>=', $lastVendorOrderNo)
+                        ->first();
+
+                    if ($vendorRangeLastData) {
+                        // Check if the current range is exhausted
+                        if ($lastVendorOrderNo >= $vendorRangeLastData->end_range) {
+                            // Find the next range
+                            $nextRange = DB::table('vendor_ranges')
+                                ->where('user_id', $vendorId)
+                                ->where('start_range', '>', $lastVendorOrderNo)
+                                ->orderBy('start_range')
+                                ->first();
+
+                            if ($nextRange) {
+                                $response['success'] = true;
+                                $response['next_vendor_order_no'] = $nextRange->start_range;
+                            } else {
+                                $response['message'] = __('Vendor Bill Limit Range Over Please Add Range Again.');
+                            }
+                        } else {
+                            $response['success'] = true;
+                            $response['next_vendor_order_no'] = $lastVendorOrderNo + 1;
+                        }
+                    } else {
+                        $response['success'] = true;
+                        $response['next_vendor_order_no'] = $vendorMinRanage;
+                    }
+                } else {
+                    if ($vendorMinRanage) {
+                        $response['success'] = true;
+                        $response['next_vendor_order_no'] = $vendorMinRanage;
+                    } else {
+                        $response['message'] = __('No Vendor Range Defined. Please Add a Range.');
+                    }
+                }
+            } else {
+                $response['message'] = __('No Vendor Range Defined. Please Add a Range.');
+            }
+        } else {
+            $response['message'] = __('Invalid Vendor ID.');
+        }
+
+        return response()->json($response);
+    }
 
     /**
      * Show the form for creating a new resource.
@@ -103,44 +291,91 @@ class CourierOrderController extends Controller
 
             $lastVendorOrderNo = 0;$nextVendorOrderNo = 0;
 
-            if(isset($request->vendor_id))
-            {
+            // if(isset($request->vendor_id))
+            // {
+            //     $vendorRanageData = DB::select("SELECT * FROM `couriers` WHERE vendor_id = ".$request->vendor_id." ORDER BY vendor_order_no DESC LIMIT 1");
+                
+            //     $vendorMaxRanage = DB::select("SELECT max(end_range) as end_range_limit FROM vendor_ranges WHERE user_id = ".$request->vendor_id);
+            //     $vendorMinRanage = DB::select("SELECT min(start_range) as start_range_limit FROM vendor_ranges WHERE user_id = ".$request->vendor_id);
+            //     if(!empty($vendorMaxRanage))
+            //     {
+            //         if(!empty($vendorRanageData))
+            //         {
+            //             if($vendorRanageData[0]->vendor_order_no > 0 && $vendorRanageData[0]->vendor_order_no !=""){
+            //                 $lastVendorOrderNo = $vendorRanageData[0]->vendor_order_no;
+            //                 $vendorRangeLastData = DB::select("SELECT * FROM `vendor_ranges` WHERE user_id=".$request->vendor_id." AND start_range <= ".$vendorRanageData[0]->vendor_order_no." AND end_range>=".$vendorRanageData[0]->vendor_order_no);
+
+            //                 if(!empty($vendorRangeLastData))
+            //                 {
+            //                     if($vendorRangeLastData[0]->start_range > $vendorRanageData[0]->vendor_order_no)
+            //                         $nextVendorOrderNo = $vendorRangeLastData[0]->start_range;
+            //                     else
+            //                         $nextVendorOrderNo = $vendorRanageData[0]->vendor_order_no + 1;
+            //                 }
+                                
+            //             }
+            //             else{
+            //                 $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
+            //             }
+            //         }
+            //         else
+            //         {
+            //             if(!empty($vendorMinRanage))
+            //                 $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
+            //         }
+
+            //         if($lastVendorOrderNo >= $vendorMaxRanage[0]->end_range_limit)
+            //         {
+            //             return redirect()->route('admin.orders.index')->with('error', __('Vendor Bill Limit Range Over Please Add Range Again.'));
+            //             die;
+            //         }
+            //     }
+            // }
+
+            if (isset($request->vendor_id)) {
+                // Get the last vendor_order_no from couriers
                 $vendorRanageData = DB::select("SELECT * FROM `couriers` WHERE vendor_id = ".$request->vendor_id." ORDER BY vendor_order_no DESC LIMIT 1");
                 
-                $vendorMaxRanage = DB::select("SELECT max(end_range) as end_range_limit FROM vendor_ranges WHERE user_id = ".$request->vendor_id);
+                // Get the minimum start_range and all ranges for the vendor
                 $vendorMinRanage = DB::select("SELECT min(start_range) as start_range_limit FROM vendor_ranges WHERE user_id = ".$request->vendor_id);
-                if(!empty($vendorMaxRanage))
-                {
-                    if(!empty($vendorRanageData))
-                    {
-                        if($vendorRanageData[0]->vendor_order_no > 0 && $vendorRanageData[0]->vendor_order_no !=""){
-                            $lastVendorOrderNo = $vendorRanageData[0]->vendor_order_no;
-                            $vendorRangeLastData = DB::select("SELECT * FROM `vendor_ranges` WHERE user_id=".$request->vendor_id." AND start_range <= ".$vendorRanageData[0]->vendor_order_no." AND end_range>=".$vendorRanageData[0]->vendor_order_no);
-
-                            if(!empty($vendorRangeLastData))
-                            {
-                                if($vendorRangeLastData[0]->start_range > $vendorRanageData[0]->vendor_order_no)
-                                    $nextVendorOrderNo = $vendorRangeLastData[0]->start_range;
-                                else
-                                    $nextVendorOrderNo = $vendorRanageData[0]->vendor_order_no + 1;
-                            }
+                $vendorRanges = DB::select("SELECT * FROM vendor_ranges WHERE user_id = ".$request->vendor_id." ORDER BY start_range ASC");
+    
+                if (!empty($vendorRanges)) {
+                    if (!empty($vendorRanageData) && $vendorRanageData[0]->vendor_order_no > 0) {
+                        $lastVendorOrderNo = $vendorRanageData[0]->vendor_order_no;
+    
+                        // Find the current range
+                        $vendorRangeLastData = DB::select("SELECT * FROM `vendor_ranges` WHERE user_id=".$request->vendor_id." AND start_range <= ".$lastVendorOrderNo." AND end_range >= ".$lastVendorOrderNo);
+    
+                        if (!empty($vendorRangeLastData)) {
+                            // Check if the current range is exhausted
+                            if ($lastVendorOrderNo >= $vendorRangeLastData[0]->end_range) {
+                                // Find the next range
+                                $nextRange = DB::select("SELECT * FROM vendor_ranges WHERE user_id = ".$request->vendor_id." AND start_range > ".$lastVendorOrderNo." ORDER BY start_range ASC LIMIT 1");
                                 
+                                if (!empty($nextRange)) {
+                                    $nextVendorOrderNo = $nextRange[0]->start_range;
+                                } else {
+                                    // No more ranges available
+                                    return redirect()->route('admin.orders.index')->with('error', __('Vendor Bill Limit Range Over Please Add Range Again.'));
+                                }
+                            } else {
+                                // Current range is not exhausted, increment the last order number
+                                $nextVendorOrderNo = $lastVendorOrderNo + 1;
+                            }
+                        } else {
+                            // No valid range found for the last order number, start with the minimum
+                            $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
                         }
-                        else{
+                    } else {
+                        // No previous orders, start with the minimum range
+                        if (!empty($vendorMinRanage)) {
                             $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
                         }
                     }
-                    else
-                    {
-                        if(!empty($vendorMinRanage))
-                            $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
-                    }
-
-                    if($lastVendorOrderNo >= $vendorMaxRanage[0]->end_range_limit)
-                    {
-                        return redirect()->route('admin.orders.index')->with('error', __('Vendor Bill Limit Range Over Please Add Range Again.'));
-                        die;
-                    }
+                } else {
+                    // No ranges defined for the vendor
+                    return redirect()->route('admin.orders.index')->with('error', __('No Vendor Range Defined. Please Add a Range.'));
                 }
             }
 

@@ -47,7 +47,7 @@
             </div>
             <div class="form-group col-lg-3">
                 <label>{{ __('Vendor Name') }}</label>
-                <select id="paymenttype" name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
+                <select name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
                     @if(Auth::user()->type == 0)
                     <option value="">Select</option>
                     @endif
@@ -56,6 +56,11 @@
                     <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
                     @endforeach
                 </select>
+            </div>
+            <div class="form-group col-lg-3">
+                <label>{{ __('Next Vendor Order No') }}</label>
+                <input type="text" id="next_vendor_order_no" class="form-control" disabled value="">
+                <span class="text-danger" id="vendor_range_error" style="font-weight: bold;"></span>
             </div>
           </div>
         </div>
@@ -355,6 +360,43 @@
 <script type="text/javascript">
 $(document).ready(function() {
     $('.js-example-basic-single').select2();
+
+    if ($('#vendor_id').val()) {
+        $('#vendor_id').trigger('change');
+    }
+
+    // Handle vendor selection change
+    $('#vendor_id').on('change', function() {
+        var vendorId = $(this).val();
+        var $nextVendorOrderNo = $('#next_vendor_order_no');
+        var $vendorRangeError = $('#vendor_range_error');
+
+        // Clear previous values
+        $nextVendorOrderNo.val('');
+        $vendorRangeError.text('');
+
+        if (vendorId) {
+            $.ajax({
+                type: 'POST',
+                url: "{{ route('admin.getNextVendorOrderNo') }}",
+                data: {
+                    'vendor_id': vendorId,
+                    '_token': "{{ csrf_token() }}"
+                },
+                success: function(response) {
+                    if (response.success) {
+                        $nextVendorOrderNo.val(response.next_vendor_order_no);
+                    } else {
+                        $vendorRangeError.text(response.message);
+                        $nextVendorOrderNo.val('');
+                    }
+                },
+                error: function() {
+                    $vendorRangeError.text('Error fetching vendor order number.');
+                }
+            });
+        }
+    });
 });
 $(document).ready(function() {
         $("#shipping_name").blur(function() {

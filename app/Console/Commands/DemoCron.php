@@ -84,6 +84,8 @@ class DemoCron extends Command
                         'Authorization: Bearer '.$token,
                         'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
                     ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
                     ));
         
                     $resule = json_decode(curl_exec($curl));
@@ -157,6 +159,8 @@ class DemoCron extends Command
                     'accept: application/json',
                     'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
                 ),
+                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => false,
                 ));
 
                 $resule = json_decode(curl_exec($curl));
@@ -321,6 +325,8 @@ class DemoCron extends Command
                         'content-type: application/json',
                         'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
                     ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
                     ));
 
                     $resule = json_decode(curl_exec($curl));
