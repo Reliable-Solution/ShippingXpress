@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="https://suratjugaad.com/Adminside/resources/assets/plugins/select2/select2.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 
 <style>
   .select2-selection--single
@@ -46,11 +47,7 @@
 <div class="card-header border-bottom order-type dataTables_custom_header" style="background-color: white;margin-bottom: 12px;border-radius: 10px;">
     <div class="head-label text-center">
         <div class="btn-group" role="group">
-            <a href="{{ route('admin.shipmentSummaryReport',['type' => 'shipmentsummaryreport']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='shipmentsummaryreport'?'btn-dark':'btn-outline-dark'}}">Shipment Summary Report</a>
-            <a href="{{ route('admin.orders.index',['type' => 'not-ship']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='not-ship'?'btn-dark':'btn-outline-dark'}}">Daily Summary</a>
-            <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">State Summary</a>
-            <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">Product Summary</a>
-            <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">Courier Summary</a>
+            <a href="{{ route('admin.shipmentSummaryReport',['type' => 'shipmentsummaryreport']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='shipmentsummaryreport'?'btn-dark':'btn-outline-dark'}}">Custom Reports</a>
         </div>
     </div>
 </div>      
@@ -68,24 +65,80 @@
               @csrf
               <div class="card-body">  
                   <div class="row ">
-                      <div class=" form-group col-md-3  ">
-                          <label class=" col-md-12">Shipment Type</label>                                 
-                          <select class="select2" name="ShipmentType" id="ShipmentType">
-                            <option value="">Select Shipment Type</option>
-                            <option value="BOOKED">BOOKED</option>
-                            <option value="PENDING_PICKED">PENDING PICKED</option>
-                            <option value="IN_TRANSIT">IN TRANSIT</option>
-                            <option value="OUT_FOR_DELIVERY">OUT FOR DELIVERY</option>
-                            <option value="DELIVERED">DELIVERED</option>
-                            <option value="CANCEL">CANCEL</option>
-                          </select>
+                      <div class=" form-group col-md-12">
+                          <label class=" col-md-12">Date Range</label>                                 
+                          <div id="reportrange" class="form-control date-range-picker col-sm-12" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 50%">
+                            <i class="fa fa-calendar"></i>&nbsp;
+                            <span></span> <i class="fa fa-caret-down"></i>
+                          </div>
                       </div>
                       
+                      <div class="col-md-12">
+                        <div class="form-group">
+                          <label for="fields">Select Fields</label>
+                          <div class="row">
+                            <div class="col-md-12">
+                              <h5>Orders</h5>
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="selectAllOrders">
+                                <label class="form-check-label" for="selectAllOrders">Select All</label>
+                              </div>
+                              @foreach(['#Number', 'Order Date', 'Amount', 'Payment Type', 'First Name', 'Last Name', 'Phone', 'City', 'State', 'Pincode', 'Address 1', 'Address 2', 'Weight', 'Length', 'Breadth', 'Height', 'Shipping Charges', 'Order COD Charges', 'Discount Applied', 'Order Status', 'Order Tags', 'Total Order Qty', 'Product Details'] as $field)
+                                <div class="form-check">
+                                  <input class="form-check-input order-field" type="checkbox" name="fields[]" value="{{ $field }}">
+                                  <label class="form-check-label">{{ $field }}</label>
+                                </div>
+                              @endforeach
+                            </div>
+                            <div class="col-md-12">
+                              <h5>Shipment</h5>
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="selectAllShipment">
+                                <label class="form-check-label" for="selectAllShipment">Select All</label>
+                              </div>
+                              @foreach(['Shipment Date', 'AWB Number', 'Delivered Time', 'RTO Delivered Time', 'Courier Name', 'Freight Charges', 'Shipment Status', 'Charged Weight', 'COD Charges', 'Remittance ID', 'Zone', 'Pickup Time', 'Last Status Updated'] as $field)
+                                <div class="form-check">
+                                  <input class="form-check-input shipment-field" type="checkbox" name="fields[]" value="{{ $field }}">
+                                  <label class="form-check-label">{{ $field }}</label>
+                                </div>
+                              @endforeach
+                            </div>
+                            <div class="col-md-12">
+                              <h5>Warehouse</h5>
+                              <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="selectAllWarehouse">
+                                <label class="form-check-label" for="selectAllWarehouse">Select All</label>
+                              </div>
+                              @foreach(['Warehouse Name', 'Contact Name', 'Contact Number', 'Address 1', 'Address 2', 'City', 'State', 'Pincode'] as $field)
+                                <div class="form-check">
+                                  <input class="form-check-input warehouse-field" type="checkbox" name="fields[]" value="{{ $field }}">
+                                  <label class="form-check-label">{{ $field }}</label>
+                                </div>
+                              @endforeach
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
                       <div class=" form-group col-md-3  ">
                           <label class=" col-md-12" id="FromDate"></label>
                           <button type="submit" name="btnSubmit" id="btnSubmit" class="btn btn-success">Submit</button>
                       </div>
                   </div>
+
+                  {{--  --}}
+                  <script>
+                    document.getElementById('selectAllOrders').addEventListener('change', function() {
+                      document.querySelectorAll('.order-field').forEach(field => field.checked = this.checked);
+                    });
+                    document.getElementById('selectAllShipment').addEventListener('change', function() {
+                      document.querySelectorAll('.shipment-field').forEach(field => field.checked = this.checked);
+                    });
+                    document.getElementById('selectAllWarehouse').addEventListener('change', function() {
+                      document.querySelectorAll('.warehouse-field').forEach(field => field.checked = this.checked);
+                    });
+                  </script>
+                  {{--  --}}
               </div>
           </form>
         </div>
@@ -136,33 +189,38 @@
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script src="https://suratjugaad.com/Adminside/resources/assets/plugins/select2/select2.full.min.js"></script>
-<!-- <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/1.6.5/js/dataTables.buttons.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
-<script src="https://cdn.datatables.net/buttons/1.6.5/js/buttons.html5.min.js"></script> -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script>
 $('.select2').select2();
-var dt_basic
 $(function() {
-  'use strict';
 
-  var dt_basic_table = $('.datatables-basic');
+var start = moment().subtract(29, 'days');
+var end = moment();
 
-  if (dt_basic_table.length) {
-    dt_basic = dt_basic_table.DataTable({
-      'dom': 'Bfrtip',
-      'buttons': [
-            //'copyHtml5',
-            'excelHtml5',
-            'csvHtml5',
-            'pdfHtml5'
-      ],
-      displayLength: 50,
-      lengthMenu: [50, 75, 100, 250],
-    });
-  }
+function cb(start, end) {      
+    $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+
+    $('#startDate').val(start.format('YYYY-MM-DD'));
+    $('#endDate').val(end.format('YYYY-MM-DD'));
+}
+
+$('#reportrange').daterangepicker({
+    startDate: start,
+    endDate: end,
+    "showDropdowns": true,
+    ranges: {
+       'Today': [moment(), moment()],
+       'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+       'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+       'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+       'This Month': [moment().startOf('month'), moment().endOf('month')],
+       'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+    }
+}, cb);
+
+cb(start, end);
+
 });
 </script>
 @endsection
