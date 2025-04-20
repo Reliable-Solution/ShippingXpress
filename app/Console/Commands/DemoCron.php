@@ -45,14 +45,21 @@ class DemoCron extends Command
         $xpressbee_count_failure = 0;
         $delivery_count_success = 0;
         $delivery_count_failure = 0;
+
+        $token = $this->token_generate($_GET['type']);
+
         for($i=0;$i<count($oredrData);$i++)
         {
             $awb_number = $oredrData[$i]->awb_number;
 
             if($oredrData[$i]->courier_company == 'xpressbee')
             {
-                $token = $this->token_generate($_GET['type']);
+                if($token == "")
+                {
+                    $token = $this->token_generate($_GET['type']);
+                }
 
+                // \Log::info('token Data:', ['token' => $token]);
                 if($token != "")
                 {
                     $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
@@ -290,7 +297,7 @@ class DemoCron extends Command
 
     public function token_generate()
     {        
-        if (Auth::check()) {           
+        // if (Auth::check()) {           
             try
             {
                 $data=DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
@@ -306,6 +313,10 @@ class DemoCron extends Command
                 }
                 if(!empty($data))
                 {
+                    $payload = json_encode([
+                        "email" => $data[0]->user_name ?? '',
+                        "password" => $data[0]->password ?? ''
+                    ]);
                     $curl = curl_init();
 
                     curl_setopt_array($curl, array(
@@ -317,10 +328,7 @@ class DemoCron extends Command
                     CURLOPT_FOLLOWLOCATION => true,
                     CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                     CURLOPT_CUSTOMREQUEST => 'POST',
-                    CURLOPT_POSTFIELDS =>'{
-                        "email": "'.$data[0]->user_name.'",
-                        "password": '.$data[0]->password.'
-                    }',
+                    CURLOPT_POSTFIELDS =>$payload,
                     CURLOPT_HTTPHEADER => array(
                         'content-type: application/json',
                         'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
@@ -330,7 +338,7 @@ class DemoCron extends Command
                     ));
 
                     $resule = json_decode(curl_exec($curl));
-
+                    // \Log::info('token generate =:', is_object($resule) || is_array($resule) ? (array) $resule : ['error' => 'Invalid response format']);
                     curl_close($curl);
                     $type=isset($_GET['type'])?$_GET['type']:'';
                     if($resule->status)
@@ -444,6 +452,6 @@ class DemoCron extends Command
             catch(Exception $e){
                 return back()->with('error',"Setting Data Not Inserted!");
             }            
-        }
+        // }
     }
 }
