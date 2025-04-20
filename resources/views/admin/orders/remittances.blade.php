@@ -8,10 +8,13 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
-
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
     .dt-buttons{
       display: block !important;
+    }
+    .select2-selection--single{
+      height: 38px !important
     }
 </style>
 @endsection
@@ -32,6 +35,23 @@
           <div class="head-label text-center">
             <h5 class="card-title mb-0">{{ __('Remittances') }}</h5>
           </div>
+          <div class="vendor-dropdown">
+            <select class="form-select js-example-basic-single" id="vendorSelect" name="vendorSelect" onchange="filterByVendor(this.value)">
+              <option value="">{{ __('Select Vendor') }}</option>
+              @foreach($allVendorData as $vendor)
+              <option value="{{ $vendor->id }}" {{ request('vendor_id') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <script>
+          function filterByVendor(vendorId) {
+              if (vendorId) {
+                window.location.href = "{{ route('admin.remittances') }}?vendor_id=" + vendorId;
+              }else{
+                window.location.href = "{{ route('admin.remittances') }}";
+              }
+          }
+          </script>
           <div class="dt-action-buttons text-end">
               <div class="dt-buttons btn-group flex-wrap">
                   <div class="btn-group disabled">
@@ -172,7 +192,12 @@
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+
+$(document).ready(function() {
+  $('.js-example-basic-single').select2();
+});
 var dt_basic;
 var user_type = "{{Auth::user()->type}}"
 $(function() {
@@ -187,7 +212,7 @@ $(function() {
         buttons: [
             'excel', 'pageLength'
         ],
-        ajax: "{{ route('admin.remittances',['remittance_type' => $remittance_type]) }}",      
+        ajax: "{{ route('admin.remittances') }}?remittance_type={{ $remittance_type }}&vendor_id={{ request('vendor_id') }}",
         deferRender: true,
         columns: [
           {
