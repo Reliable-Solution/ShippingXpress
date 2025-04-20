@@ -179,8 +179,10 @@ class CourierOrderController extends Controller
             // Get the last vendor_order_no from couriers
             $vendorRanageData = DB::table('couriers')
                 ->where('vendor_id', $vendorId)
-                ->orderByDesc('vendor_order_no')
+                ->orderByDesc('id')
                 ->first();
+            
+            // \Log::info('last Vendor Range Data:', (array) $vendorRanageData);
 
             // Get the minimum start_range and all ranges for the vendor
             $vendorMinRanage = DB::table('vendor_ranges')
@@ -334,7 +336,7 @@ class CourierOrderController extends Controller
 
             if (isset($request->vendor_id)) {
                 // Get the last vendor_order_no from couriers
-                $vendorRanageData = DB::select("SELECT * FROM `couriers` WHERE vendor_id = ".$request->vendor_id." ORDER BY vendor_order_no DESC LIMIT 1");
+                $vendorRanageData = DB::select("SELECT * FROM `couriers` WHERE vendor_id = ".$request->vendor_id." ORDER BY id DESC LIMIT 1");
                 
                 // Get the minimum start_range and all ranges for the vendor
                 $vendorMinRanage = DB::select("SELECT min(start_range) as start_range_limit FROM vendor_ranges WHERE user_id = ".$request->vendor_id);
