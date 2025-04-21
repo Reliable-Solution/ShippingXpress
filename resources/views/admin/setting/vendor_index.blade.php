@@ -28,6 +28,13 @@
           </div>
           <div class="dt-action-buttons text-end">
               <div class="dt-buttons btn-group flex-wrap">
+                @if(session()->has('vendor_session'))
+                <a href="{{ route('admin.switchBackToAdmin') }}">
+                  <button class="btn btn-secondary create-new btn-warning me-2" type="button">
+                    <span><i class="bx bx-user me-1"></i> <span class="d-none d-lg-inline-block">Switch Back to Admin</span></span>
+                  </button>
+                </a>
+                @endif
                 <a href="{{ route('admin.vendorAdd')}}">
                   <button class="btn btn-secondary create-new btn-primary" tabindex="0" aria-controls="DataTables_Table_0" type="button">
                     <span><i class="bx bx-plus me-1"></i> <span class="d-none d-lg-inline-block">Add New Vendor</span></span>
@@ -83,8 +90,10 @@ $(function() {
         { data: 'id', name: 'id', "render": function ( data, type, row, meta ) {
           var url = "{{ route('admin.vendorRange','vendorId=:id') }}";
           url = url.replace(':id', row.id);
-          return '<a href="'+ url +'"><button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add / View Range</button></a>';
-          
+          var loginUrl = "{{ route('admin.loginAsVendor', ':id') }}";
+          loginUrl = loginUrl.replace(':id', row.id);
+          return '<a href="'+ url +'"><button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add / View Range</button></a>' +
+                 ' <a href="'+ loginUrl +'"><button type="button" class="btn btn-outline-info btn-sm">Login as Vendor</button></a>';
         } },
       ],      
       displayLength: 50,

@@ -77,7 +77,9 @@ $navbarDetached = ($navbarDetached ?? '');
                     </div>
                     <div class="flex-grow-1">
                       <span class="fw-semibold d-block">{{ auth()->user()->name }}</span>
-                      <small class="text-muted">{{ auth()->user()->hasRole('Admin') ? "Admin" : "" }}</small>
+                        <small class="text-muted">
+                        {{ auth()->user()->type == 0 ? "Admin" : (auth()->user()->type == 1 ? "Vendor" : "") }}
+                        </small>
                     </div>
                   </div>
                 </a>
@@ -87,7 +89,7 @@ $navbarDetached = ($navbarDetached ?? '');
               </li>
               <li>
                 <a class="dropdown-item" href="javascript:void(0);">
-                  <i class="bx bx-user me-2"></i>
+                  <i class='bx bx-user me-2'></i>
                   <span class="align-middle">My Profile</span>
                 </a>
               </li>
@@ -97,6 +99,17 @@ $navbarDetached = ($navbarDetached ?? '');
                   <span class="align-middle">Settings</span>
                 </a>
               </li>
+              @if(session()->has('admin_user_id'))
+              <li>
+                <div class="dropdown-divider"></div>
+              </li>
+              <li>
+                <a class="dropdown-item" href="{{ route('admin.switchBackToAdmin') }}">
+                  <i class='bx bx-user me-2'></i>
+                  <span class="align-middle">Switch Back to Admin</span>
+                </a>
+              </li>
+              @endif
               <li>
                 <a class="dropdown-item" href="javascript:void(0);">
                   <span class="d-flex align-items-center align-middle">
