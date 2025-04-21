@@ -80,4 +80,21 @@ $container = ($container ?? 'container-xxl');
     <div class="drag-target"></div>
   </div>
   <!-- / Layout wrapper -->
+
+  @if(session()->has('vendor_session'))
+  <form method="POST" action="{{ route('admin.switchBackToAdmin') }}">
+      @csrf
+      <button class="dropdown-item" type="submit">
+          <i class="bx bx-user me-2"></i>
+          <span class="align-middle">Switch Back to Admin</span>
+      </button>
+  </form>
+  @endif
+  <form method="POST" action="{{ route('logout') }}">
+      @csrf
+      <button class="dropdown-item" type="submit">
+          <i class="bx bx-power-off me-2"></i>
+          <span class="align-middle">Log Out</span>
+      </button>
+  </form>
 @endsection
