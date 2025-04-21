@@ -250,4 +250,61 @@ class SettingController extends Controller
         }
         abort(403, 'You are not allowed to access this page.'); 
     }
+
+    public function loginAsVendor($id)
+    {
+        if (Auth::check() && Auth::user()->type == 0) { // Check if current user is admin
+            // Store current admin info in session
+            session([
+                'admin_user_id' => Auth::id(),
+                'admin_name' => Auth::user()->name,
+                'admin_email' => Auth::user()->email,
+                'admin_type' => Auth::user()->type
+            ]);
+            
+            // Get the vendor user
+            $vendor = User::where('id', $id)->where('type', 1)->first();
+            
+            if (!$vendor) {
+                return back()->with('error', 'Vendor not found');
+            }
+            
+            // Logout current admin session
+            Auth::logout();
+            
+            // Login as vendor
+            Auth::login($vendor);
+            
+            // Store vendor session flag
+            session(['vendor_session' => true]);
+            
+            return redirect()->route('dashboard');
+        }
+        abort(403, 'You are not allowed to access this page.');
+    }
+
+    public function switchBackToAdmin()
+    {
+        if (session()->has('admin_user_id')) {
+            // Get admin info from session
+            $adminId = session('admin_user_id');
+            $admin = User::where('id', $adminId)->where('type', 0)->first();
+            
+            if (!$admin) {
+                return back()->with('error', 'Admin not found');
+            }
+            
+            // Logout current vendor session
+            Auth::logout();
+            
+            // Login as admin
+            Auth::login($admin);
+            
+            // Clear vendor session and admin backup
+            session()->forget(['vendor_session', 'admin_user_id', 'admin_name', 'admin_email', 'admin_type']);
+            
+            return redirect()->route('dashboard');
+        }
+        abort(403, 'You are not allowed to access this page.');
+    }
 }
