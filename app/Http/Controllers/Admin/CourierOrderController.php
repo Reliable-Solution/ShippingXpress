@@ -8,11 +8,13 @@ use App\Models\Courier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Exports\ShipmentSummaryExport;
 use App\Http\Requests\CourierRequest;
 use App\Models\CourierBillingDetail;
 use App\Models\CourierProduct;
 use App\Models\CourierShippingDetail;
 use App\Models\courier_qc_question;
+use Maatwebsite\Excel\Facades\Excel;
 
 class CourierOrderController extends Controller
 {
@@ -1467,38 +1469,37 @@ class CourierOrderController extends Controller
     public function shipmentSummaryReport(Request $request)
     {
         $data = array();
-        $type = array();
-        $nonShipCount = array();
-        $cancelCount = array();
-        $allCount = 0;$nonShipCount=0;$cancelCount=0;
-
         if ($request->isMethod('post'))
         {
-            if($request->ShipmentType == 'PENDING_PICKED')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('is_deleted','=',0)->latest()->get();
+            $selectedFields = $request->input('fields', []);
+
+            // Fetch your data based on ShipmentType or other filters
+            $query = Courier::with(['billingDetail', 'products'])->where('is_deleted', 0);
+
+            // Filter by date range
+            if ($request->has('date_range') && !empty($request->input('date_range'))) {
+                $dateRange = explode(' - ', $request->input('date_range'));
+                if (count($dateRange) === 2) {
+                    $startDate = date('Y-m-d 00:00:00', strtotime($dateRange[0]));
+                    $endDate = date('Y-m-d 23:59:59', strtotime($dateRange[1]));
+                    $query->whereBetween('created_at', [$startDate, $endDate]);
+                }
+            } else {
+                $startDate = now()->startOfMonth()->format('Y-m-d 00:00:00');
+                $endDate = now()->endOfMonth()->format('Y-m-d 23:59:59');
+                $query->whereBetween('created_at', [$startDate, $endDate]);
             }
-            else if($request->ShipmentType =='IN_TRANSIT')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('is_deleted','=',0)->latest()->get();
+
+            $data = $query->latest()->get();
+            foreach ($data as $courier) {
+                $courier->product_summary = $courier->products->map(function ($product) {
+                    return $product['name'] . ' (' . $product['qty'] . ')';
+                })->implode(', ');
+
+                $courier->total_qty = $courier->products->sum('qty');
             }
-            else if($request->ShipmentType =='OUT_FOR_DELIVERY')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($request->ShipmentType =='DELIVERED')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($request->ShipmentType =='CANCEL')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
-            }          
-            else if($request->ShipmentType =='BOOKED')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
-            }
-            // echo "<pre>";print_r($data);die;
+            // Export to Excel
+            return Excel::download(new ShipmentSummaryExport($data, $selectedFields), 'shipment_summary.xlsx');
         }
         
         return view('admin.orders.shipmentSummaryReport',compact('data'));
