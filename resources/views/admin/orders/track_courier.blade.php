@@ -187,10 +187,16 @@ $.ajax({
     data: form.serialize(),
     success: function(result)
     {
-      $('.btn-disable').prop('disabled', false);
-      alert(result.message);
-      $('.tracking-data-append').empty();
-      $('.tracking-data-append').append(result.data.trackingDetail);
+        $('.btn-disable').prop('disabled', false);
+        if (result.message) {
+            var messageElement = $('<div class="alert alert-info mt-2">' + result.message + '</div>');
+                $('#awb_number').after(messageElement);
+                setTimeout(function() {
+                messageElement.remove();
+            }, 2000);
+        }
+        $('.tracking-data-append').empty();
+        $('.tracking-data-append').append(result.data.trackingDetail);
     //   location.reload();
     },
     error: function(result) 
