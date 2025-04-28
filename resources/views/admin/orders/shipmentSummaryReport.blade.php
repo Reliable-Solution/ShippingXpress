@@ -86,7 +86,7 @@
                                 <label class="form-check-label" for="selectAllOrders">Select All</label>
                                 </div>
                               <div class="row">
-                                @foreach(['#Number', 'Order Date', 'Amount', 'Payment Type', 'First Name', 'Last Name', 'Phone', 'City', 'State', 'Pincode', 'Address 1', 'Address 2', 'Weight', 'Length', 'Breadth', 'Height', 'Shipping Charges', 'Order COD Charges', 'Discount Applied', 'Order Status', 'Total Order Qty', 'Product Details'] as $field)
+                                @foreach(['#Number', 'Order Date', 'Amount', 'Payment Type', 'First Name', 'Last Name', 'Address 1', 'Address 2', 'Phone', 'City', 'State', 'Pincode', 'Weight', 'Length', 'Breadth', 'Height', 'Shipment Status', 'Shipping Charges', 'Order COD Charges', 'Discount Applied', 'Total Order Qty', 'Product Details'] as $field)
                                   <div class="col-md-3 col-sm-6">
                                     <div class="form-check mb-2">
                                       <input class="form-check-input order-field" type="checkbox" id="{{ $field }}" name="fields[]" value="{{ $field }}">
@@ -99,15 +99,15 @@
                       
                             <div class="col-md-12 mt-3">
                               <h5 style="display: inline-block; margin-right: 20px;">Shipment</h5>
-                              <div class="form-check mb-2" style="display: inline-block;">
+                              {{-- <div class="form-check mb-2" style="display: inline-block;">
                                 <input class="form-check-input" type="checkbox" id="selectAllShipment">
                                 <label class="form-check-label" for="selectAllShipment">Select All</label>
-                              </div>
+                              </div> --}}
                               <div class="row">
                                 @foreach(['AWB Number', 'Courier Name', 'Remittance ID'] as $field)
                                   <div class="col-md-3 col-sm-6">
                                     <div class="form-check mb-2">
-                                      <input class="form-check-input shipment-field" id="{{ $field }}" type="checkbox" name="fields[]" value="{{ $field }}">
+                                      <input class="form-check-input shipment-field order-field" id="{{ $field }}" type="checkbox" name="fields[]" value="{{ $field }}">
                                       <label class="form-check-label" for="{{ $field }}">{{ $field }}</label>
                                     </div>
                                   </div>
@@ -161,9 +161,9 @@
 document.getElementById('selectAllOrders').addEventListener('change', function() {
   document.querySelectorAll('.order-field').forEach(field => field.checked = this.checked);
 });
-document.getElementById('selectAllShipment').addEventListener('change', function() {
-  document.querySelectorAll('.shipment-field').forEach(field => field.checked = this.checked);
-});
+// document.getElementById('selectAllShipment').addEventListener('change', function() {
+//   document.querySelectorAll('.shipment-field').forEach(field => field.checked = this.checked);
+// });
 // document.getElementById('selectAllWarehouse').addEventListener('change', function() {
 //   document.querySelectorAll('.warehouse-field').forEach(field => field.checked = this.checked);
 // });

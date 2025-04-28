@@ -25,8 +25,29 @@ class ShipmentSummaryExport implements FromCollection, WithHeadings
         return $this->data->map(function ($item) {
             $row = [];
             foreach ($this->fields as $field) {
-                $fieldKey = str_replace(' ', '_', strtolower($field));
-                $row[$field] = data_get($item, $this->convertField($field));
+                $convertedField = $this->convertField($field);
+                if ($field === 'Shipment Status') {
+                    $statuses = [
+                        0 => 'Pending',
+                        1 => 'Shipment Created',
+                        2 => 'Cancelled',
+                        3 => 'Ready for Shipment',
+                        4 => 'Pick Done',
+                        5 => 'In Transit',
+                        6 => 'Reached at Destination',
+                        7 => 'Out for Delivery',
+                        8 => 'Delivered',
+                        9 => 'RTO',
+                        10 => 'RTO In Transit',
+                        11 => 'RTO In Transit',
+                        12 => 'RTO In Transit',
+                        13 => 'RTO Delivered',
+                    ];
+                    $statusValue = data_get($item, $convertedField); // get shipment_status value
+                    $row[$field] = $statuses[$statusValue] ?? 'N/A'; // map to text
+                } else {
+                    $row[$field] = data_get($item, $convertedField);
+                }
             }
             return $row;
         });
@@ -60,27 +81,27 @@ class ShipmentSummaryExport implements FromCollection, WithHeadings
             case 'Shipping Charges': return 'shipping_charges';
             case 'Order COD Charges': return 'cod_charges';
             case 'Discount Applied': return 'discount';
-            case 'Order Status': return 'order_status';
-            case 'Courier Status': 
-                return function ($item) {
-                    $statuses = [
-                        0 => 'Pending',
-                        1 => 'Shipment Created',
-                        2 => 'Cancelled',
-                        3 => 'Ready for Shipment',
-                        4 => 'Pick Done',
-                        5 => 'In Transit',
-                        6 => 'Reached at Destination',
-                        7 => 'Out for Delivery',
-                        8 => 'Delivered',
-                        9 => 'RTO',
-                        10 => 'RTO In Transit',
-                        11 => 'RTO In Transit',
-                        12 => 'RTO In Transit',
-                        13 => 'RTO Delivered',
-                    ];
-                    return $statuses[data_get($item, 'courier_status')] ?? 'N/A';
-                };
+            case 'Shipment Status': return 'courier_status';
+            // case 'Shipment Status': 
+            //     return function ($item) {
+            //         $statuses = [
+            //             0 => 'Pending',
+            //             1 => 'Shipment Created',
+            //             2 => 'Cancelled',
+            //             3 => 'Ready for Shipment',
+            //             4 => 'Pick Done',
+            //             5 => 'In Transit',
+            //             6 => 'Reached at Destination',
+            //             7 => 'Out for Delivery',
+            //             8 => 'Delivered',
+            //             9 => 'RTO',
+            //             10 => 'RTO In Transit',
+            //             11 => 'RTO In Transit',
+            //             12 => 'RTO In Transit',
+            //             13 => 'RTO Delivered',
+            //         ];
+            //         return $statuses[data_get($item, 'courier_status')] ?? 'N/A';
+            //     };
             case 'Total Order Qty': return 'total_qty';
             case 'Product Details': return 'product_summary';
             case 'AWB Number': return 'awb_number';
