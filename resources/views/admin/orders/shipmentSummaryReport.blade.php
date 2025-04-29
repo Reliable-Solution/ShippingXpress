@@ -86,7 +86,7 @@
                                 <label class="form-check-label" for="selectAllOrders">Select All</label>
                                 </div>
                               <div class="row">
-                                @foreach(['#Number', 'Order Date', 'Amount', 'Payment Type', 'First Name', 'Last Name', 'Address 1', 'Address 2', 'Phone', 'City', 'State', 'Pincode', 'Weight', 'Length', 'Breadth', 'Height', 'Shipment Status', 'Shipping Charges', 'Order COD Charges', 'Discount Applied', 'Total Order Qty', 'Product Details'] as $field)
+                                @foreach(['#Number', 'Globalship Tracking Number', 'Order Date', 'Amount', 'Payment Type', 'First Name', 'Last Name', 'Address 1', 'Address 2', 'Phone', 'City', 'State', 'Pincode', 'Weight', 'Length', 'Breadth', 'Height', 'Shipment Status', 'Shipping Charges', 'Order COD Charges', 'Discount Applied', 'Total Order Qty', 'Product Details'] as $field)
                                   <div class="col-md-3 col-sm-6">
                                     <div class="form-check mb-2">
                                       <input class="form-check-input order-field" type="checkbox" id="{{ $field }}" name="fields[]" value="{{ $field }}">

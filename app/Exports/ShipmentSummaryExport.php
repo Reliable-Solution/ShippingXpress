@@ -63,6 +63,7 @@ class ShipmentSummaryExport implements FromCollection, WithHeadings
     {
         switch ($field) {
             case '#Number': return 'order_id';
+            case 'Globalship Tracking Number': return 'vendor_order_no';
             case 'Order Date': return 'created_at';
             case 'Amount': return 'grand_total';
             case 'Payment Type': return 'payment_method';
