@@ -29,6 +29,12 @@
       "name": "Track Order",
       "icon": "menu-icon tf-icons bx bx-cog",
       "slug": "admin.track_order.*"
+    },
+    {
+      "url": "shipmentSummaryReport?type=shipmentsummaryreport",
+      "name": "Report",
+      "icon": "menu-icon tf-icons bx bx-cog",
+      "slug": "admin.shipmentSummaryReport.*"
     }
   ]
 }

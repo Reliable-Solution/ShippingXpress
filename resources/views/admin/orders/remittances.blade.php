@@ -35,6 +35,7 @@
           <div class="head-label text-center">
             <h5 class="card-title mb-0">{{ __('Remittances') }}</h5>
           </div>
+          @if(auth()->user()->type == 0)
           <div class="vendor-dropdown">
             <select class="form-select js-example-basic-single" id="vendorSelect" name="vendorSelect" onchange="filterByVendor(this.value)">
               <option value="">{{ __('Select Vendor') }}</option>
@@ -43,6 +44,7 @@
               @endforeach
             </select>
           </div>
+          @endif
           <script>
           function filterByVendor(vendorId) {
               if (vendorId) {

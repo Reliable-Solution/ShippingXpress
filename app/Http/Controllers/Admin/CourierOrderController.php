@@ -1476,6 +1476,11 @@ class CourierOrderController extends Controller
             // Fetch your data based on ShipmentType or other filters
             $query = Courier::with(['billingDetail', 'products'])->where('is_deleted', 0);
 
+            if (auth()->user()->type == 1) {
+                $vendorId = auth()->user()->id;
+                $query->where('vendor_id', $vendorId);
+            }
+
             // Filter by date range
             if ($request->has('date_range') && !empty($request->input('date_range'))) {
                 $dateRange = explode(' - ', $request->input('date_range'));
@@ -1491,6 +1496,7 @@ class CourierOrderController extends Controller
             }
 
             $data = $query->latest()->get();
+
             foreach ($data as $courier) {
                 $courier->product_summary = $courier->products->map(function ($product) {
                     return $product['name'] . ' (' . $product['qty'] . ')';
