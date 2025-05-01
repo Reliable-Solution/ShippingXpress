@@ -233,10 +233,13 @@ function myAjax(orderId) {
         success: function(result) {
             $('.btn-disable').prop('disabled', false);
             if (result.status) {
+                $('#shippingrate').val('');
                 $('.shipmentmodel').modal('toggle');
                 $('.array-append').empty();
                 $('.array-append').append(result.data.html);
-                $('#shippingrate').val(result.shipping_charges);
+                if (result.shipping_charges > 0) {
+                    $('#shippingrate').val(result.shipping_charges);
+                }
             } else {
                 alert(result.message);
             }

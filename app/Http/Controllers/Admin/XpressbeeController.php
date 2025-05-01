@@ -303,8 +303,17 @@ class XpressbeeController extends Controller
     {
         $token = isset($_POST['xpressbee_token'])?$_POST['xpressbee_token']:'';
         $OrderId = isset($_POST['xpressbee'])?$_POST['xpressbee']:'';
+        $shippingRate = isset($_POST['shippingrate'])?$_POST['shippingrate']:'';
 
-        if($OrderId != "")
+        if($shippingRate <= 0)
+        {
+            $reponse = array(
+            'status' => false,
+            'data' => array(),
+            'message' => "Shipping rate must be greater than zero."
+            );
+        }
+        else if($OrderId != "")
         {
             $newvalue= explode('-',$_POST['xpressbee']);
             // echo "<pre>";print_r($newvalue);die;  
@@ -1302,6 +1311,7 @@ class XpressbeeController extends Controller
     {
         if (Auth::check() && Auth::user()->hasRole('Admin')) {            
             return view('admin.orders.track_courier');
+            // return view('admin.orders.track_courier_new');
         }
         abort(403, 'You are not allowed to access this page.'); 
     }
@@ -1541,6 +1551,174 @@ class XpressbeeController extends Controller
         }
 
         return $reponse;
+    }
+
+    public function xpressbee_track_order_ajax_new()
+    {
+        $_GET['type']='token';
+        $token = '';
+        // $token = $this->token_generate($_GET['type']);
+        
+        $awb_number = isset($_POST['awb_number'])?$_POST['awb_number']:'';
+
+        if($awb_number !="")
+        {
+            $orderSql="select * from couriers where awb_number=".$awb_number." or vendor_order_no=".$awb_number;
+            $oredrData = DB::select($orderSql);
+
+            if(empty($oredrData))
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => "Data Not Found.Please Check Awb Number."
+                );
+            }
+            else if($oredrData[0]->courier_company == 'xpressbee')
+            {
+                $token = $this->token_generate($_GET['type']);
+
+                if($token !="")
+                {
+                    $_POST['awb_number'] = $oredrData[0]->awb_number;
+                    $awb_number = $oredrData[0]->awb_number;
+                    $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
+                    $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                    
+                    if(!empty($SettingData))
+                    {
+                        // live Url enter here
+                        if($SettingData[0]->xpressbess_live_api_use == 1)
+                            $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlLive');
+                    }
+
+                    $curl = curl_init();
+        
+                    curl_setopt_array($curl, array(
+                    CURLOPT_URL => $xpressbeesTrackOrderUrl,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS =>'{
+                    "awb_number": "'.$awb_number.'"
+                    }',
+                    CURLOPT_HTTPHEADER => array(
+                        'Content-Type: application/json',
+                        'Authorization: Bearer '.$token,
+                        'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
+                    ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
+                    ));
+        
+                    $resule = json_decode(curl_exec($curl));
+                    curl_close($curl);
+                    $arrayKey="pending pickup";
+
+                    if($resule->response)
+                    {
+                        $str = $this->generateTrackingTimeline($resule->tracking_data);
+                        $reponse = array(
+                            'status' => true,
+                            'data' => array(
+                                "trackingDetail" => $str
+                            ),
+                            'message' => "Tracking Detail Find successfully"
+                        );
+                    }
+                    else
+                    {
+                        $reponse = array(
+                            'status' => false,
+                            'data' => array(),
+                            'message' => isset($resule->message)?$resule->message:'Issue in API'
+                        );
+                    }
+                }
+                else
+                {
+                    $reponse = array(
+                        'status' => false,
+                        'data' => array(),
+                        'message' => 'Issue in API'
+                    );
+                }
+
+            }
+            else if($oredrData[0]->courier_company == 'delhivery')
+            {
+                $_POST['awb_number'] = $oredrData[0]->awb_number;
+                $reponse = $this->delivery_track_order_ajax($_POST);
+            }
+            else
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => "Data Not Found.Please Check Awb Number."
+                );
+            }
+        }
+        else
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Please Add Awb No."
+            );
+        }
+
+        return $reponse;
+    }
+
+    private function generateTrackingTimeline($trackingData) {
+        $html = '<div class="order-info-card">
+        <h3>Order Information</h3>
+        <div class="info-row"><span><i class="fa fa-box"></i> Order number:</span> <b>19110008105</b></div>
+        <div class="info-row"><span><i class="fa fa-truck"></i> Courier:</span> <b>Global Network FRANCHISE B2C</b></div>
+        <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>152101690101759</b></div>
+        <div class="info-row"><span><i class="fa fa-calendar"></i> Promise Delivery Date:</span> <b>19-04-2025</b></div>
+        <div class="shipping-solution">
+            Shipping solution by
+            <img src="https://www.xpressbees.com/images/logo.png" alt="XPRESSBEES">
+        </div>
+        </div>
+        <div class="tracking-history-card">
+            <h3>Tracking History</h3>
+            <div class="timeline">';
+
+        // Combine all tracking events into a single array
+        $allEvents = [];
+        foreach ($trackingData as $status => $events) {
+            foreach ($events as $event) {
+                $allEvents[] = $event;
+            }
+        }
+
+        // Sort events by timestamp in descending order
+        usort($allEvents, function($a, $b) {
+            return $b->event_time - $a->event_time;
+        });
+
+        // Generate timeline events
+        foreach ($allEvents as $event) {
+            $html .= '<div class="timeline-event">
+                <div class="timeline-icon"><i class="fa fa-truck"></i></div>
+                <div class="timeline-content">
+                    <div class="event-title">Activity : ' . $event->status . '</div>
+                    <div class="event-location">' . $event->location . '</div>
+                    <div class="event-desc">' . $event->message . '</div>
+                </div>
+                <div class="event-time">' . date('M d, Y H:i', $event->event_time) . '</div>
+            </div>';
+        }
+
+        $html .= '</div></div>';
+        return $html;
     }
 
     // DELHIVERY API rate calculate
