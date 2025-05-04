@@ -86,8 +86,8 @@
               <th>{{ __('Customer') }}</th>
               <th>{{ __('Phone') }}</th>
               <th>{{ __('Weight') }}</th>
-              <th>{{ __('Status') }}</th>
               <th>{{ __('Product') }}</th>
+              <th>{{ __('Status') }}</th>
               {{-- <th>{{ __('Action') }}</th> --}}
             </tr>
           </thead>
@@ -186,6 +186,7 @@ $(function() {
         { data: 'billing_detail.first_name', name: 'billing_detail.first_name' },
         { data: 'billing_detail.phone', name: 'billing_detail.phone' },
         { data: 'weight', name: 'weight' },
+        { data: 'products', name: 'products' },
         {
           data: 'Status',
           name: 'courier_status',
@@ -209,7 +210,6 @@ $(function() {
             return statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm">Unknown</button>';
           }
         },
-        { data: 'products', name: 'products' },
         { data: 'action',visible: false, name: 'order_id', render: function (data, type, row, meta) {     
           var url = "{{ route('admin.orders.show', ':id') }}".replace(':id', row.id);
           switch (row.courier_status) {

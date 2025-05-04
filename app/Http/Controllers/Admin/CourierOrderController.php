@@ -148,6 +148,7 @@ class CourierOrderController extends Controller
                     if ($row->courier_status == 0) {
                         return '<button type="button" onclick="myAjax(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Ship</button>' . $deleteOption;
                     } elseif ($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
+                        // return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>' . $deleteOption;
                         return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>' . $deleteOption;
                     } elseif ($row->courier_status == 1 && $row->courier_company == 'delhivery') {
                         return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>' . $deleteOption;
@@ -1000,28 +1001,52 @@ class CourierOrderController extends Controller
             }
 
             // Apply search if provided
-            if (!empty($search)) {
-                $query->where(function($q) use ($search) {
-                    $q->where('order_id', 'like', "%{$search}%")
-                      ->orWhere('vendor_order_no', 'like', "%{$search}%")
-                      ->orWhere('created_at', 'like', "%{$search}%")
-                      ->orWhere(function ($q4) use ($search) {
-                            $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
-                        })
-                      ->orWhere('awb_number', 'like', "%{$search}%")
-                      ->orWhere('payment_method', 'like', "%{$search}%")
-                      ->orWhere('weight', 'like', "%{$search}%")
-                      ->orWhereHas('products', function ($q3) use ($search) {
-                            $q3->where('name', 'like', "%{$search}%"); // Make sure 'name' exists in your DB
-                        })
-                      ->orWhereHas('billingDetail', function($q) use ($search) {
-                          $q->where('first_name', 'like', "%{$search}%")
-                            ->orWhere('phone', 'like', "%{$search}%");
-                      });
-                });
-            }
+            // if (!empty($search)) {
+            //     $query->where(function($q) use ($search) {
+            //         $q->where('order_id', 'like', "%{$search}%")
+            //           ->orWhere('vendor_order_no', 'like', "%{$search}%")
+            //           ->orWhere('created_at', 'like', "%{$search}%")
+            //           ->orWhere(function ($q4) use ($search) {
+            //                 $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
+            //             })
+            //           ->orWhere('awb_number', 'like', "%{$search}%")
+            //           ->orWhere('payment_method', 'like', "%{$search}%")
+            //           ->orWhere('weight', 'like', "%{$search}%")
+            //           ->orWhereHas('products', function ($q3) use ($search) {
+            //                 $q3->where('name', 'like', "%{$search}%"); // Make sure 'name' exists in your DB
+            //             })
+            //           ->orWhereHas('billingDetail', function($q) use ($search) {
+            //               $q->where('first_name', 'like', "%{$search}%")
+            //                 ->orWhere('phone', 'like', "%{$search}%");
+            //           });
+            //     });
+            // }
+            $query->orderBy('id', 'desc');
 
             return DataTables::of($query)
+                ->addIndexColumn()
+                    ->filter(function ($query) use ($request) {
+                        if ($search = $request->input('search.value')) {
+                            $query->where(function($q) use ($search) {
+                                $q->where('order_id', 'like', "%{$search}%")
+                                  ->orWhere('vendor_order_no', 'like', "%{$search}%")
+                                  ->orWhere('created_at', 'like', "%{$search}%")
+                                  ->orWhere(function ($q4) use ($search) {
+                                        $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
+                                    })
+                                  ->orWhere('awb_number', 'like', "%{$search}%")
+                                  ->orWhere('payment_method', 'like', "%{$search}%")
+                                  ->orWhere('weight', 'like', "%{$search}%")
+                                  ->orWhereHas('products', function ($q3) use ($search) {
+                                        $q3->where('name', 'like', "%{$search}%"); // Make sure 'name' exists in your DB
+                                    })
+                                  ->orWhereHas('billingDetail', function($q) use ($search) {
+                                      $q->where('first_name', 'like', "%{$search}%")
+                                        ->orWhere('phone', 'like', "%{$search}%");
+                                  });
+                            });
+                        }
+                    })
                 ->addColumn('order_id', function ($row) {
                     $url = route('admin.orders.show', $row->id);
                     return '<a href="' . $url . '">' . $row->order_id . '</a>';
