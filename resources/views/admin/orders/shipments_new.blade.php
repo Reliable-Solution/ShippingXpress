@@ -168,9 +168,9 @@ $(function() {
         { data: 'order_id', name: 'order_id' },
         { data: 'awb_number', name: 'awb_number', 
           render: function (data, type, row, meta) {
-        if (!data) return '';
-        var url = "{{ route('admin.track_order', ['awbno' => ':id']) }}".replace(':id', data);
-        return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>';
+            if (!data || data <= 0) return '';
+            var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
+            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>';
           }
         },
         { data: 'vendor_order_no', name: 'vendor_order_no', 
