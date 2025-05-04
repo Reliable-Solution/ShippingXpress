@@ -101,7 +101,7 @@
     }
     .timeline-icon {
       position: absolute;
-      left: -44px;
+      left: -49px;
       top: 0;
       background: #2196f3;
       color: #fff;
@@ -322,7 +322,7 @@ var form = $(this);
 
 $.ajax({
     type: "POST",
-    url: "{{ route('admin.track_order_ajax') }}",
+    url: "{{ route('admin.track_order_ajax_new') }}",
     data: form.serialize(),
     success: function(result)
     {
@@ -355,7 +355,7 @@ $(document).ready(function(){
         var form = new FormData(form);
         $.ajax({
             type: "POST",
-            url: "{{ route('admin.track_order_ajax') }}",
+            url: "{{ route('admin.track_order_ajax_new') }}",
             data: form,
             success: function(result)
             {

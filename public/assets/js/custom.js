@@ -120,6 +120,15 @@ $(document).on('click', '.invoice-print', function ()
     window.open(print_invoice_route+'='+newArray, '_blank');
 });
 
+$(document).on('click', '.print-pick-list', function () 
+{
+    var newArray=[];
+    $(".order-check-box:checked").each(function(){
+        newArray.push($(this).attr('id'));
+    });
+    window.open(print_pickup_list_route+'='+newArray, '_blank');
+});
+
 // $(document).on('click', '.cancel-order', function () 
 // {
 //     var newArray=[];

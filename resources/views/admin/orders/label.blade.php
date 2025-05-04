@@ -9,16 +9,28 @@
   }
   #section-to-print {
     visibility: visible;
-    /* position: absolute; */
     left: 0;
     top: 0;
   }
   p{
     margin:0 !important
   }
-
   .font-size10{    
     font-size: 10px !important;
+  }
+  .label-container {
+    height: 45% !important;
+    width: 50% !important;
+    float: left;
+    page-break-inside: avoid;
+    margin-bottom: 20px !important;
+  }
+  .row {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .label-row {
+    margin-bottom: 30px !important;
   }
 }
 </style>
@@ -27,7 +39,7 @@
     @php
       $logoName = config('variables.logo');;
     @endphp
-  <div class="row p-3">
+  <div class="row label-row">
   @for ($i = 0; $i < count($courierDetailsNew); $i++)
     @php
     $topspace="";
@@ -41,8 +53,8 @@
     @if($topspace !="")
     <div class="col-md-12 col-12" style="{{$topspace}}"></div>
     @endif
-    <div class="col-md-6 col-6 mt-2" style="height: 555px !important;max-height: 555px !important;">
-      <table style="border: 1px solid;">
+    <div class="col-md-6 col-6 label-container">
+      <table style="border: 1px solid; height: 100%; width: 100%;">
         <tr style="max-height: 125px !important;max-height: 125px !important;">
           <td style="width: 80%;">
             <div class="row p-1">
@@ -127,22 +139,27 @@
         </tr>
         <tr>
           <td colspan="2">
-            <div class="row p-1" style="font-size: 10px !important;">
-              <p style="margin: 0 !important;"> <b>Consignor Information:</b></p>
-              <p style="margin: 0 !important;"> {{ !empty($settingData) && $settingData[0]->company_name !=""?$settingData[0]->company_name:'Globle Network'; }}</p>
-              <p style="margin: 0 !important;"> {{ !empty($settingData) && $settingData[0]->company_address !=""?$settingData[0]->company_address:'Shop SURAT, GUJARAT, India - 395009'; }}</p>
-              <p style="margin: 0 !important;"> Mobile No.: {{ !empty($settingData) && $settingData[0]->company_mobile_no !=""?$settingData[0]->company_mobile_no:'8690690690'; }}</p>
-            </div>
-          </td>
-        </tr>
-        <tr>
-          <td colspan="2">
-            <div class="row p-1" style="font-size: 10px !important;">
-              <p style="margin: 0 !important;"> <b>Pickup and Return Address:</b></p>
-              <p style="margin: 0 !important;"> {{ !empty($settingData) && $settingData[0]->company_name !=""?$settingData[0]->company_name:'Globle Network'; }}</p>
-              <p style="margin: 0 !important;"> {{ !empty($settingData) && $settingData[0]->company_address !=""?$settingData[0]->company_address:'Shop SURAT, GUJARAT, India - 395009'; }}</p>
-              <p style="margin: 0 !important;"> Mobile No.: {{ !empty($settingData) && $settingData[0]->company_mobile_no !=""?$settingData[0]->company_mobile_no:'8690690690'; }} GST No: {{ !empty($settingData) && $settingData[0]->company_gst_no !=""?$settingData[0]->company_gst_no:'24ARRPP0411G1ZZ'; }}</p>
-            </div>
+            <table style="width: 100%; border-collapse: collapse;">
+              <tr>
+                <td style="width: 50%; border-right: 1px solid #000; padding: 5px;">
+                  <div style="font-size: 10px !important;">
+                    <p style="margin: 0 !important; font-weight: bold;">Consignor Information:</p>
+                    <p style="margin: 0 !important;">{{ !empty($settingData) && $settingData[0]->company_name !=""?$settingData[0]->company_name:'Globle Network'; }}</p>
+                    <p style="margin: 0 !important;">{{ !empty($settingData) && $settingData[0]->company_address !=""?$settingData[0]->company_address:'Shop SURAT, GUJARAT, India - 395009'; }}</p>
+                    <p style="margin: 0 !important;">Mobile No.: {{ !empty($settingData) && $settingData[0]->company_mobile_no !=""?$settingData[0]->company_mobile_no:'8690690690'; }}</p>
+                  </div>
+                </td>
+                <td style="width: 50%; padding: 5px;">
+                  <div style="font-size: 10px !important;">
+                    <p style="margin: 0 !important; font-weight: bold;">Pickup and Return Address:</p>
+                    <p style="margin: 0 !important;">{{ !empty($settingData) && $settingData[0]->company_name !=""?$settingData[0]->company_name:'Globle Network'; }}</p>
+                    <p style="margin: 0 !important;">{{ !empty($settingData) && $settingData[0]->company_address !=""?$settingData[0]->company_address:'Shop SURAT, GUJARAT, India - 395009'; }}</p>
+                    <p style="margin: 0 !important;">Mobile No.: {{ !empty($settingData) && $settingData[0]->company_mobile_no !=""?$settingData[0]->company_mobile_no:'8690690690'; }}</p>
+                    <p style="margin: 0 !important;">GST No: {{ !empty($settingData) && $settingData[0]->company_gst_no !=""?$settingData[0]->company_gst_no:'24ARRPP0411G1ZZ'; }}</p>
+                  </div>
+                </td>
+              </tr>
+            </table>
           </td>
         </tr>
       </table>

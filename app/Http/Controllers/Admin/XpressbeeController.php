@@ -1621,7 +1621,7 @@ class XpressbeeController extends Controller
 
                     if($resule->response)
                     {
-                        $str = $this->generateTrackingTimeline($resule->tracking_data);
+                        $str = $this->generateTrackingTimeline($resule->tracking_data,$oredrData);
                         $reponse = array(
                             'status' => true,
                             'data' => array(
@@ -1675,16 +1675,23 @@ class XpressbeeController extends Controller
         return $reponse;
     }
 
-    private function generateTrackingTimeline($trackingData) {
+    private function generateTrackingTimeline($trackingData,$oredrData) {
+        $order_no = $oredrData[0]->order_id;
+        $tracking_no = $oredrData[0]->awb_number;
+        $vendor_order_no = $oredrData[0]->vendor_order_no;
+        $img = asset('img/logo-small-dark.svg');
+
+        // <div class="info-row"><span><i class="fa fa-calendar"></i> Promise Delivery Date:</span> <b>19-04-2025</b></div>
         $html = '<div class="order-info-card">
         <h3>Order Information</h3>
-        <div class="info-row"><span><i class="fa fa-box"></i> Order number:</span> <b>19110008105</b></div>
-        <div class="info-row"><span><i class="fa fa-truck"></i> Courier:</span> <b>Global Network FRANCHISE B2C</b></div>
-        <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>152101690101759</b></div>
-        <div class="info-row"><span><i class="fa fa-calendar"></i> Promise Delivery Date:</span> <b>19-04-2025</b></div>
+        <div class="info-row"><span><i class="fa fa-box"></i> Order number:</span> <b>'.$order_no.'</b></div>
+        <div class="info-row"><span><i class="fa fa-truck"></i> Courier:</span> <b>Xpressbees</b></div>
+        <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>'.$tracking_no.'</b></div>
+        '.($vendor_order_no != "" ? '<div class="info-row"><span><i class="fa fa-calendar"></i> Vendor Order No:</span> <b>'.$vendor_order_no.'</b></div>' : '').'
         <div class="shipping-solution">
             Shipping solution by
-            <img src="https://www.xpressbees.com/images/logo.png" alt="XPRESSBEES">
+            <img src="'.$img.'" alt="Global Ship Logo" width="25">
+            <span class="app-brand-text menu-text fw-bold ms-2">Global Ship</span>
         </div>
         </div>
         <div class="tracking-history-card">
