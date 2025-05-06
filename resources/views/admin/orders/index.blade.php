@@ -11,7 +11,7 @@
 @endsection
 
 @section('content')
-
+ 
 @if (\Session::has('success') && !\Session::has('error'))
     <div class="alert alert-success">
         <ul>
