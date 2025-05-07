@@ -25,6 +25,7 @@
       <div class="card-header border-bottom dataTables_custom_header">
           <div class="head-label text-center">
             <h5 class="card-title mb-0">{{ __('Shipments') }}</h5>
+            
           </div>
           <div class="dt-action-buttons text-end">
               <div class="dt-buttons btn-group flex-wrap">
