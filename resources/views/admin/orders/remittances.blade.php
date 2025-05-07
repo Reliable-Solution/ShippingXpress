@@ -33,7 +33,7 @@
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header">
           <div class="head-label text-center">
-            <h5 class="card-title mb-0 me-2">{{ __('Remittances') }}</h5>
+            <h5 class="card-title mb-0">{{ __('Remittances') }}</h5>
           </div>
           @if(auth()->user()->type == 0)
           <div class="vendor-dropdown">
