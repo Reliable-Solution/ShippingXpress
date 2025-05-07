@@ -1310,8 +1310,8 @@ class XpressbeeController extends Controller
     public function xpressbee_track_order()
     {
         if (Auth::check() && Auth::user()->hasRole('Admin')) {            
-            return view('admin.orders.track_courier');
-            // return view('admin.orders.track_courier_new');
+            // return view('admin.orders.track_courier');
+            return view('admin.orders.track_courier_new');
         }
         abort(403, 'You are not allowed to access this page.'); 
     }
@@ -1652,7 +1652,7 @@ class XpressbeeController extends Controller
             else if($oredrData[0]->courier_company == 'delhivery')
             {
                 $_POST['awb_number'] = $oredrData[0]->awb_number;
-                $reponse = $this->delivery_track_order_ajax($_POST);
+                $reponse = $this->delivery_track_order_ajax_new($_POST,$oredrData);
             }
             else
             {
@@ -2369,6 +2369,145 @@ class XpressbeeController extends Controller
                     'status' => true,
                     'data' => array(
                         "trackingDetail" => $str
+                    ),
+                    'message' => "Tracking Detail Find successfully"
+                );
+            }
+            else
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => isset($resule->Error)?$resule->Error:'Issue in API Or Data not get in API.'
+                );
+            }
+        }
+        else
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Please Add Awb No."
+            );
+        }
+        return $reponse;
+    }
+
+    public function delivery_track_order_ajax_new($POST,$oredrData)
+    {
+        
+        $awb_number = isset($POST['awb_number'])?$POST['awb_number']:'';
+
+        if($awb_number !="")
+        {
+            $delhiverytrackOrderUrl = config('variables.delhiverytrackOrderUrlTest');
+            $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+
+            if(!empty($SettingData))
+            {
+                // live Url enter here
+                if($SettingData[0]->delhivery_live_api_use == 1)
+                    $delhiverytrackOrderUrl = config('variables.delhiverytrackOrderUrlLive');
+            }
+
+            $curl = curl_init();
+
+            curl_setopt_array($curl, array(
+            CURLOPT_URL => $delhiverytrackOrderUrl.$awb_number,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_ENCODING => '',
+            CURLOPT_MAXREDIRS => 10,
+            CURLOPT_TIMEOUT => 0,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+            CURLOPT_CUSTOMREQUEST => 'GET',
+            CURLOPT_POSTFIELDS =>'{"waybill":"'.$awb_number.'","cancellation":"true"}',
+            CURLOPT_HTTPHEADER => array(
+                'Content-Type: application/json',
+                'accept: application/json',
+                'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
+            ),
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_SSL_VERIFYPEER => false,
+            ));
+
+            $resule = json_decode(curl_exec($curl));
+            curl_close($curl);
+            $arrayKey="pending pickup";
+
+            if(!isset($resule->Error) && !empty($resule))
+            {
+                $str ="<h3>Tracking History</h3>str_1";
+                $str .= '<div class="timeline">';                
+                
+                $ii = count($resule->ShipmentData[0]->Shipment->Scans)-1;
+                $delivery_date = isset($resule->ShipmentData[0]->Shipment->PromisedDeliveryDate)?$resule->ShipmentData[0]->Shipment->PromisedDeliveryDate:'';
+                $delivery_date_new = str_replace('T',' ',$delivery_date);
+
+                $order_no = $oredrData[0]->order_id;
+                $tracking_no = $oredrData[0]->awb_number;
+                $vendor_order_no = $oredrData[0]->vendor_order_no;
+                $img = asset('img/logo-small-dark.svg');
+
+                $html = '<div class="order-info-card">
+                    <h3>Order Information</h3>
+                    <div class="info-row"><span><i class="fa fa-box"></i> Order number:</span> <b>'.$order_no.'</b></div>
+                    <div class="info-row"><span><i class="fa fa-truck"></i> Courier:</span> <b>Delhivery</b></div>
+                    <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>'.$tracking_no.'</b></div>
+                    '.($vendor_order_no != "" ? '<div class="info-row"><span><i class="fa fa-calendar"></i> Vendor Order No:</span> <b>'.$vendor_order_no.'</b></div>' : '').'
+                    <div class="shipping-solution">
+                        Shipping solution by
+                        <img src="'.$img.'" alt="Global Ship Logo" width="25">
+                        <span class="app-brand-text menu-text fw-bold ms-2">Global Ship</span>
+                    </div>
+                    </div>
+                    <div class="tracking-history-card">
+                        <h3>Tracking History</h3>
+                        <div class="timeline">';
+
+                while($ii>=0)
+                {
+
+                    $shipmentStatus="In Transit";
+                    $ScanType = $resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanType;
+
+                    if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Delivered to consignee')
+                    {
+                        $delivery_date_new = "";
+                        $shipmentStatus="Delivered";
+                    }
+                    else if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Out for delivery')
+                    {
+                        $shipmentStatus="Dispatched";
+                    }
+                    else if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Manifest uploaded')
+                    {
+                        $shipmentStatus="Manifested";
+                    }
+
+                    if($ScanType == 'RT'){
+                        $shipmentStatus .= " (RTO)";
+                    }else{
+                        $shipmentStatus =$shipmentStatus;
+                    }
+
+                    $html .= '<div class="timeline-event">
+                            <div class="timeline-icon"><i class="fa fa-truck"></i></div>
+                            <div class="timeline-content">
+                                <div class="event-title">Activity : ' . $shipmentStatus . '</div>
+                                <div class="event-location">' .$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScannedLocation.'('.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.')'. '</div>
+                                <div class="event-desc">' . $resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions . '</div>
+                            </div>
+                            <div class="event-time">' . date('M d, Y H:i', strtotime($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->StatusDateTime)) . '</div>
+                        </div>';
+                    $ii--;
+                }
+
+                $html .= '</div></div>';
+                $reponse = array(
+                    'status' => true,
+                    'data' => array(
+                        "trackingDetail" => $html
                     ),
                     'message' => "Tracking Detail Find successfully"
                 );
