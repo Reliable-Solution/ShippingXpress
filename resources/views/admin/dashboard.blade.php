@@ -57,87 +57,45 @@
 
   // datatable data fetch
   $(function() {
-    'use strict';
-    var dt_basic_table = $('.datatables-basic');
+  'use strict';
+  var dt_basic_table = $('.datatables-basic');
 
-    if (dt_basic_table.length) {
-      var dt_basic = dt_basic_table.DataTable({
-        ajax: "{{ route('CourierWiseDaraGet',$_GET) }}",
-        deferRender: true,
-        columns: [{
-            data: 'DT_RowIndex',
-            name: 'DT_RowIndex',
-            orderable: false,
-            searchable: false
-          },
-          {
-            data: 'courier_company',
-            name: 'courier_company'
-          },
-          {
-            data: 'total',
-            name: 'total'
-          },
-          {
-            data: 'pendingShipment',
-            name: 'pendingShipment'
-          },
-          {
-            data: 'pendingPickup',
-            name: 'pendingPickup'
-          },
-          {
-            data: 'inTransit',
-            name: 'inTransit'
-          },
-          {
-            data: 'delived',
-            name: 'delived'
-          },
-          {
-            data: 'totalRto',
-            name: 'totalRto'
-          },
-        ],
-        displayLength: 50,
-        lengthMenu: [50, 75, 100, 250],
-        responsive: {
-          details: {
-            display: $.fn.dataTable.Responsive.display.modal({
-              header: function(row) {
-                var data = row.data();
-                return 'Details of ' + data['full_name'];
-              }
-            }),
-            type: 'column',
-            renderer: function(api, rowIdx, columns) {
-              var data = $.map(columns, function(col, i) {
-                return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-                  ?
-                  '<tr data-dt-row="' +
-                  col.rowIndex +
-                  '" data-dt-column="' +
-                  col.columnIndex +
-                  '">' +
-                  '<td>' +
-                  col.title +
-                  ':' +
-                  '</td> ' +
-                  '<td>' +
-                  col.data +
-                  '</td>' +
-                  '</tr>' :
-                  '';
-              }).join('');
+  if (dt_basic_table.length) {
+    var dt_basic = dt_basic_table.DataTable({
+      scrollX: true, // Enable horizontal scrolling
+      scrollCollapse: true, // Adjust table height dynamically
+      ajax: "{{ route('CourierWiseDaraGet', $_GET) }}",
+      deferRender: true,
+      columns: [
+        {
+          data: 'DT_RowIndex',
+          name: 'DT_RowIndex',
+          orderable: false,
+          searchable: false,
+          width: '5%'
+        },
+        { data: 'courier_company', name: 'courier_company', width: '20%' },
+        { data: 'total', name: 'total', width: '15%' },
+        { data: 'pendingShipment', name: 'pendingShipment', width: '15%' },
+        { data: 'pendingPickup', name: 'pendingPickup', width: '15%' },
+        { data: 'inTransit', name: 'inTransit', width: '10%' },
+        { data: 'delived', name: 'delived', width: '10%' }, // Note: Typo 'delived' (consider 'delivered')
+        { data: 'totalRto', name: 'totalRto', width: '10%' }
+      ],
+      displayLength: 50,
+      lengthMenu: [50, 75, 100, 250],
+      responsive: false, // Disable responsive to prioritize scrollX
+      dom: 'lfrtip', // Standard DataTable layout
+      language: {
+        emptyTable: "No data available in table",
+        loadingRecords: "Loading..."
+      }
+    });
 
-              return data ? $('<table class="table"/><tbody />').append(data) : false;
-            }
-          }
-        }
-      });
-      // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
-    }
-  });
+    // Update card title dynamically
+    $('.head-label').html('<h5 class="card-title mb-0">{{ __("Courier Wise Status") }}</h5>');
+  }
+});
 
   $(function() {
     'use strict';
@@ -145,84 +103,69 @@
 
     if (dt_basic_table.length) {
       var dt_basic = dt_basic_table.DataTable({
-        ajax: "{{ route('ProductWiseDaraGet',$_GET) }}",
+        scrollX: true, // Enable horizontal scrolling
+        scrollCollapse: true, // Adjust table height dynamically
+        ajax: "{{ route('ProductWiseDaraGet', $_GET) }}",
         deferRender: true,
         columns: [{
             data: 'DT_RowIndex',
             name: 'DT_RowIndex',
             orderable: false,
-            searchable: false
+            searchable: false,
+            width: '5%'
           },
           {
             data: 'name',
-            name: 'name'
+            name: 'name',
+            width: '20%'
           },
           {
             data: 'sku',
-            name: 'sku'
+            name: 'sku',
+            width: '15%'
           },
           {
             data: 'total',
-            name: 'total'
+            name: 'total',
+            width: '10%'
           },
           {
             data: 'pendingShipment',
-            name: 'pendingShipment'
+            name: 'pendingShipment',
+            width: '10%'
           },
           {
             data: 'pendingPickup',
-            name: 'pendingPickup'
+            name: 'pendingPickup',
+            width: '10%'
           },
           {
             data: 'inTransit',
-            name: 'inTransit'
+            name: 'inTransit',
+            width: '10%'
           },
           {
             data: 'delived',
-            name: 'delived'
-          },
+            name: 'delived',
+            width: '10%'
+          }, // Note: Typo 'delived' (consider 'delivered')
           {
             data: 'totalRto',
-            name: 'totalRto'
-          },
+            name: 'totalRto',
+            width: '10%'
+          }
         ],
         displayLength: 50,
         lengthMenu: [50, 75, 100, 250],
-        responsive: {
-          details: {
-            display: $.fn.dataTable.Responsive.display.modal({
-              header: function(row) {
-                var data = row.data();
-                return 'Details of ' + data['full_name'];
-              }
-            }),
-            type: 'column',
-            renderer: function(api, rowIdx, columns) {
-              var data = $.map(columns, function(col, i) {
-                return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-                  ?
-                  '<tr data-dt-row="' +
-                  col.rowIndex +
-                  '" data-dt-column="' +
-                  col.columnIndex +
-                  '">' +
-                  '<td>' +
-                  col.title +
-                  ':' +
-                  '</td> ' +
-                  '<td>' +
-                  col.data +
-                  '</td>' +
-                  '</tr>' :
-                  '';
-              }).join('');
-
-              return data ? $('<table class="table"/><tbody />').append(data) : false;
-            }
-          }
+        responsive: false, // Disable responsive to prioritize scrollX
+        dom: 'lfrtip', // Standard DataTable layout
+        language: {
+          emptyTable: "No data available in table",
+          loadingRecords: "Loading..."
         }
       });
-      // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
+
+      $('.head-label').html('<h5 class="card-title mb-0">{{ __("Product Wise Status") }}</h5>');
     }
   });
 
@@ -333,7 +276,7 @@
         </div>
       </div>
 
-      <div class="card-datatable table-responsive">
+      <div class="card-datatable">
         <table class="datatables-basic table border-top">
           <thead>
             <tr>
@@ -362,7 +305,7 @@
         </div>
       </div>
 
-      <div class="card-datatable table-responsive">
+      <div class="card-datatable">
         <table class="datatables-basic-product table border-top">
           <thead>
             <tr>

@@ -30,12 +30,12 @@
 <div class="row">
     <div class="col-lg-12 mb-4 order-0">
         <div class="card">
-            <div class="card-header border-bottom dataTables_custom_header d-block d-md-flex">
+            <!-- <div class="card-header border-bottom dataTables_custom_header d-block d-md-flex">
                 <div class="head-label text-center">
                     <h5 class="card-title mb-0">{{ __('Orders') }}</h5>
                 </div>
                 <div class="dt-action-buttons text-end">
-                    <div class="dt-buttons btn-group flex-column flex-sm-row">
+                    <div class="dt  -buttons btn-group flex-column flex-sm-row">
                         <button class="btn btn-secondary create-new btn-primary" tabindex="0" aria-controls="DataTables_Table_0" type="button">
                             <span><i class="bx bx-plus me-1"></i> <span class="d-none d-lg-inline-block" onclick="deliveryPickupShipmentOrder()">Delivery Shipment Pickup Request</span></span>
                         </button>
@@ -56,7 +56,48 @@
                         </div>
                     </div>
                 </div>
+            </div> -->
+            <div class="card-header border-bottom dataTables_custom_header d-block d-md-flex justify-content-between align-items-center">
+                <!-- Left: Heading and first button -->
+                <div class="d-flex align-items-start align-items-md-center gap-2 mb-3 mb-md-0 justify-content-between">
+                    <div class="head-label text-center text-md-start">
+                        <h5 class="card-title mb-0">{{ __('Orders') }}</h5>
+                    </div>
+                    <button class="btn btn-secondary create-new btn-primary ms-md-3 d-md-none" type="button" onclick="deliveryPickupShipmentOrder()">
+                        <i class="bx bx-plus me-1"></i>
+                        <span class="d-none d-lg-inline-block">Delivery Shipment Pickup Request</span>
+                    </button>
+                </div>
+
+                <!-- Right: Export + Create Order -->
+                <div class="dt-action-buttons text-end">
+                    <div class="dt-buttons btn-group  gap-2 d-flex justify-content-between">
+                        <button class="btn btn-secondary create-new btn-primary ms-md-3 d-md-flex d-none" type="button" onclick="deliveryPickupShipmentOrder()">
+                            <i class="bx bx-plus me-1"></i>
+                            <span class="d-none d-lg-inline-block">Delivery Shipment Pickup Request</span>
+                        </button>
+                        <div class="btn-group disabled w-md-auto">
+                            <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" type="button" aria-haspopup="dialog" aria-expanded="false">
+                                <i class="bx bx-show me-1"></i>{{ __('Export') }}
+                            </button>
+                        </div>
+                        <div class="dropdown w-md-auto">
+                            <a href="javascript:;" class="btn btn-primary create-new dropdown-toggle" role="button" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">
+                                {{ __('Create Order') }}
+                            </a>
+                            <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
+                                <li><a href="{{ route('admin.orders.create',['ordertype' => 'Forward']) }}" class="dropdown-item">
+                                        <i class="fas fa-plus"></i>&nbsp;{{ __('Create Forward Order') }}</a></li>
+                                <li><a href="{{ route('admin.orders.create',['ordertype' => 'Reverse']) }}" class="dropdown-item">
+                                        <i class="fas fa-plus"></i>&nbsp;{{ __('Create Reverse Order') }}</a></li>
+                                <li><a href="{{ route('admin.orders.create',['ordertype' => 'QCReverse']) }}" class="dropdown-item">
+                                        <i class="fas fa-plus"></i>&nbsp;{{ __('Create Reverse QC Order') }}</a></li>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
+
 
             <div class="card-header border-bottom order-type dataTables_custom_header">
                 <div class="head-label text-center">

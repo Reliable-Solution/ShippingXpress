@@ -90,9 +90,9 @@ $container = ($container ?? 'container-xxl');
       </button>
   </form>
   @endif
-  <form method="POST" action="{{ route('logout') }}" class="ms-3">
+  <form method="POST" action="{{ route('logout') }}">
       @csrf
-      <button class="dropdown-item" type="submit">
+      <button class="dropdown-item ps-3" type="submit">
           <i class="bx bx-power-off me-2"></i>
           <span class="align-middle">Log Out</span>
       </button>
