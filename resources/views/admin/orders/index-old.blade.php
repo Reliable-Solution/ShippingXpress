@@ -33,7 +33,6 @@
       <div class="card-header border-bottom dataTables_custom_header">
           <div class="head-label text-center">
             <h5 class="card-title mb-0">{{ __('Orders') }}</h5>
-            
           </div>
           <div class="dt-action-buttons text-end">
               <div class="dt-buttons btn-group flex-wrap">
@@ -117,9 +116,9 @@
         <div class='row array-append'>
         </div>
       </div>
-      <div class="modal-footer" style="display: -webkit-inline-box !important">
+      <div class="modal-footer" style="display: -webkit-inline-box; !important">
         <div class="form-group float-left" style="margin-right:300px">
-          <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate">    
+          <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate" style="">    
         </div>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
@@ -173,7 +172,7 @@
             </div>
         </div>
       </div>
-      <div class="modal-footer" style="display: -webkit-inline-box !important">        
+      <div class="modal-footer" style="display: -webkit-inline-box; !important">        
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary btn-disable">Pickup Request</button>
       </div>

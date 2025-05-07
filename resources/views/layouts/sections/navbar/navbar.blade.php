@@ -6,7 +6,7 @@ $navbarDetached = ($navbarDetached ?? '');
 
 <!-- Navbar -->
 @if(isset($navbarDetached) && $navbarDetached == 'navbar-detached')
-<nav class="layout-navbar p-2 no-print {{$containerNav}} navbar navbar-expand-xl {{$navbarDetached}} align-items-center bg-navbar-theme" id="layout-navbar">
+<nav class="layout-navbar no-print {{$containerNav}} navbar navbar-expand-xl {{$navbarDetached}} align-items-center bg-navbar-theme" id="layout-navbar">
   @endif
   @if(isset($navbarDetached) && $navbarDetached == '')
   <nav class="layout-navbar no-print navbar navbar-expand-xl align-items-center bg-navbar-theme" id="layout-navbar">
@@ -27,7 +27,7 @@ $navbarDetached = ($navbarDetached ?? '');
 
       <!-- ! Not required for layout-without-menu -->
       @if(!isset($navbarHideToggle))
-      <div class="layout-menu-toggle navbar-nav no-print align-items-xl-center me-xl-0{{ isset($menuHorizontal) ? ' d-xl-none ' : '' }} {{ isset($contentNavbar) ?' d-xl-none ' : '' }}">
+      <div class="layout-menu-toggle navbar-nav no-print align-items-xl-center me-3 me-xl-0{{ isset($menuHorizontal) ? ' d-xl-none ' : '' }} {{ isset($contentNavbar) ?' d-xl-none ' : '' }}">
         <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
           <i class="bx bx-menu bx-sm"></i>
         </a>
@@ -43,8 +43,8 @@ $navbarDetached = ($navbarDetached ?? '');
                 <option value="{{ route('admin.shipments') }}">Shipment</option>
                 <option value="{{ route('admin.track_order') }}">Tracking</option>
               </select>
-              <input type="text" class="form-control border-0 shadow-none" placeholder="Enter AWB Number(s)" aria-label="Search..." name="awbno">
-              <button type="submit" class="btn btn-icon btn-primary me-3"><i class="bx bx-search fs-4 lh-0"></i></button>
+              <input type="text" class="form-control border-0 shadow-none ms-2" placeholder="Enter AWB Number(s)" aria-label="Search..." name="awbno">
+              <button type="submit" class="btn btn-icon btn-primary ms-2"><i class="bx bx-search fs-4 lh-0"></i></button>
             </div>
           </div>
         </form>
@@ -123,7 +123,7 @@ $navbarDetached = ($navbarDetached ?? '');
                 <div class="dropdown-divider"></div>
               </li>
               <li>
-              <form method="POST" action="{{ route('logout') }}" class="ms-4">
+              <form method="POST" action="{{ route('logout') }}">
               @csrf
                 <button class="dropdown-item" type="submit">
                   <i class='bx bx-power-off me-2'></i>
