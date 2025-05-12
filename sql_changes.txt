@@ -1,0 +1,1 @@
+ALTER TABLE `couriers` CHANGE `courier_status` `courier_status` BIGINT NOT NULL DEFAULT '0' COMMENT '0-Pending,1-shipment create,2-cancel,3-ready for shipment,4- PickDone,5- InTransit,6 -Reached at Destination,7- Out for Delivery,8- Delivered,9- RTO,10- RTO In Transit,11- RTO In Transit,12- RTO In Transit,13- RTO Delivered,14- exception/NDR,15- Lost';

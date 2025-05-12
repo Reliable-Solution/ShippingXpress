@@ -166,7 +166,8 @@ $(function() {
           url = url.replace(':id', row.awb_number);
           if(data==null)
             data="";
-          return '<a href="'+ url +'" target="_blank">' + data + '</a>';
+          // return '<a href="'+ url +'" target="_blank">' + data + '</a>';
+          return '<a href="'+ url +'" target="_blank">' + data + '</a><br><span class="badge bg-danger">'+row.courier_company+'</span>';
         } },
         { data: 'created_date', name: 'created_date' },
         {
