@@ -32,7 +32,7 @@
       "disabled" : false
     },
     {
-        "url": "ndrShipments",
+        "url": "ndrShipments?type=actionRequired",
         "name": "NDR Shipments",
         "icon": "menu-icon tf-icons la la-shipping-fast",
         "slug": "admin.shipments.*",
