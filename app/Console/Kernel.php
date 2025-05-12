@@ -13,8 +13,10 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         // $schedule->command('inspire')->hourly();
-        $schedule->command('demo:cron')
-                 ->hourly();
+        $schedule->command('demo:cron')->hourly();
+
+        $schedule->command('get:ndr-list')->dailyAt('09:00');
+        $schedule->command('get:ndr-list')->dailyAt('17:00');
     }
 
     /**

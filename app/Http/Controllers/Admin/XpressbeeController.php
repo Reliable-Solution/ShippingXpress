@@ -437,7 +437,7 @@ class XpressbeeController extends Controller
                             "consignee_pincode": "'.$consignee_pincode.'",
                             "consignee_city": "'.$consignee_city.'",
                             "consignee_state": "'.$consignee_state.'",
-                            "consignee_address": "'.$consignee_address.'",
+                            "consignee_address": "'.preg_replace('/\s+/', ' ', trim($consignee_address)).'",
                             "consignee_gst_number": "",
                             "products": ['.$productStr.'],
                             "invoice": [
@@ -939,6 +939,234 @@ class XpressbeeController extends Controller
         }
         return $reponse;
     }
+
+    // NDR action
+    public function ndr_action()
+    {
+        $_GET['type'] = 'token';
+
+        $OrderId = isset($_POST['order_id'])?$_POST['order_id']:'';
+        $action = isset($_POST['action'])?$_POST['action']:'';
+        $phone_number = isset($_POST['phone_number'])?$_POST['phone_number']:'';
+        $alternateCustomerAddress = isset($_POST['alternateCustomerAddress'])?$_POST['alternateCustomerAddress']:'';
+        $reattemptdate = isset($_POST['reattemptdate'])?$_POST['reattemptdate']:'';
+        $remarks = isset($_POST['remarks'])?$_POST['remarks']:'';
+
+        if($OrderId != "")
+        {
+            $sql="SELECT * FROM `couriers` WHERE couriers.order_id=$OrderId";
+            $orderData = DB::select($sql);
+
+            if(!empty($orderData) && $OrderId != "" && $orderData[0]->courier_company == 'xpressbee')
+            {
+                $token = $this->token_generate();
+
+                if($token == "")
+                {
+                    $reponse = array(
+                        'status' => false,
+                        'data' => array(),
+                        'message' => "Xpressbees Token not found"
+                    );
+                }
+                else
+                {
+                    $XpressbeeNdrUrl = config('variables.xpressbeesNDRCreateUrlTest');
+                    $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                    
+                    if(!empty($SettingData))
+                    {
+                        // live Url enter here
+                        if($SettingData[0]->xpressbess_live_api_use == 1)
+                            $XpressbeeNdrUrl = config('variables.xpressbeesNDRCreateUrlLive');
+                    }
+
+                    $request = '';
+                    if ($action == 'update-phone') {
+                        $request = '[{
+                            "awb": "'.$orderData[0]->awb_number.'",
+                            "action": "'.$action.'",
+                            "action_data": {
+                                "phone": "'.$phone_number.'"
+                            },
+                            "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
+                            "remarks": "'.$remarks.'"
+                        }]';
+                    } elseif ($action == 'update-address') {
+                        $request = '[{
+                            "awb": "'.$orderData[0]->awb_number.'",
+                            "action": "'.$action.'",
+                            "action_data": {
+                                "address_1": "'.$alternateCustomerAddress.'"
+                            },
+                            "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
+                            "remarks": "'.$remarks.'"
+                        }]';
+                    } elseif ($action == 're-attempt') {
+                        $request = '[{
+                            "awb": "'.$orderData[0]->awb_number.'",
+                            "action": "'.$action.'",
+                            "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
+                            "remarks": "'.$remarks.'"
+                        }]';
+                    }
+
+
+                    $curl = curl_init();
+
+                    curl_setopt_array($curl, array(
+                    CURLOPT_URL => $XpressbeeNdrUrl,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS => $request,
+                    CURLOPT_HTTPHEADER => array(
+                        'Content-Type: application/json',
+                        'Authorization: Bearer '.$token,
+                        'Cookie: ci_session=3v5hlkkrp7ohsqaqrhpchhdts2mgg0ob'
+                    ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
+                    ));
+
+                    $resule = json_decode(curl_exec($curl));
+
+                    if (isset($resule[0]->status) && $resule[0]->status) 
+                    {
+                        $updateSql = "update couriers set ndr_status=2, ndr_type='" . $action . "' where order_id=" . $OrderId;
+                        $updateData = DB::select($updateSql);
+
+                        $reponse = array(
+                            'status' => true,
+                            'data' => array(),
+                            'message' => $resule[0]->message
+                        );
+                    } 
+                    else 
+                    {
+                        $reponse = array(
+                            'status' => false,
+                            'data' => array(),
+                            'message' => isset($resule[0]->message) ? $resule[0]->message : 'Issue in API'
+                        );
+                    }
+                }
+            }
+            else if(!empty($orderData) && $OrderId != "" && $orderData[0]->courier_company == 'delhivery')
+            {
+                $delhiveryNdrUrl = config('variables.delhiveryNDRUpdateUrlTest');
+                $delhiveryToken = config('variables.delhiveryAPITokenTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->delhivery_live_api_use == 1){
+                        $delhiveryNdrUrl = config('variables.delhiveryNDRUpdateUrlLive');
+                        $delhiveryToken = config('variables.delhiveryAPITokenLive');
+                    }
+                }
+
+                $request = '';
+                if ($action == 'update-phone') {
+                    $request = '{"data":[{
+                        "waybill": "'.$orderData[0]->awb_number.'",
+                        "act": "EDIT_DETAILS",
+                        "action_data": {
+                            "phone": "'.$phone_number.'"
+                        },
+                        "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
+                        "remarks": "'.$remarks.'"
+                    }]}';
+                } elseif ($action == 'update-address') {
+                    $request = '{"data":[{
+                        "waybill": "'.$orderData[0]->awb_number.'",
+                        "act": "EDIT_DETAILS",
+                        "action_data": {
+                            "add": "'.$alternateCustomerAddress.'"
+                        },
+                        "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
+                        "remarks": "'.$remarks.'"
+                    }]}';
+                } elseif ($action == 're-attempt') {
+                    $request = '{"data":[{
+                        "waybill": "'.$orderData[0]->awb_number.'",
+                        "act": "RE-ATTEMPT",
+                        "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
+                        "remarks": "'.$remarks.'"
+                    }]}';
+                }
+
+
+                $curl = curl_init();
+
+                curl_setopt_array($curl, array(
+                CURLOPT_URL => $delhiveryNdrUrl,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_POSTFIELDS => $request,
+                CURLOPT_HTTPHEADER => array(
+                    'Authorization: Token '.$delhiveryToken,
+                    'Content-Type: application/json',
+                    'accept: application/json',
+                    'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
+                ),
+                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => false,
+                ));
+
+                $resule = json_decode(curl_exec($curl));
+
+                if (isset($resule->message) && $resule->message == "Request submitted successfully!") 
+                {
+                    $updateSql = "update couriers set ndr_status=2, ndr_type='" . $action . "',ndr_request_id='".$resule->request_id."' where order_id=" . $OrderId;
+                    $updateData = DB::select($updateSql);
+
+                    $reponse = array(
+                        'status' => true,
+                        'data' => array(),
+                        'message' => $resule->message
+                    );
+                } 
+                else 
+                {
+                    $reponse = array(
+                        'status' => false,
+                        'data' => array(),
+                        // 'message' => isset($resule[0]->message) ? $resule[0]->message : 'Issue in API'
+                        'message' => isset($resule[0]->message) ? $resule[0]->message : (isset($resule->error) ? $resule->error : 'Issue in API')
+                    );
+                }
+            }
+            else
+            {
+                $reponse = array(
+                    'status' => false,
+                    'data' => array(),
+                    'message' => "Order not found"
+                );
+            }
+        }
+        else
+        {
+            $reponse = array(
+                'status' => false,
+                'data' => array(),
+                'message' => "Order not found"
+            );
+        }
+        return $reponse;
+    }
+    // NDR action
 
     public function xpressbee_cancel_order()
     {

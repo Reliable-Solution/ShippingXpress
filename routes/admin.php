@@ -46,6 +46,9 @@ Route::GET('/switchBackToAdmin', [SettingController::class,'switchBackToAdmin'])
 // Xpressbee API route
 Route::get('/token_generate', [XpressbeeController::class,'token_generate'])->name('token_generate');
 Route::POST('/shipment_create', [XpressbeeController::class,'xpressbee_order_create'])->name('shipment_create');
+
+Route::POST('/ndr_action', [XpressbeeController::class,'ndr_action'])->name('ndr_action');
+
 Route::get('/cancel_order', [XpressbeeController::class,'xpressbee_cancel_order'])->name('cancel_order');
 Route::get('/pickup_shipment', [XpressbeeController::class,'xpressbee_pickup_shipment'])->name('pickup_shipment');
 Route::get('/pickup_shipment_selected', [XpressbeeController::class,'xpressbee_pickup_shipment_selected'])->name('pickup_shipment_selected');

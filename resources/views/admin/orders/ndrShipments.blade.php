@@ -3,6 +3,7 @@
 @section('title', __('Orders'))
 
 @section('vendor-style')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
@@ -42,12 +43,10 @@
       <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
           <div class="head-label text-center">
               <div class="btn-group" role="group">
-              <a href="{{ route('admin.shipments') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">All</a>
-                  <a href="{{ route('admin.shipments',['type' => 'book']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='book'?'btn-dark':'btn-outline-dark'}}">ALL ({{$allNDRCount+$ActionRequiredCount}})</a>
-                  <a href="{{ route('admin.shipments',['type' => 'pendingPickup']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='pendingPickup'?'btn-dark':'btn-outline-dark'}}">Action Required ({{$ActionRequiredCount}})</a>
-                  <a href="{{ route('admin.shipments',['type' => 'inTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}">Action Requested ({{$ActionRequestedCount}})</a>
-                  <a href="{{ route('admin.shipments',['type' => 'delivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$NDRDeliveredCount}})</a>
-                  <a href="{{ route('admin.shipments',['type' => 'rto']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$NDRRTOCount}})</a>
+                  <a href="{{ route('admin.ndrShipments',['type' => 'actionRequired']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='actionRequired'?'btn-dark':'btn-outline-dark'}}">Action Required ({{$ActionRequiredCount}})</a>
+                  <a href="{{ route('admin.ndrShipments',['type' => 'inTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}">Action Requested ({{$ActionRequestedCount}})</a>
+                  <a href="{{ route('admin.ndrShipments',['type' => 'delivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$NDRDeliveredCount}})</a>
+                  <a href="{{ route('admin.ndrShipments',['type' => 'rto']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$NDRRTOCount}})</a>
               </div>
           </div>
       </div>
@@ -55,13 +54,13 @@
       <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
           <div class="head-label text-center">
               <div class="btn-group" role="group">
-                  <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
+                  {{-- <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
-                  <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
+                  <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a> --}}
               </div>
           </div>
       </div>
@@ -75,13 +74,12 @@
               <!-- <th></th> -->
               <th>{{ __('Order') }}</th>
               <th>{{ __('AWB') }}</th>
-              <th>{{ __('Date') }}</th>
+              <th>{{ __('NDR Date') }}</th>
               <th>{{ __('Product') }}</th>
               <th>{{ __('Payment') }}</th>
-              <th>{{ __('Method') }}</th>
               <th>{{ __('Customer') }}</th>
-              <th>{{ __('Phone') }}</th>
-              <th>{{ __('Weight') }}</th>
+              <th>{{ __('Status') }}</th>
+              <th>{{ __('Exception Info') }}</th>
               <th>{{ __('Action') }}</th>
             </tr>
           </thead>
@@ -96,23 +94,56 @@
   <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLongTitle">Ship Your Package Now</h5>
+        <h5 class="modal-title" id="exampleModalLongTitle">NDR Submit Form</h5>
         <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
           <span aria-hidden="true">&times;</span>
         </button>
       </div>
       <form id="idForm" action="" method="POST">
       @csrf
+      <input type="hidden" name="order_id" id="order_id" value="">
       <div class="modal-body">
-        <div class='row array-append'>
+        <div class="row">
+          <div class="col-md-12 mb-3">
+            <label for="action" class="form-label">Choose Action</label>
+            <select name="action" class="form-select" id="choose">
+              <option value="">Select an Action</option>
+              {{-- <option value="rto">RTO</option> --}}
+              <option value="re-attempt">Re-Attempt</option>
+              <option value="update-phone">Update Phone Number</option>
+              <option value="update-address">Update Address</option>
+            </select>
+          </div>
+
+          <div id="phoneNumberNdr" class="col-md-12 mb-3 d-none">
+            <label for="phone_number" class="form-label">Phone Number</label>
+            <input type="text" name="phone_number" id="phone_number" class="form-control" placeholder="Enter Phone Number">
+          </div>
+
+          <div id="addressNdr" class="col-md-12 mb-3 d-none">
+            <label for="alternateCustomerAddress" class="form-label">Address <small>(Only initial address required)</small></label>
+            <textarea class="form-control" name="alternateCustomerAddress" id="alternateCustomerAddress" placeholder="Enter Address"></textarea>
+          </div>
+
+          <div id="reportrange" class="col-md-12 mb-3">
+            <label for="reattemptdate" class="form-label">Re-Attempt Date</label>
+            <input type="text" name="reattemptdate" id="reattemptdate" class="form-control input-daterange-timepicker-next-day" placeholder="Select Date">
+          </div>
+
+          {{-- <div id="reportrange" class="form-control date-range-picker col-sm-12" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 50%">
+            <i class="fa fa-calendar"></i>&nbsp;
+            <span></span> <i class="fa fa-caret-down"></i>
+          </div> --}}
+
+          <div class="col-md-12 mb-3">
+            <label for="remarks" class="form-label">Remark</label>
+            <textarea class="form-control" name="remarks" id="remarks" placeholder="Enter Remark" spellcheck="false"></textarea>
+          </div>
         </div>
       </div>
       <div class="modal-footer" style="display: -webkit-inline-box; !important">
-        <div class="form-group float-left" style="margin-right:300px">
-          <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate" style="">    
-        </div>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
+        <button type="submit" class="btn btn-primary btn-disable">Submit</button>
       </div>
       <form>
     </div>
@@ -123,7 +154,40 @@
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script>
+$(document).ready(function () {
+    $(document).on('click', '.take_action', function () {
+        var orderId = $(this).data('order-id');
+        $('#order_id').val(orderId);
+    });
+});
+$(function() {
+
+    var start = moment().subtract(29, 'days');
+    var end = moment();
+
+    function cb(start, end) {      
+        $('#reattemptdate').val(moment().add(1, 'days').format('MM/DD/YYYY hh:mm A'));
+    }
+
+    $('#reportrange').daterangepicker({
+      singleDatePicker: true,
+      timePicker: true,
+      timePicker24Hour: true,
+      timePickerSeconds: true,
+      startDate: moment().add(1, 'days').startOf('day'),
+      minDate: moment().add(1, 'days').startOf('day'),
+      locale: {
+      format: 'YYYY-MM-DD HH:mm:ss'
+      }
+    }, cb);
+
+    cb(start, end);
+
+});
+
 var print_label_route = "{{ route('admin.labelPrintAll',['orderId']) }}";
 var print_invoice_route = "{{ route('admin.invoicePrintAll',['orderId']) }}";
 var print_pickup_list_route = "{{ route('admin.printPickList',['orderId']) }}";
@@ -136,99 +200,102 @@ $(function() {
 
   if (dt_basic_table.length) {
       dt_basic = dt_basic_table.DataTable({
-      ajax: "{{ route('admin.shipments',['type' => $type]) }}",      
-      deferRender: true,
+      processing: true,
+      serverSide: true,
+      ajax: {
+          url: "{{ route('admin.ndrShipments',['type' => $type]) }}",
+          type: 'GET'
+      },
       columns: [
         {
             data: "",
             visible: true,
-            searchable:false,
+            searchable: false,
             sortable: false,
-            render: function (data, type, row, meta){
+            render: function (data, type, row, meta) {
                 var button = '';
-                button = '<input type="checkbox" class="checkbox styled order-check-box"  name="delete"  id="'+row.id+'">';
+                button = '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="'+row.id+'">';
                 return button;
             }
         },
-        // { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
-        { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
-          var url = "{{ route('admin.orders.show', ':id') }}";
-          url = url.replace(':id', row.id);
-          return '<a href="'+ url +'">' + data + '</a>';
-        } },
-        { data: 'awb_number', name: 'awb_number', "render": function ( data, type, row, meta ) {
-          var url = "{{ route('admin.track_order', 'awbno=:id') }}";
-          url = url.replace(':id', row.awb_number);
-          if(data==null)
-            data="";
-          return '<a href="'+ url +'" target="_blank">' + data + '</a>';
-        } },
-        { data: 'created_date', name: 'created_date' },
-        {
-          data: 'products',
-          name: 'products',
-          render: {
-            _: '[, ].name_qty',
-            sb:'[].name_qty'
-          },
-          // "render": function (data) {
-          //     return data;
-          // },
-          searchBuilderType: 'array'
+        { 
+            data: 'order_id',
+            name: 'order_id',
+            render: function (data, type, row, meta) {
+                var url = "{{ route('admin.orders.show', ':id') }}";
+                url = url.replace(':id', row.id);
+                return '<a href="'+ url +'">' + data + '</a>';
+            }
         },
-        { data: 'grand_total', name: 'grand_total' },
-        { data: 'payment_method', name: 'payment_method' },
-        { data: 'billing_detail.first_name', name: 'billing_detail.first_name' },
-        { data: 'billing_detail.phone', name: 'billing_detail.phone' },
-        { data: 'weight', name: 'weight', "render": function ( data, type, row, meta ) {
-          var value = parseInt(data);
-          value = value / 1000; // Convert grams to kg
-          value = roundToTwo(value);
-          return value + ' Kg'; 
-        } },
+        { 
+            data: 'awb_number',
+            name: 'awb_number',
+            render: function (data, type, row, meta) {
+                var url = "{{ route('admin.track_order', 'awbno=:id') }}";
+                url = url.replace(':id', row.awb_number);
+                if(data == null)
+                    data = "";
+                // return '<a href="'+ url +'" target="_blank">' + data + '</a>';
+                return '<a href="'+ url +'" target="_blank">' + data + '</a><br><span class="badge bg-danger">'+row.courier_company+'</span>';
+            }
+        },
+        { 
+            data: 'ndr_date', 
+            name: 'ndr_date',
+            render: function(data, type, row, meta) {
+          if (data) {
+              var date = new Date(data);
+              var day = String(date.getDate()).padStart(2, '0');
+              var month = String(date.getMonth() + 1).padStart(2, '0');
+              var year = date.getFullYear();
+              return day + '-' + month + '-' + year;
+          }
+          return 'N/A';
+            }
+        },
+        {
+            data: 'products',
+            name: 'products',
+            render: {
+                _: '[, ].name_qty',
+                sb: '[].name_qty'
+            },
+            searchBuilderType: 'array'
+        },
+        { 
+          data: 'grand_total', 
+          name: 'grand_total',
+          render: function(data, type, row, meta) {
+              return data + ' (' + row.payment_method + ')';
+          }
+        },
+        { 
+            data: null, 
+            name: 'billing_detail', 
+            render: function(data, type, row, meta) {
+            return '<span title="' + row.billing_detail.first_name + '\n' + 
+               row.billing_detail.phone + '\n' + 
+               row.billing_detail.address_1 + '\n' + 
+                 (row.billing_detail.address_2 ? row.billing_detail.address_2 + '\n' : '') + 
+               row.billing_detail.city + '\n' + 
+               row.billing_detail.state + '\n' + 
+               row.billing_detail.pin_code + '">' + 
+               row.billing_detail.first_name + '<br>' + 
+               row.billing_detail.phone + 
+               '</span>';
+            }
+        },
         { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {     
           // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
           var url = "{{ route('admin.orders.show', ':id') }}";
           url = url.replace(':id', row.id);
-          if(row.courier_status == 0)
+          if(row.courier_status == 14)
           {
-            return '<button type="button" onclick="myAjax('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Ship</button>';
-          }
-          else if(row.courier_status == 1 && row.courier_company == 'xpressbee')
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>';
-          }
-          else if(row.courier_status == 1 && row.courier_company == 'delhivery')
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;';
-          }
-          else if(row.courier_status == 2)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
-          }
-          else if(row.courier_status == 3)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
-          }
-          else if(row.courier_status == 4)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
-          }
-          else if(row.courier_status == 5)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
-          }
-          else if(row.courier_status == 6)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
-          }
-          else if(row.courier_status == 7)
-          {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">EXCEPTION</button>';
           }
           else if(row.courier_status == 8)
           {
-            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="'+data+'">RTO</button>&nbsp;&nbsp;<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>';
+            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>';
           }
           else if(row.courier_status == 9)
           {
@@ -255,9 +322,26 @@ $(function() {
               return '';
           }
         } },
-      ],      
+        { 
+            data: null, 
+            name: 'ndr_info', 
+            render: function(data, type, row, meta) {
+          return '<span>' + row.ndr_count + ' Attempt(s)<br>' + row.ndr_reason + '</span>';
+            }
+        },
+        { 
+          data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {     
+            if ("{{ $type }}" === 'actionRequired') {
+              return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm take_action" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Take Action</button>';
+            } else if ("{{ $type }}" === 'inTransit') {
+              return row.ndr_type ? row.ndr_type : 'N/A';
+            }
+            return '';
+          } 
+        }
+      ],
       displayLength: 50,
-      lengthMenu: [50, 75, 100, 250],      
+      lengthMenu: [50, 75, 100, 250],
       responsive: {
         details: {
           display: $.fn.dataTable.Responsive.display.modal({
@@ -291,64 +375,19 @@ $(function() {
         }
       }
     });
-    // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
   }
 });
-
-
-// ajax call for courier api call
-
-// show pop up
-function myAjax($OrderId)
-{
-  
-    $('.btn-disable').prop('disabled', true);
-    $.ajax({
-        type: "GET",
-        url: "{{ route('admin.token_generate') }}",
-        data: { 
-            id: $OrderId,
-            type:'web'
-        },     
-        dataType: "json",
-        beforeSend: function () {
-            $('.btn-disable').prop('disabled', true);
-            $('.loader-main').show();
-        },
-        success: function(result) {
-          $('.btn-disable').prop('disabled', false);
-          if(result.status)
-          {
-            $('.shipmentmodel').modal('toggle');
-            $('.array-append').empty();
-            $('.array-append').append(result.data.html);
-            $('#shippingrate').val(result.shipping_charges);
-          }
-          else
-          {
-            alert(result.message);
-          }
-          
-          $('.loader-main').hide();
-        },
-        error: function(result) {
-          $('.btn-disable').prop('disabled', false);
-            alert('error');
-            $('.loader-main').hide();
-        }
-    });
-}
 
 // order create
 $("#idForm").submit(function(e) {
 
-  e.preventDefault(); // avoid to execute the actual submit of the form.
+  e.preventDefault();
   $('.btn-disable').prop('disabled', true);
   var form = $(this);
 
   $.ajax({
       type: "POST",
-      url: "{{ route('admin.shipment_create') }}",
+      url: "{{ route('admin.ndr_action') }}",
       data: form.serialize(),
       beforeSend: function () {
           $('.btn-disable').prop('disabled', true);
@@ -535,51 +574,22 @@ $(document).on('click', '.cancel-order', function ()
     });
 });
 
-// delete courier
-// sjr add new function for delete courier 05-11-2023
-$(document).on('click', '.delete-shipment', function () 
-{
-  if (confirm("Are you sure?")) 
-  {
-    var newArray=[];
-    $(".order-check-box:checked").each(function(){
-        newArray.push($(this).attr('id'));
-    });
+// 
+$(document).ready(function () {
+    $('#choose').on('change', function () {
+      const selected = $(this).val();
 
-    $('.deleteOrder').prop('disabled', true);
-    $.ajax({
-        type: "GET",
-        url: "{{ route('admin.deleteMultipleOrder') }}",
-        data: { 
-            id: newArray,
-        },     
-        dataType: "json",
-        beforeSend: function () {
-            $('.deleteOrder').prop('disabled', true);
-            $('.loader-main').show();
-        },
-        success: function(result) {
-          $('.deleteOrder').prop('disabled', false);
-          if(result == 1)
-          {
-            alert("Data Delete Successfully.");
-            location.reload();
-          }
-          else
-          {
-            alert("Data Not Deleted,Please Try Again.");
-          }
-          
-          $('.loader-main').hide();
-        },
-        error: function(result) {
-          $('.deleteOrder').prop('disabled', false);
-            alert('error');
-            $('.loader-main').hide();
-        }
+      // Hide all conditional fields initially
+      $('#phoneNumberNdr').addClass('d-none');
+      $('#addressNdr').addClass('d-none');
+
+      // Show based on selection
+      if (selected === 'update-phone') {
+        $('#phoneNumberNdr').removeClass('d-none');
+      } else if (selected === 'update-address') {
+        $('#addressNdr').removeClass('d-none');
+      }
     });
-  }    
-});
-// sjr end
+  });
 </script>
 @endsection

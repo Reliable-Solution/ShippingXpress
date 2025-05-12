@@ -1105,70 +1105,102 @@ class CourierOrderController extends Controller
      * Display a listing of the NDR shipments.
      */
     public function ndrShipmentShow(Request $request)
-    {                        
+    {                    
         if ($request->ajax()) {            
-            $type=isset($request->type)?$request->type:'';
+            $type = $request->type ?? '';
+            $search = $request->search['value'] ?? '';
+            $start = $request->start ?? 0;
+            $length = $request->length ?? 50;
 
-            if($type=='pendingPickup')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('is_deleted','=',0)->latest()->get();
+            $query = Courier::with(['billingDetail', 'firstProduct'])
+                ->where('is_deleted', 0);
+
+            // Apply filters based on type
+            if($type == 'inTransit') {
+                $query->where('ndr_status', 2)
+                      ->where('courier_status', 14);
+            } else if($type == 'delivered') {
+                $query->where('ndr_status', 3)
+                      ->where('courier_status', 8);
+            } else if($type == 'rto') {
+                $query->where('ndr_status', 4)
+                      ->whereIn('courier_status', [9,10,11,12,13]);
+            } else {
+                $query->where('ndr_status', 1)
+                      ->where('courier_status', 14);
             }
-            else if($type=='inTransit')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('is_deleted','=',0)->latest()->get();
+
+            // Apply search if provided
+            if (!empty($search)) {
+                $query->where(function($q) use ($search) {
+                    $q->where('order_id', 'like', "%{$search}%")
+                      ->orWhere('awb_number', 'like', "%{$search}%")
+                      ->orWhereHas('billingDetail', function($q) use ($search) {
+                          $q->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%");
+                      });
+                });
             }
-            else if($type=='outForDelivery')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='delivered')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='cancel')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='rto')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',9)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='rtoInTransit')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[10,11,12])->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='rtoDelivered')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',13)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='book')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
-            }
-            else
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->get();
-            }
+
+            // Get total records count
+            $totalRecords = $query->count();
+
+            // Apply pagination
+            $data = $query->skip($start)
+                         ->take($length)
+                         ->latest()
+                         ->get();
+
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function($row){
-
-                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-    
-                        return $btn;
+                ->addColumn('action', function($row) {
+                    $url = route('admin.orders.show', $row->id);
+                    if($row->courier_status == 0) {
+                        return '<button type="button" onclick="myAjax('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Ship</button>';
+                    } else if($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'.$row->order_id.'">Pickup Shipment</button>';
+                    } else if($row->courier_status == 1 && $row->courier_company == 'delhivery') {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>';
+                    } else if($row->courier_status == 2) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
+                    } else if($row->courier_status == 3) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+                    } else if($row->courier_status == 4) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
+                    } else if($row->courier_status == 5) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
+                    } else if($row->courier_status == 6) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
+                    } else if($row->courier_status == 7) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+                    } else if($row->courier_status == 8) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="'.$row->order_id.'">RTO</button>&nbsp;&nbsp;<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>';
+                    } else if($row->courier_status == 9) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order created</button>';
+                    } else if($row->courier_status == 10) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+                    } else if($row->courier_status == 11) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+                    } else if($row->courier_status == 12) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+                    } else if($row->courier_status == 13) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
+                    }
+                    return '';
                 })
-                ->rawColumns(['action']) 
+                ->rawColumns(['action'])
+                ->setTotalRecords($totalRecords)
+                ->setFilteredRecords($totalRecords)
                 ->make(true);
         }
-        $type=isset($_GET['type'])?$_GET['type']:'all';
+
+        $type = $request->query('type', 'all');
+        $ActionRequiredCount = Courier::where('ndr_status', 1)->where('courier_status', 14)->where('is_deleted', 0)->count();
+        $ActionRequestedCount = Courier::where('ndr_status', 2)->where('is_deleted', 0)->count();
+        $NDRDeliveredCount = Courier::where('ndr_status', 3)->where('is_deleted', 0)->count();
+        $NDRRTOCount = Courier::where('ndr_status', 4)->where('is_deleted', 0)->count();
         
-        $allNDRCount = Courier::where('ndr_status','>',1)->where('is_deleted','=',0)->latest()->count();
-        $ActionRequiredCount = Courier::where('ndr_status','=',1)->where('courier_status','<',8)->where('is_deleted','=',0)->latest()->count();
-        $ActionRequestedCount = Courier::where('ndr_status','=',2)->where('is_deleted','=',0)->latest()->count();
-        $NDRDeliveredCount = Courier::where('ndr_status','=',3)->where('is_deleted','=',0)->latest()->count();
-        $NDRRTOCount = Courier::where('ndr_status','=',4)->where('is_deleted','=',0)->latest()->count();
-        
-        return view('admin.orders.ndrShipments',compact('type','allNDRCount','ActionRequiredCount','ActionRequestedCount','NDRDeliveredCount','NDRRTOCount'));
+        return view('admin.orders.ndrShipments', compact('type', 'ActionRequiredCount', 'ActionRequestedCount', 'NDRDeliveredCount', 'NDRRTOCount'));
     }
 
     /**
