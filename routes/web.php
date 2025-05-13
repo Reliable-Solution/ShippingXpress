@@ -43,3 +43,8 @@ Route::middleware([
 Route::POST('getCityState/{pincode}', function ($pincode) {
     return getCityState($pincode);
 })->name('get_city_state');
+
+// Admin routes
+Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/fetch-ndr', [App\Http\Controllers\Admin\CourierOrderController::class, 'fetchNdr'])->name('fetch.ndr');
+});

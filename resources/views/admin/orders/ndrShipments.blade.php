@@ -29,12 +29,16 @@
           </div>
           <div class="dt-action-buttons text-end">
               <div class="dt-buttons btn-group flex-wrap">
+                
                   <div class="btn-group disabled">
                     <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
                       <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
                       <span class="dt-down-arrow"></span>
                     </button>
                   </div>
+                  <button class="btn btn-primary me-2 fetch-ndr-btn">
+                    <i class="bx bx-refresh me-1"></i>{{ __('Fetch NDR') }}
+                  </button>
               </div>
           </div>
       </div>
@@ -108,7 +112,7 @@
             <label for="action" class="form-label">Choose Action</label>
             <select name="action" class="form-select" id="choose">
               <option value="">Select an Action</option>
-              {{-- <option value="rto">RTO</option> --}}
+              <option value="rto">RTO</option>
               <option value="re-attempt">Re-Attempt</option>
               <option value="update-phone">Update Phone Number</option>
               <option value="update-address">Update Address</option>
@@ -161,6 +165,33 @@ $(document).ready(function () {
     $(document).on('click', '.take_action', function () {
         var orderId = $(this).data('order-id');
         $('#order_id').val(orderId);
+    });
+
+    // Add click handler for Fetch NDR button
+    $('.fetch-ndr-btn').on('click', function() {
+        if(confirm('Are you sure you want to fetch NDR records?')) {
+            $.ajax({
+                url: "{{ route('admin.fetch.ndr') }}",
+                type: 'GET',
+                beforeSend: function() {
+                    $('.fetch-ndr-btn').prop('disabled', true);
+                    $('.loader-main').show();
+                },
+                success: function(response) {
+                    $('.loader-main').hide();
+                    $('.fetch-ndr-btn').prop('disabled', false);
+                    alert(response.message);
+                    if(response.status) {
+                        location.reload();
+                    }
+                },
+                error: function() {
+                    $('.loader-main').hide();
+                    $('.fetch-ndr-btn').prop('disabled', false);
+                    alert('Error occurred while fetching NDR records');
+                }
+            });
+        }
     });
 });
 $(function() {
@@ -326,7 +357,7 @@ $(function() {
             data: null, 
             name: 'ndr_info', 
             render: function(data, type, row, meta) {
-          return '<span>' + row.ndr_count + ' Attempt(s)<br>' + row.ndr_reason + '</span>';
+            return '<span>' + row.ndr_count + ' Attempt(s)<br>' + (row.ndr_reason ? row.ndr_reason : 'N/A') + '</span>';
             }
         },
         { 
@@ -380,11 +411,18 @@ $(function() {
 
 // order create
 $("#idForm").submit(function(e) {
-
   e.preventDefault();
   $('.btn-disable').prop('disabled', true);
   var form = $(this);
+  var selectedAction = $('#choose').val();
 
+  if (selectedAction === 'rto') {
+    // Call rtoShipment function with the order ID
+    rtoShipment($('#order_id').val());
+    return;
+  }
+
+  // Original form submission for other actions
   $.ajax({
       type: "POST",
       url: "{{ route('admin.ndr_action') }}",
@@ -409,7 +447,6 @@ $("#idForm").submit(function(e) {
         alert(result.message);
       }
   });
-
 });
 
 //order cancel
@@ -480,6 +517,7 @@ function rtoShipment($OrderId)
         url: "{{ route('admin.rto_shipment') }}",
         data: { 
             id: $OrderId,
+            shipmentType: "NDR",
         },     
         dataType: "json",
         beforeSend: function () {
@@ -590,6 +628,6 @@ $(document).ready(function () {
         $('#addressNdr').removeClass('d-none');
       }
     });
-  });
+});
 </script>
 @endsection
