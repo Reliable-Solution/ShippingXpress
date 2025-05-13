@@ -543,6 +543,8 @@ class XpressbeeController extends Controller
     // RTO order
     public function rto_shipment()
     {
+        $shipmentTppe = isset($_GET['shipmentType'])?$_GET['shipmentType']:'';
+
         $orderSql="SELECT * FROM `couriers` WHERE order_id='".$_GET['id']."'";
         $orderData = DB::select($orderSql);
         
@@ -639,6 +641,8 @@ class XpressbeeController extends Controller
                     $consignee_state = $product_categories[0]->state1;
                     $consignee_address = $product_categories[0]->address_11 ." ".$product_categories[0]->address_21;
 
+                    $consignee_full_address = $consignee_address.','.$consignee_city.','.$consignee_state.','.$consignee_pincode;
+
                     $request="";
                     $replace_array = array("&","/\/","%","#",";");
                     
@@ -666,7 +670,7 @@ class XpressbeeController extends Controller
                             }
                         ],
                         "pickup_location": {
-                            "name": "'.$delhiveryPickupLocation.'"
+                            "name": "'.$consignee_full_address.'"
                         }
                     }';
 
@@ -704,10 +708,14 @@ class XpressbeeController extends Controller
                     ));
 
                     $resule = json_decode(curl_exec($curl));
-                    // echo "<pre>";print_r($resule);die;
+                    echo "<pre>";print_r($resule);die;
                     if(isset($resule->success) && $resule->success == true)
                     {
-                        $updateSql="update couriers set courier_status=9 where order_id=".$OrderId;
+                        $sqlQuery = "";
+                        if ($shipmentTppe == 'NDR') {
+                            $sqlQuery = ", ndr_status = 4";
+                        }
+                        $updateSql = "UPDATE couriers SET courier_status = 9 $sqlQuery WHERE order_id = $OrderId";
                         $updateData = DB::select($updateSql);
                         
                         $reponse = array(
@@ -900,7 +908,11 @@ class XpressbeeController extends Controller
                         // echo "<pre>";print_r($resule);die;
                         if(isset($resule->response) && $resule->response !="")
                         {
-                            $updateSql="update couriers set courier_status=9 where order_id=".$OrderId;
+                            $sqlQuery = "";
+                            if ($shipmentTppe == 'NDR') {
+                                $sqlQuery = ", ndr_status = 4";
+                            }
+                            $updateSql = "UPDATE couriers SET courier_status = 9 $sqlQuery WHERE order_id = $OrderId";
                             $updateData = DB::select($updateSql);
 
                             $reponse = array(

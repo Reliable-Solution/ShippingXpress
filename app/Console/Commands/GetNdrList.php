@@ -77,6 +77,8 @@ class GetNdrList extends Command
             $result = json_decode(curl_exec($curl));
             curl_close($curl);
 
+            \Log::info('NDR List Response:', is_object($result) || is_array($result) ? (array) $result : ['error' => 'Invalid response format']);
+
             if ($result && $result->status && !empty($result->data)) {
                 foreach ($result->data as $item) {
                     $ndrData = $item;

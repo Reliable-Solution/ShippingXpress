@@ -1120,10 +1120,12 @@ class CourierOrderController extends Controller
                 $query->where('ndr_status', 2)
                       ->where('courier_status', 14);
             } else if($type == 'delivered') {
-                $query->where('ndr_status', 3)
+                $query->whereIn('ndr_status', [1, 2, 3, 4])
+                      ->whereNotNull('ndr_type')
                       ->where('courier_status', 8);
             } else if($type == 'rto') {
-                $query->where('ndr_status', 4)
+                $query->whereIn('ndr_status', [1, 2, 3, 4])
+                      ->whereNotNull('ndr_type')
                       ->whereIn('courier_status', [9,10,11,12,13]);
             } else {
                 $query->where('ndr_status', 1)
@@ -1197,8 +1199,8 @@ class CourierOrderController extends Controller
         $type = $request->query('type', 'all');
         $ActionRequiredCount = Courier::where('ndr_status', 1)->where('courier_status', 14)->where('is_deleted', 0)->count();
         $ActionRequestedCount = Courier::where('ndr_status', 2)->where('is_deleted', 0)->count();
-        $NDRDeliveredCount = Courier::where('ndr_status', 3)->where('is_deleted', 0)->count();
-        $NDRRTOCount = Courier::where('ndr_status', 4)->where('is_deleted', 0)->count();
+        $NDRDeliveredCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->where('courier_status', '=', 8)->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
+        $NDRRTOCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->whereIn('courier_status', [9,10,11,12,13])->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
         
         return view('admin.orders.ndrShipments', compact('type', 'ActionRequiredCount', 'ActionRequestedCount', 'NDRDeliveredCount', 'NDRRTOCount'));
     }
@@ -1785,4 +1787,20 @@ class CourierOrderController extends Controller
         return $reponse;
     }
     // sjr end
+
+    public function fetchNdr()
+    {
+        try {
+            \Artisan::call('get:ndr-list');
+            return response()->json([
+                'status' => true,
+                'message' => 'NDR records fetched successfully'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Error fetching NDR records: ' . $e->getMessage()
+            ]);
+        }
+    }
 }
