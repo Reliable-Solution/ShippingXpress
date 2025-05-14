@@ -33,7 +33,7 @@
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header">
           <div class="head-label text-center">
-            <h5 class="card-title mb-0">{{ __('Remittances') }}</h5>
+            <h5 class="card-title mb-0 me-2">{{ __('Remittances') }}</h5>
           </div>
           @if(auth()->user()->type == 0)
           <div class="vendor-dropdown">
@@ -181,7 +181,7 @@
         </div>
         </div>
       </div>
-      <div class="modal-footer" style="display: -webkit-inline-box; !important">
+      <div class="modal-footer" style="display: -webkit-inline-box !important">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary btn-disable">Add Remittances</button>
       </div>
@@ -272,38 +272,39 @@ $(function() {
         ],      
         displayLength: 50,
         lengthMenu: [50, 100, 250, 500, 1000],
-        responsive: {
-          details: {
-            display: $.fn.dataTable.Responsive.display.modal({
-              header: function(row) {
-                var data = row.data();
-                return 'Details of ' + data['full_name'];
-              }
-            }),
-            type: 'column',
-            renderer: function(api, rowIdx, columns) {
-              var data = $.map(columns, function(col, i) {
-                return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-                  ? '<tr data-dt-row="' +
-                      col.rowIndex +
-                      '" data-dt-column="' +
-                      col.columnIndex +
-                      '">' +
-                      '<td>' +
-                      col.title +
-                      ':' +
-                      '</td> ' +
-                      '<td>' +
-                      col.data +
-                      '</td>' +
-                      '</tr>'
-                  : '';
-              }).join('');
+        scrollX:true,
+        // responsive: {
+        //   details: {
+        //     display: $.fn.dataTable.Responsive.display.modal({
+        //       header: function(row) {
+        //         var data = row.data();
+        //         return 'Details of ' + data['full_name'];
+        //       }
+        //     }),
+        //     type: 'column',
+        //     renderer: function(api, rowIdx, columns) {
+        //       var data = $.map(columns, function(col, i) {
+        //         return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
+        //           ? '<tr data-dt-row="' +
+        //               col.rowIndex +
+        //               '" data-dt-column="' +
+        //               col.columnIndex +
+        //               '">' +
+        //               '<td>' +
+        //               col.title +
+        //               ':' +
+        //               '</td> ' +
+        //               '<td>' +
+        //               col.data +
+        //               '</td>' +
+        //               '</tr>'
+        //           : '';
+        //       }).join('');
 
-              return data ? $('<table class="table"/><tbody />').append(data) : false;
-            }
-          }
-        }
+        //       return data ? $('<table class="table"/><tbody />').append(data) : false;
+        //     }
+        //   }
+        // }
       });
       // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
     }
@@ -361,6 +362,7 @@ $(function() {
         ],      
         displayLength: 50,
         lengthMenu: [50, 100, 250, 500, 1000],
+        
         responsive: {
           details: {
             display: $.fn.dataTable.Responsive.display.modal({

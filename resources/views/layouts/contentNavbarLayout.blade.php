@@ -24,9 +24,9 @@ $container = ($container ?? 'container-xxl');
   <div class="layout-container">
 
     @if($isMenu && Auth::user()->type ==0)
-      @include('layouts/sections/menu/verticalMenu')
+    @include('layouts/sections/menu/verticalMenu')
     @elseif($isMenu && Auth::user()->type ==1)
-      @include('layouts/sections/menu/verticalMenuVendor')
+    @include('layouts/sections/menu/verticalMenuVendor')
     @endif
 
 
@@ -83,18 +83,18 @@ $container = ($container ?? 'container-xxl');
 
   @if(session()->has('vendor_session'))
   <form method="POST" action="{{ route('admin.switchBackToAdmin') }}">
-      @csrf
-      <button class="dropdown-item" type="submit">
-          <i class="bx bx-user me-2"></i>
-          <span class="align-middle">Switch Back to Admin</span>
-      </button>
+    @csrf
+    <button class="dropdown-item" type="submit">
+      <i class="bx bx-user me-2"></i>
+      <span class="align-middle">Switch Back to Admin</span>
+    </button>
   </form>
   @endif
-  <form method="POST" action="{{ route('logout') }}">
-      @csrf
-      <button class="dropdown-item" type="submit">
-          <i class="bx bx-power-off me-2"></i>
-          <span class="align-middle">Log Out</span>
-      </button>
+  <form method="POST" action="{{ route('logout') }}" class="ms-3 ms-lg-5 ">
+    @csrf
+    <button class="dropdown-item" type="submit">
+      <i class="bx bx-power-off me-2"></i>
+      <span class="align-middle">Log Out</span>
+    </button>
   </form>
-@endsection
+  @endsection

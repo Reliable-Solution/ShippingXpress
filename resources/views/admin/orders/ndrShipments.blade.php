@@ -21,7 +21,7 @@
     </div>
 @endif
 <div class="row">
-  <div class="col-lg-12 mb-4 order-0">
+  <div class="col-lg-12 mb-4 order-0" style="padding-left: 0;">
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header">
           <div class="head-label text-center">
@@ -145,7 +145,7 @@
           </div>
         </div>
       </div>
-      <div class="modal-footer" style="display: -webkit-inline-box; !important">
+      <div class="modal-footer" style="display: -webkit-inline-box !important;">
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary btn-disable">Submit</button>
       </div>
@@ -373,38 +373,39 @@ $(function() {
       ],
       displayLength: 50,
       lengthMenu: [50, 75, 100, 250],
-      responsive: {
-        details: {
-          display: $.fn.dataTable.Responsive.display.modal({
-            header: function(row) {
-              var data = row.data();
-              return 'Details of ' + data['full_name'];
-            }
-          }),
-          type: 'column',
-          renderer: function(api, rowIdx, columns) {
-            var data = $.map(columns, function(col, i) {
-              return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-                ? '<tr data-dt-row="' +
-                    col.rowIndex +
-                    '" data-dt-column="' +
-                    col.columnIndex +
-                    '">' +
-                    '<td>' +
-                    col.title +
-                    ':' +
-                    '</td> ' +
-                    '<td>' +
-                    col.data +
-                    '</td>' +
-                    '</tr>'
-                : '';
-            }).join('');
+      scrollX:true,
+      // responsive: {
+      //   details: {
+      //     display: $.fn.dataTable.Responsive.display.modal({
+      //       header: function(row) {
+      //         var data = row.data();
+      //         return 'Details of ' + data['full_name'];
+      //       }
+      //     }),
+      //     type: 'column',
+      //     renderer: function(api, rowIdx, columns) {
+      //       var data = $.map(columns, function(col, i) {
+      //         return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
+      //           ? '<tr data-dt-row="' +
+      //               col.rowIndex +
+      //               '" data-dt-column="' +
+      //               col.columnIndex +
+      //               '">' +
+      //               '<td>' +
+      //               col.title +
+      //               ':' +
+      //               '</td> ' +
+      //               '<td>' +
+      //               col.data +
+      //               '</td>' +
+      //               '</tr>'
+      //           : '';
+      //       }).join('');
 
-            return data ? $('<table class="table"/><tbody />').append(data) : false;
-          }
-        }
-      }
+      //       return data ? $('<table class="table"/><tbody />').append(data) : false;
+      //     }
+      //   }
+      // }
     });
   }
 });

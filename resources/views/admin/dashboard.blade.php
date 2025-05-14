@@ -75,39 +75,40 @@ $(function() {
         { data: 'totalRto', name: 'totalRto' },
       ],      
       displayLength: 50,
-      lengthMenu: [50, 75, 100, 250],      
-      responsive: {
-        details: {
-          display: $.fn.dataTable.Responsive.display.modal({
-            header: function(row) {
-              var data = row.data();
-              return 'Details of ' + data['full_name'];
-            }
-          }),
-          type: 'column',
-          renderer: function(api, rowIdx, columns) {
-            var data = $.map(columns, function(col, i) {
-              return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-                ? '<tr data-dt-row="' +
-                    col.rowIndex +
-                    '" data-dt-column="' +
-                    col.columnIndex +
-                    '">' +
-                    '<td>' +
-                    col.title +
-                    ':' +
-                    '</td> ' +
-                    '<td>' +
-                    col.data +
-                    '</td>' +
-                    '</tr>'
-                : '';
-            }).join('');
+      lengthMenu: [50, 75, 100, 250],  
+      scrollX: true,     
+      // responsive: {
+      //   details: {
+      //     display: $.fn.dataTable.Responsive.display.modal({
+      //       header: function(row) {
+      //         var data = row.data();
+      //         return 'Details of ' + data['full_name'];
+      //       }
+      //     }),
+      //     type: 'column',
+      //     renderer: function(api, rowIdx, columns) {
+      //       var data = $.map(columns, function(col, i) {
+      //         return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
+      //           ? '<tr data-dt-row="' +
+      //               col.rowIndex +
+      //               '" data-dt-column="' +
+      //               col.columnIndex +
+      //               '">' +
+      //               '<td>' +
+      //               col.title +
+      //               ':' +
+      //               '</td> ' +
+      //               '<td>' +
+      //               col.data +
+      //               '</td>' +
+      //               '</tr>'
+      //           : '';
+      //       }).join('');
 
-            return data ? $('<table class="table"/><tbody />').append(data) : false;
-          }
-        }
-      }
+      //       return data ? $('<table class="table"/><tbody />').append(data) : false;
+      //     }
+      //   }
+      // }
     });
     // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
   }
@@ -133,39 +134,40 @@ $(function() {
         { data: 'totalRto', name: 'totalRto' },
       ],      
       displayLength: 50,
-      lengthMenu: [50, 75, 100, 250],      
-      responsive: {
-        details: {
-          display: $.fn.dataTable.Responsive.display.modal({
-            header: function(row) {
-              var data = row.data();
-              return 'Details of ' + data['full_name'];
-            }
-          }),
-          type: 'column',
-          renderer: function(api, rowIdx, columns) {
-            var data = $.map(columns, function(col, i) {
-              return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-                ? '<tr data-dt-row="' +
-                    col.rowIndex +
-                    '" data-dt-column="' +
-                    col.columnIndex +
-                    '">' +
-                    '<td>' +
-                    col.title +
-                    ':' +
-                    '</td> ' +
-                    '<td>' +
-                    col.data +
-                    '</td>' +
-                    '</tr>'
-                : '';
-            }).join('');
+      lengthMenu: [50, 75, 100, 250],   
+       scrollX: true,   
+      // responsive: {
+      //   details: {
+      //     display: $.fn.dataTable.Responsive.display.modal({
+      //       header: function(row) {
+      //         var data = row.data();
+      //         return 'Details of ' + data['full_name'];
+      //       }
+      //     }),
+      //     type: 'column',
+      //     renderer: function(api, rowIdx, columns) {
+      //       var data = $.map(columns, function(col, i) {
+      //         return col.title !== '' 
+      //           ? '<tr data-dt-row="' +
+      //               col.rowIndex +
+      //               '" data-dt-column="' +
+      //               col.columnIndex +
+      //               '">' +
+      //               '<td>' +
+      //               col.title +
+      //               ':' +
+      //               '</td> ' +
+      //               '<td>' +
+      //               col.data +
+      //               '</td>' +
+      //               '</tr>'
+      //           : '';
+      //       }).join('');
 
-            return data ? $('<table class="table"/><tbody />').append(data) : false;
-          }
-        }
-      }
+      //       return data ? $('<table class="table"/><tbody />').append(data) : false;
+      //     }
+      //   }
+      // }
     });
     // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
   }
@@ -192,22 +194,22 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 <div class="row">  
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">
-      <div class="d-flex align-items-end row">
-        <div class="col-sm-7">
+      <div class="d-flex align-items-center justify-content-center row">
+        <div class="col-7">
           <div class="card-body">
             <form method="get" action="#" class="date_filter_form">    
                 <input type="hidden" name="startDate" id="startDate" value="{{ isset($_GET['startDate'])?$_GET['startDate']:''}}">
                 <input type="hidden" name="endDate" id="endDate" value="{{ isset($_GET['endDate'])?$_GET['endDate']:''}}">
-                <div id="reportrange" class="form-control date-range-picker col-sm-12" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 50%">
+                <div id="reportrange" class="form-control date-range-picker col-sm-12" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
                   <i class="fa fa-calendar"></i>&nbsp;
                   <span></span> <i class="fa fa-caret-down"></i>
                 </div>
             </form>
           </div>
         </div>
-        <div class="col-sm-5 text-center text-sm-left">
-          <div class="card-body pb-0 px-0 px-md-4" style="margin-top: -15% !important;float: right;">
-            <h3 class="card-title text-primary">Dashboard</h3>  
+        <div class="col-5 text-center text-sm-left">
+          <div class="card-body px-md-4" style="float: right;">
+            <h3 class="card-title mb-0 text-primary">Dashboard</h3>  
           </div>
         </div>
       </div>
@@ -216,7 +218,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 </div>
 
 <div class="row mb-4">    
-      <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2">
+      <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2 mb-2">
         <div class="card dashboard-card-1">
           <div class="card-body">            
             <h3 class="card-title text-nowrap mb-2" style="color: white;">{{$totalShipments[0]->total_record}}</h3>
@@ -226,7 +228,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
         </div>
       </div>
       
-      <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2">
+      <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2 mb-2">
         <div class="card dashboard-card-2">
           <div class="card-body">    
             @php
@@ -241,7 +243,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
         </div>
       </div>
 
-      <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2">
+      <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2 mb-2">
         <div class="card dashboard-card-3">
           <div class="card-body">            
             <h3 class="card-title text-nowrap mb-2" style="color: white;">₹{{$totalRevenue[0]->total_revenue}}</h3>
@@ -251,7 +253,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
         </div>
       </div>
 
-      <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2">
+      <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2 mb-2">
         <div class="card dashboard-card-4">
           <div class="card-body">
             @php
