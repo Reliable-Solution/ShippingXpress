@@ -5,350 +5,388 @@
 @section('page-style')
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
-   .select2-selection--single{
-    height: 38px !important
-   }
-  .form-group {
-    margin-bottom: 0.5rem;
-  }
-  .btn-square {
-    width: 36px;
-    height: 36px;
-    font-size: 10px;
-  }
-  .cstm-switch {
-    display: inline-flex;
-    margin: 0;
-    cursor: default;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    align-items: center;
-}
-.cstm-switch .cstm-switch-input {
-    position: absolute;
-    z-index: -1;
-    opacity: 0;
-}
-input[type=checkbox], input[type=radio] {
-    box-sizing: border-box;
-    padding: 0;
-}
-.cstm-switch .cstm-switch-description {
-    margin-left: 0.5rem;
-    transition: .3s color;
-}
-.cstm-switch .cstm-switch-input {
-    position: absolute;
-    z-index: -1;
-    opacity: 0;
-}
-.cstm-switch .cstm-switch-input:not(:checked)~.cstm-switch-indicator {
-    background: #e3ebf6!important;
- }
-  .cstm-switch .cstm-switch-indicator {
-    position: relative;
-    display: inline-block;
-    width: 2.25rem;
-    height: 1.25rem;
-    transition: .3s border-color,.3s background-color;
-    vertical-align: bottom;
-    border: 1px solid #dce4ec;
-    border-radius: 50px;
- }
- .cstm-switch .cstm-switch-indicator:before {
-    position: absolute;
-    top: 1px;
-    left: 1px;
-    width: calc(1.25rem - 4px);
-    height: calc(1.25rem - 4px);
-    content: '';
-    transition: .3s left;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 40%);
-}
-.cstm-switch .cstm-switch-input:checked~.cstm-switch-indicator {
-    background: #4c66fb;
-}
-.cstm-switch .cstm-switch-indicator {
-    position: relative;
-    display: inline-block;
-    width: 2.25rem;
-    height: 1.25rem;
-    transition: .3s border-color,.3s background-color;
-    vertical-align: bottom;
-    border: 1px solid #dce4ec;
-    border-radius: 50px;
-}
-.cstm-switch .cstm-switch-input:checked~.cstm-switch-indicator:before {
-    left: calc(1rem + 1px);
-}
-.cstm-switch .cstm-switch-indicator:before {
-    position: absolute;
-    top: 1px;
-    left: 1px;
-    width: calc(1.25rem - 4px);
-    height: calc(1.25rem - 4px);
-    content: '';
-    transition: .3s left;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 2px 0rgba(0,0,0,.4);
-}
-.input-group>.custom-file {
-    display: flex;
-    align-items: center;
-}
-.input-group>.custom-file, .input-group>.custom-select, .input-group>.form-control, .input-group>.form-control-plaintext {
-    position: relative;
-    width: 1%;
-    margin-bottom: 0;
-    flex: 1 1 auto;
-}
-.custom-file-input {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    height: calc(1.5em + 0.75rem + 2px);
-    margin: 0;
-    opacity: 0;
-}
-.avatar-xl {
-    width: 5.125rem;
-    height: 5.125rem;
-}
-.avatar {
-    position: relative;
-    display: inline-block;
-}
-.avatar-xl .rounded {
-    border-radius: 8px!important;
-}
-.avatar .rounded {
-    border-radius: 6px!important;
-}
+    .select2-selection--single {
+        height: 38px !important
+    }
 
-.avatar .rounded {
-    border-radius: 6px!important;
-}
-.avatar-img {
-    width: 100%;
-    height: 100%;
-    -o-object-fit: cover;
-    object-fit: cover;
-}
-.input-group {
-    position: relative;
-    display: flex;
-    width: 100%;
-    flex-wrap: wrap;
-    align-items: stretch;
-}
-.mb-3, .my-3 {
-    margin-bottom: 1rem!important;
-}
-.custom-control-label::before, .custom-file-label, .custom-select {
-    transition: background-color .15s ease-in-out,border-color .15s ease-in-out,box-shadow .15s ease-in-out;
-}
-.custom-file-label {
-    font-weight: 400;
-    line-height: 1.5;
-    position: absolute;
-    z-index: 1;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: calc(1.5em + 0.75rem + 2px);
-    padding: 0.375rem 0.75rem;
-    color: #2e384d;
-    border: 1px solid #e3ebf6;
-    border-radius: 0.25rem;
-    background-color: #fff;
-}
-.custom-file-label::after {
-    line-height: 1.5;
-    position: absolute;
-    z-index: 3;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    display: block;
-    height: calc(1.5em + 0.75rem);
-    padding: 0.375rem 0.75rem;
-    content: 'Browse';
-    color: #2e384d;
-    border-left: inherit;
-    border-radius: 0 0.25rem 0.25rem 0;
-    background-color: #fff;
-}
+    .form-group {
+        margin-bottom: 0.5rem;
+    }
+
+    .btn-square {
+        width: 36px;
+        height: 36px;
+        font-size: 10px;
+    }
+
+    .cstm-switch {
+        display: inline-flex;
+        margin: 0;
+        cursor: default;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        align-items: center;
+    }
+
+    .cstm-switch .cstm-switch-input {
+        position: absolute;
+        z-index: -1;
+        opacity: 0;
+    }
+
+    input[type=checkbox],
+    input[type=radio] {
+        box-sizing: border-box;
+        padding: 0;
+    }
+
+    .cstm-switch .cstm-switch-description {
+        margin-left: 0.5rem;
+        transition: .3s color;
+    }
+
+    .cstm-switch .cstm-switch-input {
+        position: absolute;
+        z-index: -1;
+        opacity: 0;
+    }
+
+    .cstm-switch .cstm-switch-input:not(:checked)~.cstm-switch-indicator {
+        background: #e3ebf6 !important;
+    }
+
+    .cstm-switch .cstm-switch-indicator {
+        position: relative;
+        display: inline-block;
+        width: 2.25rem;
+        height: 1.25rem;
+        transition: .3s border-color, .3s background-color;
+        vertical-align: bottom;
+        border: 1px solid #dce4ec;
+        border-radius: 50px;
+    }
+
+    .cstm-switch .cstm-switch-indicator:before {
+        position: absolute;
+        top: 1px;
+        left: 1px;
+        width: calc(1.25rem - 4px);
+        height: calc(1.25rem - 4px);
+        content: '';
+        transition: .3s left;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px 0 rgb(0 0 0 / 40%);
+    }
+
+    .cstm-switch .cstm-switch-input:checked~.cstm-switch-indicator {
+        background: #4c66fb;
+    }
+
+    .cstm-switch .cstm-switch-indicator {
+        position: relative;
+        display: inline-block;
+        width: 2.25rem;
+        height: 1.25rem;
+        transition: .3s border-color, .3s background-color;
+        vertical-align: bottom;
+        border: 1px solid #dce4ec;
+        border-radius: 50px;
+    }
+
+    .cstm-switch .cstm-switch-input:checked~.cstm-switch-indicator:before {
+        left: calc(1rem + 1px);
+    }
+
+    .cstm-switch .cstm-switch-indicator:before {
+        position: absolute;
+        top: 1px;
+        left: 1px;
+        width: calc(1.25rem - 4px);
+        height: calc(1.25rem - 4px);
+        content: '';
+        transition: .3s left;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 2px 0rgba(0, 0, 0, .4);
+    }
+
+    .input-group>.custom-file {
+        display: flex;
+        align-items: center;
+    }
+
+    .input-group>.custom-file,
+    .input-group>.custom-select,
+    .input-group>.form-control,
+    .input-group>.form-control-plaintext {
+        position: relative;
+        width: 1%;
+        margin-bottom: 0;
+        flex: 1 1 auto;
+    }
+
+    .custom-file-input {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: calc(1.5em + 0.75rem + 2px);
+        margin: 0;
+        opacity: 0;
+    }
+
+    .avatar-xl {
+        width: 5.125rem;
+        height: 5.125rem;
+    }
+
+    .avatar {
+        position: relative;
+        display: inline-block;
+    }
+
+    .avatar-xl .rounded {
+        border-radius: 8px !important;
+    }
+
+    .avatar .rounded {
+        border-radius: 6px !important;
+    }
+
+    .avatar .rounded {
+        border-radius: 6px !important;
+    }
+
+    .avatar-img {
+        width: 100%;
+        height: 100%;
+        -o-object-fit: cover;
+        object-fit: cover;
+    }
+
+    .input-group {
+        position: relative;
+        display: flex;
+        width: 100%;
+        flex-wrap: wrap;
+        align-items: stretch;
+    }
+
+    .mb-3,
+    .my-3 {
+        margin-bottom: 1rem !important;
+    }
+
+    .custom-control-label::before,
+    .custom-file-label,
+    .custom-select {
+        transition: background-color .15s ease-in-out, border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+    }
+
+    .custom-file-label {
+        font-weight: 400;
+        line-height: 1.5;
+        position: absolute;
+        z-index: 1;
+        top: 0;
+        right: 0;
+        left: 0;
+        height: calc(1.5em + 0.75rem + 2px);
+        padding: 0.375rem 0.75rem;
+        color: #2e384d;
+        border: 1px solid #e3ebf6;
+        border-radius: 0.25rem;
+        background-color: #fff;
+    }
+
+    .custom-file-label::after {
+        line-height: 1.5;
+        position: absolute;
+        z-index: 3;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        display: block;
+        height: calc(1.5em + 0.75rem);
+        padding: 0.375rem 0.75rem;
+        content: 'Browse';
+        color: #2e384d;
+        border-left: inherit;
+        border-radius: 0 0.25rem 0.25rem 0;
+        background-color: #fff;
+    }
 </style>
 @endsection
 
 @section('content')
 <form action="{{ route('admin.storeNew',['ordertype' => 'QCReverse']) }}" method="POST" class="needs-validation" novalidate enctype="multipart/form-data">
-  @csrf
-  <div class="row">
-    <div class="col-lg-12 mb-4">
-      <div class="card">
-        <div class="card-header d-flex">
-            <div class="head-label text-center">
-              <h5 class="card-title mb-0">{{ __('Create QCReverse Order') }}</h5>
+    @csrf
+    <div class="row">
+        <div class="col-lg-12 mb-4">
+            <div class="card">
+                <div class="card-header d-flex">
+                    <div class="head-label text-center">
+                        <h5 class="card-title mb-0">{{ __('Create QCReverse Order') }}</h5>
+                    </div>
+                </div>
             </div>
-        </div>        
-      </div>
-    </div>
-    <div class="col-lg-6">
-      <div class="card mb-4">
-          <div class="card-header">
-              <h5 class="mb-0">{{ __('Customer Details') }}</h5>
-          </div>
-          <div class="card-body ">
-              <div class="row">
-                    <div class="form-group col-sm-6">
-                        <label>{{ __('Order ID') }}</label>
-                        <input type="text" required="" class="form-control" name="order_id" placeholder="Courier Id" value="{{ old('order_id') ?: time() }}">
-                        @include('layouts.sections.input-error', [ 'field' => 'order_id' ])
-                    </div>
-                    <div class="form-group col-sm-6">
-                        <label>{{ __('Order Type') }}</label>
-                        <select id="paymenttype" required="" name="payment_method" class="form-control">
-                            <option value="reverse" {{ old('payment_method') == "reverse" ? "selected" : "" }}>{{ __('Reverse') }}</option>
-                        </select>
-                        @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
-                    </div>
-                    <div class="form-group col-sm-6">
-                        <label>{{ __('Vendor Id') }}</label>
-                        <select name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
-                            @if(Auth::user()->type == 0)
-                            <option value="">Select</option>
-                            @endif
+        </div>
+        <div class="col-lg-6">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">{{ __('Customer Details') }}</h5>
+                </div>
+                <div class="card-body ">
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Order ID') }}</label>
+                            <input type="text" required="" class="form-control" name="order_id" placeholder="Courier Id" value="{{ old('order_id') ?: time() }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'order_id' ])
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Order Type') }}</label>
+                            <select id="paymenttype" required="" name="payment_method" class="form-control">
+                                <option value="reverse" {{ old('payment_method') == "reverse" ? "selected" : "" }}>{{ __('Reverse') }}</option>
+                            </select>
+                            @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Vendor Id') }}</label>
+                            <select name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
+                                @if(Auth::user()->type == 0)
+                                <option value="">Select</option>
+                                @endif
 
-                            @foreach($vendorData as $key=>$value)
-                            <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
-                            @endforeach
-                        </select>
+                                @foreach($vendorData as $key=>$value)
+                                <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Next Vendor Order No') }}</label>
+                            <input type="text" id="next_vendor_order_no" class="form-control" disabled value="">
+                            <span class="text-danger" id="vendor_range_error" style="font-weight: bold;"></span>
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('First Name') }}</label>
+                            <input type="text" name="shipping_name" id="shipping_name" autocomplete="nope" required="" class="form-control" placeholder="{{ __('First Name') }}" value="{{ old('shipping_name') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_name' ])
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Last name') }}</label>
+                            <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_lname' ])
+                        </div>
                     </div>
-                    <div class="form-group col-sm-6">
-                        <label>{{ __('Next Vendor Order No') }}</label>
-                        <input type="text" id="next_vendor_order_no" class="form-control" disabled value="">
-                        <span class="text-danger" id="vendor_range_error" style="font-weight: bold;"></span>
+                    <div class="row">
+                        <div class="form-group col-sm-12">
+                            <label>{{ __('Company Name') }}</label>
+                            <input type="text" name="shipping_company_name" id="shipping_company_name" autocomplete="nope" class="form-control" placeholder="{{ __('Company Name') }}" value="{{ old('shipping_company_name') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_company_name' ])
+                        </div>
                     </div>
-                  <div class="form-group col-sm-6">
-                      <label>{{ __('First Name') }}</label>
-                      <input type="text" name="shipping_name" id="shipping_name" autocomplete="nope" required="" class="form-control" placeholder="{{ __('First Name') }}" value="{{ old('shipping_name') }}">
-                      @include('layouts.sections.input-error', [ 'field' => 'shipping_name' ])
-                  </div>
-                  <div class="form-group col-sm-6">
-                      <label>{{ __('Last name') }}</label>
-                      <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
-                      @include('layouts.sections.input-error', [ 'field' => 'shipping_lname' ])
-                  </div>
-              </div>
-              <div class="row">
-                  <div class="form-group col-sm-12">
-                      <label>{{ __('Company Name') }}</label>
-                      <input type="text" name="shipping_company_name" id="shipping_company_name" autocomplete="nope" class="form-control" placeholder="{{ __('Company Name') }}" value="{{ old('shipping_company_name') }}">
-                      @include('layouts.sections.input-error', [ 'field' => 'shipping_company_name' ])
-                  </div>
-              </div>
-              <div class="row">
-                  <div class="form-group col-sm-6">
-                      <label>{{ __('Address') }}</label>
-                      <textarea class="form-control" id="shipping_address_1" autocomplete="nope" required="" name="shipping_address_1" placeholder="{{ __('Shipping Address') }}">{{ old('shipping_address_1') }}</textarea>
-                      @include('layouts.sections.input-error', [ 'field' => 'shipping_address_1' ])
-                  </div>
-                  <div class="form-group col-sm-6">
-                      <label>{{ __('Address 2') . ' (Optional)' }}</label>
-                      <textarea class="form-control" autocomplete="nope" name="shipping_address_2" id="shipping_address_2" placeholder="{{ __('Address 2') }}">{{ old('shipping_address_2') }}</textarea>
-                      @include('layouts.sections.input-error', [ 'field' => 'shipping_address_2' ])
-                  </div>
-              </div>
-              <div class="row">
-                  <div class="form-group col-sm-12">
-                      <label>{{ __('Pin Code') }}</label>
-                      <input type="number" name="shipping_pincode" id="shipping_pincode" autocomplete="nope" required="" class="form-control shipping-billing-pincode" placeholder="{{ __('Pin Code') }}" value="{{ old('shipping_pincode') }}">
-                      <span class="errormsg text-danger" id="errormsg" style="font-weight: bold;"></span>
-                      @include('layouts.sections.input-error', [ 'field' => 'shipping_pincode' ])
-                  </div>
-              </div>
-              <div class="row">
-                  <div class="form-group col-sm-6">
-                      <label>{{ __('City') }}</label>
-                      <input type="text" name="shipping_city" autocomplete="nope" id="shipping_getcity" required="" class="form-control city" placeholder="{{ __('City') }}" value="{{ old('shipping_city') }}">
-                      @include('layouts.sections.input-error', [ 'field' => 'shipping_city' ])
-                  </div>
-                  <div class="form-group col-sm-6">
-                      <label>{{ __('State') }}</label>
-                      <input type="text" name="shipping_state" autocomplete="nope" id="shipping_getstate" required="" class="form-control state" placeholder="{{ __('State') }}" value="{{ old('shipping_state') }}">
-                      @include('layouts.sections.input-error', [ 'field' => 'shipping_state' ])
-                  </div>
-              </div>
-              <div class="row">
-                  <div class="form-group col-sm-12">
-                      <label>{{ __('Phone') }}</label>
-                      <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone') }}">
-                      @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
-                  </div>
-              </div>
-              {{-- <div class="row">
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Address') }}</label>
+                            <textarea class="form-control" id="shipping_address_1" autocomplete="nope" required="" name="shipping_address_1" placeholder="{{ __('Shipping Address') }}">{{ old('shipping_address_1') }}</textarea>
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_address_1' ])
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Address 2') . ' (Optional)' }}</label>
+                            <textarea class="form-control" autocomplete="nope" name="shipping_address_2" id="shipping_address_2" placeholder="{{ __('Address 2') }}">{{ old('shipping_address_2') }}</textarea>
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_address_2' ])
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-12">
+                            <label>{{ __('Pin Code') }}</label>
+                            <input type="number" name="shipping_pincode" id="shipping_pincode" autocomplete="nope" required="" class="form-control shipping-billing-pincode" placeholder="{{ __('Pin Code') }}" value="{{ old('shipping_pincode') }}">
+                            <span class="errormsg text-danger" id="errormsg" style="font-weight: bold;"></span>
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_pincode' ])
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('City') }}</label>
+                            <input type="text" name="shipping_city" autocomplete="nope" id="shipping_getcity" required="" class="form-control city" placeholder="{{ __('City') }}" value="{{ old('shipping_city') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_city' ])
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('State') }}</label>
+                            <input type="text" name="shipping_state" autocomplete="nope" id="shipping_getstate" required="" class="form-control state" placeholder="{{ __('State') }}" value="{{ old('shipping_state') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_state' ])
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-12">
+                            <label>{{ __('Phone') }}</label>
+                            <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
+                        </div>
+                    </div>
+                    {{-- <div class="row">
                   <div class="form-group col-sm-12">
                       <input class="hyperlocal_check" type="checkbox" name="hyperlocal_check" value="1">
                       <label for="hyperlocal">
                           <span class="text-15">{{ __('Select For Hyperlocal Shipment') }}</span>
-                      </label>
-                      <span id="error" style="display: none;"></span>
-                  </div>
-              </div> --}}
-              <div id="hyperlocal" class="hyperlocal" style="display: none;">
-                  <div class="pac-card" id="pac-card">
-                      <div>
-                          <div id="label">
-                              <input id="pac-input" type="text" placeholder="Enter a location" class="pac-target-input" autocomplete="off">
-                              <div id="location-error"></div>
-                          </div>
-                      </div>
-                      <div id="pac-container"></div>
-                  </div>
-                  <div class="map" id="map" style="width: 100%; height: 300px;"><div style="height: 100%; width: 100%;"><div style="overflow: hidden;"></div></div></div>
-              </div>
-          </div>
-      </div>
+                    </label>
+                    <span id="error" style="display: none;"></span>
+                </div>
+            </div> --}}
+            <div id="hyperlocal" class="hyperlocal" style="display: none;">
+                <div class="pac-card" id="pac-card">
+                    <div>
+                        <div id="label">
+                            <input id="pac-input" type="text" placeholder="Enter a location" class="pac-target-input" autocomplete="off">
+                            <div id="location-error"></div>
+                        </div>
+                    </div>
+                    <div id="pac-container"></div>
+                </div>
+                <div class="map" id="map" style="width: 100%; height: 300px;">
+                    <div style="height: 100%; width: 100%;">
+                        <div style="overflow: hidden;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     </div>
     <div class="col-lg-6">
         <div class="row">
             <div class="col-lg-12">
                 <div class="card mb-4">
-                    <div class="card-body">                        
+                    <div class="card-body">
                         <h5 class="mb-0">{{ __('Customer Details') }}</h5>
-                    <div class="table-responsive">
-                        <table class="table invoice-detail-table create-invoice com-create-sales-table product_det_table">
-                        <thead>
-                            <tr>
-                            <th>{{ __('Product') }}</th>                            
-                            <th>{{ __('Amount') . '(' . env('CURRENCY', 'Rs.') . ')' }}</th>                            
-                            </tr>
-                        </thead>
-                        <tbody id="field_wrapper" class="product_table_tbody">
-                            <tr id="customerfield0">
-                            <td>
-                                <input type="text" autocomplete="nope" id="product_name" name="product_name" required="" class="form-control" placeholder="{{ __('Product Name') }}" value="">
-                            </td>                            
-                            <td>
-                                <input type="text" autocomplete="nope" id="product_price" name="product_price" required="" class="form-control" placeholder="{{ __('Amount') }}" value="">
-                            </td>                            
-                            </tr>
-                        </tbody>
-                        </table>
-                    </div>
+                        <div class="table-responsive">
+                            <table class="table invoice-detail-table create-invoice com-create-sales-table product_det_table">
+                                <thead>
+                                    <tr>
+                                        <th>{{ __('Product') }}</th>
+                                        <th>{{ __('Amount') . '(' . env('CURRENCY', 'Rs.') . ')' }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="field_wrapper" class="product_table_tbody">
+                                    <tr id="customerfield0">
+                                        <td>
+                                            <input type="text" autocomplete="nope" id="product_name" name="product_name" required="" class="form-control" placeholder="{{ __('Product Name') }}" value="">
+                                        </td>
+                                        <td>
+                                            <input type="text" autocomplete="nope" id="product_price" name="product_price" required="" class="form-control" placeholder="{{ __('Amount') }}" value="">
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="row">
-            <div class="col-lg-12">
+            <!-- <div class="col-lg-12">
                 <div class="card mb-12">
                     <div class="card-body">
                         <table class="table-responsive">
@@ -392,10 +430,48 @@ input[type=checkbox], input[type=radio] {
                         </table>
                     </div>
                 </div>
-            </div>            
+            </div>             -->
+            <div class="col-lg-12">
+                <div class="card mb-4">
+                    <div class="card-body">
+
+                        <div class="mb-3">
+                            <label for="weight" class="form-label">{{ __('Weight') }}*</label>
+                            <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" required class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') }}" step="0.01">
+                            @include('layouts.sections.input-error', ['field' => 'weight'])
+                            <p class="text-muted mb-0">{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ __('Dimensions') }}*</label>
+                            <div class="input-group">
+                                <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="length" required name="length" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('length') ?: '' }}">
+                                <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="breadth" required name="breadth" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('breadth') ?: '' }}">
+                                <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="height" required name="height" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('height') ?: '' }}">
+                            </div>
+                            @include('layouts.sections.input-error', ['field' => 'length'])
+                            @include('layouts.sections.input-error', ['field' => 'breadth'])
+                            @include('layouts.sections.input-error', ['field' => 'height'])
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">{{ __('Volumetric Weight') }}</label>
+                            <div class="input-group">
+                                <input type="hidden" name="volumetric_weight" id="volumetric_weight" value="">
+                                <input type="text" autocomplete="nope" name="vol_weight" id="vol_weight" class="form-control" placeholder="{{ __('Volumetric Weight') }}" value="{{ old('vol_weight') ?: '0' }}" readonly>
+                                <span class="input-group-text">{{ __('Grams') }}</span>
+                            </div>
+                            @include('layouts.sections.input-error', ['field' => 'vol_weight'])
+                            <div id="errmsgbox" class="text-warning mt-1"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
         </div>
     </div>
-  </div>  
+    </div>
 
     <div class="row">
         <div class="col-lg-12">
@@ -404,7 +480,7 @@ input[type=checkbox], input[type=radio] {
                     @include('layouts.sections.input-error', [ 'field' => 'order_category_id' ])
                     @include('layouts.sections.input-error', [ 'field' => 'product_img_1' ])
                     <label class="cstm-switch" style="margin-bottom: 25px;font-weight: bold;">
-                        <input type="checkbox" onclick="toggleText()" name="qccheck" value='0'  class="cstm-switch-input" id="qccheck">
+                        <input type="checkbox" onclick="toggleText()" name="qccheck" value='0' class="cstm-switch-input" id="qccheck">
                         <span class="cstm-switch-indicator"></span>
                         <span class="cstm-switch-description">QC Check Information</span>
                     </label>
@@ -425,8 +501,8 @@ input[type=checkbox], input[type=radio] {
                                                     <select name="order_category_id" class="form-control js-select2" style="width: 100% !important;">
                                                         <option value="">Select</option>
                                                         @for ($i = 0; $i < count($product_categories); $i++)
-                                                            <option  value="{{$product_categories[$i]->id}}">{{$product_categories[$i]->name}}</option> 
-                                                        @endfor
+                                                            <option value="{{$product_categories[$i]->id}}">{{$product_categories[$i]->name}}</option>
+                                                            @endfor
                                                     </select>
                                                     @include('layouts.sections.input-error', [ 'field' => 'order_category_id' ])
                                                 </div>
@@ -436,24 +512,24 @@ input[type=checkbox], input[type=radio] {
                                                     <div class="m-b-10">
                                                         <p class="font-secondary" style="font-weight: bold;">Used Product</p>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" value ='YES'  id="customRadioInline1" name="product_usage" class="custom-control-input">
+                                                            <input type="radio" value='YES' id="customRadioInline1" name="product_usage" class="custom-control-input">
                                                             <label class="custom-control-label" for="customRadioInline1">Yes</label>
                                                         </div>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" value ='NO'  id="customRadioInline2" name="product_usage" class="custom-control-input" checked="checked">
+                                                            <input type="radio" value='NO' id="customRadioInline2" name="product_usage" class="custom-control-input" checked="checked">
                                                             <label class="custom-control-label" for="customRadioInline2">No</label>
-                                                        </div>                                                        
+                                                        </div>
                                                     </div>
                                                 </div>
                                                 <div class="form-group col-sm-4">
                                                     <div class="m-b-10">
                                                         <p class="font-secondary" style="font-weight: bold;">Damaged Product</p>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" value ='YES'  id="customRadioInline3" name="product_damage" class="custom-control-input">
+                                                            <input type="radio" value='YES' id="customRadioInline3" name="product_damage" class="custom-control-input">
                                                             <label class="custom-control-label" for="customRadioInline3">Yes</label>
                                                         </div>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" value ='NO'  id="customRadioInline4" name="product_damage" class="custom-control-input" checked="checked">
+                                                            <input type="radio" value='NO' id="customRadioInline4" name="product_damage" class="custom-control-input" checked="checked">
                                                             <label class="custom-control-label" for="customRadioInline4">No</label>
                                                         </div>
                                                     </div>
@@ -464,11 +540,11 @@ input[type=checkbox], input[type=radio] {
                                                     <div class="m-b-10">
                                                         <p class="font-secondary" style="font-weight: bold;">Match Brand Name</p>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" value='YES'  id="customRadioInline5" name="brandname" class="custom-control-input">
+                                                            <input type="radio" value='YES' id="customRadioInline5" name="brandname" class="custom-control-input">
                                                             <label class="custom-control-label" for="customRadioInline5">Yes</label>
                                                         </div>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" value='NO'  id="customRadioInline6" name="brandname" class="custom-control-input" checked="checked">
+                                                            <input type="radio" value='NO' id="customRadioInline6" name="brandname" class="custom-control-input" checked="checked">
                                                             <label class="custom-control-label" for="customRadioInline6">No</label>
                                                         </div>
                                                     </div>
@@ -480,11 +556,11 @@ input[type=checkbox], input[type=radio] {
                                                     <div class="m-b-10">
                                                         <p class="font-secondary" style="font-weight: bold;">Match Product Size</p>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" value ='YES'  id="customRadioInline7" name="productsize" class="custom-control-input">
+                                                            <input type="radio" value='YES' id="customRadioInline7" name="productsize" class="custom-control-input">
                                                             <label class="custom-control-label" for="customRadioInline7">Yes</label>
                                                         </div>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" value ='NO'  id="customRadioInline8" name="productsize" class="custom-control-input" checked="checked">
+                                                            <input type="radio" value='NO' id="customRadioInline8" name="productsize" class="custom-control-input" checked="checked">
                                                             <label class="custom-control-label" for="customRadioInline8">No</label>
                                                         </div>
                                                     </div>
@@ -496,11 +572,11 @@ input[type=checkbox], input[type=radio] {
                                                     <div class="m-b-10">
                                                         <p class="font-secondary" style="font-weight: bold;">Match Product Color</p>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" value ='YES'  id="customRadioInline9" name="productcolor" class="custom-control-input">
+                                                            <input type="radio" value='YES' id="customRadioInline9" name="productcolor" class="custom-control-input">
                                                             <label class="custom-control-label" for="customRadioInline9">Yes</label>
                                                         </div>
                                                         <div class="custom-control custom-radio custom-control-inline">
-                                                            <input type="radio" value ='NO'  id="customRadioInline10" name="productcolor" class="custom-control-input" checked="checked">
+                                                            <input type="radio" value='NO' id="customRadioInline10" name="productcolor" class="custom-control-input" checked="checked">
                                                             <label class="custom-control-label" for="customRadioInline10">No</label>
                                                         </div>
                                                     </div>
@@ -531,7 +607,7 @@ input[type=checkbox], input[type=radio] {
                                                         <div class="custom-file">
                                                             <input type="file" class="custom-file-input" name="product_img_1" id="firstimgupload">
                                                             <input type="hidden" name="uploadedimage" value="" id="uploadedfirstimg">
-                                                            <label class="custom-file-label">Image 1</label>                                                            
+                                                            <label class="custom-file-label">Image 1</label>
                                                         </div>
                                                         @include('layouts.sections.input-error', [ 'field' => 'product_img_1' ])
                                                     </div>
@@ -560,18 +636,18 @@ input[type=checkbox], input[type=radio] {
                                                 <div class="col-lg-6">
                                                     <div>
                                                         <div class="avatar avatar-xl" id="firstimage">
-                                                        <img class="avatar-img rounded" src="{{asset('assets/img/layouts/no-img.png')}}" id="uploadedfirstimg_preview1">
+                                                            <img class="avatar-img rounded" src="{{asset('assets/img/layouts/no-img.png')}}" id="uploadedfirstimg_preview1">
                                                         </div>
                                                         <div class="avatar avatar-xl" id="secondimage">
-                                                        <img class="avatar-img rounded" src="{{asset('assets/img/layouts/no-img.png')}}" id="uploadedsecondimg_preview2">
+                                                            <img class="avatar-img rounded" src="{{asset('assets/img/layouts/no-img.png')}}" id="uploadedsecondimg_preview2">
                                                         </div>
                                                     </div>
                                                     <div style="margin-top: 20px;">
                                                         <div class="avatar avatar-xl" id="thirdimage">
-                                                        <img class="avatar-img rounded" src="{{asset('assets/img/layouts/no-img.png')}}" id="uploadedthirdimg_preview3">
+                                                            <img class="avatar-img rounded" src="{{asset('assets/img/layouts/no-img.png')}}" id="uploadedthirdimg_preview3">
                                                         </div>
                                                         <div class="avatar avatar-xl" id="fourthimage">
-                                                        <img class="avatar-img rounded" src="{{asset('assets/img/layouts/no-img.png')}}" id="uploadedfourthimg_preview4">
+                                                            <img class="avatar-img rounded" src="{{asset('assets/img/layouts/no-img.png')}}" id="uploadedfourthimg_preview4">
                                                         </div>
                                                     </div>
                                                 </div>
@@ -588,22 +664,22 @@ input[type=checkbox], input[type=radio] {
     </div>
 
 
-  <div class="row mt-5">    
-    <div class="col-lg-12">
-        <div class="mb-4">
-            <div class="card-body">                
-                <input type="hidden" id="lat" name="latitude" value="">
-                <input type="hidden" id="lng" name="longitude" value="">
-                <input type="hidden" id="hyperlocal_address" name="hyperlocal_address" value="">
-                <input type="hidden" id="postal_code" name="postal_code" value="">
-                <center>
-                    <button type="submit" name="submit" class="btn btn-primary">{{ __('Save') }}</button>&nbsp;
-                    <a href="javascript: window.history.back();" name="cancel" class="btn btn-danger">{{ __('Cancel') }}</a>
-                </center>
+    <div class="row mt-5">
+        <div class="col-lg-12">
+            <div class="mb-4">
+                <div class="card-body">
+                    <input type="hidden" id="lat" name="latitude" value="">
+                    <input type="hidden" id="lng" name="longitude" value="">
+                    <input type="hidden" id="hyperlocal_address" name="hyperlocal_address" value="">
+                    <input type="hidden" id="postal_code" name="postal_code" value="">
+                    <center>
+                        <button type="submit" name="submit" class="btn btn-primary">{{ __('Save') }}</button>&nbsp;
+                        <a href="javascript: window.history.back();" name="cancel" class="btn btn-danger">{{ __('Cancel') }}</a>
+                    </center>
+                </div>
             </div>
         </div>
     </div>
-  </div>
 </form>
 @endsection
 
@@ -651,25 +727,25 @@ input[type=checkbox], input[type=radio] {
         });
     });
     firstimgupload.onchange = evt => {
-    const [file] = firstimgupload.files
+        const [file] = firstimgupload.files
         if (file) {
             uploadedfirstimg_preview1.src = URL.createObjectURL(file)
         }
     }
     secondimgupload.onchange = evt => {
-    const [file] = secondimgupload.files
+        const [file] = secondimgupload.files
         if (file) {
             uploadedsecondimg_preview2.src = URL.createObjectURL(file)
         }
     }
     thirdimgupload.onchange = evt => {
-    const [file] = thirdimgupload.files
+        const [file] = thirdimgupload.files
         if (file) {
             uploadedthirdimg_preview3.src = URL.createObjectURL(file)
         }
     }
     fourthimgupload.onchange = evt => {
-    const [file] = fourthimgupload.files
+        const [file] = fourthimgupload.files
         if (file) {
             uploadedfourthimg_preview4.src = URL.createObjectURL(file)
         }
@@ -701,12 +777,12 @@ input[type=checkbox], input[type=radio] {
         var totalsum = sum / 5000;
         var weight = (totalsum * 1000);
 
-        if (weight >= 50001){
+        if (weight >= 50001) {
             $("#errmsgbox").html("<b>Note:</b> Enter weight is greater then 50 kg please cross verify before order created");
         }
     }
 
-    $(document).ready(function () {
+    $(document).ready(function() {
         $('.calculate_vol_weight').trigger('change');
         $("#toshipping_checkbox").trigger('change');
     });
@@ -721,9 +797,9 @@ input[type=checkbox], input[type=radio] {
         len = l.replace(/\s/g, '');
         bre = b.replace(/\s/g, '');
         hei = h.replace(/\s/g, '');
-    
+
         var sum = len * bre * hei;
-        
+
         var totalsum = sum / 5000;
         var weight = (totalsum * 1000);
 
@@ -737,13 +813,13 @@ input[type=checkbox], input[type=radio] {
 
         var bs = totalsum.toString().split(".")[0]; ///before  
         var as = totalsum.toString().split(".")[1]; ///after
-        
+
         $('#volumetric_weight').val(Math.round(weight));
-        
+
         if (bs > 0) {
             $('#vol_weight').val(totalsum.toFixed(2));
             $("#weight_in").html("Kg");
-        } else { 
+        } else {
             $('#vol_weight').val(Math.round(weight));
             $("#weight_in").html("Grams");
         }
@@ -793,8 +869,8 @@ input[type=checkbox], input[type=radio] {
             });
         }
     });
-  
-  
+
+
     // $(document).ready(function() {
     //     var addButton = $('#addmorefields');
     //     var wrapper = $('#field_wrapper');
@@ -835,8 +911,8 @@ input[type=checkbox], input[type=radio] {
             $(this).val(biil ? $("#" + tmpID).val() : "");
         });
     });
-    function toggleText()
-    {
+
+    function toggleText() {
         var x = document.getElementById("qc");
         var value = document.getElementById("qccheck");
         var checked = $('#check_id').is(":checked");
