@@ -257,8 +257,8 @@ $(function() {
           },
           { data: 'courier.created_date', name: 'courier.created_date' },
           {
-            data: 'total_amount',
-            name: 'total_amount',
+            data: 'courier.grand_total',
+            name: 'courier.grand_total',
             render: function (data, type, row, meta) {
               var grandTotal = parseFloat(data) || 0;
               var rtoAmount = parseFloat(row.rto_amount) || 0;
