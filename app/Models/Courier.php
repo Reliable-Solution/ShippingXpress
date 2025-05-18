@@ -71,4 +71,9 @@ class Courier extends Model
         $total = $this->products->pluck('total')->toArray();
         return array_sum($total);
     }
+
+    public function remittance()
+    {
+        return $this->hasOne(Remittance::class, 'awb', 'awb_number');
+    }
 }

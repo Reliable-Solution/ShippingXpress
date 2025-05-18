@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\CourierOrderController;
+use App\Http\Controllers\Admin\RemittanceImportController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\XpressbeeController;
 
@@ -74,6 +75,8 @@ Route::match(['get','post'],'/shipmentSummaryReport', [CourierOrderController::c
 Route::get('remittances', [CourierOrderController::class,'remittancesShow'])->name('remittances');
 Route::POST('/addRemittances', [CourierOrderController::class,'addRemittances'])->name('addRemittances');
 Route::POST('/todayExpectedRemittance', [CourierOrderController::class,'todayExpectedRemittance'])->name('todayExpectedRemittance');
+Route::get('/remittances/import', [RemittanceImportController::class, 'show'])->name('remittances.import.show');
+Route::post('/remittances/import', [RemittanceImportController::class, 'import'])->name('remittances.import');
 
 // NDR shipment route
 Route::get('ndrShipments', [CourierOrderController::class,'ndrShipmentShow'])->name('ndrShipments');
@@ -86,3 +89,5 @@ Route::get('ndrShipments', [CourierOrderController::class,'ndrShipmentShow'])->n
 //     "slug": "admin.shipments.*",
 //     "disabled" : false
 //   },
+
+Route::get('/download-remittances', [CourierOrderController::class, 'downloadRemittances'])->name('download.remittances');
