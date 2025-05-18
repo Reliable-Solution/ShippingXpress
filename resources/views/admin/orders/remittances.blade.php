@@ -20,176 +20,190 @@
 @endsection
 
 @section('content')
-
-@if (\Session::has('success'))
-    <div class="alert alert-success">
-        <ul>
-            <li>{!! \Session::get('success') !!}</li>
-        </ul>
+<div class="container mx-auto px-4 py-8">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-2xl font-bold">Remittances</h2>
     </div>
-@endif
-<div class="row">
-  <div class="col-lg-12 mb-4 order-0">
-    <div class="card">
-      <div class="card-header border-bottom dataTables_custom_header">
-          <div class="head-label text-center">
-            <h5 class="card-title mb-0 me-2">{{ __('Remittances') }}</h5>
-          </div>
-          @if(auth()->user()->type == 0)
-          <div class="vendor-dropdown">
-            <select class="form-select js-example-basic-single" id="vendorSelect" name="vendorSelect" onchange="filterByVendor(this.value)">
-              <option value="">{{ __('Select Vendor') }}</option>
-              @foreach($allVendorData as $vendor)
-              <option value="{{ $vendor->id }}" {{ request('vendor_id') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }}</option>
-              @endforeach
-            </select>
-          </div>
-          @endif
-          <script>
-          function filterByVendor(vendorId) {
-              if (vendorId) {
-                window.location.href = "{{ route('admin.remittances') }}?vendor_id=" + vendorId;
-              }else{
-                window.location.href = "{{ route('admin.remittances') }}";
+
+    @if (\Session::has('success'))
+        <div class="alert alert-success">
+            <ul>
+                <li>{!! \Session::get('success') !!}</li>
+            </ul>
+        </div>
+    @endif
+    <div class="row">
+      <div class="col-lg-12 mb-4 order-0">
+        <div class="card">
+          <div class="card-header border-bottom dataTables_custom_header">
+              <div class="head-label text-center">
+                <h5 class="card-title mb-0 me-2">{{ __('Remittances') }}</h5>
+              </div>
+              <div class="d-flex align-items-center">
+                  @if(auth()->user()->type == 0)
+                  <div class="vendor-dropdown me-3">
+                    <select class="form-select js-example-basic-single" id="vendorSelect" name="vendorSelect" onchange="filterByVendor(this.value)">
+                      <option value="">{{ __('Select Vendor') }}</option>
+                      @foreach($allVendorData as $vendor)
+                      <option value="{{ $vendor->id }}" {{ request('vendor_id') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }}</option>
+                      @endforeach
+                    </select>
+                  </div>
+                  
+                  <a href="{{ route('admin.remittances.import.show') }}" class="btn btn-primary">
+                    <i class="bx bx-import me-1"></i> Import Shipments
+                  </a>
+                  @endif
+              </div>
+              <script>
+              function filterByVendor(vendorId) {
+                  if (vendorId) {
+                    window.location.href = "{{ route('admin.remittances') }}?vendor_id=" + vendorId;
+                  }else{
+                    window.location.href = "{{ route('admin.remittances') }}";
+                  }
               }
-          }
-          </script>
-          <div class="dt-action-buttons text-end">
-              <div class="dt-buttons btn-group flex-wrap">
-                  <div class="btn-group disabled">
-                    <!-- <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
-                      <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
-                      <span class="dt-down-arrow"></span>
-                    </button> -->
+              </script>
+              <div class="dt-action-buttons text-end">
+                  <div class="dt-buttons btn-group flex-wrap">
+                      <div class="btn-group disabled">
+                        <!-- <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
+                          <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
+                          <span class="dt-down-arrow"></span>
+                        </button> -->
+                      </div>
                   </div>
               </div>
           </div>
-      </div>
 
-      <!--  -->
-      <div class="card-header border-bottom row">
-          <div class="head-label text-center">
-            <!--  -->
-            <div class="row m-b-20">
-                <div class="col-sm-2 text-center" style="border-right: 1px solid #dce4ec!important;">
-                  <a href="{{ route('admin.remittances')}}">
-                    <h5>Remitted Till Date</h5>
-                    <h5><b>₹</b>{{ isset($RemittedTillDate[0]->RemittedTillDate)?$RemittedTillDate[0]->RemittedTillDate:0; }}</h5>
-                  </a>
+          <!--  -->
+          <div class="card-header border-bottom row">
+              <div class="head-label text-center">
+                <!--  -->
+                <div class="row m-b-20">
+                    <div class="col-sm-2 text-center" style="border-right: 1px solid #dce4ec!important;">
+                      <a href="{{ route('admin.remittances')}}">
+                        <h5>Remitted Till Date</h5>
+                        <h5><b>₹</b>{{ isset($RemittedTillDate[0]->RemittedTillDate)?$RemittedTillDate[0]->RemittedTillDate:0; }}</h5>
+                      </a>
+                    </div>
+                    <div class="col-sm-2 text-center" style="border-right: 1px solid #dce4ec!important;">
+                        <h5>Last Remittance</h5>
+                        <h5><b>₹</b>{{ isset($LastRemittance[0]->LastRemittance)?$LastRemittance[0]->LastRemittance:0; }}</h5>
+                    </div>
+                    <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
+                      <a href="{{ route('admin.remittances',['remittance_type' => 'today'])}}">
+                        <h5>Today Expected Remittance</h5>
+                        <h5><b>₹</b>{{ isset($TodayExpectedRemittance[0]->TodayExpectedRemittance)?$TodayExpectedRemittance[0]->TodayExpectedRemittance:0; }}</h5>
+                      </a>
+                    </div>
+                    <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
+                        <h5>Next Remittance<small>(Expected)</small></h5>
+                        <h5><b>₹</b>{{ isset($NextRemittance[0]->NextRemittance)?$NextRemittance[0]->NextRemittance:0; }}</h5>
+                    </div>
+                    <div class="col-sm-2 text-center">
+                        <h5>Total Remittance Due</h5>
+                        <h5><b>₹</b>{{ isset($RemittedPendingTill[0]->RemittedPendingTill)?$RemittedPendingTill[0]->RemittedPendingTill:0; }}</h5>
+                    </div>
                 </div>
-                <div class="col-sm-2 text-center" style="border-right: 1px solid #dce4ec!important;">
-                    <h5>Last Remittance</h5>
-                    <h5><b>₹</b>{{ isset($LastRemittance[0]->LastRemittance)?$LastRemittance[0]->LastRemittance:0; }}</h5>
-                </div>
-                <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
-                  <a href="{{ route('admin.remittances',['remittance_type' => 'today'])}}">
-                    <h5>Today Expected Remittance</h5>
-                    <h5><b>₹</b>{{ isset($TodayExpectedRemittance[0]->TodayExpectedRemittance)?$TodayExpectedRemittance[0]->TodayExpectedRemittance:0; }}</h5>
-                  </a>
-                </div>
-                <div class="col-sm-3 text-center" style="border-right: 1px solid #dce4ec!important;">
-                    <h5>Next Remittance<small>(Expected)</small></h5>
-                    <h5><b>₹</b>{{ isset($NextRemittance[0]->NextRemittance)?$NextRemittance[0]->NextRemittance:0; }}</h5>
-                </div>
-                <div class="col-sm-2 text-center">
-                    <h5>Total Remittance Due</h5>
-                    <h5><b>₹</b>{{ isset($RemittedPendingTill[0]->RemittedPendingTill)?$RemittedPendingTill[0]->RemittedPendingTill:0; }}</h5>
-                </div>
-            </div>
-            <!--  -->
-          </div>
-      </div>
-      <!--  -->
-      <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
-          <div class="head-label text-center">
-              <div class="btn-group" role="group">
-                  <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
-                  <a href="javascript:void(0)" type="button" onclick="showRemittancesModelAll()" class="btn btn-outline-dark btn-sm btn-disable" class=" label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Add Multiple Remittances</a>
-                  <a href="javascript:void(0)" type="button" onclick="todayExpectedRemittance()" class="btn btn-outline-dark btn-sm btn-disable" class=" label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Today Expected Remittance</a>
+                <!--  -->
               </div>
           </div>
-      </div>
-      <!-- sjr end -->
-      <div class="card-datatable table-responsive" style="padding: 13px;">
-        <table class="datatables-basic table border-top">
-          <thead>
-            <tr>
-              @if(Auth::user()->type ==0)
-              <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);" ></th>
-              <th>{{ __('REMITTANCE NUMBER') }}</th>
-              <th>{{ __('GlobalShip Tracking number') }}</th>
-              <th>{{ __('Date') }}</th>
-              <th>{{ __('Payment') }}</th>
-              <th>{{ __('Method') }}</th>
-              <th>{{ __('Customer') }}</th>
-              <th>{{ __('Phone') }}</th>
-              <th>{{ __('Weight') }}</th>
-              <th>{{ __('Transaction Id') }}</th>
-              <th>{{ __('Action') }}</th>
-              @else
-              <th>{{ __('REMITTANCE NUMBER') }}</th>
-              <th>{{ __('GlobalShip Tracking number') }}</th>
-              <th>{{ __('Date') }}</th>
-              <th>{{ __('Transaction Id') }}</th>
-              <th>{{ __('Status') }}</th>
-              <th>{{ __('Payment') }}</th>
-              <th>{{ __('Method') }}</th>
-              <th>{{ __('Image') }}</th>
-              @endif
-            </tr>
-          </thead>
-        </table>
+          <!--  -->
+          <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
+              <div class="head-label text-center">
+                  <div class="btn-group" role="group">
+                      <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
+                      <a href="javascript:void(0)" type="button" onclick="showRemittancesModelAll()" class="btn btn-outline-dark btn-sm btn-disable" class=" label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Add Multiple Remittances</a>
+                      <a href="javascript:void(0)" type="button" onclick="todayExpectedRemittance()" class="btn btn-outline-dark btn-sm btn-disable" class=" label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Today Expected Remittance</a>
+                  </div>
+              </div>
+          </div>
+          <!-- sjr end -->
+          <div class="card-datatable table-responsive" style="padding: 13px;">
+            <table class="datatables-basic table border-top">
+              <thead>
+                <tr>
+                  @if(Auth::user()->type ==0)
+                  <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);" ></th>
+                  <th>{{ __('REMITTANCE NUMBER') }}</th>
+                  <th>{{ __('GlobalShip Tracking number') }}</th>
+                  <th>{{ __('Date') }}</th>
+                  <th>{{ __('Payment') }}</th>
+                  <th>{{ __('RTO Payment') }}</th>
+                  <th>{{ __('Method') }}</th>
+                  <th>{{ __('Customer') }}</th>
+                  {{-- <th>{{ __('Phone') }}</th>
+                  <th>{{ __('Weight') }}</th> --}}
+                  <th>{{ __('Transaction Id') }}</th>
+                  <th>{{ __('Action') }}</th>
+                  @else
+                  <th>{{ __('REMITTANCE NUMBER') }}</th>
+                  <th>{{ __('GlobalShip Tracking number') }}</th>
+                  <th>{{ __('Date') }}</th>
+                  <th>{{ __('Status') }}</th>
+                  <th>{{ __('Payment') }}</th>
+                  <th>{{ __('RTO Payment') }}</th>
+                  {{-- <th>{{ __('Method') }}</th> --}}
+                  <th>{{ __('Transaction Id') }}</th>
+                  {{-- <th>{{ __('Image') }}</th> --}}
+                  <th>{{ __('Action') }}</th>
+                  @endif
+                </tr>
+              </thead>
+            </table>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
-</div>
 
-<!-- model -->
-<div class="modal fade remittancesModel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="exampleModalLongTitle">Add Remittances Detail</h5>
-        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-      <form id="idForm" action="" method="POST" enctype="multipart/form-data">
-      @csrf
-      <input type="hidden" name="remittancesOrderId" id="remittancesOrderId" value="" required>
-      <input type="hidden" name="remittancesType" id="remittancesType" value="">
-      <input type="hidden" name="next_remittance" id="next_remittance" value="{{$remittance_type}}">
-      <div class="modal-body">
-        <div class='row'>
-        <div class="row">
-            <div class="form-check col-md-6">
-                <div>
-                    <label class="form-check-label" for="flexCheckDefault">
-                    Transaction Id
-                    </label>                    
-                    <input class="form-control form-input" type="text" id="transactionId" name="transactionId" required="">
+    <!-- model -->
+    <div class="modal fade remittancesModel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title" id="exampleModalLongTitle">Add Remittances Detail</h5>
+            <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+          <form id="idForm" action="" method="POST" enctype="multipart/form-data">
+          @csrf
+          <input type="hidden" name="remittancesOrderId" id="remittancesOrderId" value="" required>
+          <input type="hidden" name="remittancesType" id="remittancesType" value="">
+          <input type="hidden" name="next_remittance" id="next_remittance" value="{{$remittance_type}}">
+          <div class="modal-body">
+            <div class='row'>
+            <div class="row">
+                <div class="form-check col-md-6">
+                    <div>
+                        <label class="form-check-label" for="flexCheckDefault">
+                        Transaction Id
+                        </label>                    
+                        <input class="form-control form-input" type="text" id="transactionId" name="transactionId" required="">
+                    </div>
+                </div>
+                <div class="form-check col-md-6">
+                    <div>
+                        <label class="form-check-label" for="flexCheckDefault">
+                        Transaction Slip Image
+                        </label>                    
+                        <input class="form-control form-input" type="file" id="transactionSlipImage" name="transactionSlipImage" >
+                    </div>
                 </div>
             </div>
-            <div class="form-check col-md-6">
-                <div>
-                    <label class="form-check-label" for="flexCheckDefault">
-                    Transaction Slip Image
-                    </label>                    
-                    <input class="form-control form-input" type="file" id="transactionSlipImage" name="transactionSlipImage" >
-                </div>
             </div>
-        </div>
+          </div>
+          <div class="modal-footer" style="display: -webkit-inline-box !important">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary btn-disable">Add Remittances</button>
+          </div>
+          <form>
         </div>
       </div>
-      <div class="modal-footer" style="display: -webkit-inline-box !important">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="submit" class="btn btn-primary btn-disable">Add Remittances</button>
-      </div>
-      <form>
     </div>
-  </div>
+    <!-- model end -->
 </div>
-<!-- model end -->
 @endsection
 
 @section('page-script')
@@ -206,191 +220,213 @@ $(function() {
   'use strict';
 
   var dt_basic_table = $('.datatables-basic');
-  if(user_type == 0)
-  {
+
+  if (user_type == 0) {
     if (dt_basic_table.length) {
-        dt_basic = dt_basic_table.DataTable({
+      dt_basic = dt_basic_table.DataTable({
         dom: 'Bfrtip',
-        buttons: [
-            'excel', 'pageLength'
-        ],
+        buttons: ['excel', 'pageLength'],
         ajax: "{{ route('admin.remittances') }}?remittance_type={{ $remittance_type }}&vendor_id={{ request('vendor_id') }}",
         deferRender: true,
         columns: [
           {
             data: "",
             visible: true,
-            searchable:false,
+            searchable: false,
             sortable: false,
-            render: function (data, type, row, meta){
-                var button = '';
-                if(row.remittances_status == 'Pending')
-                {
-                  button = '<input type="checkbox" class="checkbox styled order-check-box"  name="delete"  id="'+row.id+'">';
-                }
-                else
-                {
-                  button = 'Done';
-                }
-                return button;
+            render: function (data, type, row, meta) {
+              if (row.courier.remittances_status == 'Pending') {
+                return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.courier.id + '">';
+              } else {
+                return 'Done';
+              }
             }
           },
-          { data: 'order_id', name: 'id' },
-          { data: 'vendor_order_no', name: 'vendor_order_no', "render": function ( data, type, row, meta ) {
-            var url = "{{ route('admin.track_order', 'awbno=:id') }}";
-            url = url.replace(':id', row.vendor_order_no);
-            if(row.vendor_order_no !=null && row.vendor_order_no > 0)
-              return '<a href="'+ url +'" target="_blank">' + row.vendor_order_no + '</a>';
-            else
-              return '';
-          } },
-          { data: 'created_date', name: 'created_date' },
-          { data: 'grand_total', name: 'grand_total' },
-          { data: 'payment_method', name: 'payment_method' },
-          { data: 'billing_detail.first_name', name: 'billing_detail.first_name' },
-          { data: 'billing_detail.phone', name: 'billing_detail.phone' },
-          { data: 'weight', name: 'weight', "render": function ( data, type, row, meta ) {
-            var value = parseInt(data);
-            value = value / 1000; // Convert grams to kg
-            value = roundToTwo(value);
-            return value + ' Kg'; 
-          } },
-          { data: 'bank_transaction_id', name: 'bank_transaction_id' },
-          { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
-            if(row.remittances_status == 'Pending')
-            {
-              return '<button type="button" onclick="showRemittancesModel('+row.id+')" class="btn btn-outline-primary btn-sm btn-disable">Add Remittances</button>';
+          { data: 'courier.order_id', name: 'courier.order_id' },
+          {
+            data: 'courier.vendor_order_no', name: 'courier.vendor_order_no',
+            render: function (data, type, row, meta) {
+              if (row.courier && row.courier.vendor_order_no != null && row.courier.vendor_order_no > 0) {
+                var url = "{{ route('admin.track_order', 'awbno=:id') }}";
+                url = url.replace(':id', row.courier.vendor_order_no);
+                return '<a href="' + url + '" target="_blank">' + row.courier.vendor_order_no + '</a>';
+              } else {
+                return '';
+              }
             }
-            else
-            {
-              var url = "{{asset('storage/remittances_img/:id')}}";
-              url = url.replace(':id', row.transaction_image);
-              return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>&nbsp;&nbsp;<a href="'+ url +'" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+          },
+          { data: 'courier.created_date', name: 'courier.created_date' },
+          {
+            data: 'total_amount',
+            name: 'total_amount',
+            render: function (data, type, row, meta) {
+              var grandTotal = parseFloat(data) || 0;
+              var rtoAmount = parseFloat(row.rto_amount) || 0;
+              if (rtoAmount > 0) {
+                var totalAfterRto = grandTotal - rtoAmount;
+                return totalAfterRto + '<br/><small>(' + grandTotal + ' - ' + rtoAmount + ')</small>';
+              } else {
+                return grandTotal;
+              }
             }
-            
-          } },
-        ],      
+          },
+          { data: 'rto_amount', name: 'rto_amount' },
+          { data: 'courier.payment_method', name: 'courier.payment_method' },
+          // { data: 'courier.billing_detail.first_name', name: 'courier.billing_detail.first_name' },
+          // { data: 'courier.billing_detail.phone', name: 'courier.billing_detail.phone' },
+          { 
+              data: null, 
+              name: 'courier.billing_detail.first_name', 
+              render: function(data, type, row, meta) {
+              return '<span title="' + row.courier.billing_detail.first_name + '\n' + 
+                row.courier.billing_detail.phone + '">' + 
+                row.courier.billing_detail.first_name+ 
+                '</span>';
+              }
+          },
+          // {
+          //   data: 'courier.weight', name: 'courier.weight',
+          //   render: function (data, type, row, meta) {
+          //     var value = parseInt(data || 0);
+          //     value = value / 1000;
+          //     value = roundToTwo(value);
+          //     return value + ' Kg';
+          //   }
+          // },
+          { data: 'courier.bank_transaction_id', name: 'courier.bank_transaction_id' },
+          {
+            data: 'courier.order_id', name: 'courier.order_id',
+            render: function (data, type, row, meta) {
+              if (row.courier.remittances_status == 'Pending') {
+                return '<button type="button" onclick="showRemittancesModel(' + row.courier.id + ')" class="btn btn-outline-primary btn-sm btn-disable">Add Remittances</button>';
+              } else {
+                var url = "{{asset('storage/remittances_img/:id')}}";
+                url = url.replace(':id', row.courier.transaction_image);
+                return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>&nbsp;&nbsp;<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+              }
+            }
+          },
+        ],
         displayLength: 50,
         lengthMenu: [50, 100, 250, 500, 1000],
-        scrollX:true,
-        // responsive: {
-        //   details: {
-        //     display: $.fn.dataTable.Responsive.display.modal({
-        //       header: function(row) {
-        //         var data = row.data();
-        //         return 'Details of ' + data['full_name'];
-        //       }
-        //     }),
-        //     type: 'column',
-        //     renderer: function(api, rowIdx, columns) {
-        //       var data = $.map(columns, function(col, i) {
-        //         return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-        //           ? '<tr data-dt-row="' +
-        //               col.rowIndex +
-        //               '" data-dt-column="' +
-        //               col.columnIndex +
-        //               '">' +
-        //               '<td>' +
-        //               col.title +
-        //               ':' +
-        //               '</td> ' +
-        //               '<td>' +
-        //               col.data +
-        //               '</td>' +
-        //               '</tr>'
-        //           : '';
-        //       }).join('');
-
-        //       return data ? $('<table class="table"/><tbody />').append(data) : false;
-        //     }
-        //   }
-        // }
+        scrollX: true
       });
-      // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
     }
-  }
-  else
-  {
+  } else {
     if (dt_basic_table.length) {
-        dt_basic = dt_basic_table.DataTable({
+      dt_basic = dt_basic_table.DataTable({
         dom: 'Bfrtip',
-        buttons: [
-            'excel', 'pageLength'
-        ],
-        ajax: "{{ route('admin.remittances') }}",      
+        buttons: ['excel', 'pageLength'],
+        ajax: "{{ route('admin.remittances') }}",
         deferRender: true,
         columns: [
-          { data: 'order_id', name: 'id' },
-          { data: 'vendor_order_no', name: 'vendor_order_no', "render": function ( data, type, row, meta ) {
-            var url = "{{ route('admin.track_order', 'awbno=:id') }}";
-            url = url.replace(':id', row.vendor_order_no);
-            if(row.vendor_order_no !=null && row.vendor_order_no > 0)
-              return '<a href="'+ url +'" target="_blank">' + row.vendor_order_no + '</a>';
-            else
-              return '';
-          } },
-          { data: 'created_date', name: 'created_date' },
-          { data: 'bank_transaction_id', name: 'bank_transaction_id' },
-          { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
-            if(row.remittances_status == 'Pending')
-            {
-              return '<button type="button" class="btn btn-outline-primary btn-sm btn-disable">Pending</button>';
+          { data: 'courier.order_id', name: 'courier.order_id' },
+          {
+            data: 'courier.vendor_order_no', name: 'courier.vendor_order_no',
+            render: function (data, type, row, meta) {
+              if (row.courier && row.courier.vendor_order_no != null && row.courier.vendor_order_no > 0) {
+                var url = "{{ route('admin.track_order', 'awbno=:id') }}";
+                url = url.replace(':id', row.courier.vendor_order_no);
+                return '<a href="' + url + '" target="_blank">' + row.courier.vendor_order_no + '</a>';
+              } else {
+                return '';
+              }
             }
-            else
-            {
-              var url = "{{asset('storage/remittances_img/:id')}}";
-              url = url.replace(':id', row.transaction_image);
-              return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>';
+          },
+          {
+            data: 'date',
+            name: 'date',
+            render: function(data, type, row, meta) {
+              if (!data) return '';
+              var dateObj = new Date(data);
+              if (isNaN(dateObj.getTime())) return data;
+              var day = ('0' + dateObj.getDate()).slice(-2);
+              var month = ('0' + (dateObj.getMonth() + 1)).slice(-2);
+              var year = dateObj.getFullYear();
+              return day + '-' + month + '-' + year;
             }
-            
-          } },
-          { data: 'grand_total', name: 'grand_total' },
-          { data: 'payment_method', name: 'payment_method' },
-          { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
-            if(row.remittances_status == 'Pending')
-            {
-              return '';
+          },
+          {
+            data: 'courier.order_id', name: 'courier.order_id',
+            render: function (data, type, row, meta) {
+              if (row.remittances_status == 'Pending') {
+                return '<button type="button" class="btn btn-outline-primary btn-sm btn-disable">Pending</button>';
+              } else {
+                var url = "{{asset('storage/remittances_img/:id')}}";
+                url = url.replace(':id', row.transaction_image);
+                return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>';
+              }
             }
-            else
-            {
-              var url = "{{asset('storage/remittances_img/:id')}}";
-              url = url.replace(':id', row.transaction_image);
-              return '<a href="'+ url +'" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+          },
+          {
+            data: 'total_amount',
+            name: 'total_amount',
+            render: function (data, type, row, meta) {
+              var grandTotal = parseFloat(data) || 0;
+              var rtoAmount = parseFloat(row.total_rto_amount) || 0;
+              if (rtoAmount > 0) {
+                var totalAfterRto = grandTotal - rtoAmount;
+                return totalAfterRto + '<br/><small>(' + grandTotal + ' - ' + rtoAmount + ')</small>';
+              } else {
+                return grandTotal;
+              }
             }
-            
-          } },
-        ],      
+          },
+          // { data: 'total_amount', name: 'total_amount' },
+          { data: 'total_rto_amount', name: 'total_rto_amount' },
+          // { data: 'courier.payment_method', name: 'courier.payment_method' },
+          { data: 'courier.bank_transaction_id', name: 'courier.bank_transaction_id' },
+          // {
+          //   data: 'courier.order_id', name: 'courier.order_id',
+          //   render: function (data, type, row, meta) {
+          //     if (row.remittances_status == 'Pending') {
+          //       return '';
+          //     } else {
+          //       var url = "{{asset('storage/remittances_img/:id')}}";
+          //       url = url.replace(':id', row.transaction_image);
+          //       return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+          //     }
+          //   }
+          // },
+          {
+            data: null,
+            name: 'download',
+            orderable: false,
+            searchable: false,
+            render: function(data, type, row, meta) {
+                return '<a href="{{ route("admin.download.remittances") }}?remittance_type={{ $remittance_type }}&vendor_id={{ request("vendor_id") }}" title="Download"><i class="fa fa-download"></i></a>';
+            }
+          }
+        ],
         displayLength: 50,
         lengthMenu: [50, 100, 250, 500, 1000],
-        
         responsive: {
           details: {
             display: $.fn.dataTable.Responsive.display.modal({
-              header: function(row) {
+              header: function (row) {
                 var data = row.data();
-                return 'Details of ' + data['full_name'];
+                return 'Details of ' + (data.courier ? data.courier.order_id : 'Order');
               }
             }),
             type: 'column',
-            renderer: function(api, rowIdx, columns) {
-              var data = $.map(columns, function(col, i) {
-                return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
+            renderer: function (api, rowIdx, columns) {
+              var data = $.map(columns, function (col, i) {
+                return col.title !== ''
                   ? '<tr data-dt-row="' +
-                      col.rowIndex +
-                      '" data-dt-column="' +
-                      col.columnIndex +
-                      '">' +
-                      '<td>' +
-                      col.title +
-                      ':' +
-                      '</td> ' +
-                      '<td>' +
-                      col.data +
-                      '</td>' +
-                      '</tr>'
+                  col.rowIndex +
+                  '" data-dt-column="' +
+                  col.columnIndex +
+                  '">' +
+                  '<td>' +
+                  col.title +
+                  ':' +
+                  '</td> ' +
+                  '<td>' +
+                  col.data +
+                  '</td>' +
+                  '</tr>'
                   : '';
               }).join('');
-
               return data ? $('<table class="table"/><tbody />').append(data) : false;
             }
           }
@@ -399,6 +435,12 @@ $(function() {
     }
   }
 });
+
+// Utility to round float to 2 decimal places
+function roundToTwo(num) {
+  return +(Math.round(num + "e+2") + "e-2");
+}
+
 
 // show pop up
 function showRemittancesModel($OrderId)
