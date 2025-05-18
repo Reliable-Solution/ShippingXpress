@@ -37,22 +37,20 @@
           </div>
         </div>
       </div>
-      <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
-        <div class="head-label text-center">
-          <div class="btn-group" role="group">
-            <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
-            <a href="javascript:void(0)" class="btn btn-outline-dark label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
-            {{-- <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a> --}}
-            <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
-            <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
-            <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
-            <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
+      <div class="card-datatable table-responsive">
+        <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2" style="width: 1200px;">
+          <div class="head-label text-center">
+            <div class="btn-group" role="group">
+              <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
+              <a href="javascript:void(0)" class="btn btn-outline-dark label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
+              {{-- <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a> --}}
+              <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
+              <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
+              <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
+              <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
+            </div>
           </div>
         </div>
-      </div>
-
-      <!-- sjr add 01 apr 2023 -->
-      <div class="card-datatable table-responsive">
         <div class="card-header border-bottom order-type dataTables_custom_header tab-1" style="width: 1350px;">
           <div class="head-label text-center">
             <div class="btn-group" role="group">
@@ -69,12 +67,6 @@
             </div>
           </div>
         </div>
-
-
-
-        <!-- sjr end -->
-
-        <!-- <div class="card-datatable table-responsive"> -->
         <table class="datatables-basic table border-top">
           <thead>
             <tr>
