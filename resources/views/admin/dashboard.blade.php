@@ -11,6 +11,13 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+<style>
+  @media (max-width: 340px) {
+    .calendar-dashboard {
+      font-size: 0.8rem !important;
+    }
+  }
+</style>
 @endsection
 
 @section('vendor-script')
@@ -194,21 +201,21 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 <div class="row">  
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">
-      <div class="d-flex align-items-center justify-content-center row">
-        <div class="col-7">
-          <div class="card-body">
+      <div class="d-md-flex align-items-center justify-content-center row">
+        <div class="col-12 col-sm-7 order-2 order-sm-1">
+          <div class="card-body pt-2 pt-sm-4">
             <form method="get" action="#" class="date_filter_form">    
                 <input type="hidden" name="startDate" id="startDate" value="{{ isset($_GET['startDate'])?$_GET['startDate']:''}}">
                 <input type="hidden" name="endDate" id="endDate" value="{{ isset($_GET['endDate'])?$_GET['endDate']:''}}">
                 <div id="reportrange" class="form-control date-range-picker col-sm-12" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 100%">
                   <i class="fa fa-calendar"></i>&nbsp;
-                  <span></span> <i class="fa fa-caret-down"></i>
+                  <span class="calendar-dashboard"></span> <i class="fa fa-caret-down"></i>
                 </div>
             </form>
           </div>
         </div>
-        <div class="col-5 text-center text-sm-left">
-          <div class="card-body px-md-4" style="float: right;">
+        <div class="col-12 col-sm-5 text-center text-sm-left order-1 order-sm-2 float-right md:float-none md:text-center">
+          <div class="card-body px-md-4">
             <h3 class="card-title mb-0 text-primary">Dashboard</h3>  
           </div>
         </div>

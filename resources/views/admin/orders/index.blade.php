@@ -9,6 +9,29 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 @endsection
+@section('page-script')
+<style>
+    @media (max-width: 575.98px) {
+        .row>* {
+            /* padding-left: 0px !important; */
+        }
+
+        .delvery-btn {
+            padding: 6px !important;
+            font-size: 11px !important;
+        }
+
+        .order-card-header {
+            padding: 15px 0px !important;
+        }
+
+        .all-order {
+            padding: 10px !important;
+        }
+    }
+</style>
+@endsection
+
 
 @section('content')
 
@@ -57,16 +80,21 @@
                     </div>
                 </div>
             </div> -->
-            <div class="card-header border-bottom dataTables_custom_header">
+            <div class="card-header border-bottom dataTables_custom_header order-card-header">
                 <div class="container-fluid">
-                    <div class="row align-items-center justify-content-between">
+                    <div class="row align-items-center justify-content-between gx-0 px-0">
 
                         <!-- Orders and + Button -->
-                        <div class="col-12 d-flex justify-content-between align-items-center mb-2 d-md-none" >
+                        <div class="col-12 d-flex justify-content-between align-items-center mb-2 d-md-none">
                             <h5 class="card-title mb-0">{{ __('Orders') }}</h5>
                             <button class="btn btn-primary p-1 d-flex align-items-center justify-content-center" onclick="deliveryPickupShipmentOrder()">
-                                <i class="bx bx-plus"></i>
+                                <i class="bx bx-plus">
+                                </i>
                             </button>
+                            <!-- <button class="btn btn-primary p-1 d-flex align-items-center justify-content-center delvery-btn" onclick="deliveryPickupShipmentOrder()">
+                                <i class="bx bx-plus"></i>
+                                <span>{{ __('Delivery Shipment Pickup') }}</span>
+                            </button> -->
                         </div>
 
                         <!-- Orders and Buttons on Desktop -->
@@ -114,7 +142,7 @@
                         <!-- Export and Create Order in Mobile View -->
                         <div class="col-12 d-md-none d-flex justify-content-between align-items-center mt-2">
                             <!-- Export Button -->
-                            <button class="btn btn-primary d-flex align-items-center">
+                            <button class="btn btn-primary d-flex align-items-center me-2 me-sm-0">
                                 <i class="bx bx-show me-1"></i>
                                 {{ __('Export') }}
                             </button>
@@ -146,12 +174,12 @@
                     </div>
                 </div>
             </div>
-            <div class="card-header border-bottom order-type dataTables_custom_header">
+            <div class="card-header border-bottom order-type dataTables_custom_header px-0 px-sm-3">
                 <div class="head-label text-center">
                     <div class="btn-group" role="group">
-                        <a href="{{ route('admin.orders.index') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">All Orders ({{$allCount}})</a>
-                        <a href="{{ route('admin.orders.index',['type' => 'not-ship']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='not-ship'?'btn-dark':'btn-outline-dark'}}">Not Shipped ({{$nonShipCount}})</a>
-                        <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">Cancelled ({{$cancelCount}})</a>
+                        <a href="{{ route('admin.orders.index') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}} all-order">All Orders ({{$allCount}})</a>
+                        <a href="{{ route('admin.orders.index',['type' => 'not-ship']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='not-ship'?'btn-dark':'btn-outline-dark'}} all-order">Not Shipped ({{$nonShipCount}})</a>
+                        <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}} all-order">Cancelled ({{$cancelCount}})</a>
                     </div>
                 </div>
             </div>

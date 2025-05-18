@@ -39,7 +39,7 @@ $navbarDetached = ($navbarDetached ?? '');
         <form action="" method="GET" id="navbar-dropdown-form">
           <div class="navbar-nav align-items-center">
             <div class="nav-item d-flex align-items-center">
-              <select class="form-select border-0 shadow-none" id="navbar-dropdown">
+              <select class="form-select border-0 shadow-none ps-0 ps-sm-2 fs-13" id="navbar-dropdown">
                 <option value="{{ route('admin.shipments') }}">Shipment</option>
                 <option value="{{ route('admin.track_order') }}">Tracking</option>
               </select>
