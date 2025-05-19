@@ -23,6 +23,17 @@
   .dt-buttons {
     display: block !important;
   }
+
+  @media (max-width:388px) {
+    .shipments_Summary {
+      padding: 0 !important;
+    }
+
+    .shipment_summary_second {
+      font-size: 13px !important;
+
+    }
+  }
 </style>
 @endsection
 
@@ -69,8 +80,8 @@
                 <label class="col-md-12">Date Range</label>
                 {{-- <input type="text" id="reportrange" name="daterange" class="form-control col-sm-12" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc; width: 50%" /> --}}
                 <div class="row">
-                  <div class="col-12 col-md-3">
-                    <div id="reportrange" class="form-control date-range-picker col-sm-12" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc;">
+                  <div class="col-12 col-md-3 shipments_Summary">
+                    <div id="reportrange" class="shipment_summary_second form-control date-range-picker col-sm-12" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc;">
                       <i class="fa fa-calendar"></i>&nbsp;
                       <span></span> <i class="fa fa-caret-down"></i>
                     </div>

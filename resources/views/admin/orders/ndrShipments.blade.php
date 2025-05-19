@@ -9,6 +9,26 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+<style>
+  @media (max-width:576px) {
+    .ndr_shipments {
+      padding: 10px !important;
+    }
+  }
+
+  @media (max-width:360px) {
+    .ndr_shipments {
+      padding: 7px !important;
+      font-size: 13px;
+    }
+  }
+
+  @media (max-width:400px) {
+    .ndr_shipments_first {
+      margin-right: 15px;
+    }
+  }
+</style>
 @endsection
 
 @section('content')
@@ -24,7 +44,7 @@
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header">
-        <div class="head-label text-center">
+        <div class="head-label text-center ndr_shipments_first">
           <h5 class="card-title mb-0">{{ __('NDR Shipments') }}</h5>
         </div>
         <div class="dt-action-buttons text-end">
@@ -41,53 +61,51 @@
           </div>
         </div>
       </div>
-      <div class="card-datatable table-responsive" style="overflow-x: auto;">
-        <!-- sjr add 01 apr 2023 -->
-        <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
-          <div class="head-label text-center">
-            <div class="btn-group" role="group">
-              <a href="{{ route('admin.ndrShipments',['type' => 'actionRequired']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='actionRequired'?'btn-dark':'btn-outline-dark'}}">Action Required ({{$ActionRequiredCount}})</a>
-              <a href="{{ route('admin.ndrShipments',['type' => 'inTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}">Action Requested ({{$ActionRequestedCount}})</a>
-              <a href="{{ route('admin.ndrShipments',['type' => 'delivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$NDRDeliveredCount}})</a>
-              <a href="{{ route('admin.ndrShipments',['type' => 'rto']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$NDRRTOCount}})</a>
-            </div>
+      <!-- sjr add 01 apr 2023 -->
+      <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
+        <div class="head-label text-center">
+          <div class="btn-group" role="group">
+            <a href="{{ route('admin.ndrShipments',['type' => 'actionRequired']) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='actionRequired'?'btn-dark':'btn-outline-dark'}}">Action Required ({{$ActionRequiredCount}})</a>
+            <a href="{{ route('admin.ndrShipments',['type' => 'inTransit']) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}">Action Requested ({{$ActionRequestedCount}})</a>
+            <a href="{{ route('admin.ndrShipments',['type' => 'delivered']) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$NDRDeliveredCount}})</a>
+            <a href="{{ route('admin.ndrShipments',['type' => 'rto']) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$NDRRTOCount}})</a>
           </div>
         </div>
+      </div>
 
-        <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
-          <div class="head-label text-center">
-            <div class="btn-group" role="group">
-              {{-- <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
+      <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
+        <div class="head-label text-center">
+          <div class="btn-group" role="group">
+            {{-- <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
                   <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a> --}}
-            </div>
           </div>
         </div>
-        <!-- sjr end -->
+      </div>
+      <!-- sjr end -->
 
-        <div class="table-scroll-wrapper">
-          <table class="datatables-basic table border-top">
-            <thead>
-              <tr>
-                <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th>
-                <!-- <th></th> -->
-                <th>{{ __('Order') }}</th>
-                <th>{{ __('AWB') }}</th>
-                <th>{{ __('NDR Date') }}</th>
-                <th>{{ __('Product') }}</th>
-                <th>{{ __('Payment') }}</th>
-                <th>{{ __('Customer') }}</th>
-                <th>{{ __('Status') }}</th>
-                <th>{{ __('Exception Info') }}</th>
-                <th>{{ __('Action') }}</th>
-              </tr>
-            </thead>
-          </table>
-        </div>
+      <div class="table-scroll-wrapper">
+        <table class="datatables-basic table border-top">
+          <thead>
+            <tr>
+              <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th>
+              <!-- <th></th> -->
+              <th>{{ __('Order') }}</th>
+              <th>{{ __('AWB') }}</th>
+              <th>{{ __('NDR Date') }}</th>
+              <th>{{ __('Product') }}</th>
+              <th>{{ __('Payment') }}</th>
+              <th>{{ __('Customer') }}</th>
+              <th>{{ __('Status') }}</th>
+              <th>{{ __('Exception Info') }}</th>
+              <th>{{ __('Action') }}</th>
+            </tr>
+          </thead>
+        </table>
       </div>
     </div>
   </div>
