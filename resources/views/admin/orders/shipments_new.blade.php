@@ -51,7 +51,7 @@
             </div>
           </div>
         </div>
-        <div class="card-header border-bottom order-type dataTables_custom_header tab-1" style="width: 1350px;">
+        <div class="card-header border-bottom order-type dataTables_custom_header tab-1" style="width: 1300px;">
           <div class="head-label text-center">
             <div class="btn-group" role="group">
               <a href="{{ route('admin.shipments') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">All</a>
