@@ -8,8 +8,7 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
-@endsection
-@section('page-script')
+
 <style>
     @media (max-width: 575.98px) {
         .row>* {
@@ -87,13 +86,8 @@
                         <!-- Orders and + Button -->
                         <div class="col-12 d-flex justify-content-between align-items-center mb-2 d-md-none">
                             <h5 class="card-title mb-0">{{ __('Orders') }}</h5>
-                            <!-- <button class="btn btn-primary p-1 d-flex align-items-center justify-content-center" onclick="deliveryPickupShipmentOrder()">
-                                <i class="bx bx-plus">
-                                </i>
-                            </button> -->
-                            <button class="btn btn-primary p-2 d-flex align-items-center justify-content-center" onclick="deliveryPickupShipmentOrder()">
-                                <i class="bx bx-plus"></i>
-                                <span>{{ __('Delivery Mode') }}</span>
+                            <button class="btn btn-primary p-1 d-flex align-items-center justify-content-center" onclick="deliveryPickupShipmentOrder()">
+                                <i class="bx bx-plus"></i><span>{{ __('Delivery Mode') }}</span>
                             </button>
                         </div>
 
