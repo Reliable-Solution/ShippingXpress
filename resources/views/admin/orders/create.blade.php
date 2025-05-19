@@ -687,27 +687,30 @@
         var addButton = $('#addmorefields');
         var wrapper = $('#field_wrapper');
         var x = 1;
+        // Prepare translated placeholders outside JS string
+        var productNamePlaceholder = @json(__('Product Name'));
+        var amountPlaceholder = @json(__('Amount'));
+        var skuPlaceholder = @json(__('SKU'));
+
         $(addButton).click(function() {
-            var fieldHTML = '<tr id="customerfield' + x + '">\
-            <td>\
-            <input type="text" autocomplete="nope" id="perproduct_ids' + x + '"  name="products[' + x + '][product_name]" required="" class="form-control" placeholder="{{ __('
-            Product Name ') }}">\
-            </td>\
-            <td>\
-            <input type="text" autocomplete="nope" name="products[' + x + '][product_qty]" id="basic_unit' + x + '" class="form-control"  required="" value="1">\
-            </td>\
-            <td>\
-            <input type="text" autocomplete="nope" id="productrate' + x + '" name="products[' + x + '][product_price]" required="" class="form-control" placeholder="{{ __('
-            Amount ') }}">\
-            </td>\
-            <td>\
-            <input type="text" autocomplete="nope" id="productsku' + x + '" name="products[' + x + '][product_sku]" class="form-control" placeholder="{{ __('
-            SKU ') }}">\
-            <input type="hidden" id="products_id' + x + '" name="products[' + x + '][products_id]" class="form-control">\
-            </td>\
-            <td>\
-            <a href="javascript:void(0);" class="btn btn-danger btn-sm btn-square" id="remove_button" href="javascript:void(0);" onclick="removediv(' + x + ');"  title="Remove Field" ><i class="fas fa-minus"></i></a></td>\
-            </tr>';
+            var fieldHTML = '<tr id="customerfield' + x + '">' +
+                '<td>' +
+                '<input type="text" autocomplete="nope" id="perproduct_ids' + x + '" name="products[' + x + '][product_name]" required="" class="form-control" placeholder="' + productNamePlaceholder + '">' +
+                '</td>' +
+                '<td>' +
+                '<input type="text" autocomplete="nope" name="products[' + x + '][product_qty]" id="basic_unit' + x + '" class="form-control" required="" value="1">' +
+                '</td>' +
+                '<td>' +
+                '<input type="text" autocomplete="nope" id="productrate' + x + '" name="products[' + x + '][product_price]" required="" class="form-control" placeholder="' + amountPlaceholder + '">' +
+                '</td>' +
+                '<td>' +
+                '<input type="text" autocomplete="nope" id="productsku' + x + '" name="products[' + x + '][product_sku]" class="form-control" placeholder="' + skuPlaceholder + '">' +
+                '<input type="hidden" id="products_id' + x + '" name="products[' + x + '][products_id]" class="form-control">' +
+                '</td>' +
+                '<td>' +
+                '<a href="javascript:void(0);" class="btn btn-danger btn-sm btn-square" id="remove_button" onclick="removediv(' + x + ');" title="Remove Field"><i class="fas fa-minus"></i></a>' +
+                '</td>' +
+                '</tr>';
             x++;
             $(wrapper).append(fieldHTML);
             $('.js-example-data-array').select2();
