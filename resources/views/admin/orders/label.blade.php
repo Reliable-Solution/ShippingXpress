@@ -77,22 +77,39 @@
           </td>
           <td style="width: 50% !important;padding: 5px;">
           <center>
-            <img src="data:image/png;base64,{{DNS1D::getBarcodePNG(isset($courierDetailsNew[$i]->vendor_order_no) && $courierDetailsNew[$i]->vendor_order_no > 0?$courierDetailsNew[$i]->vendor_order_no:$courierDetailsNew[$i]->order_id, 'C128',1,70,array(0,0,0),true)}}" alt="No Data Found" style="height: 47px;width: 139px;">
+            <img src="data:image/png;base64,{{ DNS1D::getBarcodePNG(isset($courierDetailsNew[$i]->vendor_order_no) && $courierDetailsNew[$i]->vendor_order_no > 0 ? $courierDetailsNew[$i]->vendor_order_no : $courierDetailsNew[$i]->order_id, 'C128', 1, 70, [0,0,0], false) }}" alt="No Data Found" style="height: 47px;width: 139px;">
+            <p style="margin:0;font-size:13px;font-weight:bold;letter-spacing:2px;line-height:1.2;">
+              {{ isset($courierDetailsNew[$i]->vendor_order_no) && $courierDetailsNew[$i]->vendor_order_no > 0 ? $courierDetailsNew[$i]->vendor_order_no : $courierDetailsNew[$i]->order_id }}
+            </p>
           </center>
           </td>
         </tr>
+        @php
+          $orderTotalAmount = 0;
+          $codOrderTotalAmount = 0;
+          $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$courierDetailsNew[$i]->id;
+          $courierProductData = DB::select($courierProductSql);
+        @endphp
+        @for ($k = 0; $k < count($courierProductData); $k++)
+          @php
+              $codOrderTotalAmount = $codOrderTotalAmount + ($courierProductData[$k]->amount * $courierProductData[$k]->qty)
+          @endphp
+        @endfor
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50%;">
             <div class="row">
-              <p style="margin: 0 !important;margin-left: 5% !important;"> <b> {{ isset($courierDetailsNew[$i]->payment_method)?strtoupper($courierDetailsNew[$i]->payment_method):''; }}</b></p>
-              <p style="margin: 0 !important;margin-left: 5% !important;"><b> {{ isset($courierProductData[$i]->amount)?$courierProductData[$i]->amount:''; }}</b></p>
+              <p style="margin: 0 !important;margin-left: 5% !important;"> <b> {{ isset($courierDetailsNew[$i]->payment_method)?strtoupper($courierDetailsNew[$i]->payment_method):''; }}</b> - <b> {{ $codOrderTotalAmount; }}</b> </p>
+              {{-- <p style="margin: 0 !important;margin-left: 5% !important;"><b> {{ $codOrderTotalAmount; }}</b></p> --}}
               {{--<p style="margin: 0 !important;font-size: 12px !important;margin-left: 5% !important;">WEIGHT: {{ isset($courierDetailsNew[$i]->weight) && $courierDetailsNew[$i]->weight > 0?($courierDetailsNew[$i]->weight/1000):''; }} KG</p>--}}
             </div>
           </td>
           <td style="width: 50%;padding: 5px;">
           <center>
             @if(isset($courierDetailsNew[$i]->awb_number))
-            <img src="data:image/png;base64,{{DNS1D::getBarcodePNG(isset($courierDetailsNew[$i]->awb_number)?$courierDetailsNew[$i]->awb_number:'', 'C128',1,70,array(0,0,0),true)}}" alt="No Data Found" style="height: 47px;width: 139px;">
+            <img src="data:image/png;base64,{{DNS1D::getBarcodePNG(isset($courierDetailsNew[$i]->awb_number)?$courierDetailsNew[$i]->awb_number:'', 'C128',1,70,array(0,0,0),false)}}" alt="No Data Found" style="height: 47px;width: 139px;">
+            <p style="margin:0;font-size:13px;font-weight:bold;letter-spacing:2px;line-height:1.2">
+              {{ isset($courierDetailsNew[$i]->awb_number)?$courierDetailsNew[$i]->awb_number:''; }}
+            </p>
             @endif
             {{--<p style="margin: 0 !important;font-size: 12px !important;margin-left: -27% !important;">Dimensions (cm): {{ !empty($courierDetailsNew)?$courierDetailsNew[$i]->length.'*'.$courierDetailsNew[$i]->breadth.'*'.$courierDetailsNew[$i]->height:''; }}</p>--}}
           </td></center>
@@ -105,12 +122,7 @@
                 <th>Item Name</th>
                 <th>Qty.</th>
                 <th>Amount</th>
-              </tr>        
-              @php
-                $orderTotalAmount = 0;
-                $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$courierDetailsNew[$i]->id;
-                $courierProductData = DB::select($courierProductSql);
-              @endphp
+              </tr>
               @for ($j = 0; $j < count($courierProductData); $j++)
               <tr>
                 <td>{{ $courierProductData[$j]->name}}</td>
