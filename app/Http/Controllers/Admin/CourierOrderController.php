@@ -1227,7 +1227,7 @@ class CourierOrderController extends Controller
                         if (!empty($vendorId)) {
                             $q->where('vendor_id', $vendorId);
                         }
-
+                        $q->where('date', date('Y-m-d'));
                         if ($remittance_type == 'today') {
                             $q->where('status', 'today');
                             $q->whereIn('next_remittance', [1,2]);
