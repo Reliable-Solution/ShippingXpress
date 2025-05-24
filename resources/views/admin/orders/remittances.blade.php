@@ -142,11 +142,12 @@
                   <th>{{ __('GlobalShip Tracking number') }}</th>
                   <th>{{ __('Date') }}</th>
                   <th>{{ __('Payment') }}</th>
-                  <th>{{ __('RTO Payment') }}</th>
+                  <th>{{ __('Shipping Charge') }}</th>
                   <th>{{ __('Method') }}</th>
                   <th>{{ __('Customer') }}</th>
                   {{-- <th>{{ __('Phone') }}</th>
                   <th>{{ __('Weight') }}</th> --}}
+                  <th>{{ __('Transaction Id') }}</th>
                   <th>{{ __('Transaction Id') }}</th>
                   <th>{{ __('Action') }}</th>
               @else
@@ -155,9 +156,9 @@
                   <th>{{ __('Date') }}</th>
                   <th>{{ __('Status') }}</th>
                   <th>{{ __('Payment') }}</th>
-                  <th>{{ __('RTO Payment') }}</th>
+                  <th>{{ __('Shipping Charge') }}</th>
                   {{-- <th>{{ __('Method') }}</th> --}}
-                  <th>{{ __('Transaction Id') }}</th>
+                  {{-- <th>{{ __('Transaction Id') }}</th> --}}
                   {{-- <th>{{ __('Image') }}</th> --}}
                   <th>{{ __('Action') }}</th>
               @endif
@@ -512,7 +513,7 @@
             name: 'courier.grand_total',
             render: function (data, type, row, meta) {
               var grandTotal = parseFloat(data) || 0;
-              var rtoAmount = parseFloat(row.rto_amount) || 0;
+              var rtoAmount = parseFloat(row.shipping_charge) || 0;
               if (rtoAmount > 0) {
                 var totalAfterRto = grandTotal - rtoAmount;
                 return totalAfterRto + '<br/><small>(' + grandTotal + ' - ' + rtoAmount + ')</small>';
@@ -521,7 +522,7 @@
               }
             }
           },
-          { data: 'rto_amount', name: 'rto_amount' },
+          { data: 'shipping_charge', name: 'shipping_charge' },
           { data: 'courier.payment_method', name: 'courier.payment_method' },
           // { data: 'courier.billing_detail.first_name', name: 'courier.billing_detail.first_name' },
           // { data: 'courier.billing_detail.phone', name: 'courier.billing_detail.phone' },
@@ -545,6 +546,33 @@
           //   }
           // },
           { data: 'courier.bank_transaction_id', name: 'courier.bank_transaction_id' },
+          { data: 'courierorder_id', name: 'courierorder_id', "render": function ( data, type, row, meta ) {     
+
+            if(row.courier.courier_status == 8)
+            {
+              return '<button type="button" class="btn btn-outline-success shipnowbtn btn-sm btn-disable">Delivered</button>';
+            }
+            else if(row.courier.courier_status == 9)
+            {
+              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Order created</button>';
+            }
+            else if(row.courier.courier_status == 10)
+            {
+              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+            }
+            else if(row.courier.courier_status == 11)
+            {
+              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+            }
+            else if(row.courier.courier_status == 13)
+            {
+              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
+            }
+            else
+            {
+                return '';
+            }
+          } },
           {
             data: 'courier.order_id', name: 'courier.order_id',
             render: function (data, type, row, meta) {
@@ -568,7 +596,7 @@
       dt_basic = dt_basic_table.DataTable({
         dom: 'Bfrtip',
         buttons: ['excel', 'pageLength'],
-        ajax: "{{ route('admin.remittances') }}",
+        ajax: "{{ route('admin.remittances') }}?remittance_type={{ $remittance_type }}",
         deferRender: true,
         columns: [
           { data: 'courier.order_id', name: 'courier.order_id' },
@@ -600,8 +628,11 @@
           {
             data: 'courier.order_id', name: 'courier.order_id',
             render: function (data, type, row, meta) {
-              if (row.remittances_status == 'Pending') {
+              if (row.status == 'pending') {
                 return '<button type="button" class="btn btn-outline-primary btn-sm btn-disable">Pending</button>';
+              }
+              else if (row.status == 'today') {
+                return '<button type="button" class="btn btn-outline-primary btn-sm btn-disable">Today</button>';
               } else {
                 var url = "{{asset('storage/remittances_img/:id')}}";
                 url = url.replace(':id', row.transaction_image);
@@ -626,7 +657,7 @@
           // { data: 'total_amount', name: 'total_amount' },
           { data: 'total_rto_amount', name: 'total_rto_amount' },
           // { data: 'courier.payment_method', name: 'courier.payment_method' },
-          { data: 'courier.bank_transaction_id', name: 'courier.bank_transaction_id' },
+          // { data: 'courier.bank_transaction_id', name: 'courier.bank_transaction_id' },
           // {
           //   data: 'courier.order_id', name: 'courier.order_id',
           //   render: function (data, type, row, meta) {
@@ -645,7 +676,11 @@
             orderable: false,
             searchable: false,
             render: function(data, type, row, meta) {
-                return '<a href="{{ route("admin.download.remittances") }}?remittance_type={{ $remittance_type }}&vendor_id={{ request("vendor_id") }}" title="Download"><i class="fa fa-download"></i></a>';
+                if (row.status == 'done') {
+                  return '<a href="{{ route("admin.download.remittances") }}?remittance_type={{ $remittance_type }} }}" title="Download"><i class="fa fa-download"></i></a>';
+                }else{
+                  return '';
+                }
             }
           }
         ],

@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Remittance;
+use App\Models\Courier;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use League\Csv\Reader;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 class RemittanceImportController extends Controller
 {
@@ -18,13 +20,44 @@ class RemittanceImportController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|mimes:csv,txt'
+            'file' => 'required|file|mimes:csv,txt,xlsx,xls'
         ]);
 
-        $csv = Reader::createFromPath($request->file('file')->getPathname());
-        $csv->setHeaderOffset(0);
+        $file = $request->file('file');
+        $extension = $file->getClientOriginalExtension();
+        
+        if (in_array($extension, ['xlsx', 'xls'])) {
+            $spreadsheet = IOFactory::load($file->getPathname());
+            $worksheet = $spreadsheet->getActiveSheet();
+            $records = [];
+            foreach ($worksheet->getRowIterator(2) as $row) {
+                $cellIterator = $row->getCellIterator();
+                $cellIterator->setIterateOnlyExistingCells(false);
+                $data = [];
+                foreach ($cellIterator as $cell) {
+                    $value = $cell->getValue();
+                    // Format numeric values as strings
+                    if (is_numeric($value)) {
+                        // Use number_format to prevent scientific notation
+                        $value = number_format($value, 0, '.', '');
+                    }
+                    $data[] = $value;
+                }
+                if (!empty(array_filter($data))) {
+                    $records[] = [
+                        'Order No' => $data[0] ?? '',
+                        'AWB' => $data[1] ?? '',
+                        'Collectable Amount' => $data[2] ?? '',
+                        'Shipping Charge' => $data[3] ?? ''
+                    ];
+                }
+            }
+        } else {
+            $csv = Reader::createFromPath($file->getPathname());
+            $csv->setHeaderOffset(0);
+            $records = $csv->getRecords();
+        }
 
-        $records = $csv->getRecords();
         $successCount = 0;
         $errorCount = 0;
         $errors = [];
@@ -33,26 +66,21 @@ class RemittanceImportController extends Controller
             try {
                 // Prepare data for validation
                 $data = [
-                    'shipment_id' => $record['Shipment ID'] ?? '',
-                    'shipment_date' => isset($record['Shipment Date']) && !empty($record['Shipment Date'])
-                        ? date('Y-m-d', strtotime($record['Shipment Date']))
-                        : '',
-                    'order_id' => $record['Order ID'] ?? '',
                     'order_no' => $record['Order No'] ?? '',
-                    'carrier_name' => $record['Carrier Name'] ?? '',
                     'awb' => $record['AWB'] ?? '',
                     'collectable_amount' => $record['Collectable Amount'] ?? 0,
-                    'order_amount' => $record['Order Amount'] ?? 0,
-                    'delivery_date' => isset($record['Delivery Date']) && !empty($record['Delivery Date'])
-                        ? date('Y-m-d', strtotime($record['Delivery Date']))
-                        : null,
-                    'rto_amount' => $record['RTO amount'] ?? 0,
+                    'shipping_charge' => $record['Shipping Charge'] ?? 0,
                     'date' => now()->format('Y-m-d'),
                     'status' => 'pending'
                 ];
 
                 // Validate the data
-                $validator = Validator::make($data, Remittance::rules());
+                $validator = Validator::make($data, [
+                    'order_no' => 'required',
+                    'awb' => 'required',
+                    'collectable_amount' => 'required|numeric|min:0',
+                    'shipping_charge' => 'nullable|numeric|min:0'
+                ]);
 
                 if ($validator->fails()) {
                     $errors[] = [
@@ -63,21 +91,32 @@ class RemittanceImportController extends Controller
                     continue;
                 }
 
-                // Check for duplicate AWB on the same date
-                $existingShipment = Remittance::where('awb', $data['awb'])
-                    ->where('date', $data['date'])
-                    ->first();
-
-                if ($existingShipment) {
+                // Check courier status
+                $courier = Courier::where('awb_number', $data['awb'])->first();
+                
+                if (!$courier) {
                     $errors[] = [
                         'row' => $offset + 2,
-                        'errors' => ['Duplicate AWB number found for the same date']
+                        'errors' => ['AWB number not found in couriers table']
                     ];
                     $errorCount++;
                     continue;
                 }
 
-                // Create the shipment
+                // If courier status is 8, check for duplicate
+                if ($courier->courier_status == 8) {
+                    $existingRemittance = Remittance::where('awb', $data['awb'])->first();
+                    if ($existingRemittance) {
+                        $errors[] = [
+                            'row' => $offset + 2,
+                            'errors' => ['Duplicate entry not allowed for delivered shipments (status 8)']
+                        ];
+                        $errorCount++;
+                        continue;
+                    }
+                }
+
+                // Create the remittance
                 Remittance::create($data);
                 $successCount++;
 
