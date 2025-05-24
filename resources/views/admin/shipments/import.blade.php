@@ -37,10 +37,10 @@
                                         </a>
                                     </div>
                                     <div class="mb-3">
-                                        <label for="file" class="form-label">Select CSV File</label>
-                                        <input type="file" name="file" id="file" accept=".csv" required
+                                        <label for="file" class="form-label">Select File</label>
+                                        <input type="file" name="file" id="file" accept=".csv,.xlsx,.xls" required
                                             class="form-control">
-                                        <small class="text-muted">Please ensure your CSV file contains the following columns: Shipment ID, Shipment Date, Order ID, Order No, Carrier Name, AWB, Collectable Amount, Order Amount, Delivery Date, RTO amount</small>
+                                        <small class="text-muted">Please ensure your file contains the following columns: Order No, AWB, Collectable Amount, Shipping Charge</small>
                                     </div>
                                 </div>
                             </div>
@@ -134,7 +134,7 @@ document.getElementById('importForm').addEventListener('submit', async function(
             errorList.innerHTML = '';
             // Reset file input again to ensure it's cleared
             document.getElementById('file').value = '';
-        }, 5000);
+        }, 50000);
 
     } catch (error) {
         resultsDiv.classList.remove('d-none');
@@ -158,7 +158,7 @@ document.getElementById('importForm').addEventListener('submit', async function(
             resultsDiv.classList.add('d-none');
             resultMessage.textContent = '';
             errorList.innerHTML = '';
-        }, 5000);
+        }, 50000);
     } finally {
         submitButton.disabled = false;
         submitButton.innerHTML = '<i class="bx bx-import me-1"></i> Import';

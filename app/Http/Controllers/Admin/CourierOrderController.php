@@ -1243,7 +1243,7 @@ class CourierOrderController extends Controller
             else
             {
                 $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct'])
-                    ->select('remittances.*', DB::raw('SUM(courier_products.amount) as total_amount'),DB::raw('SUM(remittances.rto_amount) as total_rto_amount'))
+                    ->select('remittances.*', DB::raw('SUM(courier_products.amount) as total_amount'),DB::raw('SUM(remittances.shipping_charge) as total_rto_amount'))
                     ->join('couriers', 'remittances.awb', '=', 'couriers.awb_number')
                     ->join('courier_products', 'couriers.id', '=', 'courier_products.courier_id')
                     ->whereHas('courier', function ($q) use ($remittance_type) {
@@ -1299,7 +1299,7 @@ class CourierOrderController extends Controller
 
             // 1. RemittedTillDate (all remitted)
             $RemittedTillDate = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.rto_amount)) AS RemittedTillDate
+                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS RemittedTillDate
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1310,7 +1310,7 @@ class CourierOrderController extends Controller
 
             // 2. LastRemittance (last month, completed only)
             $LastRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.rto_amount)) AS LastRemittance
+                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS LastRemittance
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1322,7 +1322,7 @@ class CourierOrderController extends Controller
 
             // 3. NextRemittance (current month, completed only)
             $NextRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.rto_amount)) AS NextRemittance
+                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS NextRemittance
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1334,7 +1334,7 @@ class CourierOrderController extends Controller
 
             // 4. TodayExpectedRemittance (flagged for next remittance, pending)
             $TodayExpectedRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.rto_amount)) AS TodayExpectedRemittance
+                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1347,7 +1347,7 @@ class CourierOrderController extends Controller
 
             // 5. RemittedPendingTill (all pending remittances)
             $RemittedPendingTill = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.rto_amount)) AS RemittedPendingTill
+                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS RemittedPendingTill
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1371,7 +1371,7 @@ class CourierOrderController extends Controller
 
             // 1. RemittedTillDate (all remitted)
             $RemittedTillDate = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.rto_amount)) AS RemittedTillDate
+                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS RemittedTillDate
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1382,7 +1382,7 @@ class CourierOrderController extends Controller
 
             // 2. LastRemittance (last month, completed only)
             $LastRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.rto_amount)) AS LastRemittance
+                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS LastRemittance
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1394,7 +1394,7 @@ class CourierOrderController extends Controller
 
             // 3. NextRemittance (current month, completed only)
             $NextRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.rto_amount)) AS NextRemittance
+                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS NextRemittance
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1406,7 +1406,7 @@ class CourierOrderController extends Controller
 
             // 4. TodayExpectedRemittance (flagged for next remittance, pending)
             $TodayExpectedRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.rto_amount)) AS TodayExpectedRemittance
+                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1419,7 +1419,7 @@ class CourierOrderController extends Controller
 
             // 5. RemittedPendingTill (all pending remittances)
             $RemittedPendingTill = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.rto_amount)) AS RemittedPendingTill
+                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS RemittedPendingTill
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1987,10 +1987,10 @@ class CourierOrderController extends Controller
     {
         $userType = Auth::user()->type;
         $remittance_type = $request->input('remittance_type', '');
-        $vendorId = $request->input('vendor_id');
+        // $vendorId = $request->input('vendor_id');
 
         $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct'])
-            ->whereHas('courier', function ($q) use ($vendorId, $remittance_type) {
+            ->whereHas('courier', function ($q) use ($remittance_type) {
                 $q->where('payment_method', 'COD')
                 ->where('is_deleted', 0);
 
