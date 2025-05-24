@@ -1219,7 +1219,7 @@ class CourierOrderController extends Controller
 
             if($userType == 0)
             {
-                $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct'])
+                $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct', 'courier.vendor'])
                     ->whereHas('courier', function ($q) use ($vendorId, $remittance_type) {
                         $q->where('payment_method', 'COD')
                         ->where('is_deleted', 0);

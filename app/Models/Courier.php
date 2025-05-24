@@ -76,4 +76,9 @@ class Courier extends Model
     {
         return $this->hasOne(Remittance::class, 'awb', 'awb_number');
     }
+
+    public function vendor()
+    {
+        return $this->belongsTo(User::class, 'vendor_id');
+    }
 }

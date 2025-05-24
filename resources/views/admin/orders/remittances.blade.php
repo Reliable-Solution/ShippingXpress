@@ -139,6 +139,7 @@
               @if(Auth::user()->type ==0)
               <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);" ></th>
                   <th>{{ __('REMITTANCE NUMBER') }}</th>
+                  <th>{{ __('Vendor Name') }}</th>
                   <th>{{ __('GlobalShip Tracking number') }}</th>
                   <th>{{ __('Date') }}</th>
                   <th>{{ __('Payment') }}</th>
@@ -495,6 +496,13 @@
             }
           },
           { data: 'courier.order_id', name: 'courier.order_id' },
+          { 
+            data: 'courier.vendor.name', 
+            name: 'courier.vendor.name',
+            render: function(data, type, row, meta) {
+              return (row.courier && row.courier.vendor && row.courier.vendor.name) ? row.courier.vendor.name : 'N/A';
+            }
+          },
           {
             data: 'courier.vendor_order_no', name: 'courier.vendor_order_no',
             render: function (data, type, row, meta) {
