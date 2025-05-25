@@ -1107,7 +1107,8 @@ class CourierOrderController extends Controller
      * Display a listing of the NDR shipments.
      */
     public function ndrShipmentShow(Request $request)
-    {                    
+    {
+        $userType = Auth::user()->type;
         if ($request->ajax()) {            
             $type = $request->type ?? '';
             $search = $request->search['value'] ?? '';
@@ -1116,6 +1117,10 @@ class CourierOrderController extends Controller
 
             $query = Courier::with(['billingDetail', 'firstProduct'])
                 ->where('is_deleted', 0);
+
+            if($userType != 0){
+                $query->where('vendor_id', Auth::user()->id);
+            }
 
             // Apply filters based on type
             if($type == 'inTransit') {
@@ -1199,10 +1204,18 @@ class CourierOrderController extends Controller
         }
 
         $type = $request->query('type', 'all');
-        $ActionRequiredCount = Courier::where('ndr_status', 1)->where('courier_status', 14)->where('is_deleted', 0)->count();
-        $ActionRequestedCount = Courier::where('ndr_status', 2)->where('is_deleted', 0)->count();
-        $NDRDeliveredCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->where('courier_status', '=', 8)->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
-        $NDRRTOCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->whereIn('courier_status', [9,10,11,12,13])->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
+
+        if($userType == 0){
+            $ActionRequiredCount = Courier::where('ndr_status', 1)->where('courier_status', 14)->where('is_deleted', 0)->count();
+            $ActionRequestedCount = Courier::where('ndr_status', 2)->where('is_deleted', 0)->count();
+            $NDRDeliveredCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->where('courier_status', '=', 8)->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
+            $NDRRTOCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->whereIn('courier_status', [9,10,11,12,13])->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
+        }else{
+            $ActionRequiredCount = Courier::where('ndr_status', 1)->where('courier_status', 14)->where('is_deleted', 0)->where('vendor_id', Auth::user()->id)->count();
+            $ActionRequestedCount = Courier::where('ndr_status', 2)->where('is_deleted', 0)->where('vendor_id', Auth::user()->id)->count();
+            $NDRDeliveredCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->where('courier_status', '=', 8)->where('vendor_id', Auth::user()->id)->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
+            $NDRRTOCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->whereIn('courier_status', [9,10,11,12,13])->where('vendor_id', Auth::user()->id)->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
+        }
         
         return view('admin.orders.ndrShipments', compact('type', 'ActionRequiredCount', 'ActionRequestedCount', 'NDRDeliveredCount', 'NDRRTOCount'));
     }
