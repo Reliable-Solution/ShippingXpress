@@ -142,8 +142,11 @@
               url = url.replace(':id', row.id);
               var loginUrl = "{{ route('admin.loginAsVendor', ':id') }}";
               loginUrl = loginUrl.replace(':id', row.id);
-              return '<a href="' + url + '"><button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add / View Range</button></a>' +
-                ' <a href="' + loginUrl + '"><button type="button" class="btn btn-outline-info btn-sm">Login as Vendor</button></a>';
+              var editUrl = "{{ route('admin.vendorEdit', ':id') }}";
+              editUrl = editUrl.replace(':id', row.id);
+              return '<a href="' + editUrl + '"><button type="button" class="btn btn-outline-primary btn-sm me-1">Edit</button></a>' +
+                     '<a href="' + url + '"><button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add / View Range</button></a>' +
+                     ' <a href="' + loginUrl + '"><button type="button" class="btn btn-outline-info btn-sm">Login as Vendor</button></a>';
             }
           },
         ],

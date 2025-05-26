@@ -39,8 +39,8 @@
             <div class="container my-5">
                 <div class="row justify-content-center">
                     <div class="col-lg-9">
-                        <form action="{{ route('admin.storeVendor') }}" method="POST" enctype="multipart/form-data">
-                        @csrf
+                        <form action="{{ route('admin.storeVendor') }}" method="POST" enctype="multipart/form-data" id="vendorForm">
+                            @csrf
                             <div class="row g-3"> 
                                 <div class="col-md-6">
                                     <label for="your-name" class="form-label">{{ __('Name') }}</label>
@@ -63,11 +63,20 @@
                                         <div class="error">{{ $errors->first('MobileNo') }}</div>
                                     @endif
                                 </div>
-                                <div class="col-12">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <button type="submit" class="btn btn-dark w-100 fw-bold" >Submit</button>
-                                        </div>
+                                <div class="col-md-6">
+                                    <label for="profile_photo" class="form-label">{{ __('Vendor Image') }}</label>
+                                    <input type="file" class="form-control" id="profile_photo" name="profile_photo_path" accept="image/*" onchange="previewImage(this)">
+                                    @if($errors->has('profile_photo_path'))
+                                        <div class="error">{{ $errors->first('profile_photo_path') }}</div>
+                                    @endif
+                                    <div id="imagePreview" class="mt-2" style="display: none;">
+                                        <img id="preview" src="#" alt="Image Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                                    </div>
+                                </div>
+                                <div class="col-12 text-center">
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a href="{{ route('admin.vendorIndex') }}" class="btn btn-secondary">Back</a>
+                                        <button type="submit" class="btn btn-primary">Submit</button>
                                     </div>
                                 </div>
                             </div>
@@ -75,9 +84,37 @@
                     </div>
                 </div>
             </div>                
-            <!-- end form -->
       </div>
     </div>
   </div>
 </div>
+@endsection
+
+@section('page-script')
+<script>
+function previewImage(input) {
+    const preview = document.getElementById('preview');
+    const imagePreview = document.getElementById('imagePreview');
+    
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            imagePreview.style.display = 'block';
+        }
+        
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        preview.src = '#';
+        imagePreview.style.display = 'none';
+    }
+}
+
+// Add form submission handler
+document.getElementById('vendorForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    this.submit();
+});
+</script>
 @endsection

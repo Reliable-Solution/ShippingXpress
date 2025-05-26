@@ -163,7 +163,8 @@ class SettingController extends Controller
             $request->validate([
                 'vendorName' => 'required|string|min:3|max:255',
                 'MobileNo' => 'numeric|digits:10',
-                'Email' => "required|unique:users|email"
+                'Email' => "required|unique:users|email",
+                'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
             ]);
             
             $data = $request->input();            
@@ -173,10 +174,17 @@ class SettingController extends Controller
                 
                 $GeneralSetting->name = $request->vendorName;
                 $GeneralSetting->email = $request->Email;
-                // $GeneralSetting->password = Hash::make($password);
                 $GeneralSetting->password = Hash::make('12345678');
                 $GeneralSetting->type = 1;
                 $GeneralSetting->mobile_no = $request->MobileNo;
+
+                // Handle image upload
+                if ($request->hasFile('profile_photo_path')) {
+                    $image = $request->file('profile_photo_path');
+                    $imageName = time() . '.' . $image->getClientOriginalExtension();
+                    $image->move(public_path('vendor/profile'), $imageName);
+                    $GeneralSetting->profile_photo_path = 'vendor/profile/' . $imageName;
+                }
 
                 if($GeneralSetting->save())
                 {
@@ -304,6 +312,63 @@ class SettingController extends Controller
             session()->forget(['vendor_session', 'admin_user_id', 'admin_name', 'admin_email', 'admin_type']);
             
             return redirect()->route('dashboard');
+        }
+        abort(403, 'You are not allowed to access this page.');
+    }
+
+    public function vendorEdit($id)
+    {
+        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+            $vendor = User::where('id', $id)->where('type', 1)->first();
+            if (!$vendor) {
+                return redirect()->route('admin.vendorIndex')->with('error', 'Vendor not found');
+            }
+            return view('admin.setting.vendor_edit', compact('vendor'));
+        }
+        abort(403, 'You are not allowed to access this page.');
+    }
+
+    public function updateVendor(Request $request, $id)
+    {
+        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+            $request->validate([
+                'vendorName' => 'required|string|min:3|max:255',
+                'MobileNo' => 'numeric|digits:10',
+                'Email' => "required|email|unique:users,email,".$id,
+                'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            ]);
+            
+            try {
+                $vendor = User::where('id', $id)->where('type', 1)->first();
+                if (!$vendor) {
+                    return redirect()->route('admin.vendorIndex')->with('error', 'Vendor not found');
+                }
+
+                $vendor->name = $request->vendorName;
+                $vendor->email = $request->Email;
+                $vendor->mobile_no = $request->MobileNo;
+
+                // Handle image upload
+                if ($request->hasFile('profile_photo_path')) {
+                    // Delete old image if exists
+                    if ($vendor->profile_photo_path && file_exists(public_path($vendor->profile_photo_path))) {
+                        unlink(public_path($vendor->profile_photo_path));
+                    }
+                    
+                    $image = $request->file('profile_photo_path');
+                    $imageName = time() . '.' . $image->getClientOriginalExtension();
+                    $image->move(public_path('vendor/profile'), $imageName);
+                    $vendor->profile_photo_path = 'vendor/profile/' . $imageName;
+                }
+
+                if($vendor->save()) {
+                    return redirect()->route('admin.vendorIndex')->with('success', 'Vendor updated successfully');
+                } else {
+                    return back()->with('error', 'Failed to update vendor');
+                }
+            } catch(Exception $e) {
+                return back()->with('error', 'Something went wrong while updating vendor');
+            }
         }
         abort(403, 'You are not allowed to access this page.');
     }
