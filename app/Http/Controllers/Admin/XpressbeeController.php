@@ -2466,7 +2466,7 @@ class XpressbeeController extends Controller
     {
         $orderId = $_GET['orderId'];
 
-        $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id IN (".$orderId.")";
+        $courierDetailSqlNew = "SELECT couriers.*, users.id as user_id,users.profile_photo_path FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id WHERE couriers.id IN (".$orderId.")";
         $courierDetailsNew = DB::select($courierDetailSqlNew);
 
         // $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$_GET['orderId'];

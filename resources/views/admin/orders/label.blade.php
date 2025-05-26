@@ -65,7 +65,22 @@
               <p style="margin: 0 !important;font-size: 12px !important;">MOBILE NO: {{ isset($courierShippingData[$i]->phone)?$courierShippingData[$i]->phone:''; }}</p>
             </div>
           </td>
-          <td style="width: 20%;"><img src="{{ asset('/img/'.$logoName)}}" alt="No Data Found" style="height: 52px;width: 141px;"></td>
+          <td style="width: 20%;">
+            @php
+              $profilePhoto = '';
+              if (isset($courierDetailsNew[$i]->profile_photo_path) && !empty($courierDetailsNew[$i]->profile_photo_path)) {
+                  $photoPath = public_path($courierDetailsNew[$i]->profile_photo_path);
+                  if (file_exists($photoPath)) {
+                      $profilePhoto = asset($courierDetailsNew[$i]->profile_photo_path);
+                  }
+              }
+            @endphp
+            @if(!empty($profilePhoto))
+              <img src="{{ $profilePhoto }}" alt="No Data Found" style="height: 52px;width: 141px;">
+            @else
+              <img src="{{ asset('/img/'.$logoName) }}" alt="No Data Found" style="height: 52px;width: 141px;">
+            @endif
+          </td>
         </tr>
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">
@@ -87,7 +102,7 @@
         @php
           $orderTotalAmount = 0;
           $codOrderTotalAmount = 0;
-          $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$courierDetailsNew[$i]->id;
+          $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id='".$courierDetailsNew[$i]->id."'";
           $courierProductData = DB::select($courierProductSql);
         @endphp
         @for ($k = 0; $k < count($courierProductData); $k++)
