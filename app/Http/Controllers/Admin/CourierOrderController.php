@@ -1240,7 +1240,7 @@ class CourierOrderController extends Controller
                         if (!empty($vendorId)) {
                             $q->where('vendor_id', $vendorId);
                         }
-                        $q->where('date', date('Y-m-d'));
+                        // $q->where('date', date('Y-m-d'));
                         if ($remittance_type == 'today') {
                             $q->where('status', 'today');
                             $q->whereIn('next_remittance', [1,2]);
@@ -1256,7 +1256,22 @@ class CourierOrderController extends Controller
             else
             {
                 $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct'])
-                    ->select('remittances.*', DB::raw('SUM(courier_products.amount) as total_amount'),DB::raw('SUM(remittances.shipping_charge) as total_rto_amount'))
+                    ->select(
+                        'remittances.*',
+                        DB::raw("SUM(
+                            CASE 
+                                WHEN couriers.courier_status = 8 THEN courier_products.amount
+                                ELSE 0
+                            END
+                        ) as delivery_total"),
+                        DB::raw("SUM(
+                            CASE 
+                                WHEN couriers.courier_status IN (9,10,11,12,13) THEN courier_products.amount
+                                ELSE 0
+                            END
+                        ) as rto_total"),
+                        DB::raw('SUM(remittances.shipping_charge) as shipping_charge_amount')
+                    )
                     ->join('couriers', 'remittances.awb', '=', 'couriers.awb_number')
                     ->join('courier_products', 'couriers.id', '=', 'courier_products.courier_id')
                     ->whereHas('courier', function ($q) use ($remittance_type) {

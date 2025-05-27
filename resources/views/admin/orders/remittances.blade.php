@@ -157,6 +157,7 @@
                   <th>{{ __('Date') }}</th>
                   <th>{{ __('Status') }}</th>
                   <th>{{ __('Payment') }}</th>
+                  <th>{{ __('RTO Amount') }}</th>
                   <th>{{ __('Shipping Charge') }}</th>
                   {{-- <th>{{ __('Method') }}</th> --}}
                   {{-- <th>{{ __('Transaction Id') }}</th> --}}
@@ -649,21 +650,23 @@
             }
           },
           {
-            data: 'total_amount',
-            name: 'total_amount',
+            data: 'delivery_total',
+            name: 'delivery_total',
             render: function (data, type, row, meta) {
-              var grandTotal = parseFloat(data) || 0;
-              var rtoAmount = parseFloat(row.total_rto_amount) || 0;
-              if (rtoAmount > 0) {
-                var totalAfterRto = grandTotal - rtoAmount;
-                return totalAfterRto + '<br/><small>(' + grandTotal + ' - ' + rtoAmount + ')</small>';
-              } else {
-                return grandTotal;
-              }
+              var grandTotal = parseFloat(row.delivery_total) || 0;
+              var shipping_charge_amount = parseFloat(row.shipping_charge_amount) || 0;
+              var rto_total = parseFloat(row.rto_total) || 0;
+                // if (rtoAmount > 0) {
+                var totalAfterRto = ((grandTotal + shipping_charge_amount) - rto_total);
+                return totalAfterRto + '<br/><small>((' + grandTotal + ' + ' + shipping_charge_amount + ') - ' + rto_total + ')</small>';
+              // } else {
+              //   return grandTotal;
+              // }
             }
           },
           // { data: 'total_amount', name: 'total_amount' },
-          { data: 'total_rto_amount', name: 'total_rto_amount' },
+          { data: 'rto_total', name: 'rto_total' },
+          { data: 'shipping_charge_amount', name: 'shipping_charge_amount' },
           // { data: 'courier.payment_method', name: 'courier.payment_method' },
           // { data: 'courier.bank_transaction_id', name: 'courier.bank_transaction_id' },
           // {
