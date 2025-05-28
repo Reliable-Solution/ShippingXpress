@@ -202,27 +202,27 @@ $(function() {
           }
           else if(row.courier_status == 1)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('+data+')" class="btn btn-outline-info shipnowbtn btn-sm btn-disable" data-order-id="'+data+'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('+data+')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'+data+'">pickup Shipment</button>';
           }
           else if(row.courier_status == 2)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancel</button>';
           }
           else if(row.courier_status == 3)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-success shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
           }
           else if(row.courier_status == 4)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-secondary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
           }
           else if(row.courier_status == 5)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">In Transit</button>';
           }
           else if(row.courier_status == 6)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
+            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-dark shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
           }
           else if(row.courier_status == 7)
           {
@@ -230,27 +230,51 @@ $(function() {
           }
           else if(row.courier_status == 8)
           {
-            return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>';
+            if(row.next_remittance == 2 || row.remittances_status == 'Completed') {
+              return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Delivered</button>';
+            } else {
+              return '<a href="'+ url +'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-success shipnowbtn btn-sm btn-disable">Delivered</button>';
+            }
           }
           else if(row.courier_status == 9)
           {
-            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order created</button>';
+            if(row.next_remittance == 2 || row.remittances_status == 'Completed') {
+              return '<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">RTO Order created</button>';
+            }else{
+              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Order created</button>';
+            }
           }
           else if(row.courier_status == 10)
           {
-            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+            if(row.next_remittance == 2 || row.remittances_status == 'Completed') {
+              return '<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+            }else{
+              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+            }
           }
           else if(row.courier_status == 11)
           {
-            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+            if(row.next_remittance == 2 || row.remittances_status == 'Completed') {
+              return '<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+            }else{
+              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+            }
           }
           else if(row.courier_status == 12)
           {
-            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+            if(row.next_remittance == 2 || row.remittances_status == 'Completed') {
+              return '<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+            }else{
+              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+            }
           }
           else if(row.courier_status == 13)
           {
-            return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
+            if(row.next_remittance == 2 || row.remittances_status == 'Completed') {
+              return '<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
+            }else{
+              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
+            }
           }
           else
           {

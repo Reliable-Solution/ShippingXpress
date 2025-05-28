@@ -223,12 +223,24 @@
                 5: '<button type="button" class="btn btn-outline-warning btn-sm">In Transit</button>',
                 6: '<button type="button" class="btn btn-outline-dark btn-sm">Reached at Destination</button>',
                 7: '<button type="button" class="btn btn-outline-primary btn-sm">Out for Delivery</button>',
-                8: '<button type="button" class="btn btn-outline-success btn-sm">Delivered</button>',
-                9: '<button type="button" class="btn btn-outline-warning btn-sm">RTO</button>',
-                10: '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-                11: '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-                12: '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-                13: '<button type="button" class="btn btn-outline-warning btn-sm">RTO Delivered</button>'
+                8: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                  ? '<button type="button" class="btn btn-outline-danger btn-sm">Delivered</button>'
+                  : '<button type="button" class="btn btn-outline-success btn-sm">Delivered</button>',
+                9: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                  ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO</button>'
+                  : '<button type="button" class="btn btn-outline-warning btn-sm">RTO</button>',
+                10: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                  ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
+                  : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
+                11: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                  ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
+                  : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
+                12: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                  ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
+                  : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
+                13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                  ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO Delivered</button>'
+                  : '<button type="button" class="btn btn-outline-warning btn-sm">RTO Delivered</button>'
               };
               return statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm">Unknown</button>';
             }
