@@ -93,6 +93,13 @@ class RemittanceImportController extends Controller
 
                 // Check courier status
                 $courier = Courier::where('awb_number', $data['awb'])->first();
+
+                $shippingChargeInput = $record['Shipping Charge'] ?? null;
+                $shippingCharge = (is_numeric($shippingChargeInput) && $shippingChargeInput > 0)
+                    ? $shippingChargeInput
+                    : $courier->shipping_charges;
+                
+                $data['shipping_charge'] = $shippingCharge;
                 
                 if (!$courier) {
                     $errors[] = [
