@@ -3,6 +3,7 @@
 @section('title', __('Orders'))
 
 @section('vendor-style')
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
@@ -34,8 +35,58 @@
                 <span class="dt-down-arrow"></span>
               </button>
             </div>
+            {{-- Add Filters button --}}
+            <button class="btn btn-label-primary me-2" id="toggleFiltersButton">
+              <span><i class="bx bx-filter me-1"></i>{{ __('Filters') }}</span>
+            </button>
           </div>
         </div>
+      </div>
+      {{-- Filter Section --}}
+      <div class="card-body" id="filterSection" style="display: none;">
+        <form id="filterForm">
+          <div class="row g-3">
+            <div class="col-md-3">
+              <label class="form-label" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the date range for filtering shipments.">{{ __('From Date:') }}</label>
+              <input type="text" id="reportrange" autocomplete="off" data-start-date="" data-end-date="" class="form-control date-range-picker col-sm-12">
+              <input type="hidden" autocomplete="off" id="date-min" name="filter[start_date]" value="" placeholder="from">
+              <input type="hidden" autocomplete="off" id="date-max" name="filter[end_date]" value="" placeholder="to">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" data-bs-toggle="tooltip" data-bs-placement="top" title="Enter one or more Order IDs, separated by commas.">{{ __('Order ID(s):') }}</label>
+              <input type="text" id="filterOrderIds" class="form-control" placeholder="Order ids separated by comma">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" data-bs-toggle="tooltip" data-bs-placement="top" title="Search by Product or Customer Details">{{ __('Search Query:') }}</label>
+              <input type="text" id="filterSearchQuery" class="form-control" placeholder="Search Anything">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" data-bs-toggle="tooltip" data-bs-placement="top" title="Enter one or more AWB numbers, separated by commas.">{{ __('AWB NO(s):') }}</label>
+              <input type="text" id="filterAWBNOs" class="form-control" placeholder="AWB no(s) separated by comma">
+            </div>
+          </div>
+          <div class="row g-3 mt-3">
+            <div class="col-md-3">
+              <label class="form-label" data-bs-toggle="tooltip" data-bs-placement="top" title="Enter the product name to filter shipments.">{{ __('Product Name:') }}</label>
+              <input type="text" id="filterProductName" class="form-control" placeholder="Product name to search">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the payment type for the orders.">{{ __('Payment Type:') }}</label>
+              <select id="filterPaymentType" class="form-select">
+          <option value="">{{ __('All') }}</option>
+          <option value="COD">{{ __('COD') }}</option>
+          <option value="prepaid">{{ __('Prepaid') }}</option>
+          <option value="reverse">{{ __('Reverse') }}</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-3 mt-3">
+            <div class="col-md-12 text-end">
+              <button type="button" class="btn btn-success me-2">{{ __('Apply') }}</button>
+              <button type="button" class="btn btn-secondary">{{ __('Clear') }}</button>
+            </div>
+          </div>
+        </form>
       </div>
       <div class="card-datatable table-responsive">
         <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2" style="width: 1200px;">
@@ -125,189 +176,358 @@
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script>
-  var print_label_route = "{{ route('admin.labelPrintAll',['orderId']) }}";
-  var print_invoice_route = "{{ route('admin.invoicePrintAll',['orderId']) }}";
-  var print_pickup_list_route = "{{ route('admin.printPickList',['orderId']) }}";
-  var cancel_multiple_order_route = "{{ route('admin.cancelMultipleOrder',['orderId']) }}";
+var print_label_route = "{{ route('admin.labelPrintAll',['orderId']) }}";
+var print_invoice_route = "{{ route('admin.invoicePrintAll',['orderId']) }}";
+var print_pickup_list_route = "{{ route('admin.printPickList',['orderId']) }}";
+var cancel_multiple_order_route = "{{ route('admin.cancelMultipleOrder',['orderId']) }}";
+$(function() {
+  // Function to get URL parameters
+  function getUrlParams() {
+    const params = new URLSearchParams(window.location.search);
+    return {
+      start_date: params.get('start_date') || '',
+      end_date: params.get('end_date') || '',
+      order_ids: params.get('order_ids') || '',
+      search_query: params.get('search_query') || '',
+      awb_nos: params.get('awb_nos') || '',
+      product_name: params.get('product_name') || '',
+      payment_type: params.get('payment_type') || ''
+    };
+  }
+
+  // Function to update URL with filter parameters
+  function updateUrlWithFilters() {
+    const params = new URLSearchParams(window.location.search);
+    const filters = {
+      start_date: $('#date-min').val(),
+      end_date: $('#date-max').val(),
+      order_ids: $('#filterOrderIds').val(),
+      search_query: $('#filterSearchQuery').val(),
+      awb_nos: $('#filterAWBNOs').val(),
+      product_name: $('#filterProductName').val(),
+      payment_type: $('#filterPaymentType').val()
+    };
+
+    // Update URL parameters
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value) {
+        params.set(key, value);
+      } else {
+        params.delete(key);
+      }
+    });
+
+    // Update URL without reloading page
+    const newUrl = `${window.location.pathname}?${params.toString()}`;
+    window.history.pushState({}, '', newUrl);
+  }
+
+  // Function to check if any filters are active
+  function hasActiveFilters() {
+    const params = getUrlParams();
+    return Object.values(params).some(value => value !== '');
+  }
+
+  // Function to populate filter fields from URL parameters
+  function populateFiltersFromUrl() {
+    const params = getUrlParams();
+    
+    if (params.start_date && params.end_date) {
+      $('#date-min').val(params.start_date);
+      $('#date-max').val(params.end_date);
+      $('#reportrange').val(`${params.start_date} - ${params.end_date}`);
+    }
+    
+    $('#filterOrderIds').val(params.order_ids);
+    $('#filterSearchQuery').val(params.search_query);
+    $('#filterAWBNOs').val(params.awb_nos);
+    $('#filterProductName').val(params.product_name);
+    $('#filterPaymentType').val(params.payment_type);
+  }
+
+  // Initialize date range picker
+  var start = moment().subtract(29, 'days');
+  var end = moment();
+
+  function cb(start, end) {
+    $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+    $('#date-min').val(start.format('YYYY-MM-DD'));
+    $('#date-max').val(end.format('YYYY-MM-DD'));
+  }
+
+  $('#reportrange').daterangepicker({
+    startDate: start,
+    endDate: end,
+    "showDropdowns": true,
+    locale: {
+      format: 'DD/MM/YYYY'
+    },
+    ranges: {
+      'Today': [moment(), moment()],
+      'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+      'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+      'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+      'This Month': [moment().startOf('month'), moment().endOf('month')],
+      'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+    }
+  }, cb);
+
+  // Initialize DataTable
   var dt_basic;
-  $(function() {
-    'use strict';
+  var dt_basic_table = $('.datatables-basic');
 
-    var dt_basic_table = $('.datatables-basic');
-
-    if (dt_basic_table.length) {
-      dt_basic = dt_basic_table.DataTable({
-        ajax: {
-          url: "{{ route('admin.shipments',['type' => $type]) }}&@if(isset($_GET['awbno']))awbno={{ $_GET['awbno'] }}@endif",
-          type: 'GET',
-          data: function(d) {
-            d.type = "{{ $type }}";
-            d.awbno = "{{ isset($_GET['awbno']) ? $_GET['awbno'] : '' }}";
-            d.search = d.search || {};
+  if (dt_basic_table.length) {
+    dt_basic = dt_basic_table.DataTable({
+      ajax: {
+        url: "{{ route('admin.shipments',['type' => $type]) }}",
+        type: 'GET',
+        data: function(d) {
+          d.type = "{{ $type }}";
+          d.awbno = "{{ isset($_GET['awbno']) ? $_GET['awbno'] : '' }}";
+          d.search = d.search || {};
+          
+          // Get filter parameters from URL
+          const params = getUrlParams();
+          d.filter = params;
+        }
+      },
+      serverSide: true,
+      processing: true,
+      deferRender: true,
+      searchDelay: 500,
+      columns: [{
+          data: "",
+          visible: true,
+          searchable: false,
+          sortable: false,
+          render: function(data, type, row, meta) {
+            return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.id + '">';
           }
         },
-        serverSide: true,
-        processing: true,
-        deferRender: true,
-        searchDelay: 500,
-        columns: [{
-            data: "",
-            visible: true,
-            searchable: false,
-            sortable: false,
-            render: function(data, type, row, meta) {
-              return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.id + '">';
-            }
-          },
-          {
-            data: 'order_id',
-            name: 'order_id'
-          },
-          {
-            data: 'awb_number',
-            name: 'awb_number',
-            render: function(data, type, row, meta) {
-              if (!data || data <= 0) return '';
-              var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
-              return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>';
-            }
-          },
-          {
-            data: 'vendor_order_no',
-            name: 'vendor_order_no',
-            render: function(data, type, row, meta) {
-              if (!data || data <= 0) return '';
-              var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
-              return '<a href="' + url + '" target="_blank">' + data + '</a>';
-            }
-          },
-          {
-            data: 'created_date',
-            name: 'created_date'
-          },
-          {
-            data: 'grand_total',
-            name: 'grand_total'
-          },
-          {
-            data: 'payment_method',
-            name: 'payment_method'
-          },
-          {
-            data: 'billing_detail.first_name',
-            name: 'billing_detail.first_name'
-          },
-          {
-            data: 'billing_detail.phone',
-            name: 'billing_detail.phone'
-          },
-          {
-            data: 'weight',
-            name: 'weight'
-          },
-          {
-            data: 'products',
-            name: 'products'
-          },
-          {
-            data: 'Status',
-            name: 'courier_status',
-            render: function(data, type, row, meta) {
-              var statuses = {
-                0: '<button type="button" class="btn btn-outline-primary btn-sm">Shipment Create</button>',
-                1: '<button type="button" class="btn btn-outline-info btn-sm">Waiting for Pickup</button>',
-                2: '<button type="button" class="btn btn-outline-danger btn-sm">Cancelled</button>',
-                3: '<button type="button" class="btn btn-outline-success btn-sm">Ready for Shipment</button>',
-                4: '<button type="button" class="btn btn-outline-secondary btn-sm">Pick Done</button>',
-                5: '<button type="button" class="btn btn-outline-warning btn-sm">In Transit</button>',
-                6: '<button type="button" class="btn btn-outline-dark btn-sm">Reached at Destination</button>',
-                7: '<button type="button" class="btn btn-outline-primary btn-sm">Out for Delivery</button>',
-                8: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                  ? '<button type="button" class="btn btn-outline-danger btn-sm">Delivered</button>'
-                  : '<button type="button" class="btn btn-outline-success btn-sm">Delivered</button>',
-                9: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                  ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO</button>'
-                  : '<button type="button" class="btn btn-outline-warning btn-sm">RTO</button>',
-                10: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                  ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
-                  : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-                11: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                  ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
-                  : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-                12: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                  ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
-                  : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-                13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                  ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO Delivered</button>'
-                  : '<button type="button" class="btn btn-outline-warning btn-sm">RTO Delivered</button>'
-              };
-              return statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm">Unknown</button>';
-            }
-          },
-          {
-            data: 'action',
-            visible: false,
-            name: 'order_id',
-            render: function(data, type, row, meta) {
-              var url = "{{ route('admin.orders.show', ':id') }}".replace(':id', row.id);
-              switch (row.courier_status) {
-                case 0:
-                  return '<button type="button" onclick="myAjax(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Ship</button>';
-                case 1:
-                  if (row.courier_company === 'xpressbee') {
-                    return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' + data + '">Pickup Shipment</button>';
-                  } else if (row.courier_company === 'delhivery') {
-                    return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Cancel</button>';
-                  }
-                  break;
-                case 2:
-                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
-                case 3:
-                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
-                case 4:
-                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
-                case 5:
-                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
-                case 6:
-                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
-                case 7:
-                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
-                case 8:
-                  return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="' + data + '">RTO</button>&nbsp;&nbsp;<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
-                case 9:
-                  return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order Created</button>';
-                case 10:
-                  return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
-                case 11:
-                  return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
-                case 12:
-                  return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
-                case 13:
-                  return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
-                default:
-                  return '';
-              }
+        {
+          data: 'order_id',
+          name: 'order_id'
+        },
+        {
+          data: 'awb_number',
+          name: 'awb_number',
+          render: function(data, type, row, meta) {
+            if (!data || data <= 0) return '';
+            var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
+            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>';
+          }
+        },
+        {
+          data: 'vendor_order_no',
+          name: 'vendor_order_no',
+          render: function(data, type, row, meta) {
+            if (!data || data <= 0) return '';
+            var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
+            return '<a href="' + url + '" target="_blank">' + data + '</a>';
+          }
+        },
+        {
+          data: 'created_date',
+          name: 'created_date'
+        },
+        {
+          data: 'grand_total',
+          name: 'grand_total'
+        },
+        {
+          data: 'payment_method',
+          name: 'payment_method'
+        },
+        {
+          data: 'billing_detail.first_name',
+          name: 'billing_detail.first_name'
+        },
+        {
+          data: 'billing_detail.phone',
+          name: 'billing_detail.phone'
+        },
+        {
+          data: 'weight',
+          name: 'weight'
+        },
+        {
+          data: 'products',
+          name: 'products'
+        },
+        {
+          data: 'Status',
+          name: 'courier_status',
+          render: function(data, type, row, meta) {
+            var statuses = {
+              0: '<button type="button" class="btn btn-outline-primary btn-sm">Shipment Create</button>',
+              1: '<button type="button" class="btn btn-outline-info btn-sm">Waiting for Pickup</button>',
+              2: '<button type="button" class="btn btn-outline-danger btn-sm">Cancelled</button>',
+              3: '<button type="button" class="btn btn-outline-success btn-sm">Ready for Shipment</button>',
+              4: '<button type="button" class="btn btn-outline-secondary btn-sm">Pick Done</button>',
+              5: '<button type="button" class="btn btn-outline-warning btn-sm">In Transit</button>',
+              6: '<button type="button" class="btn btn-outline-dark btn-sm">Reached at Destination</button>',
+              7: '<button type="button" class="btn btn-outline-primary btn-sm">Out for Delivery</button>',
+              8: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                ? '<button type="button" class="btn btn-outline-danger btn-sm">Delivered</button>'
+                : '<button type="button" class="btn btn-outline-success btn-sm">Delivered</button>',
+              9: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO</button>'
+                : '<button type="button" class="btn btn-outline-warning btn-sm">RTO</button>',
+              10: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
+                : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
+              11: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
+                : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
+              12: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
+                : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
+              13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO Delivered</button>'
+                : '<button type="button" class="btn btn-outline-warning btn-sm">RTO Delivered</button>'
+            };
+            return statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm">Unknown</button>';
+          }
+        },
+        {
+          data: 'action',
+          visible: false,
+          name: 'order_id',
+          render: function(data, type, row, meta) {
+            var url = "{{ route('admin.orders.show', ':id') }}".replace(':id', row.id);
+            switch (row.courier_status) {
+              case 0:
+                return '<button type="button" onclick="myAjax(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Ship</button>';
+              case 1:
+                if (row.courier_company === 'xpressbee') {
+                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' + data + '">Pickup Shipment</button>';
+                } else if (row.courier_company === 'delhivery') {
+                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Cancel</button>';
+                }
+                break;
+              case 2:
+                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
+              case 3:
+                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+              case 4:
+                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
+              case 5:
+                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
+              case 6:
+                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
+              case 7:
+                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+              case 8:
+                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="' + data + '">RTO</button>&nbsp;&nbsp;<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+              case 9:
+                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order Created</button>';
+              case 10:
+                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+              case 11:
+                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+              case 12:
+                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+              case 13:
+                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
+              default:
+                return '';
             }
           }
-        ],
-        displayLength: 50,
-        lengthMenu: [50, 75, 100, 250],
-        order: [
-          [4, 'desc']
-        ], // Sort by created_date by default
-        language: {
-          search: "",
-          searchPlaceholder: "Search...",
-          lengthMenu: "_MENU_",
-          info: "Showing _START_ to _END_ of _TOTAL_ entries",
-          infoEmpty: "Showing 0 to 0 of 0 entries",
-          infoFiltered: "(filtered from _MAX_ total entries)"
         }
-      });
+      ],
+      displayLength: 50,
+      lengthMenu: [50, 75, 100, 250],
+      order: [
+        [4, 'desc']
+      ], // Sort by created_date by default
+      language: {
+        search: "",
+        searchPlaceholder: "Search...",
+        lengthMenu: "_MENU_",
+        info: "Showing _START_ to _END_ of _TOTAL_ entries",
+        infoEmpty: "Showing 0 to 0 of 0 entries",
+        infoFiltered: "(filtered from _MAX_ total entries)"
+      }
+    });
+
+    // Show/hide loader based on DataTable processing state
+    dt_basic.on('processing.dt', function (e, settings, processing) {
+      if (processing) {
+        $('.loader-main').show();
+      } else {
+        $('.loader-main').hide();
+      }
+    });
+  }
+
+  // Handle Apply button click
+  $(document).on('click', '.btn-success', function() {
+    updateUrlWithFilters();
+    dt_basic.ajax.reload();
+  });
+
+  // Handle Clear button click
+  $(document).on('click', '.btn-secondary', function() {
+    // Clear filter input fields
+    $('#reportrange').val('');
+    $('#date-min').val('');
+    $('#date-max').val('');
+    $('#filterOrderIds').val('');
+    $('#filterSearchQuery').val('');
+    $('#filterAWBNOs').val('');
+    $('#filterProductName').val('');
+    $('#filterPaymentType').val('');
+
+    // Clear URL parameters
+    window.history.pushState({}, '', window.location.pathname);
+    
+    // Hide filter section
+    $('#filterSection').hide();
+    $('#toggleFiltersButton').find('span').text('{{ __("Filters") }}');
+    $('#toggleFiltersButton').find('i').removeClass('bx-x').addClass('bx-filter');
+    
+    dt_basic.ajax.reload();
+  });
+
+  // Initialize filter visibility based on URL parameters
+  function initializeFilterVisibility() {
+    const hasFilters = hasActiveFilters();
+    const filterSection = $('#filterSection');
+    const toggleButton = $('#toggleFiltersButton');
+    
+    if (hasFilters) {
+      filterSection.show();
+      toggleButton.find('span').text('{{ __("Close") }}');
+      toggleButton.find('i').removeClass('bx-filter').addClass('bx-x');
+      populateFiltersFromUrl();
+    } else {
+      filterSection.hide();
+      toggleButton.find('span').text('{{ __("Filters") }}');
+      toggleButton.find('i').removeClass('bx-x').addClass('bx-filter');
+    }
+  }
+
+  // Toggle filter section
+  $('#toggleFiltersButton').on('click', function() {
+    const filterSection = $('#filterSection');
+    const isVisible = filterSection.is(':visible');
+    
+    filterSection.toggle();
+    
+    if (isVisible) {
+      $(this).find('span').text('{{ __("Filters") }}');
+      $(this).find('i').removeClass('bx-x').addClass('bx-filter');
+    } else {
+      $(this).find('span').text('{{ __("Close") }}');
+      $(this).find('i').removeClass('bx-filter').addClass('bx-x');
     }
   });
 
+  // Initialize on page load
+  initializeFilterVisibility();
 
   // ajax call for courier api call
 
@@ -578,5 +798,6 @@
     }
   });
   // sjr end
+});
 </script>
 @endsection
