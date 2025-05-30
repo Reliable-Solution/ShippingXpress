@@ -150,11 +150,9 @@ class CourierOrderController extends Controller
                     if ($row->courier_status == 0) {
                         return '<button type="button" onclick="myAjax(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Ship</button>' . $deleteOption;
                     } elseif ($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
-                        // return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>' . $deleteOption;
                         return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>' . $deleteOption;
                     } elseif ($row->courier_status == 1 && $row->courier_company == 'delhivery') {
                         return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>' . $deleteOption;
-                        // return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>' . $deleteOption;
                     } elseif ($row->courier_status == 2) {
                         return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>' . $deleteOption;
                     } elseif ($row->courier_status == 3) {
@@ -1002,27 +1000,43 @@ class CourierOrderController extends Controller
                 $query->where('awb_number', $awbno);
             }
 
-            // Apply search if provided
-            // if (!empty($search)) {
-            //     $query->where(function($q) use ($search) {
-            //         $q->where('order_id', 'like', "%{$search}%")
-            //           ->orWhere('vendor_order_no', 'like', "%{$search}%")
-            //           ->orWhere('created_at', 'like', "%{$search}%")
-            //           ->orWhere(function ($q4) use ($search) {
-            //                 $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
-            //             })
-            //           ->orWhere('awb_number', 'like', "%{$search}%")
-            //           ->orWhere('payment_method', 'like', "%{$search}%")
-            //           ->orWhere('weight', 'like', "%{$search}%")
-            //           ->orWhereHas('products', function ($q3) use ($search) {
-            //                 $q3->where('name', 'like', "%{$search}%"); // Make sure 'name' exists in your DB
-            //             })
-            //           ->orWhereHas('billingDetail', function($q) use ($search) {
-            //               $q->where('first_name', 'like', "%{$search}%")
-            //                 ->orWhere('phone', 'like', "%{$search}%");
-            //           });
-            //     });
-            // }
+            // Apply additional filters from the DataTables request
+            if ($filter = $request->input('filter')) {
+                if (!empty($filter['start_date'])) {
+                    $query->whereDate('created_at', '>=', $filter['start_date']);
+                }
+                if (!empty($filter['end_date'])) {
+                    $query->whereDate('created_at', '<=', $filter['end_date']);
+                }
+                if (!empty($filter['payment_type'])) {
+                    $query->where('payment_method', '=', $filter['payment_type']);
+                }
+                if (!empty($filter['order_ids'])) {
+                    $order_ids = explode(',', $filter['order_ids']);
+                    $query->whereIn('order_id', $order_ids);
+                }
+                if (!empty($filter['search_query'])) {
+                    $search_query = $filter['search_query'];
+                    $query->where(function($q) use ($search_query) {
+                        $q->where('order_id', 'like', "%$search_query%")
+                          ->orWhere('awb_number', 'like', "%$search_query%")
+                          ->orWhere('vendor_order_no', 'like', "%$search_query%")
+                          ->orWhereHas('billingDetail', function($q2) use ($search_query) {
+                              $q2->where('first_name', 'like', "%$search_query%")
+                                 ->orWhere('phone', 'like', "%$search_query%");
+                          })
+                          ->orWhereHas('products', function($q3) use ($search_query) {
+                              $q3->where('name', 'like', "%$search_query%");
+                          });
+                    });
+                }
+                if (!empty($filter['awb_nos'])) {
+                    $awb_nos = explode(',', $filter['awb_nos']);
+                    $query->whereIn('awb_number', $awb_nos);
+                }
+            }
+            // Apply additional filters from the DataTables request
+
             $query->orderBy('id', 'desc');
 
             return DataTables::of($query)
@@ -1659,58 +1673,170 @@ class CourierOrderController extends Controller
     {
         $userId = Auth::id();
         if ($request->ajax()) {            
-            $type=isset($request->type)?$request->type:'';
+            $type = $request->type ?? '';
+            $awbno = $request->awbno ?? '';
+            $search = $request->search['value'] ?? '';
 
-            if($type=='pendingPickup')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='inTransit')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='outForDelivery')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='delivered')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='rto')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',9)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='rtoInTransit')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[10,11,12])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='rtoDelivered')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',13)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='cancel')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='book')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-            }
-            else
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
+            $query = Courier::with(['billingDetail', 'firstProduct'])
+                ->where('is_deleted', 0)
+                ->where('vendor_id', $userId);
+
+            // Apply filters based on type
+            if ($type == 'pendingPickup') {
+                $query->where('courier_status', 1);
+            } else if ($type == 'inTransit') {
+                $query->whereIn('courier_status', [3, 4, 5, 6]);
+            } else if ($type == 'outForDelivery') {
+                $query->where('courier_status', 7);
+            } else if ($type == 'delivered') {
+                $query->where('courier_status', 8);
+            } else if ($type == 'cancel') {
+                $query->where('courier_status', 2);
+            } else if ($type == 'rto') {
+                $query->where('courier_status', 9);
+            } else if ($type == 'rtoInTransit') {
+                $query->whereIn('courier_status', [10, 11, 12]);
+            } else if ($type == 'rtoDelivered') {
+                $query->where('courier_status', 13);
+            } else if ($type == 'book') {
+                $query->where('courier_status', 0);
             }
 
-            return DataTables::of($data)
+            // Apply AWB number filter if provided
+            if (!empty($awbno)) {
+                $query->where('awb_number', $awbno);
+            }
+
+            // Apply additional filters from the DataTables request
+            if ($filter = $request->input('filter')) {
+                if (!empty($filter['start_date'])) {
+                    $query->whereDate('created_at', '>=', $filter['start_date']);
+                }
+                if (!empty($filter['end_date'])) {
+                    $query->whereDate('created_at', '<=', $filter['end_date']);
+                }
+                if (!empty($filter['payment_type'])) {
+                    $query->where('payment_method', '=', $filter['payment_type']);
+                }
+                if (!empty($filter['order_ids'])) {
+                    $order_ids = explode(',', $filter['order_ids']);
+                    $query->whereIn('order_id', $order_ids);
+                }
+                if (!empty($filter['search_query'])) {
+                    $search_query = $filter['search_query'];
+                    $query->where(function($q) use ($search_query) {
+                        $q->where('order_id', 'like', "%$search_query%")
+                          ->orWhere('awb_number', 'like', "%$search_query%")
+                          ->orWhere('vendor_order_no', 'like', "%$search_query%")
+                          ->orWhereHas('billingDetail', function($q2) use ($search_query) {
+                              $q2->where('first_name', 'like', "%$search_query%")
+                                 ->orWhere('phone', 'like', "%$search_query%");
+                          })
+                          ->orWhereHas('products', function($q3) use ($search_query) {
+                              $q3->where('name', 'like', "%$search_query%");
+                          });
+                    });
+                }
+                if (!empty($filter['awb_nos'])) {
+                    $awb_nos = explode(',', $filter['awb_nos']);
+                    $query->whereIn('awb_number', $awb_nos);
+                }
+            }
+
+            $query->orderBy('id', 'desc');
+
+            return DataTables::of($query)
                 ->addIndexColumn()
-                ->addColumn('action', function($row){
-
-                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-    
-                        return $btn;
+                ->filter(function ($query) use ($request) {
+                    if ($search = $request->input('search.value')) {
+                        $query->where(function($q) use ($search) {
+                            $q->where('order_id', 'like', "%{$search}%")
+                              ->orWhere('vendor_order_no', 'like', "%{$search}%")
+                              ->orWhere('created_at', 'like', "%{$search}%")
+                              ->orWhere(function ($q4) use ($search) {
+                                    $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
+                                })
+                              ->orWhere('awb_number', 'like', "%{$search}%")
+                              ->orWhere('payment_method', 'like', "%{$search}%")
+                              ->orWhere('weight', 'like', "%{$search}%")
+                              ->orWhereHas('products', function ($q3) use ($search) {
+                                    $q3->where('name', 'like', "%{$search}%");
+                                })
+                              ->orWhereHas('billingDetail', function($q) use ($search) {
+                                  $q->where('first_name', 'like', "%{$search}%")
+                                    ->orWhere('phone', 'like', "%{$search}%");
+                              });
+                        });
+                    }
                 })
-                ->rawColumns(['action']) 
+                ->addColumn('order_id', function ($row) {
+                    $url = route('admin.orders.show', $row->id);
+                    return '<a href="' . $url . '">' . $row->order_id . '</a>';
+                })
+                ->addColumn('awb_number', function ($row) {
+                    return $row->awb_number;
+                })
+                ->addColumn('vendor_order_no', function ($row) {
+                    return $row->vendor_order_no;
+                })
+                ->addColumn('created_date', function ($row) {
+                    return $row->created_at->format('Y-m-d');
+                })
+                ->addColumn('products', function ($row) {
+                    return collect($row->products)->pluck('name_qty')->implode(', ');
+                })
+                ->addColumn('grand_total', function ($row) {
+                    return $row->grand_total ?? 0;
+                })
+                ->addColumn('payment_method', function ($row) {
+                    return $row->payment_method;
+                })
+                ->addColumn('billing_detail.first_name', function ($row) {
+                    return $row->billingDetail->first_name ?? '';
+                })
+                ->addColumn('billing_detail.phone', function ($row) {
+                    return $row->billingDetail->phone ?? '';
+                })
+                ->addColumn('weight', function ($row) {
+                    $weight = $row->weight / 1000; // Convert grams to kg
+                    return round($weight, 2) . ' Kg';
+                })
+                ->addColumn('action', function ($row) {
+                    $url = route('admin.orders.show', $row->id);
+                    if ($row->courier_status == 0) {
+                        return '<button type="button" onclick="myAjax('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Ship</button>';
+                    } else if ($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'.$row->order_id.'">Pickup Shipment</button>';
+                    } else if ($row->courier_status == 1 && $row->courier_company == 'delhivery') {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>';
+                    } else if ($row->courier_status == 2) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>';
+                    } else if ($row->courier_status == 3) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+                    } else if ($row->courier_status == 4) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
+                    } else if ($row->courier_status == 5) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
+                    } else if ($row->courier_status == 6) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
+                    } else if ($row->courier_status == 7) {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+                    } else if ($row->courier_status == 8) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="'.$row->order_id.'">RTO</button>&nbsp;&nbsp;<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>';
+                    } else if ($row->courier_status == 9) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order created</button>';
+                    } else if ($row->courier_status == 10) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+                    } else if ($row->courier_status == 11) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+                    } else if ($row->courier_status == 12) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+                    } else if ($row->courier_status == 13) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
+                    }
+                    return '';
+                })
+                ->rawColumns(['order_id', 'action'])
                 ->make(true);
         }
         $type=isset($_GET['type'])?$_GET['type']:'all';
