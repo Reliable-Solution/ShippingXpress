@@ -286,13 +286,27 @@ class XpressbeeController extends Controller
     
                     if(isset($resule->status) && $resule->status)
                     {
+                        // old code with shipping rate
+                        // $str="                   
+                        //     <div class='form-check col-md-6'>
+                        //         <div style='margin-left:20px;margin-top:20px;'>
+                        //             <input type='hidden' value='".$token."' name='xpressbee_token'>
+                        //             <input class='form-check-input' type='radio' value='".$OrderId."-xpressbee' id='flexCheckDefault' name='xpressbee'>
+                        //             <label class='form-check-label' for='flexCheckDefault'>
+                        //             Xpressbee (₹ ".$resule->message[0]->total_price.")
+                        //             </label>
+                        //         </div>
+                        //     </div>
+                        // ";
+
+                        // new code without shipping rate
                         $str="                   
                             <div class='form-check col-md-6'>
                                 <div style='margin-left:20px;margin-top:20px;'>
                                     <input type='hidden' value='".$token."' name='xpressbee_token'>
                                     <input class='form-check-input' type='radio' value='".$OrderId."-xpressbee' id='flexCheckDefault' name='xpressbee'>
                                     <label class='form-check-label' for='flexCheckDefault'>
-                                    Xpressbee (₹ ".$resule->message[0]->total_price.")
+                                    Xpressbee
                                     </label>
                                 </div>
                             </div>
@@ -2073,12 +2087,25 @@ class XpressbeeController extends Controller
                     }
                     else if(isset($resule[0]->total_amount) && $resule[0]->total_amount >0)
                     {
+                        // old code with shipping charge
+                        // $str="                   
+                        //     <div class='form-check col-md-6'>
+                        //         <div style='margin-left:20px;margin-top:20px;'>
+                        //             <input class='form-check-input' type='radio' value='".$OrderId."-delhivery' id='flexCheckdelhivery' name='xpressbee'>
+                        //             <label class='form-check-label' for='flexCheckdelhivery'>
+                        //             Delhivery Express (₹ ".$resule[0]->total_amount.")
+                        //             </label>
+                        //         </div>
+                        //     </div>
+                        // ";
+
+                        // old code without shipping charge
                         $str="                   
                             <div class='form-check col-md-6'>
                                 <div style='margin-left:20px;margin-top:20px;'>
                                     <input class='form-check-input' type='radio' value='".$OrderId."-delhivery' id='flexCheckdelhivery' name='xpressbee'>
                                     <label class='form-check-label' for='flexCheckdelhivery'>
-                                    Delhivery Express (₹ ".$resule[0]->total_amount.")
+                                    Delhivery Express
                                     </label>
                                 </div>
                             </div>
@@ -2190,12 +2217,25 @@ class XpressbeeController extends Controller
                     }
                     else if(isset($resule[0]->total_amount) && $resule[0]->total_amount >0)
                     {
+                        // old code with shipping charge
+                        // $str="                   
+                        //     <div class='form-check col-md-6'>
+                        //         <div style='margin-left:20px;margin-top:20px;'>
+                        //             <input class='form-check-input' type='radio' value='".$OrderId."-delhivery_Surface' id='flexCheckdelhiverysurface' name='xpressbee'>
+                        //             <label class='form-check-label' for='flexCheckdelhiverysurface'>
+                        //             Delhivery Surface (₹ ".$resule[0]->total_amount.")
+                        //             </label>
+                        //         </div>
+                        //     </div>
+                        // ";
+
+                        // old code without shipping charge
                         $str="                   
                             <div class='form-check col-md-6'>
                                 <div style='margin-left:20px;margin-top:20px;'>
                                     <input class='form-check-input' type='radio' value='".$OrderId."-delhivery_Surface' id='flexCheckdelhiverysurface' name='xpressbee'>
                                     <label class='form-check-label' for='flexCheckdelhiverysurface'>
-                                    Delhivery Surface (₹ ".$resule[0]->total_amount.")
+                                    Delhivery Surface
                                     </label>
                                 </div>
                             </div>
