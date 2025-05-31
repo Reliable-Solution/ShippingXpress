@@ -29,6 +29,7 @@
                             <i class="fas fa-checkbox-intermediate"></i> {{ __('Order') }}
                         </h4>
                     </div>
+                    @if(Auth::user()->type == 0)
                     <div class="col-md-8 text-end">
                         @if($courier->courier_status == 0)
                         <button class="btn btn-primary shipnowbtn" onclick='myAjax({{ $courier->order_id }})' data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('Ship') }}</button>
@@ -56,6 +57,7 @@
                             {{-- <a href="orders/reverse_qc_create/{{ $courier->id }}/clone" class="dropdown-item"> <i class="fas fa-plus"></i>{{ __('Clone As Reverse QC') }}</a> --}}
                         </div>
                     </div>
+                    @endif
                 </div>
             </div>
             <!-- <div class="card-body" id="section-to-print">

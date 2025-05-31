@@ -690,6 +690,7 @@ class CourierOrderController extends Controller
 
         if($userType == 1)
         {
+            abort(403, "You don't have permission to access this page.");
             $couriersData = DB::select("SELECT * FROM `couriers` WHERE id=$id AND vendor_id=".Auth::user()->id);
         }
         else
