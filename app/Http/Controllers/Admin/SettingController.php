@@ -13,6 +13,7 @@ use Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
+use App\Models\VendorDetail;
 
 class SettingController extends Controller
 {
@@ -164,32 +165,64 @@ class SettingController extends Controller
                 'vendorName' => 'required|string|min:3|max:255',
                 'MobileNo' => 'numeric|digits:10',
                 'Email' => "required|unique:users|email",
-                'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+                'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'account_holder_name' => 'nullable|string',
+                'account_number' => 'nullable|string',
+                'ifsc_code' => 'nullable|string',
+                'bank_name' => 'nullable|string',
+                'branch_name' => 'nullable|string',
+                'account_type' => 'nullable|in:Savings,Current',
+                'id_proof' => 'nullable|array|max:2',
+                'id_proof.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048'
             ]);
             
-            $data = $request->input();            
-            try{
-                $password = Str::random(10);
-                $GeneralSetting = new User;
+            try {
+                DB::beginTransaction();
                 
-                $GeneralSetting->name = $request->vendorName;
-                $GeneralSetting->email = $request->Email;
-                $GeneralSetting->password = Hash::make('12345678');
-                $GeneralSetting->type = 1;
-                $GeneralSetting->mobile_no = $request->MobileNo;
+                // Create user
+                $user = new User;
+                $user->name = $request->vendorName;
+                $user->email = $request->Email;
+                $user->password = Hash::make('12345678');
+                $user->type = 1;
+                $user->mobile_no = $request->MobileNo;
 
-                // Handle image upload
+                // Handle profile image upload
                 if ($request->hasFile('profile_photo_path')) {
                     $image = $request->file('profile_photo_path');
                     $imageName = time() . '.' . $image->getClientOriginalExtension();
                     $image->move(public_path('vendor/profile'), $imageName);
-                    $GeneralSetting->profile_photo_path = 'vendor/profile/' . $imageName;
+                    $user->profile_photo_path = 'vendor/profile/' . $imageName;
                 }
 
-                if($GeneralSetting->save())
-                {
-                    $sql="INSERT INTO `model_has_roles`(role_id,model_id) VALUES(1,$GeneralSetting->id)";
-                    DB::insert($sql);
+                if($user->save()) {
+                    // Assign vendor role
+                    DB::insert("INSERT INTO `model_has_roles`(role_id,model_id) VALUES(1,{$user->id})");
+
+                    // Create vendor details
+                    $vendorDetail = new VendorDetail;
+                    $vendorDetail->user_id = $user->id;
+                    $vendorDetail->account_holder_name = $request->account_holder_name;
+                    $vendorDetail->account_number = $request->account_number;
+                    $vendorDetail->ifsc_code = $request->ifsc_code;
+                    $vendorDetail->bank_name = $request->bank_name;
+                    $vendorDetail->branch_name = $request->branch_name;
+                    $vendorDetail->account_type = $request->account_type;
+
+                    // Handle ID proof images
+                    $idProofImages = [];
+                    if ($request->hasFile('id_proof')) {
+                        foreach ($request->file('id_proof') as $image) {
+                            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+                            $image->move(public_path('vendor/id_proof'), $imageName);
+                            $idProofImages[] = 'vendor/id_proof/' . $imageName;
+                        }
+                    }
+                    $vendorDetail->id_proof_images = $idProofImages;
+                    $vendorDetail->save();
+
+                    DB::commit();
+
                     // $email_data = array(
                     //     'recipient' => $request->Email,
                     //     'subject' => 'Vendor Login Detail'
@@ -208,17 +241,15 @@ class SettingController extends Controller
                     //     $message->to( $email_data['recipient'] )
                     //             ->subject( $email_data['subject'] );
                     // });
+                    return redirect()->route('admin.vendorIndex')->with('success', 'Vendor added successfully');
+                }
 
-                    return view('admin.setting.vendor_index')->with('success',"Setting Data Insert Successfully");
-                }
-                else
-                {
-                    return view('admin.setting.vendor_index')->with('success',"The following errors occurred")->withErrors($validator)->withInput();
-                }
+                DB::rollBack();
+                return back()->with('error', 'Failed to create vendor');
+            } catch(Exception $e) {
+                DB::rollBack();
+                return back()->with('error', 'Something went wrong while creating vendor');
             }
-            catch(Exception $e){
-                return back()->with('error',"Setting Data Not Inserted!");
-            }            
         }
         
         abort(403, 'You are not allowed to access this page.');
@@ -319,7 +350,7 @@ class SettingController extends Controller
     public function vendorEdit($id)
     {
         if (Auth::check() && Auth::user()->hasRole('Admin')) {
-            $vendor = User::where('id', $id)->where('type', 1)->first();
+            $vendor = User::with('vendorDetails')->where('id', $id)->where('type', 1)->first();
             if (!$vendor) {
                 return redirect()->route('admin.vendorIndex')->with('error', 'Vendor not found');
             }
@@ -335,20 +366,31 @@ class SettingController extends Controller
                 'vendorName' => 'required|string|min:3|max:255',
                 'MobileNo' => 'numeric|digits:10',
                 'Email' => "required|email|unique:users,email,".$id,
-                'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+                'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'account_holder_name' => 'nullable|string',
+                'account_number' => 'nullable|string',
+                'ifsc_code' => 'nullable|string',
+                'bank_name' => 'nullable|string',
+                'branch_name' => 'nullable|string',
+                'account_type' => 'nullable|in:Savings,Current',
+                'id_proof' => 'nullable|array|max:2',
+                'id_proof.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048'
             ]);
             
             try {
-                $vendor = User::where('id', $id)->where('type', 1)->first();
+                DB::beginTransaction();
+                
+                $vendor = User::with('vendorDetails')->where('id', $id)->where('type', 1)->first();
                 if (!$vendor) {
                     return redirect()->route('admin.vendorIndex')->with('error', 'Vendor not found');
                 }
 
+                // Update user details
                 $vendor->name = $request->vendorName;
                 $vendor->email = $request->Email;
                 $vendor->mobile_no = $request->MobileNo;
 
-                // Handle image upload
+                // Handle profile image upload
                 if ($request->hasFile('profile_photo_path')) {
                     // Delete old image if exists
                     if ($vendor->profile_photo_path && file_exists(public_path($vendor->profile_photo_path))) {
@@ -362,11 +404,45 @@ class SettingController extends Controller
                 }
 
                 if($vendor->save()) {
+                    // Update or create vendor details
+                    $vendorDetail = $vendor->vendorDetails ?? new VendorDetail();
+                    $vendorDetail->user_id = $vendor->id;
+                    $vendorDetail->account_holder_name = $request->account_holder_name;
+                    $vendorDetail->account_number = $request->account_number;
+                    $vendorDetail->ifsc_code = $request->ifsc_code;
+                    $vendorDetail->bank_name = $request->bank_name;
+                    $vendorDetail->branch_name = $request->branch_name;
+                    $vendorDetail->account_type = $request->account_type;
+
+                    // Handle ID proof images
+                    if ($request->hasFile('id_proof')) {
+                        // Delete old images if they exist
+                        if ($vendorDetail->id_proof_images) {
+                            foreach ($vendorDetail->id_proof_images as $oldImage) {
+                                if (file_exists(public_path($oldImage))) {
+                                    unlink(public_path($oldImage));
+                                }
+                            }
+                        }
+
+                        $idProofImages = [];
+                        foreach ($request->file('id_proof') as $image) {
+                            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+                            $image->move(public_path('vendor/id_proof'), $imageName);
+                            $idProofImages[] = 'vendor/id_proof/' . $imageName;
+                        }
+                        $vendorDetail->id_proof_images = $idProofImages;
+                    }
+
+                    $vendorDetail->save();
+                    DB::commit();
                     return redirect()->route('admin.vendorIndex')->with('success', 'Vendor updated successfully');
-                } else {
-                    return back()->with('error', 'Failed to update vendor');
                 }
+
+                DB::rollBack();
+                return back()->with('error', 'Failed to update vendor');
             } catch(Exception $e) {
+                DB::rollBack();
                 return back()->with('error', 'Something went wrong while updating vendor');
             }
         }

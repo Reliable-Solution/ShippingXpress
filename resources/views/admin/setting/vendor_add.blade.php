@@ -73,6 +73,72 @@
                                         <img id="preview" src="#" alt="Image Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
                                     </div>
                                 </div>
+
+                                <!-- Bank Details Section -->
+                                <div class="col-12">
+                                    <h5 class="mb-3 border-bottom pb-2">{{ __('Bank Details') }}</h5>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="account_holder_name" class="form-label">{{ __('Account Holder Name') }}</label>
+                                    <input type="text" class="form-control" id="account_holder_name" name="account_holder_name">
+                                    @if($errors->has('account_holder_name'))
+                                        <div class="error">{{ $errors->first('account_holder_name') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="account_number" class="form-label">{{ __('Account Number') }}</label>
+                                    <input type="text" class="form-control" id="account_number" name="account_number">
+                                    @if($errors->has('account_number'))
+                                        <div class="error">{{ $errors->first('account_number') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="ifsc_code" class="form-label">{{ __('IFSC Code') }}</label>
+                                    <input type="text" class="form-control" id="ifsc_code" name="ifsc_code">
+                                    @if($errors->has('ifsc_code'))
+                                        <div class="error">{{ $errors->first('ifsc_code') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="bank_name" class="form-label">{{ __('Bank Name') }}</label>
+                                    <input type="text" class="form-control" id="bank_name" name="bank_name">
+                                    @if($errors->has('bank_name'))
+                                        <div class="error">{{ $errors->first('bank_name') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="branch_name" class="form-label">{{ __('Branch Name') }}</label>
+                                    <input type="text" class="form-control" id="branch_name" name="branch_name">
+                                    @if($errors->has('branch_name'))
+                                        <div class="error">{{ $errors->first('branch_name') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="account_type" class="form-label">{{ __('Account Type') }}</label>
+                                    <select class="form-select" id="account_type" name="account_type">
+                                        <option value="">{{ __('Select Account Type') }}</option>
+                                        <option value="Savings">{{ __('Savings') }}</option>
+                                        <option value="Current">{{ __('Current') }}</option>
+                                    </select>
+                                    @if($errors->has('account_type'))
+                                        <div class="error">{{ $errors->first('account_type') }}</div>
+                                    @endif
+                                </div>
+
+                                <!-- ID Proof Section -->
+                                <div class="col-12">
+                                    <h5 class="mb-3 border-bottom pb-2">{{ __('ID Proof') }}</h5>
+                                </div>
+                                <div class="col-md-12">
+                                    <label for="id_proof" class="form-label">{{ __('Upload ID Proof (Max 2 images)') }}</label>
+                                    <input type="file" class="form-control" id="id_proof" name="id_proof[]" accept="image/*" multiple onchange="previewIdProof(this)">
+                                    @if($errors->has('id_proof'))
+                                        <div class="error">{{ $errors->first('id_proof') }}</div>
+                                    @endif
+                                    <div id="idProofPreview" class="mt-2 row" style="display: none;">
+                                    </div>
+                                </div>
+
                                 <div class="col-12 text-center">
                                     <div class="d-flex justify-content-center gap-2">
                                         <a href="{{ route('admin.vendorIndex') }}" class="btn btn-secondary">Back</a>
@@ -108,6 +174,37 @@ function previewImage(input) {
     } else {
         preview.src = '#';
         imagePreview.style.display = 'none';
+    }
+}
+
+function previewIdProof(input) {
+    const previewContainer = document.getElementById('idProofPreview');
+    previewContainer.innerHTML = '';
+    previewContainer.style.display = 'none';
+
+    if (input.files && input.files.length > 0) {
+        if (input.files.length > 2) {
+            alert('You can only upload a maximum of 2 images');
+            input.value = '';
+            return;
+        }
+
+        previewContainer.style.display = 'block';
+        
+        for (let i = 0; i < input.files.length; i++) {
+            const reader = new FileReader();
+            const div = document.createElement('div');
+            div.className = 'col-md-6 mb-2';
+            
+            reader.onload = function(e) {
+                div.innerHTML = `
+                    <img src="${e.target.result}" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                `;
+            }
+            
+            reader.readAsDataURL(input.files[i]);
+            previewContainer.appendChild(div);
+        }
     }
 }
 
