@@ -93,3 +93,5 @@ Route::get('ndrShipments', [CourierOrderController::class,'ndrShipmentShow'])->n
 //   },
 
 Route::get('/download-remittances', [CourierOrderController::class, 'downloadRemittances'])->name('download.remittances');
+
+Route::post('/toggle-vendor-booking', [App\Http\Controllers\Admin\SettingController::class, 'toggleVendorBooking'])->name('toggleVendorBooking');

@@ -8,12 +8,57 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 <style>
   @media (max-width: 360px) {
     .btn-add-vendor {
       padding: 6px !important;
       margin-top: 0px !important;
     }
+  }
+  
+  /* Toggle Switch Styles */
+  .form-check-input.booking-toggle {
+    width: 16em; /* Increased width */
+    height: 8em; /* Increased height proportionally */
+    margin-top: 0.25em;
+    vertical-align: middle;
+    background-color: #dc3545; /* Red for disabled */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e"); /* White circle */
+    background-position: left center;
+    background-size: 65%; /* Keep size proportional */
+    background-repeat: no-repeat;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    color-adjust: exact;
+    transition: background-position .15s ease-in-out, background-color .15s ease-in-out;
+    border-radius: 8em; /* Adjusted border-radius */
+    cursor: pointer;
+  }
+
+  .form-check-input.booking-toggle:checked {
+    background-color: #198754; /* Green for enabled */
+    border-color: #198754;
+    background-position: right center;
+  }
+
+  .form-check-input.booking-toggle:focus {
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  }
+
+  .form-check-input.booking-toggle:disabled {
+    pointer-events: none;
+    filter: none;
+    opacity: 0.5;
+  }
+
+  .form-check-input.booking-toggle:disabled ~ .form-check-label,
+  .form-check-input.booking-toggle[disabled] ~ .form-check-label {
+    opacity: 0.5;
   }
 </style>
 @endsection
@@ -66,7 +111,7 @@
               <th>{{ __('Name') }}</th>
               <th>{{ __('Email') }}</th>
               <th>{{ __('Mobile No') }}</th>
-              <!-- <th>{{ __('Type') }}</th> -->
+              <th>{{ __('Booking Enable') }}</th>
               <th>{{ __('Created At') }}</th>
               <th>{{ __('Action') }}</th>
             </tr>
@@ -80,6 +125,7 @@
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 <style>
   /* Apply only on small screens */
   @media (max-width: 576px) {
@@ -106,6 +152,14 @@
   $(function() {
     'use strict';
 
+    // Configure toastr
+    toastr.options = {
+      "closeButton": true,
+      "progressBar": true,
+      "positionClass": "toast-top-right",
+      "timeOut": "3000"
+    };
+
     var dt_basic_table = $('.datatables-basic');
 
     if (dt_basic_table.length) {
@@ -131,6 +185,18 @@
             name: 'mobile_no'
           },
           {
+            data: 'booking_enable',
+            name: 'booking_enable',
+            render: function(data, type, row) {
+              return '<div class="form-check form-switch">' +
+                     '<input class="form-check-input booking-toggle" type="checkbox" ' +
+                     (data == 1 ? 'checked' : '') +
+                     ' data-vendor-id="' + row.id + '" ' +
+                     '>' +
+                     '</div>';
+            }
+          },
+          {
             data: 'created_at',
             name: 'created_at'
           },
@@ -153,40 +219,40 @@
         displayLength: 50,
         lengthMenu: [50, 75, 100, 250],
         scrollX: true
-        // responsive: {
-        //   details: {
-        //     display: $.fn.dataTable.Responsive.display.modal({
-        //       header: function(row) {
-        //         var data = row.data();
-        //         return 'Details of ' + data['full_name'];
-        //       }
-        //     }),
-        //     type: 'column',
-        //     renderer: function(api, rowIdx, columns) {
-        //       var data = $.map(columns, function(col, i) {
-        //         return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-        //           ? '<tr data-dt-row="' +
-        //               col.rowIndex +
-        //               '" data-dt-column="' +
-        //               col.columnIndex +
-        //               '">' +
-        //               '<td>' +
-        //               col.title +
-        //               ':' +
-        //               '</td> ' +
-        //               '<td>' +
-        //               col.data +
-        //               '</td>' +
-        //               '</tr>'
-        //           : '';
-        //       }).join('');
-
-        //       return data ? $('<table class="table"/><tbody />').append(data) : false;
-        //     }
-        //   }
-        // }
       });
-      // $('div.head-label').html('<h5 class="card-title mb-0">{{ __("Orders") }}</h5>');
+
+      // Add event listener for booking toggle
+      $(document).on('change', '.booking-toggle', function() {
+        var $toggle = $(this);
+        var vendorId = $toggle.data('vendor-id');
+        var isEnabled = $toggle.prop('checked');
+        
+        $.ajax({
+          url: "{{ route('admin.toggleVendorBooking') }}",
+          method: 'POST',
+          data: {
+            vendor_id: vendorId,
+            booking_enable: isEnabled ? 1 : 0,
+            _token: "{{ csrf_token() }}"
+          },
+          success: function(response) {
+            if(response.success) {
+              toastr.success('Booking status updated successfully');
+              // Refresh the table to get updated data
+              dt_basic.ajax.reload(null, false);
+            } else {
+              toastr.error('Failed to update booking status');
+              // Revert the toggle if failed
+              $toggle.prop('checked', !isEnabled);
+            }
+          },
+          error: function() {
+            toastr.error('An error occurred');
+            // Revert the toggle if failed
+            $toggle.prop('checked', !isEnabled);
+          }
+        });
+      });
     }
   });
 </script>

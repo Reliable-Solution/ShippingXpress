@@ -339,7 +339,14 @@ $(function() {
         },
         {
           data: 'payment_method',
-          name: 'payment_method'
+          name: 'payment_method',
+          render: function(data, type, row, meta) {
+            let html = data || '';
+            if (row.remittances_status === 'Completed') {
+                html += ' <span class="text-success" title="Remittance Paid">(P)</span>';
+            }
+            return html;
+          }
         },
         {
           data: 'billing_detail.first_name',

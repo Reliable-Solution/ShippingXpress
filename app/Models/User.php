@@ -103,4 +103,9 @@ class User extends Authenticatable
     {
         return $this->type == 1;
     }
+
+    public function vendorDetails()
+    {
+        return $this->hasOne(VendorDetail::class);
+    }
 }

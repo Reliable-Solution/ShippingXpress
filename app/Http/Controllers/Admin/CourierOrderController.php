@@ -262,6 +262,11 @@ class CourierOrderController extends Controller
 
         if($userType == 1)
         {
+            $vendorUser = Auth::user();
+            if($vendorUser->booking_enable == 0){
+                abort(403, "You don't have permission to access this page.");
+            }
+
             $vendorSql="SELECT * FROM `users` WHERE type=1 and id=".Auth::user()->id;
         }
         else
@@ -1598,6 +1603,8 @@ class CourierOrderController extends Controller
     public function vendorOrder(Request $request)
     {
         $userId = Auth::id();
+        $vendorUser = Auth::user();
+        
         if ($request->ajax()) {            
             $type=isset($request->type)?$request->type:'';
 
@@ -1631,43 +1638,7 @@ class CourierOrderController extends Controller
         $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
         $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
         
-        return view('admin.orders.vendorOrder',compact('type','nonShipCount','cancelCount','allCount'));
-        // =================================
-        // $userId = Auth::id();
-        // if ($request->ajax()) {            
-        //     $type=isset($request->type)?$request->type:'';
-
-        //     if($type=='not-ship')
-        //     {
-        //         $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-        //     }
-        //     else if($type=='cancel')
-        //     {
-        //         $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',2)->where('is_deleted','=',0)->where('vendor_id','=',$userId)->latest()->get();
-        //     }
-        //     else
-        //     {
-        //         $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
-        //     }
-            
-        //     return DataTables::of($data)
-        //         ->addIndexColumn()
-        //         ->addColumn('action', function($row){
-
-        //                 $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-    
-        //                 return $btn;
-        //         })
-        //         ->rawColumns(['action']) 
-        //         ->make(true);
-        // }
-        // $type=isset($_GET['type'])?$_GET['type']:'all';
-        
-        // $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
-        // $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('status','=',2)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
-        // $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();        
-        
-        // return view('admin.orders.vendorOrder',compact('type','nonShipCount','cancelCount','allCount'));
+        return view('admin.orders.vendorOrder',compact('type','nonShipCount','cancelCount','allCount','vendorUser'));
     }
 
     public function vendorShipmentShow(Request $request)

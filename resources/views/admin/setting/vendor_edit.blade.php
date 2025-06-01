@@ -68,17 +68,86 @@
                                     @if($errors->has('profile_photo_path'))
                                         <div class="error">{{ $errors->first('profile_photo_path') }}</div>
                                     @endif
-                                    <div id="imagePreview" class="mt-2" style="display: {{ $vendor->profile_photo_path ? 'block' : 'none' }};">
-                                        <img id="preview" src="{{ $vendor->profile_photo_path ? asset($vendor->profile_photo_path) : '#' }}" alt="Image Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
-                                    </div>
-                                </div>
-                                {{-- <div class="col-12">
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <button type="submit" class="btn btn-dark w-100 fw-bold">Update</button>
+                                    @if($vendor->profile_photo_path)
+                                        <div class="mt-2">
+                                            <img src="{{ asset($vendor->profile_photo_path) }}" alt="Current Profile" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
                                         </div>
+                                    @endif
+                                </div>
+
+                                <!-- Bank Details Section -->
+                                <div class="col-12">
+                                    <h5 class="mb-3 border-bottom pb-2">{{ __('Bank Details') }}</h5>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="account_holder_name" class="form-label">{{ __('Account Holder Name') }}</label>
+                                    <input type="text" class="form-control" id="account_holder_name" name="account_holder_name" value="{{ $vendor->vendorDetails->account_holder_name ?? '' }}">
+                                    @if($errors->has('account_holder_name'))
+                                        <div class="error">{{ $errors->first('account_holder_name') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="account_number" class="form-label">{{ __('Account Number') }}</label>
+                                    <input type="text" class="form-control" id="account_number" name="account_number" value="{{ $vendor->vendorDetails->account_number ?? '' }}">
+                                    @if($errors->has('account_number'))
+                                        <div class="error">{{ $errors->first('account_number') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="ifsc_code" class="form-label">{{ __('IFSC Code') }}</label>
+                                    <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" value="{{ $vendor->vendorDetails->ifsc_code ?? '' }}">
+                                    @if($errors->has('ifsc_code'))
+                                        <div class="error">{{ $errors->first('ifsc_code') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="bank_name" class="form-label">{{ __('Bank Name') }}</label>
+                                    <input type="text" class="form-control" id="bank_name" name="bank_name" value="{{ $vendor->vendorDetails->bank_name ?? '' }}">
+                                    @if($errors->has('bank_name'))
+                                        <div class="error">{{ $errors->first('bank_name') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="branch_name" class="form-label">{{ __('Branch Name') }}</label>
+                                    <input type="text" class="form-control" id="branch_name" name="branch_name" value="{{ $vendor->vendorDetails->branch_name ?? '' }}">
+                                    @if($errors->has('branch_name'))
+                                        <div class="error">{{ $errors->first('branch_name') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="account_type" class="form-label">{{ __('Account Type') }}</label>
+                                    <select class="form-select" id="account_type" name="account_type">
+                                        <option value="">{{ __('Select Account Type') }}</option>
+                                        <option value="Savings" {{ ($vendor->vendorDetails->account_type ?? '') == 'Savings' ? 'selected' : '' }}>{{ __('Savings') }}</option>
+                                        <option value="Current" {{ ($vendor->vendorDetails->account_type ?? '') == 'Current' ? 'selected' : '' }}>{{ __('Current') }}</option>
+                                    </select>
+                                    @if($errors->has('account_type'))
+                                        <div class="error">{{ $errors->first('account_type') }}</div>
+                                    @endif
+                                </div>
+
+                                <!-- ID Proof Section -->
+                                <div class="col-12">
+                                    <h5 class="mb-3 border-bottom pb-2">{{ __('ID Proof') }}</h5>
+                                </div>
+                                <div class="col-md-12">
+                                    <label for="id_proof" class="form-label">{{ __('Upload ID Proof (Max 2 images)') }}</label>
+                                    <input type="file" class="form-control" id="id_proof" name="id_proof[]" accept="image/*" multiple onchange="previewIdProof(this)">
+                                    @if($errors->has('id_proof'))
+                                        <div class="error">{{ $errors->first('id_proof') }}</div>
+                                    @endif
+                                    <div id="existingIdProof" class="row mt-2">
+                                        @if($vendor->vendorDetails && $vendor->vendorDetails->id_proof_images)
+                                            @foreach($vendor->vendorDetails->id_proof_images as $image)
+                                                <div class="col-md-6 mb-2">
+                                                    <img src="{{ asset($image) }}" alt="ID Proof" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                                                </div>
+                                            @endforeach
+                                        @endif
                                     </div>
-                                </div> --}}
+                                    <div id="idProofPreview" class="row mt-2" style="display: none;"></div>
+                                </div>
+
                                 <div class="col-12 text-center">
                                     <div class="d-flex justify-content-center gap-2">
                                         <a href="{{ route('admin.vendorIndex') }}" class="btn btn-secondary">Back</a>
@@ -99,22 +168,72 @@
 @section('page-script')
 <script>
 function previewImage(input) {
-    const preview = document.getElementById('preview');
-    const imagePreview = document.getElementById('imagePreview');
-    
     if (input.files && input.files[0]) {
         const reader = new FileReader();
+        const previewContainer = input.parentElement.querySelector('.mt-2') || document.createElement('div');
+        previewContainer.className = 'mt-2';
         
         reader.onload = function(e) {
-            preview.src = e.target.result;
-            imagePreview.style.display = 'block';
+            previewContainer.innerHTML = `
+                <img src="${e.target.result}" alt="Image Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+            `;
+        }
+        
+        if (!input.parentElement.querySelector('.mt-2')) {
+            input.parentElement.appendChild(previewContainer);
         }
         
         reader.readAsDataURL(input.files[0]);
-    } else {
-        preview.src = '#';
-        imagePreview.style.display = 'none';
     }
 }
+
+function previewIdProof(input) {
+    if (input.files && input.files.length > 0) {
+        if (input.files.length > 2) {
+            alert('You can only upload a maximum of 2 images');
+            input.value = '';
+            return;
+        }
+
+        // Hide existing ID proof images
+        const existingIdProof = document.getElementById('existingIdProof');
+        if (existingIdProof) {
+            existingIdProof.style.display = 'none';
+        }
+
+        const previewContainer = document.getElementById('idProofPreview');
+        previewContainer.innerHTML = '';
+        previewContainer.style.display = 'block';
+        
+        for (let i = 0; i < input.files.length; i++) {
+            const reader = new FileReader();
+            const div = document.createElement('div');
+            div.className = 'col-md-6 mb-2';
+            
+            reader.onload = function(e) {
+                div.innerHTML = `
+                    <img src="${e.target.result}" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                `;
+            }
+            
+            reader.readAsDataURL(input.files[i]);
+            previewContainer.appendChild(div);
+        }
+    } else {
+        // Show existing ID proof images if no new files selected
+        const existingIdProof = document.getElementById('existingIdProof');
+        if (existingIdProof) {
+            existingIdProof.style.display = 'block';
+        }
+        const previewContainer = document.getElementById('idProofPreview');
+        previewContainer.style.display = 'none';
+    }
+}
+
+// Add form submission handler
+document.querySelector('form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    this.submit();
+});
 </script>
 @endsection 
