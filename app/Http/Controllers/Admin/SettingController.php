@@ -448,4 +448,23 @@ class SettingController extends Controller
         }
         abort(403, 'You are not allowed to access this page.');
     }
+
+    public function toggleVendorBooking(Request $request)
+    {
+        try {
+            $vendor = User::findOrFail($request->vendor_id);
+            $vendor->booking_enable = $request->booking_enable;
+            $vendor->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Booking status updated successfully'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update booking status'
+            ], 500);
+        }
+    }
 }
