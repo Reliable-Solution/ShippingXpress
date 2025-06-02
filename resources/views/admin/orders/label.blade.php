@@ -66,7 +66,7 @@
             </div>
           </td>
           <td style="width: 20%;">
-            @php
+            {{-- @php
               $profilePhoto = '';
               if (isset($courierDetailsNew[$i]->profile_photo_path) && !empty($courierDetailsNew[$i]->profile_photo_path)) {
                   $photoPath = public_path($courierDetailsNew[$i]->profile_photo_path);
@@ -79,7 +79,26 @@
               <img src="{{ $profilePhoto }}" alt="No Data Found" style="height: 52px;width: 141px;">
             @else
               <img src="{{ asset('/img/'.$logoName) }}" alt="No Data Found" style="height: 52px;width: 141px;">
-            @endif
+            @endif --}}
+            @php
+              // Get initials from vendor name (handles single and multiple words)
+              $fullName = isset($courierDetailsNew[$i]->vendor_name) ? trim($courierDetailsNew[$i]->vendor_name) : '';
+              $initials = '';
+              if ($fullName !== '') {
+              $words = preg_split('/\s+/', $fullName, -1, PREG_SPLIT_NO_EMPTY);
+              if (count($words) > 1) {
+                // Take first letter of first and last word
+                $initials = mb_substr($words[0], 0, 1) . mb_substr(end($words), 0, 1);
+              } else {
+                // Take first two letters of the single word
+                $initials = mb_substr($words[0], 0, 2);
+              }
+              $initials = strtoupper($initials);
+              }
+            @endphp
+            <div style="display: flex; align-items: center; justify-content: center; height: 52px; width: 141px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); border-radius: 12px; box-shadow: 0 2px 8px rgba(80,80,120,0.10); font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 2px; border: 2px solid #fff;">
+              <span style="text-shadow: 1px 2px 6px rgba(0,0,0,0.15);">{{ $initials }}</span>
+            </div>
           </td>
         </tr>
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
@@ -170,10 +189,10 @@
               <tr>
                 <td style="width: 50%; border-right: 1px solid #000; padding: 5px;">
                   <div style="font-size: 10px !important;">
-                    <p style="margin: 0 !important; font-weight: bold;">Consignor Information:</p>
-                    <p style="margin: 0 !important;">{{ !empty($settingData) && $settingData[0]->company_name !=""?$settingData[0]->company_name:'Globle Network'; }}</p>
-                    <p style="margin: 0 !important;">{{ !empty($settingData) && $settingData[0]->company_address !=""?$settingData[0]->company_address:'Shop SURAT, GUJARAT, India - 395009'; }}</p>
-                    <p style="margin: 0 !important;">Mobile No.: {{ !empty($settingData) && $settingData[0]->company_mobile_no !=""?$settingData[0]->company_mobile_no:'8690690690'; }}</p>
+                    <p style="margin: 0 !important; font-weight: bold;">Seller Information:</p>
+                    <p style="margin: 0 !important;">{{ !empty($courierDetailsNew) && $courierDetailsNew[$i]->vendor_name !=""?$courierDetailsNew[$i]->vendor_name:'Globle Network'; }}</p>
+                    <p style="margin: 0 !important;">{{ !empty($courierDetailsNew) && $courierDetailsNew[$i]->vendor_email !=""?$courierDetailsNew[$i]->vendor_email:'8690690690'; }}</p>
+                    <p style="margin: 0 !important;">Mobile No.: {{ !empty($courierDetailsNew) && $courierDetailsNew[$i]->vendor_mobile_no !=""?$courierDetailsNew[$i]->vendor_mobile_no:'8690690690'; }}</p>
                   </div>
                 </td>
                 <td style="width: 50%; padding: 5px;">
@@ -186,6 +205,21 @@
                   </div>
                 </td>
               </tr>
+              {{--  --}}
+              <tr>
+                <td colspan="2">
+                  <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                      <td colspan="2" style="border-top: 1px solid #000; padding: 5px;">
+                        <div style="text-align: center; margin-top: 3px;font-size: 13px !important;">
+                          <p style="margin: 0 !important;font-weight: 700;font-size: 13px;line-height: 1;">Powered By <img src="http://127.0.0.1:8000/img/logo-small-dark.svg" alt="Global Ship Logo" style="vertical-align: bottom; height: 12px;"> Global Ship Network</p>
+                        </div>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+              {{--  --}}
             </table>
           </td>
         </tr>

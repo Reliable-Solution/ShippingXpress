@@ -543,7 +543,7 @@ class XpressbeeController extends Controller
                             if($_POST['shippingrate'] =="" || $_POST['shippingrate'] < 0)
                                 $_POST['shippingrate']=0;
     
-                            $updateSql="update couriers set courier_company='xpressbee',shipping_charges=".$_POST['shippingrate'].",courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
+                            $updateSql="update couriers set transport_mode=SURFACE,courier_company='xpressbee',shipping_charges=".$_POST['shippingrate'].",courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
                             $updateData = DB::select($updateSql);
                             
                             $reponse = array(
@@ -2445,7 +2445,8 @@ class XpressbeeController extends Controller
                     if($Data['shippingrate'] =="" || $Data['shippingrate'] < 0)
                         $Data['shippingrate']=0;
 
-                    $updateSql="update couriers set courier_company='delhivery',shipping_charges=".$Data['shippingrate'].",courier_status=1,awb_number='".$resule->packages[0]->waybill."',shipping_id='".$resule->upload_wbn."' where order_id=".$OrderId;
+                    $shippingType = ($type == 'EXPRESS') ? "transport_mode='EXPRESS'" : "transport_mode='SURFACE'";
+                    $updateSql="update couriers set $shippingType,courier_company='delhivery',shipping_charges=".$Data['shippingrate'].",courier_status=1,awb_number='".$resule->packages[0]->waybill."',shipping_id='".$resule->upload_wbn."' where order_id=".$OrderId;
                     $updateData = DB::select($updateSql);
                     
                     $reponse = array(
@@ -2487,7 +2488,7 @@ class XpressbeeController extends Controller
         //     $packageSlipData = $this->DeliveryLabelPrint($courierDetails[0]->awb_number,$_GET['orderId']);
         // }
 
-        $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];
+        $courierDetailSqlNew="SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as vendor_email,users.mobile_no as vendor_mobile_no FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id WHERE couriers.id=".$_GET['orderId'];
         $courierDetailsNew = DB::select($courierDetailSqlNew);
 
         $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$_GET['orderId'];
@@ -2499,14 +2500,15 @@ class XpressbeeController extends Controller
         $settingSql="SELECT * FROM `general_settings` order by id DESC limit 1";
         $settingData = DB::select($settingSql);
 
-        return view('admin.orders.label',compact('settingData','courierDetailsNew','courierProductData','courierShippingData'));
+        // return view('admin.orders.label',compact('settingData','courierDetailsNew','courierProductData','courierShippingData'));
+        return view('admin.orders.label_new_format',compact('settingData','courierDetailsNew','courierProductData','courierShippingData'));
     }
 
     public function labelPrintAll()
     {
         $orderId = $_GET['orderId'];
 
-        $courierDetailSqlNew = "SELECT couriers.*, users.id as user_id,users.profile_photo_path FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id WHERE couriers.id IN (".$orderId.")";
+        $courierDetailSqlNew = "SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as vendor_email,users.mobile_no as vendor_mobile_no FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id WHERE couriers.id IN (".$orderId.")";
         $courierDetailsNew = DB::select($courierDetailSqlNew);
 
         // $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$_GET['orderId'];
@@ -2518,7 +2520,8 @@ class XpressbeeController extends Controller
         $settingSql="SELECT * FROM `general_settings` order by id DESC limit 1";
         $settingData = DB::select($settingSql);
         // echo "<pre>";print_r($courierShippingData);die;
-        return view('admin.orders.label',compact('settingData','courierDetailsNew','courierShippingData'));
+        // return view('admin.orders.label',compact('settingData','courierDetailsNew','courierShippingData'));
+        return view('admin.orders.label_new_format',compact('settingData','courierDetailsNew','courierShippingData'));
     }
 
     public function labelDownload()

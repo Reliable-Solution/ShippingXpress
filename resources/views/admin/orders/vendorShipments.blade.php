@@ -338,7 +338,26 @@ $(function() {
           searchBuilderType: 'array'
         },
         { data: 'grand_total', name: 'grand_total' },
-        { data: 'payment_method', name: 'payment_method' },
+        // { data: 'payment_method', name: 'payment_method' },
+        {
+          data: 'payment_method',
+          name: 'payment_method',
+          render: function(data, type, row, meta) {
+            let html = data || '';
+            if (row.remittances_status === 'Completed') {
+                html += ' <span class="text-success" title="Remittance Paid">(P)</span>';
+            }
+            if(row.transport_mode == 'SURFACE'){
+                return html + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
+            }
+            else if(row.transport_mode == 'EXPRESS'){
+                return html + ' <br><i class="fa fa-plane" style="color: #696cff;" aria-hidden="true"></i>';
+            }else{
+                return html;
+            }
+            // return html;
+          }
+        },
         { data: 'billing_detail.first_name', name: 'billing_detail.first_name' },
         { data: 'billing_detail.phone', name: 'billing_detail.phone' },
         { data: 'weight', name: 'weight', render: function (data, type, row, meta) {

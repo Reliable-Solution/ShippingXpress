@@ -128,6 +128,7 @@
               <th>{{ __('GlobalShip Tracking number') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Payment') }}</th>
+              <th>{{ __('Shipping Charges') }}</th>
               <th>{{ __('Method') }}</th>
               <th>{{ __('Customer') }}</th>
               <th>{{ __('Phone') }}</th>
@@ -338,6 +339,10 @@ $(function() {
           name: 'grand_total'
         },
         {
+          data: 'shipping_charges',
+          name: 'shipping_charges'
+        },
+        {
           data: 'payment_method',
           name: 'payment_method',
           render: function(data, type, row, meta) {
@@ -345,7 +350,15 @@ $(function() {
             if (row.remittances_status === 'Completed') {
                 html += ' <span class="text-success" title="Remittance Paid">(P)</span>';
             }
-            return html;
+            if(row.transport_mode == 'SURFACE'){
+                return html + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
+            }
+            else if(row.transport_mode == 'EXPRESS'){
+                return html + ' <br><i class="fa fa-plane" style="color: #696cff;" aria-hidden="true"></i>';
+            }else{
+                return html;
+            }
+            // return html;
           }
         },
         {
