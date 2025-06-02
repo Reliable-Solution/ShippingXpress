@@ -188,6 +188,7 @@
                             <th>{{ __('Date') }}</th>
                             <th>{{ __('Product') }}</th>
                             <th>{{ __('Payment') }}</th>
+                            <th>{{ __('Shipping Charges') }}</th>
                             <th>{{ __('Method') }}</th>
                             <th>{{ __('Customer') }}</th>
                             <th>{{ __('Phone') }}</th>
@@ -328,8 +329,22 @@
                         name: 'grand_total'
                     },
                     {
+                        data: 'shipping_charges',
+                        name: 'shipping_charges'
+                    },
+                    {
                         data: 'payment_method',
-                        name: 'payment_method'
+                        name: 'payment_method',
+                        render: function(data, type, row) {
+                            if(row.transport_mode == 'SURFACE'){
+                                return data + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
+                            }
+                            else if(row.transport_mode == 'EXPRESS'){
+                                return data + ' <br><i class="fa fa-plane" style="color: #696cff;" aria-hidden="true"></i>';
+                            }else{
+                                return data;
+                            }
+                        }
                     },
                     {
                         data: 'billing_detail.first_name',
