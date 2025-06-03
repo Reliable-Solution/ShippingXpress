@@ -543,7 +543,7 @@ class XpressbeeController extends Controller
                             if($_POST['shippingrate'] =="" || $_POST['shippingrate'] < 0)
                                 $_POST['shippingrate']=0;
     
-                            $updateSql="update couriers set transport_mode=SURFACE,courier_company='xpressbee',shipping_charges=".$_POST['shippingrate'].",courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
+                            $updateSql="update couriers set transport_mode='SURFACE',courier_company='xpressbee',shipping_charges=".$_POST['shippingrate'].",courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
                             $updateData = DB::select($updateSql);
                             
                             $reponse = array(
