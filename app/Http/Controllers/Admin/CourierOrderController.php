@@ -17,6 +17,7 @@ use App\Models\courier_qc_question;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Models\Remittance;
 use App\Exports\RemittanceExport;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class CourierOrderController extends Controller
 {
@@ -2128,5 +2129,124 @@ class CourierOrderController extends Controller
         $data = $query->latest()->get();
 
         return Excel::download(new RemittanceExport($data), 'remittances.xlsx');
+    }
+
+    public function downloadRemittancesPdf($id)
+    {
+        // Static data based on the provided image
+        $remittanceData = [
+            'remittance_id' => '17890416131050',
+            'vendor_firm_name' => 'Ali',
+            'remittance_date' => '16/04/2025',
+            'total_consignments' => 7,
+            'returned_rejected_consignments' => [
+                [
+                    'booking_date' => '24/03/2025',
+                    'rejected_date' => '24/03/2025',
+                    'consignment_no' => '32653810870531',
+                    'receiver' => 'ANUSURI',
+                    'pincode' => '533232',
+                    'shipping_mode' => 'AIR',
+                    'weight' => '500 gm',
+                    'cod_charge' => '1399',
+                    'courier_charge' => '140',
+                    'return_charge' => '70',
+                ],
+                [
+                    'booking_date' => '24/03/2025',
+                    'rejected_date' => '24/03/2025',
+                    'consignment_no' => '32653810870402',
+                    'receiver' => 'SANDIP CHOUHAN',
+                    'pincode' => '260005',
+                    'shipping_mode' => 'AIR',
+                    'weight' => '1000 gm',
+                    'cod_charge' => '5000',
+                    'courier_charge' => '245',
+                    'return_charge' => '70',
+                ],
+            ],
+            'delivered_consignments' => [
+                [
+                    'booking_date' => '14/03/2025\n12:00:00 AM',
+                    'delivered_date' => '04/15/2025\n12:00:00 AM',
+                    'consignment_no' => '32653810874090\n100',
+                    'receiver' => 'DEEP DASGUPTA\n550',
+                    'pincode' => '799002',
+                    'shipping_mode' => 'AIR',
+                    'weight' => '500 gm',
+                    'cod_charge' => '1300',
+                    'courier_charge' => '160',
+                    'refundal_amount' => '1140',
+                ],
+                [
+                    'booking_date' => '14/07/2025\n12:00:00 AM',
+                    'delivered_date' => '04/15/2025\n12:00:00 AM',
+                    'consignment_no' => '32653811075874\n100',
+                    'receiver' => 'NIKHIL\n1400',
+                    'pincode' => '201005',
+                    'shipping_mode' => 'AIR',
+                    'weight' => '500 gm',
+                    'cod_charge' => '2300',
+                    'courier_charge' => '140',
+                    'refundal_amount' => '2160',
+                ],
+                [
+                    'booking_date' => '14/08/2025\n12:00:00 AM',
+                    'delivered_date' => '04/15/2025\n12:00:00 AM',
+                    'consignment_no' => '32653811076832\n100',
+                    'receiver' => 'MARIF ALI\n550',
+                    'pincode' => '277232',
+                    'shipping_mode' => 'AIR',
+                    'weight' => '500 gm',
+                    'cod_charge' => '1400',
+                    'courier_charge' => '140',
+                    'refundal_amount' => '1260',
+                ],
+                [
+                    'booking_date' => '14/09/2025\n12:00:00 AM',
+                    'delivered_date' => '04/15/2025\n12:00:00 AM',
+                    'consignment_no' => '32653811077893\n100.',
+                    'receiver' => 'RAM DHARMEDDI\n600',
+                    'pincode' => '530006',
+                    'shipping_mode' => 'AIR',
+                    'weight' => '500 gm',
+                    'cod_charge' => '1700',
+                    'courier_charge' => '140',
+                    'refundal_amount' => '1560',
+                ],
+                [
+                    'booking_date' => '14/10/2025\n12:00:00 AM',
+                    'delivered_date' => '04/15/2025\n12:00:00 AM',
+                    'consignment_no' => '32653811078066\n100.',
+                    'receiver' => 'AMARNATH\n1000',
+                    'pincode' => '272151',
+                    'shipping_mode' => 'AIR',
+                    'weight' => '1000 gm',
+                    'cod_charge' => '2000',
+                    'courier_charge' => '180',
+                    'refundal_amount' => '1820',
+                ],
+            ],
+            'rto_consignment_charge' => '385',
+            'delivered_consignment_charge' => '760',
+            'total_return_rejected_consignments' => 2,
+            'total_delivered_consignments' => 5,
+            'return_extra_charge' => '0',
+            'total_cod_amount' => '8,700',
+            'final_remittance_amount' => '7555',
+        ];
+
+        // Read the logo file and encode it as a data URI
+        $logoPath = public_path('img/logo-small-dark.svg');
+        $logoData = file_get_contents($logoPath);
+        $logoBase64 = base64_encode($logoData);
+        $logoMime = 'image/svg+xml'; // Or 'image/png', 'image/jpeg', etc.
+        $logoDataUri = 'data:' . $logoMime . ';base64,' . $logoBase64;
+
+        $pdf = PDF::loadView('admin.remittances.remittance_pdf', compact('remittanceData', 'logoDataUri'));
+        // Show PDF in browser for testing
+        return $pdf->stream('remittance_' . $id . '.pdf');
+        
+        return $pdf->download('remittance_' . $id . '.pdf');
     }
 }
