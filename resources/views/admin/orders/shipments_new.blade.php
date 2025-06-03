@@ -347,8 +347,12 @@ $(function() {
           name: 'payment_method',
           render: function(data, type, row, meta) {
             let html = data || '';
-            if (row.remittances_status === 'Completed') {
-                html += ' <span class="text-success" title="Remittance Paid">(P)</span>';
+            if (row.remittances_status == 'Completed') {
+                if(row.courier_status == 8){
+                  html += ' <span class="text-success" title="Remittance Paid">(P)</span>';
+                }else if(row.courier_status == 9 || row.courier_status == 10 || row.courier_status == 11 || row.courier_status == 12 || row.courier_status == 13){
+                    html += ' <span class="text-danger" title="Shipment RTO">(R)</span>';
+                }
             }
             if(row.transport_mode == 'SURFACE'){
                 return html + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
