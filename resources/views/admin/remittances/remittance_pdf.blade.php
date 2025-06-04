@@ -104,10 +104,10 @@
                 <img src="{{ $logoDataUri }}" alt="Company Logo">
             </td>
             <td class="no-border company-details" valign="top">
-                <p><b>Company:</b> globalship</p>
-                <p><b>Mobile:</b> 1111111111</p>
-                <p><b>Email:</b> sjr@gmail.com</p>
-                <p class="company-address"><b>Address:</b> [Your Company Address Here]</p>
+                <p><b>Company:</b> {{ $settingData[0]->company_name}}</p>
+                <p><b>Mobile:</b> {{ $settingData[0]->company_mobile_no}}</p>
+                <p><b>Email:</b> {{ $settingData[0]->company_email}}</p>
+                <p class="company-address"><b>Address:</b> {{ $settingData[0]->company_address}}</p>
             </td>
         </tr>
     </table>
@@ -116,48 +116,33 @@
         <h2 class="section-title">COD REMITTANCE REPORT</h2>
         <table class="details-table no-border">
             <tr>
-                <td class="no-border col1"><b>Remittance ID:</b> {{ $remittanceData['remittance_id'] }}</td>
-                <td class="no-border col2"><b>Vendor Firm Name:</b> {{ $remittanceData['vendor_firm_name'] }}</td>
-                <td class="no-border col3"><b>Remittance Date:</b> {{ $remittanceData['remittance_date'] }}</td>
-                <td class="no-border col4"><b>Total Consignments:</b> {{ $remittanceData['total_consignments'] }}</td>
+                <td class="no-border col1"><b>Remittance ID:</b> <br>{{ $remittanceData['remittance_id'] }}</td>
+                <td class="no-border col2"><b>Vendor Name:</b> <br>{{ $remittanceData['vendor_firm_name'] }}</td>
+                <td class="no-border col3"><b>Remittance Date:</b> <br>{{ $remittanceData['remittance_date'] }}</td>
+                <td class="no-border col4"><b>Total Consignments:</b> <br>{{ $remittanceData['total_consignments'] }}</td>
             </tr>
         </table>
     </div>
 
     <div style="margin-top: 10px;">
-        <h3>Returned/Rejected Consignments</h3>
-        <table>
-            <thead>
+        {{-- summary --}}
+        <div style="margin-top: 20px;">
+            <h3>Final Summary</h3>
+            <table style="width: 100%;">
                 <tr>
-                    <th>Booking Date</th>
-                    {{-- <th>Rejected Date</th> --}}
-                    <th>Consignment No.</th>
-                    <th>Receiver</th>
-                    <th>Pincode</th>
-                    <th>Shipping Mode</th>
-                    <th>Weight (gm)</th>
-                    <th>COD Charge</th>
-                    <th>Courier Charge</th>
-                    <th>Return Charge</th>
+                    <td><b>RTO Consignment Charge:</b> &#8377;{{ $remittanceData['rto_consignment_charge'] }}</td>
+                    <td><b>Total Return Consignments:</b> {{ $remittanceData['total_return_rejected_consignments'] }}</td>
                 </tr>
-            </thead>
-            <tbody>
-                @foreach ($remittanceData['returned_rejected_consignments'] as $consignment)
-                    <tr>
-                        <td>{{ $consignment['booking_date'] }}</td>
-                        {{-- <td>{{ $consignment['rejected_date'] }}</td> --}}
-                        <td>{{ $consignment['consignment_no'] }}</td>
-                        <td>{{ $consignment['receiver'] }}</td>
-                        <td>{{ $consignment['pincode'] }}</td>
-                        <td>{{ $consignment['shipping_mode'] }}</td>
-                        <td>{{ $consignment['weight'] }}</td>
-                        <td>{{ $consignment['cod_charge'] }}</td>
-                        <td>{{ $consignment['courier_charge'] }}</td>
-                        <td>{{ $consignment['return_charge'] }}</td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
+                <tr>
+                    <td><b>Delivered Consignment Charge:</b> &#8377;{{ $remittanceData['delivered_consignment_charge'] }}</td>
+                    <td><b>Total Delivered Consignments:</b> {{ $remittanceData['total_delivered_consignments'] }}</td>
+                </tr>
+                <tr>
+                    <td><b>Total COD Amount:</b> &#8377;{{ $remittanceData['total_cod_amount'] }}</td>
+                    <td><b>Final Remittance Amount:</b> &#8377;{{ $remittanceData['final_remittance_amount'] }} <br> ({{$remittanceData['total_cod_amount']}} - {{$remittanceData['delivered_consignment_charge']}}) - ({{ $remittanceData['rto_consignment_charge'] }})</td>
+                </tr>
+            </table>
+        </div>
 
         <h3>Delivered Consignments</h3>
         <table>
@@ -176,42 +161,68 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach ($remittanceData['delivered_consignments'] as $consignment)
+                @if (!empty($remittanceData['delivered_consignments']) && count($remittanceData['delivered_consignments']) > 0)
+                    @foreach ($remittanceData['delivered_consignments'] as $consignment)
+                        <tr>
+                            <td>{!! nl2br(e($consignment['booking_date'])) !!}</td>
+                            {{-- <td>{!! nl2br(e($consignment['delivered_date'])) !!}</td> --}}
+                            <td>{!! nl2br(e($consignment['consignment_no'])) !!}</td>
+                            <td>{!! nl2br(e($consignment['receiver'])) !!}</td>
+                            <td>{{ $consignment['pincode'] }}</td>
+                            <td>{{ $consignment['shipping_mode'] }}</td>
+                            <td>{{ $consignment['weight'] }}</td>
+                            <td>{{ $consignment['cod_charge'] }}</td>
+                            <td>{{ $consignment['courier_charge'] }}</td>
+                            <td>{{ $consignment['refundal_amount'] }}</td>
+                        </tr>
+                    @endforeach
+                @else
                     <tr>
-                        <td>{!! nl2br(e($consignment['booking_date'])) !!}</td>
-                        {{-- <td>{!! nl2br(e($consignment['delivered_date'])) !!}</td> --}}
-                        <td>{!! nl2br(e($consignment['consignment_no'])) !!}</td>
-                        <td>{!! nl2br(e($consignment['receiver'])) !!}</td>
-                        <td>{{ $consignment['pincode'] }}</td>
-                        <td>{{ $consignment['shipping_mode'] }}</td>
-                        <td>{{ $consignment['weight'] }}</td>
-                        <td>{{ $consignment['cod_charge'] }}</td>
-                        <td>{{ $consignment['courier_charge'] }}</td>
-                        <td>{{ $consignment['refundal_amount'] }}</td>
+                        <td colspan="9" class="text-center">No delivered consignments found.</td>
                     </tr>
-                @endforeach
+                @endif
             </tbody>
         </table>
 
-        <div style="margin-top: 20px;">
-            <table class="no-border" style="width: 100%;">
+        <h3>Returned/Rejected Consignments</h3>
+        <table>
+            <thead>
                 <tr>
-                    <td class="no-border"><b>RTO Consignment Charge:</b> &#8377;{{ $remittanceData['rto_consignment_charge'] }}</td>
-                    <td class="no-border"><b>Total Return/Rejected Consignments:</b> {{ $remittanceData['total_return_rejected_consignments'] }}</td>
-                    <td class="no-border"><b>Return Extra Charge:</b> &#8377;{{ $remittanceData['return_extra_charge'] }}</td>
+                    <th>Booking Date</th>
+                    {{-- <th>Rejected Date</th> --}}
+                    <th>Consignment No.</th>
+                    <th>Receiver</th>
+                    <th>Pincode</th>
+                    <th>Shipping Mode</th>
+                    <th>Weight (gm)</th>
+                    <th>COD Charge</th>
+                    <th>Courier Charge</th>
+                    <th>Return Charge</th>
                 </tr>
-                <tr>
-                    <td class="no-border"><b>Delivered Consignment Charge:</b> &#8377;{{ $remittanceData['delivered_consignment_charge'] }}</td>
-                    <td class="no-border"><b>Total Delivered Consignments:</b> {{ $remittanceData['total_delivered_consignments'] }}</td>
-                    <td class="no-border"><b>Total COD Amount:</b> &#8377;{{ $remittanceData['total_cod_amount'] }}</td>
-                </tr>
-                <tr>
-                    <td class="no-border"><b>Final Remittance Amount:</b> &#8377;{{ $remittanceData['final_remittance_amount'] }}</td>
-                    <td class="no-border"></td>
-                    <td class="no-border"></td>
-                </tr>
-            </table>
-        </div>
+            </thead>
+            <tbody>
+                @if (!empty($remittanceData['returned_rejected_consignments']) && count($remittanceData['returned_rejected_consignments']) > 0)
+                    @foreach ($remittanceData['returned_rejected_consignments'] as $consignment)
+                        <tr>
+                            <td>{{ $consignment['booking_date'] }}</td>
+                            {{-- <td>{{ $consignment['rejected_date'] }}</td> --}}
+                            <td>{{ $consignment['consignment_no'] }}</td>
+                            <td>{{ $consignment['receiver'] }}</td>
+                            <td>{{ $consignment['pincode'] }}</td>
+                            <td>{{ $consignment['shipping_mode'] }}</td>
+                            <td>{{ $consignment['weight'] }}</td>
+                            <td>{{ $consignment['cod_charge'] }}</td>
+                            <td>{{ $consignment['courier_charge'] }}</td>
+                            <td>{{ $consignment['return_charge'] }}</td>
+                        </tr>
+                    @endforeach
+                @else
+                    <tr>
+                        <td colspan="9" class="text-center">No returned/rejected consignments found.</td>
+                    </tr>
+                @endif
+            </tbody>
+        </table>
     </div>
 
 </body>

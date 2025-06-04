@@ -2124,6 +2124,7 @@ class CourierOrderController extends Controller
                 $q->where('vendor_id', Auth::user()->id);
                 $q->where('status', 'done');
                 $q->whereIn('next_remittance', [2]);
+                $q->where('date', date('Y-m-d', strtotime($remittance_type)));
             });
 
         $data = $query->latest()->get();
@@ -2131,110 +2132,177 @@ class CourierOrderController extends Controller
         return Excel::download(new RemittanceExport($data), 'remittances.xlsx');
     }
 
-    public function downloadRemittancesPdf($id)
+    public function downloadRemittancesPdf($date)
     {
         // Static data based on the provided image
+        $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct'])
+            ->whereHas('courier', function ($q) use ($date) {
+                $q->where('payment_method', 'COD')
+                ->where('is_deleted', 0);
+
+                $q->where('vendor_id', Auth::user()->id);
+                $q->where('status', 'done');
+                $q->whereIn('next_remittance', [2]);
+                $q->where('date', date('Y-m-d', strtotime($date)));
+            });
+
+        $data = $query->latest()->get();
+        // dd($data);
+        // 
+        $delivered = [];
+        $returned = [];
+
+        $totalCodAmount = 0;
+        $totalRtoAmount = 0;
+        $totalCourierChargeDelivered = 0;
+        $totalCourierChargeReturned = 0;
+
+        foreach ($data as $item) {
+            $commonData = [
+                'booking_date' => \Carbon\Carbon::parse($item->created_at)->format('d/m/Y'),
+                'consignment_no' => $item->courier->awb_number,
+                'receiver' => $item->courier->billingDetail->first_name . ' ' . $item->courier->billingDetail->last_name,
+                'pincode' => $item->courier->billingDetail->pin_code,
+                'shipping_mode' => $item->courier->transport_mode,
+                'weight' => $item->courier->weight . ' gm',
+                'cod_charge' => $item->courier->grand_total,
+                'courier_charge' => $item->shipping_charge,
+            ];
+
+            if ($item->courier->courier_status == 8) {
+                // Delivered
+                $delivered[] = array_merge($commonData, [
+                    'refundal_amount' => $item->courier->grand_total - $item->shipping_charge,
+                ]);
+                $totalCodAmount += (int) $item->courier->grand_total;
+                $totalCourierChargeDelivered += (int) $item->shipping_charge;
+
+            } elseif (in_array($item->courier->courier_status, [9,10,11,12,13,14])) {
+                // Returned/rejected
+                $returned[] = array_merge($commonData, [
+                    'return_charge' => 0,
+                ]);
+                $totalRtoAmount += (int) $item->courier->grand_total;
+                $totalCourierChargeReturned += (int) $item->shipping_charge;
+            }
+        }
+
+        // Use first item for top-level info
+        $first = $data->first();
+
         $remittanceData = [
-            'remittance_id' => '17890416131050',
-            'vendor_firm_name' => 'Ali',
-            'remittance_date' => '16/04/2025',
-            'total_consignments' => 7,
-            'returned_rejected_consignments' => [
-                [
-                    'booking_date' => '24/03/2025',
-                    'rejected_date' => '24/03/2025',
-                    'consignment_no' => '32653810870531',
-                    'receiver' => 'ANUSURI',
-                    'pincode' => '533232',
-                    'shipping_mode' => 'AIR',
-                    'weight' => '500 gm',
-                    'cod_charge' => '1399',
-                    'courier_charge' => '140',
-                    'return_charge' => '70',
-                ],
-                [
-                    'booking_date' => '24/03/2025',
-                    'rejected_date' => '24/03/2025',
-                    'consignment_no' => '32653810870402',
-                    'receiver' => 'SANDIP CHOUHAN',
-                    'pincode' => '260005',
-                    'shipping_mode' => 'AIR',
-                    'weight' => '1000 gm',
-                    'cod_charge' => '5000',
-                    'courier_charge' => '245',
-                    'return_charge' => '70',
-                ],
-            ],
-            'delivered_consignments' => [
-                [
-                    'booking_date' => '14/03/2025\n12:00:00 AM',
-                    'delivered_date' => '04/15/2025\n12:00:00 AM',
-                    'consignment_no' => '32653810874090\n100',
-                    'receiver' => 'DEEP DASGUPTA\n550',
-                    'pincode' => '799002',
-                    'shipping_mode' => 'AIR',
-                    'weight' => '500 gm',
-                    'cod_charge' => '1300',
-                    'courier_charge' => '160',
-                    'refundal_amount' => '1140',
-                ],
-                [
-                    'booking_date' => '14/07/2025\n12:00:00 AM',
-                    'delivered_date' => '04/15/2025\n12:00:00 AM',
-                    'consignment_no' => '32653811075874\n100',
-                    'receiver' => 'NIKHIL\n1400',
-                    'pincode' => '201005',
-                    'shipping_mode' => 'AIR',
-                    'weight' => '500 gm',
-                    'cod_charge' => '2300',
-                    'courier_charge' => '140',
-                    'refundal_amount' => '2160',
-                ],
-                [
-                    'booking_date' => '14/08/2025\n12:00:00 AM',
-                    'delivered_date' => '04/15/2025\n12:00:00 AM',
-                    'consignment_no' => '32653811076832\n100',
-                    'receiver' => 'MARIF ALI\n550',
-                    'pincode' => '277232',
-                    'shipping_mode' => 'AIR',
-                    'weight' => '500 gm',
-                    'cod_charge' => '1400',
-                    'courier_charge' => '140',
-                    'refundal_amount' => '1260',
-                ],
-                [
-                    'booking_date' => '14/09/2025\n12:00:00 AM',
-                    'delivered_date' => '04/15/2025\n12:00:00 AM',
-                    'consignment_no' => '32653811077893\n100.',
-                    'receiver' => 'RAM DHARMEDDI\n600',
-                    'pincode' => '530006',
-                    'shipping_mode' => 'AIR',
-                    'weight' => '500 gm',
-                    'cod_charge' => '1700',
-                    'courier_charge' => '140',
-                    'refundal_amount' => '1560',
-                ],
-                [
-                    'booking_date' => '14/10/2025\n12:00:00 AM',
-                    'delivered_date' => '04/15/2025\n12:00:00 AM',
-                    'consignment_no' => '32653811078066\n100.',
-                    'receiver' => 'AMARNATH\n1000',
-                    'pincode' => '272151',
-                    'shipping_mode' => 'AIR',
-                    'weight' => '1000 gm',
-                    'cod_charge' => '2000',
-                    'courier_charge' => '180',
-                    'refundal_amount' => '1820',
-                ],
-            ],
-            'rto_consignment_charge' => '385',
-            'delivered_consignment_charge' => '760',
-            'total_return_rejected_consignments' => 2,
-            'total_delivered_consignments' => 5,
-            'return_extra_charge' => '0',
-            'total_cod_amount' => '8,700',
-            'final_remittance_amount' => '7555',
+            'remittance_id' => $first->courier->bank_transaction_id ?? '',
+            'vendor_firm_name' => Auth::user()->name ?? '',
+            'remittance_date' => \Carbon\Carbon::parse($first->date)->format('d/m/Y'),
+            'total_consignments' => $data->count(),
+            'returned_rejected_consignments' => $returned,
+            'delivered_consignments' => $delivered,
+            'rto_consignment_charge' => $totalCourierChargeReturned,
+            'delivered_consignment_charge' => $totalCourierChargeDelivered,
+            'total_return_rejected_consignments' => count($returned),
+            'total_delivered_consignments' => count($delivered),
+            'return_extra_charge' => 0,
+            'total_cod_amount' => number_format($totalCodAmount),
+            'total_rto_amount' => number_format($totalRtoAmount),
+            'final_remittance_amount' => $totalCodAmount - ($totalCourierChargeDelivered + $totalCourierChargeReturned),
         ];
+        // 
+
+        // dd($remittanceData);die;
+        // $remittanceData = [
+        //     'remittance_id' => '17890416131050',
+        //     'vendor_firm_name' => 'Ali',
+        //     'remittance_date' => '16/04/2025',
+        //     'total_consignments' => 7,
+        //     'returned_rejected_consignments' => [
+        //         [
+        //             'booking_date' => '24/03/2025',
+        //             'consignment_no' => '32653810870531',
+        //             'receiver' => 'ANUSURI',
+        //             'pincode' => '533232',
+        //             'shipping_mode' => 'AIR',
+        //             'weight' => '500 gm',
+        //             'cod_charge' => '1399',
+        //             'courier_charge' => '140',
+        //             'return_charge' => '70',
+        //         ],
+        //         [
+        //             'booking_date' => '24/03/2025',
+        //             'consignment_no' => '32653810870402',
+        //             'receiver' => 'SANDIP CHOUHAN',
+        //             'pincode' => '260005',
+        //             'shipping_mode' => 'AIR',
+        //             'weight' => '1000 gm',
+        //             'cod_charge' => '5000',
+        //             'courier_charge' => '245',
+        //             'return_charge' => '70',
+        //         ],
+        //     ],
+        //     'delivered_consignments' => [
+        //         [
+        //             'booking_date' => '14/03/2025\n12:00:00 AM',
+        //             'consignment_no' => '32653810874090\n100',
+        //             'receiver' => 'DEEP DASGUPTA\n550',
+        //             'pincode' => '799002',
+        //             'shipping_mode' => 'AIR',
+        //             'weight' => '500 gm',
+        //             'cod_charge' => '1300',
+        //             'courier_charge' => '160',
+        //             'refundal_amount' => '1140',
+        //         ],
+        //         [
+        //             'booking_date' => '14/07/2025\n12:00:00 AM',
+        //             'consignment_no' => '32653811075874\n100',
+        //             'receiver' => 'NIKHIL\n1400',
+        //             'pincode' => '201005',
+        //             'shipping_mode' => 'AIR',
+        //             'weight' => '500 gm',
+        //             'cod_charge' => '2300',
+        //             'courier_charge' => '140',
+        //             'refundal_amount' => '2160',
+        //         ],
+        //         [
+        //             'booking_date' => '14/08/2025\n12:00:00 AM',
+        //             'consignment_no' => '32653811076832\n100',
+        //             'receiver' => 'MARIF ALI\n550',
+        //             'pincode' => '277232',
+        //             'shipping_mode' => 'AIR',
+        //             'weight' => '500 gm',
+        //             'cod_charge' => '1400',
+        //             'courier_charge' => '140',
+        //             'refundal_amount' => '1260',
+        //         ],
+        //         [
+        //             'booking_date' => '14/09/2025\n12:00:00 AM',
+        //             'consignment_no' => '32653811077893\n100.',
+        //             'receiver' => 'RAM DHARMEDDI\n600',
+        //             'pincode' => '530006',
+        //             'shipping_mode' => 'AIR',
+        //             'weight' => '500 gm',
+        //             'cod_charge' => '1700',
+        //             'courier_charge' => '140',
+        //             'refundal_amount' => '1560',
+        //         ],
+        //         [
+        //             'booking_date' => '14/10/2025\n12:00:00 AM',
+        //             'consignment_no' => '32653811078066\n100.',
+        //             'receiver' => 'AMARNATH\n1000',
+        //             'pincode' => '272151',
+        //             'shipping_mode' => 'AIR',
+        //             'weight' => '1000 gm',
+        //             'cod_charge' => '2000',
+        //             'courier_charge' => '180',
+        //             'refundal_amount' => '1820',
+        //         ],
+        //     ],
+        //     'rto_consignment_charge' => '385',
+        //     'delivered_consignment_charge' => '760',
+        //     'total_return_rejected_consignments' => 2,
+        //     'total_delivered_consignments' => 5,
+        //     'return_extra_charge' => '0',
+        //     'total_cod_amount' => '8,700',
+        //     'final_remittance_amount' => '7555',
+        // ];
 
         // Read the logo file and encode it as a data URI
         $logoPath = public_path('img/logo-small-dark.svg');
@@ -2243,10 +2311,10 @@ class CourierOrderController extends Controller
         $logoMime = 'image/svg+xml'; // Or 'image/png', 'image/jpeg', etc.
         $logoDataUri = 'data:' . $logoMime . ';base64,' . $logoBase64;
 
-        $pdf = PDF::loadView('admin.remittances.remittance_pdf', compact('remittanceData', 'logoDataUri'));
+        $settingData = DB::select("SELECT * FROM `general_settings` order by id DESC LIMIT 1");
+        $pdf = PDF::loadView('admin.remittances.remittance_pdf', compact('remittanceData', 'logoDataUri', 'settingData'));
         // Show PDF in browser for testing
-        return $pdf->stream('remittance_' . $id . '.pdf');
-        
-        return $pdf->download('remittance_' . $id . '.pdf');
+        // return $pdf->stream('remittance_' . date('Y-m-d', strtotime($date)) . '.pdf');
+        return $pdf->download('remittance_' . date('Y-m-d', strtotime($date)) . '.pdf');
     }
 }
