@@ -657,7 +657,7 @@
               var shipping_charge_amount = parseFloat(row.shipping_charge_amount) || 0;
               var rto_total = parseFloat(row.rto_total) || 0;
                 // if (rtoAmount > 0) {
-                var totalAfterRto = (grandTotal - shipping_charge_amount - rto_total);
+                var totalAfterRto = (grandTotal - shipping_charge_amount);
                 return totalAfterRto;
                 // return totalAfterRto + '<br/><small>((' + grandTotal + ' + ' + shipping_charge_amount + ') - ' + rto_total + ')</small>';
               // } else {
@@ -689,15 +689,15 @@
             searchable: false,
             render: function(data, type, row, meta) {
                 var buttons = '';
-                
-                // Add PDF download button
-                var pdfUrl = "{{ route('admin.download.remittances_pdf', ':id') }}";
-                pdfUrl = pdfUrl.replace(':id', row.id);
-                buttons += '<a href="' + pdfUrl + '" title="Download PDF" class="btn btn-outline-danger btn-sm me-1"><i class="fa fa-file-pdf"></i></a>';
-                
+
                 // Add regular download icon if status is done
                 if (row.status == 'done') {
-                    var downloadUrl = "{{ route('admin.download.remittances') }}?remittance_type={{ $remittance_type }}";
+                    // Add PDF download button
+                    var pdfUrl = "{{ route('admin.download.remittances_pdf', ':id') }}";
+                    pdfUrl = pdfUrl.replace(':id', row.date);
+                    buttons += '<a href="' + pdfUrl + '" title="Download PDF" class="btn btn-outline-danger btn-sm me-1"><i class="fa fa-file-pdf"></i></a>';
+
+                    var downloadUrl = "{{ route('admin.download.remittances') }}?remittance_type=" + row.date;
                     buttons += '<a href="' + downloadUrl + '" title="Download Excel" class="btn btn-outline-primary btn-sm"><i class="fa fa-download"></i></a>';
                 }
                 
