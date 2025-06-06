@@ -135,6 +135,7 @@
               <th>{{ __('Date') }}</th>
               <th>{{ __('Product') }}</th>
               <th>{{ __('Payment') }}</th>
+              <th>{{ __('Shipping Charges') }}</th>
               <th>{{ __('Method') }}</th>
               <th>{{ __('Customer') }}</th>
               <th>{{ __('Phone') }}</th>
@@ -338,6 +339,7 @@ $(function() {
           searchBuilderType: 'array'
         },
         { data: 'grand_total', name: 'grand_total' },
+        { data: 'shipping_charges', name: 'shipping_charges' },
         // { data: 'payment_method', name: 'payment_method' },
         {
           data: 'payment_method',

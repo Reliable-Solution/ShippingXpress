@@ -62,8 +62,9 @@
                         </div>
                         <div class="form-group col-lg-3">
                             <label>{{ __('Next Vendor Order No') }}</label>
-                            <input type="text" id="next_vendor_order_no" class="form-control" disabled value="">
+                            <input type="text" id="next_vendor_order_no" name="vendor_order_no" class="form-control" value="">
                             <span class="text-danger" id="vendor_range_error" style="font-weight: bold;"></span>
+                            <small class="form-text text-muted" id="vendor_range_info"></small>
                         </div>
                     </div>
                 </div>
@@ -462,15 +463,20 @@
             $('#vendor_id').trigger('change');
         }
 
-        // Handle vendor selection change
+        var vendorRange = null;
+        var vendorId = null;
+
         $('#vendor_id').on('change', function() {
             var vendorId = $(this).val();
             var $nextVendorOrderNo = $('#next_vendor_order_no');
             var $vendorRangeError = $('#vendor_range_error');
+            var $vendorRangeInfo = $('#vendor_range_info');
 
             // Clear previous values
             $nextVendorOrderNo.val('');
             $vendorRangeError.text('');
+            $vendorRangeInfo.text('');
+            vendorRange = null;
 
             if (vendorId) {
                 $.ajax({
@@ -483,6 +489,8 @@
                     success: function(response) {
                         if (response.success) {
                             $nextVendorOrderNo.val(response.next_vendor_order_no);
+                            vendorRange = response.range;
+                            $vendorRangeInfo.text('Available range: ' + response.range.start + ' - ' + response.range.end);
                         } else {
                             $vendorRangeError.text(response.message);
                             $nextVendorOrderNo.val('');
@@ -492,6 +500,66 @@
                         $vendorRangeError.text('Error fetching vendor order number.');
                     }
                 });
+            }
+        });
+
+        // Verify vendor order number when changed
+        $('#next_vendor_order_no').on('change', function() {
+            var value = $(this).val();
+            var $vendorRangeError = $('#vendor_range_error');
+            var vendorId = $('#vendor_id').val();
+            
+            if (!vendorId || !value) {
+                return;
+            }
+
+            // First check if number is within range
+            if (vendorRange) {
+                if (value < vendorRange.start || value > vendorRange.end) {
+                    $vendorRangeError.text('Number must be between ' + vendorRange.start + ' and ' + vendorRange.end);
+                    return;
+                }
+            }
+
+            // Then verify if number is already used
+            $.ajax({
+                type: 'POST',
+                url: "{{ route('admin.verifyVendorOrderNo') }}",
+                data: {
+                    'vendor_id': vendorId,
+                    'vendor_order_no': value,
+                    '_token': "{{ csrf_token() }}"
+                },
+                success: function(response) {
+                    if (response.success) {
+                        $vendorRangeError.text('');
+                    } else {
+                        $vendorRangeError.text(response.message);
+                    }
+                },
+                error: function() {
+                    $vendorRangeError.text('Error verifying vendor order number.');
+                }
+            });
+        });
+
+        // Validate before form submission
+        $('form').on('submit', function(e) {
+            var value = $('#next_vendor_order_no').val();
+            var $vendorRangeError = $('#vendor_range_error');
+            
+            if (vendorRange) {
+                if (value < vendorRange.start || value > vendorRange.end) {
+                    e.preventDefault();
+                    $vendorRangeError.text('Number must be between ' + vendorRange.start + ' and ' + vendorRange.end);
+                    return false;
+                }
+            }
+
+            // If there's an error message, prevent form submission
+            if ($vendorRangeError.text()) {
+                e.preventDefault();
+                return false;
             }
         });
     });

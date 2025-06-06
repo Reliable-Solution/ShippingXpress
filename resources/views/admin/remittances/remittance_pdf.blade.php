@@ -150,12 +150,12 @@
                 <tr>
                     <th>Booking Date</th>
                     {{-- <th>Delivered Date</th> --}}
-                    <th>Consignment No.</th>
+                    <th>AWB No.</th>
                     <th>Receiver</th>
                     <th>Pincode</th>
                     <th>Shipping Mode</th>
                     <th>Weight (gm)</th>
-                    <th>COD Charge</th>
+                    <th>COD</th>
                     <th>Courier Charge</th>
                     <th>Refundal Amount</th>
                 </tr>
@@ -190,12 +190,12 @@
                 <tr>
                     <th>Booking Date</th>
                     {{-- <th>Rejected Date</th> --}}
-                    <th>Consignment No.</th>
+                    <th>AWB No.</th>
                     <th>Receiver</th>
                     <th>Pincode</th>
                     <th>Shipping Mode</th>
                     <th>Weight (gm)</th>
-                    <th>COD Charge</th>
+                    <th>COD</th>
                     <th>Courier Charge</th>
                     <th>Return Charge</th>
                 </tr>
