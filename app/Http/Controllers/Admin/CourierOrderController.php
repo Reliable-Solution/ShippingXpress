@@ -181,66 +181,43 @@ class CourierOrderController extends Controller
         $response = ['success' => false, 'message' => ''];
 
         if ($vendorId) {
-            // Get the last vendor_order_no from couriers
-            $vendorRanageData = DB::table('couriers')
+            // Get all used vendor order numbers for this vendor
+            $usedNumbers = DB::table('couriers')
                 ->where('vendor_id', $vendorId)
+                ->whereNotNull('vendor_order_no')
+                ->pluck('vendor_order_no')
+                ->toArray();
+
+            // Get the latest range for this vendor
+            $vendorRange = DB::table('vendor_ranges')
+                ->where('user_id', $vendorId)
+                ->where('is_deleted', 0)
                 ->orderByDesc('id')
                 ->first();
-            
-            // \Log::info('last Vendor Range Data:', (array) $vendorRanageData);
 
-            // Get the minimum start_range and all ranges for the vendor
-            $vendorMinRanage = DB::table('vendor_ranges')
-                ->where('user_id', $vendorId)
-                ->min('start_range');
-
-            $vendorRanges = DB::table('vendor_ranges')
-                ->where('user_id', $vendorId)
-                ->orderBy('start_range')
-                ->get();
-
-            if (!empty($vendorRanges)) {
-                if ($vendorRanageData && $vendorRanageData->vendor_order_no > 0) {
-                    $lastVendorOrderNo = $vendorRanageData->vendor_order_no;
-
-                    // Find the current range
-                    $vendorRangeLastData = DB::table('vendor_ranges')
-                        ->where('user_id', $vendorId)
-                        ->where('start_range', '<=', $lastVendorOrderNo)
-                        ->where('end_range', '>=', $lastVendorOrderNo)
-                        ->first();
-
-                    if ($vendorRangeLastData) {
-                        // Check if the current range is exhausted
-                        if ($lastVendorOrderNo >= $vendorRangeLastData->end_range) {
-                            // Find the next range
-                            $nextRange = DB::table('vendor_ranges')
-                                ->where('user_id', $vendorId)
-                                ->where('start_range', '>', $lastVendorOrderNo)
-                                ->orderBy('start_range')
-                                ->first();
-
-                            if ($nextRange) {
-                                $response['success'] = true;
-                                $response['next_vendor_order_no'] = $nextRange->start_range;
-                            } else {
-                                $response['message'] = __('Vendor Bill Limit Range Over Please Add Range Again.');
-                            }
-                        } else {
-                            $response['success'] = true;
-                            $response['next_vendor_order_no'] = $lastVendorOrderNo + 1;
-                        }
-                    } else {
-                        $response['success'] = true;
-                        $response['next_vendor_order_no'] = $vendorMinRanage;
+            if ($vendorRange) {
+                // Find the lowest available number in the range
+                $startRange = $vendorRange->start_range;
+                $endRange = $vendorRange->end_range;
+                
+                // Find the first number in range that hasn't been used
+                $nextNumber = $startRange;
+                while ($nextNumber <= $endRange) {
+                    if (!in_array($nextNumber, $usedNumbers)) {
+                        break;
                     }
+                    $nextNumber++;
+                }
+
+                if ($nextNumber <= $endRange) {
+                    $response['success'] = true;
+                    $response['next_vendor_order_no'] = $nextNumber;
+                    $response['range'] = [
+                        'start' => $startRange,
+                        'end' => $endRange
+                    ];
                 } else {
-                    if ($vendorMinRanage) {
-                        $response['success'] = true;
-                        $response['next_vendor_order_no'] = $vendorMinRanage;
-                    } else {
-                        $response['message'] = __('No Vendor Range Defined. Please Add a Range.');
-                    }
+                    $response['message'] = __('No available numbers in the current range. Please add a new range.');
                 }
             } else {
                 $response['message'] = __('No Vendor Range Defined. Please Add a Range.');
@@ -298,96 +275,40 @@ class CourierOrderController extends Controller
     public function store(CourierRequest $request)
     {        
         $resonse = DB::transaction(function () use ($request) {
-            $type='';
-            $type = isset($request->payment_method) && $request->payment_method == 'reverse'?'reverse':'forward';
+            $type = isset($request->payment_method) && $request->payment_method == 'reverse' ? 'reverse' : 'forward';
 
-            $lastVendorOrderNo = 0;$nextVendorOrderNo = 0;
+            // Validate vendor order number if provided
+            if ($request->vendor_id && $request->vendor_order_no) {
+                // Get the latest range for this vendor
+                $vendorRange = DB::table('vendor_ranges')
+                    ->where('user_id', $request->vendor_id)
+                    ->where('is_deleted', 0)
+                    ->orderByDesc('id')
+                    ->first();
 
-            // if(isset($request->vendor_id))
-            // {
-            //     $vendorRanageData = DB::select("SELECT * FROM `couriers` WHERE vendor_id = ".$request->vendor_id." ORDER BY vendor_order_no DESC LIMIT 1");
-                
-            //     $vendorMaxRanage = DB::select("SELECT max(end_range) as end_range_limit FROM vendor_ranges WHERE user_id = ".$request->vendor_id);
-            //     $vendorMinRanage = DB::select("SELECT min(start_range) as start_range_limit FROM vendor_ranges WHERE user_id = ".$request->vendor_id);
-            //     if(!empty($vendorMaxRanage))
-            //     {
-            //         if(!empty($vendorRanageData))
-            //         {
-            //             if($vendorRanageData[0]->vendor_order_no > 0 && $vendorRanageData[0]->vendor_order_no !=""){
-            //                 $lastVendorOrderNo = $vendorRanageData[0]->vendor_order_no;
-            //                 $vendorRangeLastData = DB::select("SELECT * FROM `vendor_ranges` WHERE user_id=".$request->vendor_id." AND start_range <= ".$vendorRanageData[0]->vendor_order_no." AND end_range>=".$vendorRanageData[0]->vendor_order_no);
+                if (!$vendorRange) {
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', __('No Vendor Range Defined. Please Add a Range.'));
+                }
 
-            //                 if(!empty($vendorRangeLastData))
-            //                 {
-            //                     if($vendorRangeLastData[0]->start_range > $vendorRanageData[0]->vendor_order_no)
-            //                         $nextVendorOrderNo = $vendorRangeLastData[0]->start_range;
-            //                     else
-            //                         $nextVendorOrderNo = $vendorRanageData[0]->vendor_order_no + 1;
-            //                 }
-                                
-            //             }
-            //             else{
-            //                 $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
-            //             }
-            //         }
-            //         else
-            //         {
-            //             if(!empty($vendorMinRanage))
-            //                 $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
-            //         }
+                // Check if number is within range
+                if ($request->vendor_order_no < $vendorRange->start_range || $request->vendor_order_no > $vendorRange->end_range) {
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', __('Vendor order number must be between ') . $vendorRange->start_range . __(' and ') . $vendorRange->end_range);
+                }
 
-            //         if($lastVendorOrderNo >= $vendorMaxRanage[0]->end_range_limit)
-            //         {
-            //             return redirect()->route('admin.orders.index')->with('error', __('Vendor Bill Limit Range Over Please Add Range Again.'));
-            //             die;
-            //         }
-            //     }
-            // }
+                // Check if number is already used
+                $existingOrder = DB::table('couriers')
+                    ->where('vendor_id', $request->vendor_id)
+                    ->where('vendor_order_no', $request->vendor_order_no)
+                    ->first();
 
-            if (isset($request->vendor_id)) {
-                // Get the last vendor_order_no from couriers
-                $vendorRanageData = DB::select("SELECT * FROM `couriers` WHERE vendor_id = ".$request->vendor_id." ORDER BY id DESC LIMIT 1");
-                
-                // Get the minimum start_range and all ranges for the vendor
-                $vendorMinRanage = DB::select("SELECT min(start_range) as start_range_limit FROM vendor_ranges WHERE user_id = ".$request->vendor_id);
-                $vendorRanges = DB::select("SELECT * FROM vendor_ranges WHERE user_id = ".$request->vendor_id." ORDER BY start_range ASC");
-    
-                if (!empty($vendorRanges)) {
-                    if (!empty($vendorRanageData) && $vendorRanageData[0]->vendor_order_no > 0) {
-                        $lastVendorOrderNo = $vendorRanageData[0]->vendor_order_no;
-    
-                        // Find the current range
-                        $vendorRangeLastData = DB::select("SELECT * FROM `vendor_ranges` WHERE user_id=".$request->vendor_id." AND start_range <= ".$lastVendorOrderNo." AND end_range >= ".$lastVendorOrderNo);
-    
-                        if (!empty($vendorRangeLastData)) {
-                            // Check if the current range is exhausted
-                            if ($lastVendorOrderNo >= $vendorRangeLastData[0]->end_range) {
-                                // Find the next range
-                                $nextRange = DB::select("SELECT * FROM vendor_ranges WHERE user_id = ".$request->vendor_id." AND start_range > ".$lastVendorOrderNo." ORDER BY start_range ASC LIMIT 1");
-                                
-                                if (!empty($nextRange)) {
-                                    $nextVendorOrderNo = $nextRange[0]->start_range;
-                                } else {
-                                    // No more ranges available
-                                    return redirect()->route('admin.orders.index')->with('error', __('Vendor Bill Limit Range Over Please Add Range Again.'));
-                                }
-                            } else {
-                                // Current range is not exhausted, increment the last order number
-                                $nextVendorOrderNo = $lastVendorOrderNo + 1;
-                            }
-                        } else {
-                            // No valid range found for the last order number, start with the minimum
-                            $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
-                        }
-                    } else {
-                        // No previous orders, start with the minimum range
-                        if (!empty($vendorMinRanage)) {
-                            $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
-                        }
-                    }
-                } else {
-                    // No ranges defined for the vendor
-                    return redirect()->route('admin.orders.index')->with('error', __('No Vendor Range Defined. Please Add a Range.'));
+                if ($existingOrder) {
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', __('This vendor order number is already in use.'));
                 }
             }
 
@@ -408,7 +329,7 @@ class CourierOrderController extends Controller
             $courier->discount = $request->discount;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
             $courier->vendor_id = $request->vendor_id;
-            $courier->vendor_order_no = $nextVendorOrderNo;
+            $courier->vendor_order_no = $request->vendor_order_no;
             $courier->save();
 
             $courierShippingDetail = new CourierShippingDetail();
@@ -467,6 +388,7 @@ class CourierOrderController extends Controller
 
         return redirect()->back()->with('error', __('Something Went Wrong.'));
     }
+
     public function storeNew(Request $request)
     {        
         // dd($request->all());die;        
@@ -2316,5 +2238,49 @@ class CourierOrderController extends Controller
         // Show PDF in browser for testing
         // return $pdf->stream('remittance_' . date('Y-m-d', strtotime($date)) . '.pdf');
         return $pdf->download('remittance_' . date('Y-m-d', strtotime($date)) . '.pdf');
+    }
+
+    public function verifyVendorOrderNo(Request $request)
+    {
+        $vendorId = $request->input('vendor_id');
+        $vendorOrderNo = $request->input('vendor_order_no');
+        $response = ['success' => false, 'message' => ''];
+
+        if (!$vendorId || !$vendorOrderNo) {
+            $response['message'] = __('Invalid vendor ID or order number.');
+            return response()->json($response);
+        }
+
+        // Get the latest range for this vendor
+        $vendorRange = DB::table('vendor_ranges')
+            ->where('user_id', $vendorId)
+            ->where('is_deleted', 0)
+            ->orderByDesc('id')
+            ->first();
+
+        if (!$vendorRange) {
+            $response['message'] = __('No Vendor Range Defined. Please Add a Range.');
+            return response()->json($response);
+        }
+
+        // Check if number is within range
+        if ($vendorOrderNo < $vendorRange->start_range || $vendorOrderNo > $vendorRange->end_range) {
+            $response['message'] = __('Vendor order number must be between ') . $vendorRange->start_range . __(' and ') . $vendorRange->end_range;
+            return response()->json($response);
+        }
+
+        // Check if number is already used
+        $existingOrder = DB::table('couriers')
+            ->where('vendor_id', $vendorId)
+            ->where('vendor_order_no', $vendorOrderNo)
+            ->first();
+
+        if ($existingOrder) {
+            $response['message'] = __('This vendor order number is already in use.');
+            return response()->json($response);
+        }
+
+        $response['success'] = true;
+        return response()->json($response);
     }
 }
