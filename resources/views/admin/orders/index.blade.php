@@ -168,9 +168,10 @@
                     </div>
                 </div>
             </div>
-            <div class="card-header border-bottom order-type dataTables_custom_header px-0 px-sm-3">
-                <div class="head-label text-center">
-                    <div class="btn-group" role="group">
+
+            <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
+                <div class="head-label text-center" style="overflow-x: auto; padding-left: 1rem; padding-right: 1rem; max-width: 100%;">
+                    <div class="btn-group" role="group" style="white-space: nowrap;">
                         <a href="{{ route('admin.orders.index') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}} all-order">All Orders ({{$allCount}})</a>
                         <a href="{{ route('admin.orders.index',['type' => 'not-ship']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='not-ship'?'btn-dark':'btn-outline-dark'}} all-order">Not Shipped ({{$nonShipCount}})</a>
                         <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}} all-order">Cancelled ({{$cancelCount}})</a>
@@ -336,12 +337,11 @@
                         data: 'payment_method',
                         name: 'payment_method',
                         render: function(data, type, row) {
-                            if(row.transport_mode == 'SURFACE'){
+                            if (row.transport_mode == 'SURFACE') {
                                 return data + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
-                            }
-                            else if(row.transport_mode == 'EXPRESS'){
+                            } else if (row.transport_mode == 'EXPRESS') {
                                 return data + ' <br><i class="fa fa-plane" style="color: #696cff;" aria-hidden="true"></i>';
-                            }else{
+                            } else {
                                 return data;
                             }
                         }
