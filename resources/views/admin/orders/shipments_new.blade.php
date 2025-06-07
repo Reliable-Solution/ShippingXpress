@@ -29,12 +29,12 @@
         </div>
         <div class="dt-action-buttons text-end">
           <div class="dt-buttons btn-group flex-wrap">
-            <div class="btn-group disabled">
+            {{-- <div class="btn-group disabled">
               <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
                 <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
                 <span class="dt-down-arrow"></span>
               </button>
-            </div>
+            </div> --}}
             {{-- Add Filters button --}}
             <button class="btn btn-label-primary me-2" id="toggleFiltersButton">
               <span><i class="bx bx-filter me-1"></i>{{ __('Filters') }}</span>
