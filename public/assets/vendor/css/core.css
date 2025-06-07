@@ -724,7 +724,7 @@ progress {
   .container-md,
   .container-sm,
   .container {
-    max-width: 1440px
+    /* max-width: 1440px */
   }
 }
 
@@ -21907,7 +21907,7 @@ html:not(.layout-menu-fixed) .menu-inner-shadow {
 }
 
 .layout-navbar.navbar-detached.container-xxl {
-  max-width: calc(1440px - calc(1.625rem * 2))
+  /* max-width: calc(1440px - calc(1.625rem * 2)) */
 }
 
 .layout-navbar-fixed .layout-navbar.navbar-detached {

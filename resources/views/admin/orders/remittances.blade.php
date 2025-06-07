@@ -50,20 +50,20 @@
 <div class="row">
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">
-      <div class="card-header border-bottom dataTables_custom_header">
-        <div class="head-label text-center">
+      <div class="card-header border-bottom dataTables_custom_header" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; @media (max-width: 767px) { flex-direction: column; align-items: stretch; }">
+        <div class="head-label text-center" style="flex: 1 0 auto; @media (max-width: 767px) { order: 1; width: 100%; }">
           <h5 class="card-title mb-0 me-2">{{ __('Remittances') }}</h5>
         </div>
         @if(auth()->user()->type == 0)
-        <div class="vendor-dropdown">
-          <select class="form-select js-example-basic-single" id="vendorSelect" name="vendorSelect" onchange="filterByVendor(this.value)">
+        <div class="vendor-dropdown" style="flex: 1 0 auto; min-width: 150px; @media (max-width: 767px) { order: 2; width: 100%; }">
+          <select class="form-select js-example-basic-single" id="vendorSelect" name="vendorSelect" onchange="filterByVendor(this.value)" style="width: 100%; @media (max-width: 767px) { flex-grow: 1; }">
             <option value="">{{ __('Select Vendor') }}</option>
             @foreach($allVendorData as $vendor)
             <option value="{{ $vendor->id }}" {{ request('vendor_id') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }}</option>
             @endforeach
           </select>
         </div>
-        <a href="{{ route('admin.remittances.import.show') }}" class="btn btn-primary">
+        <a href="{{ route('admin.remittances.import.show') }}" class="btn btn-primary" style="flex: 0 0 auto; @media (max-width: 767px) { order: 3; align-self: flex-end; }">
           <i class="bx bx-import me-1"></i> Import Shipments
         </a>
         @endif
@@ -76,13 +76,13 @@
             }
           }
         </script>
-        <div class="dt-action-buttons text-end">
+        <div class="dt-action-buttons text-end" style="flex: 1 0 auto; @media (max-width: 767px) { order: 4; width: 100%; text-align: right; }">
           <div class="dt-buttons btn-group flex-wrap">
             <div class="btn-group disabled">
               <!-- <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
-                      <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
-                      <span class="dt-down-arrow"></span>
-                    </button> -->
+                <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
+                <span class="dt-down-arrow"></span>
+              </button> -->
             </div>
           </div>
         </div>
@@ -137,32 +137,32 @@
           <thead>
             <tr>
               @if(Auth::user()->type ==0)
-              <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);" ></th>
-                  <th>{{ __('REMITTANCE NUMBER') }}</th>
-                  <th>{{ __('Vendor Name') }}</th>
-                  <th>{{ __('GlobalShip Tracking number') }}</th>
-                  <th>{{ __('Date') }}</th>
-                  <th>{{ __('Payment') }}</th>
-                  <th>{{ __('Shipping Charge') }}</th>
-                  <th>{{ __('Method') }}</th>
-                  <th>{{ __('Customer') }}</th>
-                  {{-- <th>{{ __('Phone') }}</th>
-                  <th>{{ __('Weight') }}</th> --}}
-                  <th>{{ __('Transaction Id') }}</th>
-                  <th>{{ __('Transaction Id') }}</th>
-                  <th>{{ __('Action') }}</th>
+              <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th>
+              <th>{{ __('REMITTANCE NUMBER') }}</th>
+              <th>{{ __('Vendor Name') }}</th>
+              <th>{{ __('GlobalShip Tracking number') }}</th>
+              <th>{{ __('Date') }}</th>
+              <th>{{ __('Payment') }}</th>
+              <th>{{ __('Shipping Charge') }}</th>
+              <th>{{ __('Method') }}</th>
+              <th>{{ __('Customer') }}</th>
+              {{-- <th>{{ __('Phone') }}</th>
+              <th>{{ __('Weight') }}</th> --}}
+              <th>{{ __('Transaction Id') }}</th>
+              <th>{{ __('Transaction Id') }}</th>
+              <th>{{ __('Action') }}</th>
               @else
               <th>{{ __('REMITTANCE NUMBER') }}</th>
-                  <th>{{ __('GlobalShip Tracking number') }}</th>
-                  <th>{{ __('Date') }}</th>
-                  <th>{{ __('Status') }}</th>
-                  <th>{{ __('Payment') }}</th>
-                  <th>{{ __('RTO Amount') }}</th>
-                  <th>{{ __('Shipping Charge') }}</th>
-                  {{-- <th>{{ __('Method') }}</th> --}}
-                  {{-- <th>{{ __('Transaction Id') }}</th> --}}
-                  {{-- <th>{{ __('Image') }}</th> --}}
-                  <th>{{ __('Action') }}</th>
+              <th>{{ __('GlobalShip Tracking number') }}</th>
+              <th>{{ __('Date') }}</th>
+              <th>{{ __('Status') }}</th>
+              <th>{{ __('Payment') }}</th>
+              <th>{{ __('RTO Amount') }}</th>
+              <th>{{ __('Shipping Charge') }}</th>
+              {{-- <th>{{ __('Method') }}</th> --}}
+              {{-- <th>{{ __('Transaction Id') }}</th> --}}
+              {{-- <th>{{ __('Image') }}</th> --}}
+              <th>{{ __('Action') }}</th>
               @endif
             </tr>
           </thead>
@@ -471,277 +471,296 @@
   //   }
   // });
   $(function() {
-  'use strict';
+    'use strict';
 
-  var dt_basic_table = $('.datatables-basic');
+    var dt_basic_table = $('.datatables-basic');
 
-  if (user_type == 0) {
-    if (dt_basic_table.length) {
-      dt_basic = dt_basic_table.DataTable({
-        dom: 'Bfrtip',
-        buttons: ['excel', 'pageLength'],
-        ajax: "{{ route('admin.remittances') }}?remittance_type={{ $remittance_type }}&vendor_id={{ request('vendor_id') }}",
-        deferRender: true,
-        columns: [
-          {
-            data: "",
-            visible: true,
-            searchable: false,
-            sortable: false,
-            render: function (data, type, row, meta) {
-              if (row.courier.remittances_status == 'Pending') {
-                return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.courier.id + '">';
-              } else {
-                return 'Done';
-              }
-            }
-          },
-          { data: 'courier.order_id', name: 'courier.order_id' },
-          { 
-            data: 'courier.vendor.name', 
-            name: 'courier.vendor.name',
-            render: function(data, type, row, meta) {
-              return (row.courier && row.courier.vendor && row.courier.vendor.name) ? row.courier.vendor.name : 'N/A';
-            }
-          },
-          {
-            data: 'courier.vendor_order_no', name: 'courier.vendor_order_no',
-            render: function (data, type, row, meta) {
-              if (row.courier && row.courier.vendor_order_no != null && row.courier.vendor_order_no > 0) {
-                var url = "{{ route('admin.track_order', 'awbno=:id') }}";
-                url = url.replace(':id', row.courier.vendor_order_no);
-                return '<a href="' + url + '" target="_blank">' + row.courier.vendor_order_no + '</a>';
-              } else {
-                return '';
-              }
-            }
-          },
-          { data: 'courier.created_date', name: 'courier.created_date' },
-          {
-            data: 'courier.grand_total',
-            name: 'courier.grand_total',
-            render: function (data, type, row, meta) {
-              var grandTotal = parseFloat(data) || 0;
-              var rtoAmount = parseFloat(row.shipping_charge) || 0;
-              if (rtoAmount > 0) {
-                var totalAfterRto = grandTotal - rtoAmount;
-                return totalAfterRto + '<br/><small>(' + grandTotal + ' - ' + rtoAmount + ')</small>';
-              } else {
-                return grandTotal;
-              }
-            }
-          },
-          { data: 'shipping_charge', name: 'shipping_charge' },
-          { data: 'courier.payment_method', name: 'courier.payment_method' },
-          // { data: 'courier.billing_detail.first_name', name: 'courier.billing_detail.first_name' },
-          // { data: 'courier.billing_detail.phone', name: 'courier.billing_detail.phone' },
-          { 
-              data: null, 
-              name: 'courier.billing_detail.first_name', 
+    if (user_type == 0) {
+      if (dt_basic_table.length) {
+        dt_basic = dt_basic_table.DataTable({
+          dom: 'Bfrtip',
+          buttons: ['excel', 'pageLength'],
+          ajax: "{{ route('admin.remittances') }}?remittance_type={{ $remittance_type }}&vendor_id={{ request('vendor_id') }}",
+          deferRender: true,
+          columns: [{
+              data: "",
+              visible: true,
+              searchable: false,
+              sortable: false,
               render: function(data, type, row, meta) {
-              return '<span title="' + row.courier.billing_detail.first_name + '\n' + 
-                row.courier.billing_detail.phone + '">' + 
-                row.courier.billing_detail.first_name+ 
-                '</span>';
+                if (row.courier.remittances_status == 'Pending') {
+                  return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.courier.id + '">';
+                } else {
+                  return 'Done';
+                }
               }
-          },
-          // {
-          //   data: 'courier.weight', name: 'courier.weight',
-          //   render: function (data, type, row, meta) {
-          //     var value = parseInt(data || 0);
-          //     value = value / 1000;
-          //     value = roundToTwo(value);
-          //     return value + ' Kg';
-          //   }
-          // },
-          { data: 'courier.bank_transaction_id', name: 'courier.bank_transaction_id' },
-          { data: 'courierorder_id', name: 'courierorder_id', "render": function ( data, type, row, meta ) {     
+            },
+            {
+              data: 'courier.order_id',
+              name: 'courier.order_id'
+            },
+            {
+              data: 'courier.vendor.name',
+              name: 'courier.vendor.name',
+              render: function(data, type, row, meta) {
+                return (row.courier && row.courier.vendor && row.courier.vendor.name) ? row.courier.vendor.name : 'N/A';
+              }
+            },
+            {
+              data: 'courier.vendor_order_no',
+              name: 'courier.vendor_order_no',
+              render: function(data, type, row, meta) {
+                if (row.courier && row.courier.vendor_order_no != null && row.courier.vendor_order_no > 0) {
+                  var url = "{{ route('admin.track_order', 'awbno=:id') }}";
+                  url = url.replace(':id', row.courier.vendor_order_no);
+                  return '<a href="' + url + '" target="_blank">' + row.courier.vendor_order_no + '</a>';
+                } else {
+                  return '';
+                }
+              }
+            },
+            {
+              data: 'courier.created_date',
+              name: 'courier.created_date'
+            },
+            {
+              data: 'courier.grand_total',
+              name: 'courier.grand_total',
+              render: function(data, type, row, meta) {
+                var grandTotal = parseFloat(data) || 0;
+                var rtoAmount = parseFloat(row.shipping_charge) || 0;
+                if (rtoAmount > 0) {
+                  var totalAfterRto = grandTotal - rtoAmount;
+                  return totalAfterRto + '<br/><small>(' + grandTotal + ' - ' + rtoAmount + ')</small>';
+                } else {
+                  return grandTotal;
+                }
+              }
+            },
+            {
+              data: 'shipping_charge',
+              name: 'shipping_charge'
+            },
+            {
+              data: 'courier.payment_method',
+              name: 'courier.payment_method'
+            },
+            // { data: 'courier.billing_detail.first_name', name: 'courier.billing_detail.first_name' },
+            // { data: 'courier.billing_detail.phone', name: 'courier.billing_detail.phone' },
+            {
+              data: null,
+              name: 'courier.billing_detail.first_name',
+              render: function(data, type, row, meta) {
+                return '<span title="' + row.courier.billing_detail.first_name + '\n' +
+                  row.courier.billing_detail.phone + '">' +
+                  row.courier.billing_detail.first_name +
+                  '</span>';
+              }
+            },
+            // {
+            //   data: 'courier.weight', name: 'courier.weight',
+            //   render: function (data, type, row, meta) {
+            //     var value = parseInt(data || 0);
+            //     value = value / 1000;
+            //     value = roundToTwo(value);
+            //     return value + ' Kg';
+            //   }
+            // },
+            {
+              data: 'courier.bank_transaction_id',
+              name: 'courier.bank_transaction_id'
+            },
+            {
+              data: 'courierorder_id',
+              name: 'courierorder_id',
+              "render": function(data, type, row, meta) {
 
-            if(row.courier.courier_status == 8)
-            {
-              return '<button type="button" class="btn btn-outline-success shipnowbtn btn-sm btn-disable">Delivered</button>';
-            }
-            else if(row.courier.courier_status == 9)
-            {
-              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Order created</button>';
-            }
-            else if(row.courier.courier_status == 10)
-            {
-              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
-            }
-            else if(row.courier.courier_status == 11)
-            {
-              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
-            }
-            else if(row.courier.courier_status == 13)
-            {
-              return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
-            }
-            else
-            {
-                return '';
-            }
-          } },
-          {
-            data: 'courier.order_id', name: 'courier.order_id',
-            render: function (data, type, row, meta) {
-              if (row.courier.remittances_status == 'Pending') {
-                return '<button type="button" onclick="showRemittancesModel(' + row.courier.id + ')" class="btn btn-outline-primary btn-sm btn-disable">Add Remittances</button>';
-              } else {
-                var url = "{{asset('storage/remittances_img/:id')}}";
-                url = url.replace(':id', row.courier.transaction_image);
-                return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>&nbsp;&nbsp;<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+                if (row.courier.courier_status == 8) {
+                  return '<button type="button" class="btn btn-outline-success shipnowbtn btn-sm btn-disable">Delivered</button>';
+                } else if (row.courier.courier_status == 9) {
+                  return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Order created</button>';
+                } else if (row.courier.courier_status == 10) {
+                  return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+                } else if (row.courier.courier_status == 11) {
+                  return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+                } else if (row.courier.courier_status == 13) {
+                  return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
+                } else {
+                  return '';
+                }
               }
-            }
-          },
-        ],
-        displayLength: 50,
-        lengthMenu: [50, 100, 250, 500, 1000],
-        scrollX: true
-      });
-    }
-  } else {
-    if (dt_basic_table.length) {
-      dt_basic = dt_basic_table.DataTable({
-        dom: 'Bfrtip',
-        buttons: ['excel', 'pageLength'],
-        ajax: "{{ route('admin.remittances') }}?remittance_type={{ $remittance_type }}",
-        deferRender: true,
-        columns: [
-          { data: 'courier.order_id', name: 'courier.order_id' },
-          {
-            data: 'courier.vendor_order_no', name: 'courier.vendor_order_no',
-            render: function (data, type, row, meta) {
-              if (row.courier && row.courier.vendor_order_no != null && row.courier.vendor_order_no > 0) {
-                var url = "{{ route('admin.track_order', 'awbno=:id') }}";
-                url = url.replace(':id', row.courier.vendor_order_no);
-                return '<a href="' + url + '" target="_blank">' + row.courier.vendor_order_no + '</a>';
-              } else {
-                return '';
+            },
+            {
+              data: 'courier.order_id',
+              name: 'courier.order_id',
+              render: function(data, type, row, meta) {
+                if (row.courier.remittances_status == 'Pending') {
+                  return '<button type="button" onclick="showRemittancesModel(' + row.courier.id + ')" class="btn btn-outline-primary btn-sm btn-disable">Add Remittances</button>';
+                } else {
+                  var url = "{{asset('storage/remittances_img/:id')}}";
+                  url = url.replace(':id', row.courier.transaction_image);
+                  return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>&nbsp;&nbsp;<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+                }
               }
-            }
-          },
-          {
-            data: 'date',
-            name: 'date',
-            render: function(data, type, row, meta) {
-              if (!data) return '';
-              var dateObj = new Date(data);
-              if (isNaN(dateObj.getTime())) return data;
-              var day = ('0' + dateObj.getDate()).slice(-2);
-              var month = ('0' + (dateObj.getMonth() + 1)).slice(-2);
-              var year = dateObj.getFullYear();
-              return day + '-' + month + '-' + year;
-            }
-          },
-          {
-            data: 'courier.order_id', name: 'courier.order_id',
-            render: function (data, type, row, meta) {
-              if (row.status == 'pending') {
-                return '<button type="button" class="btn btn-outline-primary btn-sm btn-disable">Pending</button>';
+            },
+          ],
+          displayLength: 50,
+          lengthMenu: [50, 100, 250, 500, 1000],
+          scrollX: true
+        });
+      }
+    } else {
+      if (dt_basic_table.length) {
+        dt_basic = dt_basic_table.DataTable({
+          dom: 'Bfrtip',
+          buttons: ['excel', 'pageLength'],
+          ajax: "{{ route('admin.remittances') }}?remittance_type={{ $remittance_type }}",
+          deferRender: true,
+          columns: [{
+              data: 'courier.order_id',
+              name: 'courier.order_id'
+            },
+            {
+              data: 'courier.vendor_order_no',
+              name: 'courier.vendor_order_no',
+              render: function(data, type, row, meta) {
+                if (row.courier && row.courier.vendor_order_no != null && row.courier.vendor_order_no > 0) {
+                  var url = "{{ route('admin.track_order', 'awbno=:id') }}";
+                  url = url.replace(':id', row.courier.vendor_order_no);
+                  return '<a href="' + url + '" target="_blank">' + row.courier.vendor_order_no + '</a>';
+                } else {
+                  return '';
+                }
               }
-              else if (row.status == 'today') {
-                return '<button type="button" class="btn btn-outline-primary btn-sm btn-disable">Today</button>';
-              } else {
-                var url = "{{asset('storage/remittances_img/:id')}}";
-                url = url.replace(':id', row.transaction_image);
-                return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>';
+            },
+            {
+              data: 'date',
+              name: 'date',
+              render: function(data, type, row, meta) {
+                if (!data) return '';
+                var dateObj = new Date(data);
+                if (isNaN(dateObj.getTime())) return data;
+                var day = ('0' + dateObj.getDate()).slice(-2);
+                var month = ('0' + (dateObj.getMonth() + 1)).slice(-2);
+                var year = dateObj.getFullYear();
+                return day + '-' + month + '-' + year;
               }
-            }
-          },
-          {
-            data: 'delivery_total',
-            name: 'delivery_total',
-            render: function (data, type, row, meta) {
-              var grandTotal = parseFloat(row.delivery_total) || 0;
-              var shipping_charge_amount = parseFloat(row.shipping_charge_amount) || 0;
-              var rto_total = parseFloat(row.rto_total) || 0;
+            },
+            {
+              data: 'courier.order_id',
+              name: 'courier.order_id',
+              render: function(data, type, row, meta) {
+                if (row.status == 'pending') {
+                  return '<button type="button" class="btn btn-outline-primary btn-sm btn-disable">Pending</button>';
+                } else if (row.status == 'today') {
+                  return '<button type="button" class="btn btn-outline-primary btn-sm btn-disable">Today</button>';
+                } else {
+                  var url = "{{asset('storage/remittances_img/:id')}}";
+                  url = url.replace(':id', row.transaction_image);
+                  return '<button type="button" class="btn btn-success btn-sm btn-disable">Completed</button>';
+                }
+              }
+            },
+            {
+              data: 'delivery_total',
+              name: 'delivery_total',
+              render: function(data, type, row, meta) {
+                var grandTotal = parseFloat(row.delivery_total) || 0;
+                var shipping_charge_amount = parseFloat(row.shipping_charge_amount) || 0;
+                var rto_total = parseFloat(row.rto_total) || 0;
                 // if (rtoAmount > 0) {
                 var totalAfterRto = (grandTotal - shipping_charge_amount);
                 return totalAfterRto;
                 // return totalAfterRto + '<br/><small>((' + grandTotal + ' + ' + shipping_charge_amount + ') - ' + rto_total + ')</small>';
-              // } else {
-              //   return grandTotal;
-              // }
-            }
-          },
-          // { data: 'total_amount', name: 'total_amount' },
-          { data: 'rto_total', name: 'rto_total' },
-          { data: 'shipping_charge_amount', name: 'shipping_charge_amount' },
-          // { data: 'courier.payment_method', name: 'courier.payment_method' },
-          // { data: 'courier.bank_transaction_id', name: 'courier.bank_transaction_id' },
-          // {
-          //   data: 'courier.order_id', name: 'courier.order_id',
-          //   render: function (data, type, row, meta) {
-          //     if (row.remittances_status == 'Pending') {
-          //       return '';
-          //     } else {
-          //       var url = "{{asset('storage/remittances_img/:id')}}";
-          //       url = url.replace(':id', row.transaction_image);
-          //       return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
-          //     }
-          //   }
-          // },
-          {
-            data: null,
-            name: 'downloads',
-            orderable: false,
-            searchable: false,
-            render: function(data, type, row, meta) {
+                // } else {
+                //   return grandTotal;
+                // }
+              }
+            },
+            // { data: 'total_amount', name: 'total_amount' },
+            {
+              data: 'rto_total',
+              name: 'rto_total'
+            },
+            {
+              data: 'shipping_charge_amount',
+              name: 'shipping_charge_amount'
+            },
+            // { data: 'courier.payment_method', name: 'courier.payment_method' },
+            // { data: 'courier.bank_transaction_id', name: 'courier.bank_transaction_id' },
+            // {
+            //   data: 'courier.order_id', name: 'courier.order_id',
+            //   render: function (data, type, row, meta) {
+            //     if (row.remittances_status == 'Pending') {
+            //       return '';
+            //     } else {
+            //       var url = "{{asset('storage/remittances_img/:id')}}";
+            //       url = url.replace(':id', row.transaction_image);
+            //       return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+            //     }
+            //   }
+            // },
+            {
+              data: null,
+              name: 'downloads',
+              orderable: false,
+              searchable: false,
+              render: function(data, type, row, meta) {
                 var buttons = '';
 
                 // Add regular download icon if status is done
                 if (row.status == 'done') {
-                    // Add PDF download button
-                    var pdfUrl = "{{ route('admin.download.remittances_pdf', ':id') }}";
-                    pdfUrl = pdfUrl.replace(':id', row.date);
-                    buttons += '<a href="' + pdfUrl + '" title="Download PDF" class="btn btn-outline-danger btn-sm me-1"><i class="fa fa-file-pdf"></i></a>';
+                  // Add PDF download button
+                  var pdfUrl = "{{ route('admin.download.remittances_pdf', ':id') }}";
+                  pdfUrl = pdfUrl.replace(':id', row.date);
+                  buttons += '<a href="' + pdfUrl + '" title="Download PDF" class="btn btn-outline-danger btn-sm me-1"><i class="fa fa-file-pdf"></i></a>';
 
-                    var downloadUrl = "{{ route('admin.download.remittances') }}?remittance_type=" + row.date;
-                    buttons += '<a href="' + downloadUrl + '" title="Download Excel" class="btn btn-outline-primary btn-sm"><i class="fa fa-download"></i></a>';
+                  var downloadUrl = "{{ route('admin.download.remittances') }}?remittance_type=" + row.date;
+                  buttons += '<a href="' + downloadUrl + '" title="Download Excel" class="btn btn-outline-primary btn-sm"><i class="fa fa-download"></i></a>';
                 }
-                
+
                 return buttons;
-            }
-          }
-        ],
-        displayLength: 50,
-        lengthMenu: [50, 100, 250, 500, 1000],
-        responsive: {
-          details: {
-            display: $.fn.dataTable.Responsive.display.modal({
-              header: function (row) {
-                var data = row.data();
-                return 'Details of ' + (data.courier ? data.courier.order_id : 'Order');
               }
-            }),
-            type: 'column',
-            renderer: function (api, rowIdx, columns) {
-              var data = $.map(columns, function (col, i) {
-                return col.title !== ''
-                  ? '<tr data-dt-row="' +
-                  col.rowIndex +
-                  '" data-dt-column="' +
-                  col.columnIndex +
-                  '">' +
-                  '<td>' +
-                  col.title +
-                  ':' +
-                  '</td> ' +
-                  '<td>' +
-                  col.data +
-                  '</td>' +
-                  '</tr>'
-                  : '';
-              }).join('');
-              return data ? $('<table class="table"/><tbody />').append(data) : false;
             }
-          }
-        }
-      });
+          ],
+          displayLength: 50,
+          lengthMenu: [50, 100, 250, 500, 1000],
+          scrollX: true,
+          // responsive: {
+          //   details: {
+          //     display: $.fn.dataTable.Responsive.display.modal({
+          //       header: function (row) {
+          //         var data = row.data();
+          //         return 'Details of ' + (data.courier ? data.courier.order_id : 'Order');
+          //       }
+          //     }),
+          //     type: 'column',
+          //     renderer: function (api, rowIdx, columns) {
+          //       var data = $.map(columns, function (col, i) {
+          //         return col.title !== ''
+          //           ? '<tr data-dt-row="' +
+          //           col.rowIndex +
+          //           '" data-dt-column="' +
+          //           col.columnIndex +
+          //           '">' +
+          //           '<td>' +
+          //           col.title +
+          //           ':' +
+          //           '</td> ' +
+          //           '<td>' +
+          //           col.data +
+          //           '</td>' +
+          //           '</tr>'
+          //           : '';
+          //       }).join('');
+          //       return data ? $('<table class="table"/><tbody />').append(data) : false;
+          //     }
+          //   }
+          // }
+        });
+      }
     }
-  }
-});
+  });
 
   // show pop up
   function showRemittancesModel($OrderId) {

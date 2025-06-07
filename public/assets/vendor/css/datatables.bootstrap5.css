@@ -481,8 +481,8 @@ table.dataTable {
 }
 
 table.dataTable .form-check-input {
-  width: 18px;
-  height: 18px
+  width: 50px;
+  height: 30px;
 }
 
 .dataTables_scroll {
