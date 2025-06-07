@@ -443,41 +443,41 @@ class CourierOrderController extends Controller
 
         $resonse = DB::transaction(function () use ($request) {
 
-            $lastVendorOrderNo = 0;$nextVendorOrderNo = 0;
+            // Validate vendor order number if provided
+            if ($request->vendor_id && $request->vendor_order_no) {
+                // Get the latest range for this vendor
+                $vendorRange = DB::table('vendor_ranges')
+                    ->where('user_id', $request->vendor_id)
+                    ->where('is_deleted', 0)
+                    ->orderByDesc('id')
+                    ->first();
 
-            if(isset($request->vendor_id))
-            {
-                $vendorRanageData = DB::select("SELECT * FROM `couriers` WHERE vendor_id = ".$request->vendor_id." ORDER BY vendor_order_no DESC LIMIT 1");
-                
-                $vendorMaxRanage = DB::select("SELECT max(end_range) as end_range_limit FROM vendor_ranges WHERE user_id = ".$request->vendor_id);
-                $vendorMinRanage = DB::select("SELECT min(start_range) as start_range_limit FROM vendor_ranges WHERE user_id = ".$request->vendor_id);
-                if(!empty($vendorMaxRanage))
-                {
-                    if(!empty($vendorRanageData))
-                    {
-                        if($vendorRanageData[0]->vendor_order_no > 0 && $vendorRanageData[0]->vendor_order_no !=""){
-                            $lastVendorOrderNo = $vendorRanageData[0]->vendor_order_no;
-                            $vendorRangeLastData = DB::select("SELECT * FROM `vendor_ranges` WHERE user_id=".$request->vendor_id." AND start_range >= ".$vendorRanageData[0]->vendor_order_no." AND end_range>=".$vendorRanageData[0]->vendor_order_no);
-                            if(!empty($vendorRangeLastData))
-                            {
-                                if($vendorRangeLastData[0]->start_range > $vendorRanageData[0]->vendor_order_no)
-                                    $nextVendorOrderNo = $vendorRangeLastData[0]->start_range;
-                                else
-                                    $nextVendorOrderNo = $vendorRangeLastData[0]->start_range + 1;
-                            }
-                                
-                        }
-                        else{
-                            $nextVendorOrderNo = $vendorMinRanage[0]->start_range_limit;
-                        }
-                    }
-                    if($lastVendorOrderNo >= $vendorMaxRanage[0]->end_range_limit)
-                    {
-                        return redirect()->route('admin.orders.index')->with('error', __('Vendor Bill Limit Range Over Please Add Range Again.'));
-                        die;
-                    }
+                if (!$vendorRange) {
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', __('No Vendor Range Defined. Please Add a Range.'));
+                }
+
+                // Check if number is within range
+                if ($request->vendor_order_no < $vendorRange->start_range || $request->vendor_order_no > $vendorRange->end_range) {
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', __('Vendor order number must be between ') . $vendorRange->start_range . __(' and ') . $vendorRange->end_range);
+                }
+
+                // Check if number is already used
+                $existingOrder = DB::table('couriers')
+                    ->where('vendor_id', $request->vendor_id)
+                    ->where('vendor_order_no', $request->vendor_order_no)
+                    ->first();
+
+                if ($existingOrder) {
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', __('This vendor order number is already in use.'));
                 }
             }
+            // 
             $courier = new Courier();
             $courier->order_id = $request->order_id;
             $courier->courier_category = 'B2C';
@@ -495,7 +495,7 @@ class CourierOrderController extends Controller
             $courier->discount = $request->discount ?? 0;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
             $courier->vendor_id = $request->vendor_id;
-            $courier->vendor_order_no = $nextVendorOrderNo;
+            $courier->vendor_order_no = $request->vendor_order_no;
             $courier->save();
 
             $courierShippingDetail = new CourierShippingDetail();
