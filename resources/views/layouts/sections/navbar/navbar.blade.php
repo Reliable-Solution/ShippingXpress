@@ -43,7 +43,7 @@ $navbarDetached = ($navbarDetached ?? '');
                 <option value="{{ route('admin.shipments') }}">Shipment</option>
                 <option value="{{ route('admin.track_order') }}">Tracking</option>
               </select>
-              <input type="text" class="form-control border-0 shadow-none" placeholder="Enter AWB Number(s)" aria-label="Search..." name="awbno">
+              <input type="text" class="form-control border-0 shadow-none d-flex align-items-center" placeholder="Enter AWB Number(s)" aria-label="Search..." name="awbno">
               <button type="submit" class="btn btn-icon btn-primary me-3"><i class="bx bx-search fs-4 lh-0"></i></button>
             </div>
           </div>
