@@ -199,11 +199,20 @@ class CourierOrderController extends Controller
                 // Find the lowest available number in the range
                 $startRange = $vendorRange->start_range;
                 $endRange = $vendorRange->end_range;
+
+                // Handle not_use_range values
+                $notUseRange = [];
+                if (!empty($vendorRange->unavailable_range)) {
+                    $notUseRange = array_map('intval', explode(',', $vendorRange->unavailable_range));
+                }
+
+                // Merge usedNumbers with notUseRange to get all unavailable numbers
+                $unavailableNumbers = array_unique(array_merge($usedNumbers, $notUseRange));
                 
                 // Find the first number in range that hasn't been used
                 $nextNumber = $startRange;
                 while ($nextNumber <= $endRange) {
-                    if (!in_array($nextNumber, $usedNumbers)) {
+                    if (!in_array($nextNumber, $unavailableNumbers)) {
                         break;
                     }
                     $nextNumber++;
@@ -2267,6 +2276,15 @@ class CourierOrderController extends Controller
         if ($vendorOrderNo < $vendorRange->start_range || $vendorOrderNo > $vendorRange->end_range) {
             $response['message'] = __('Vendor order number must be between ') . $vendorRange->start_range . __(' and ') . $vendorRange->end_range;
             return response()->json($response);
+        }
+
+         // Check if number is in unavailable range
+        if (!empty($vendorRange->unavailable_range)) {
+            $unavailableNumbers = explode(',', $vendorRange->unavailable_range);
+            if (in_array($vendorOrderNo, $unavailableNumbers)) {
+                $response['message'] = __('This vendor order number is unavailable.');
+                return response()->json($response);
+            }
         }
 
         // Check if number is already used
