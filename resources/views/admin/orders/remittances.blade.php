@@ -149,7 +149,7 @@
               {{-- <th>{{ __('Phone') }}</th>
               <th>{{ __('Weight') }}</th> --}}
               <th>{{ __('Transaction Id') }}</th>
-              <th>{{ __('Transaction Id') }}</th>
+              <th>{{ __('Status') }}</th>
               <th>{{ __('Action') }}</th>
               @else
               <th>{{ __('REMITTANCE NUMBER') }}</th>
@@ -707,6 +707,10 @@
               searchable: false,
               render: function(data, type, row, meta) {
                 var buttons = '';
+
+                // Add eye icon to view remittance details
+                var viewUrl = "{{ route('admin.remittancesDetailVednorShow') }}?date=" + row.date;
+                buttons += '<a href="' + viewUrl + '" title="View Remittance" target="_blank" class="btn btn-outline-info btn-sm me-1"><i class="fa fa-eye"></i></a>';
 
                 // Add regular download icon if status is done
                 if (row.status == 'done') {
