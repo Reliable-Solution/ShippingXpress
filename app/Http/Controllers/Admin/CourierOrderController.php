@@ -1426,8 +1426,8 @@ class CourierOrderController extends Controller
                     ->where('is_deleted', 0);
 
                     $q->where('vendor_id', Auth::user()->id);
-                    $q->where('status', 'done');
-                    $q->whereIn('next_remittance', [2]);
+                    // $q->where('status', 'done');
+                    // $q->whereIn('next_remittance', [2]);
                     $q->where('date', date('Y-m-d', strtotime($date)));
                 });
 
