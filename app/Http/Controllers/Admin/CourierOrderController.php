@@ -1413,6 +1413,41 @@ class CourierOrderController extends Controller
         $allVendorData = DB::table('users')->where('type', 1)->get();
         return view('admin.orders.remittances',compact('remittance_type','RemittedTillDate','LastRemittance','NextRemittance','RemittedPendingTill','TodayExpectedRemittance','allVendorData'));
     }
+    public function remittancesDetailVednorShow(Request $request)
+    {
+        // dd($date);
+        $userType = Auth::user()->type;
+        if ($request->ajax()) {            
+            $date=isset($request->date)?$request->date:'';
+
+            $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct'])
+                ->whereHas('courier', function ($q) use ($date) {
+                    $q->where('payment_method', 'COD')
+                    ->where('is_deleted', 0);
+
+                    $q->where('vendor_id', Auth::user()->id);
+                    $q->where('status', 'done');
+                    $q->whereIn('next_remittance', [2]);
+                    $q->where('date', date('Y-m-d', strtotime($date)));
+                });
+
+            $data = $query->latest()->get();
+
+            return DataTables::of($data)
+                ->addIndexColumn()
+                ->addColumn('action', function($row){
+
+                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
+    
+                        return $btn;
+                })
+                ->rawColumns(['action']) 
+                ->make(true);
+        }
+        $remittance_type=isset($_GET['date'])?$_GET['date']:'';
+
+        return view('admin.orders.vendor_remittances',compact('remittance_type'));
+    }
 
     /**
      * report.
