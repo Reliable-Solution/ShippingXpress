@@ -1273,7 +1273,6 @@ class CourierOrderController extends Controller
             $RemittedTillDate = DB::select("
                 SELECT 
                     (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
-                        - SUM(CASE WHEN couriers.courier_status IN (9,10,11,12,13) THEN courier_products.amount ELSE 0 END)
                         - SUM(remittances.shipping_charge)
                     ) AS RemittedTillDate
                 FROM couriers
@@ -1289,7 +1288,6 @@ class CourierOrderController extends Controller
             $LastRemittance = DB::select("
                 SELECT 
                 (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
-                        - SUM(CASE WHEN couriers.courier_status IN (9,10,11,12,13) THEN courier_products.amount ELSE 0 END)
                         - SUM(remittances.shipping_charge)
                     ) AS LastRemittance
                 FROM couriers
@@ -1347,7 +1345,6 @@ class CourierOrderController extends Controller
             $RemittedTillDate = DB::select("
                 SELECT 
                 (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
-                        - SUM(CASE WHEN couriers.courier_status IN (9,10,11,12,13) THEN courier_products.amount ELSE 0 END)
                         - SUM(remittances.shipping_charge)
                     ) AS RemittedTillDate
                 FROM couriers
@@ -1363,7 +1360,6 @@ class CourierOrderController extends Controller
             $LastRemittance = DB::select("
                 SELECT 
                 (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
-                        - SUM(CASE WHEN couriers.courier_status IN (9,10,11,12,13) THEN courier_products.amount ELSE 0 END)
                         - SUM(remittances.shipping_charge)
                     ) AS LastRemittance
                 FROM couriers
