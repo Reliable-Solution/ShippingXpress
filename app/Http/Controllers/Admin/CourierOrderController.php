@@ -1267,19 +1267,15 @@ class CourierOrderController extends Controller
             if (!empty($vendorId)) {
                 $vendorCondition = " AND couriers.vendor_id = " . intval($vendorId);
             }
-            // $RemittedTillDate = DB::select("SELECT SUM(courier_products.amount) AS RemittedTillDate FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0  $vendorCondition");
-
-            // $LastRemittance = DB::select("SELECT SUM(courier_products.amount) AS LastRemittance FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND month(couriers.created_at)=$lastMonth  $vendorCondition");
-
-            // $NextRemittance = DB::select("SELECT SUM(courier_products.amount) AS NextRemittance FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND month(couriers.created_at)=$currentMonth  $vendorCondition");
-
-            // $TodayExpectedRemittance = DB::select("SELECT SUM(courier_products.amount) AS TodayExpectedRemittance FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND couriers.next_remittance=1  $vendorCondition");
-
-            // $RemittedPendingTill = DB::select("SELECT SUM(courier_products.amount) AS RemittedPendingTill FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND couriers.remittances_status='Pending'  $vendorCondition");
 
             // 1. RemittedTillDate (all remitted)
+            // SELECT (SUM(remittances.collectable_amount) - SUM(remittances.shipping_charge)) AS RemittedTillDate
             $RemittedTillDate = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS RemittedTillDate
+                SELECT 
+                    (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
+                        - SUM(CASE WHEN couriers.courier_status IN (9,10,11,12,13) THEN courier_products.amount ELSE 0 END)
+                        - SUM(remittances.shipping_charge)
+                    ) AS RemittedTillDate
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1289,14 +1285,21 @@ class CourierOrderController extends Controller
             ");
 
             // 2. LastRemittance (last month, completed only)
+            // (SUM(remittances.collectable_amount) - SUM(remittances.shipping_charge)) AS LastRemittance
             $LastRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS LastRemittance
+                SELECT 
+                (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
+                        - SUM(CASE WHEN couriers.courier_status IN (9,10,11,12,13) THEN courier_products.amount ELSE 0 END)
+                        - SUM(remittances.shipping_charge)
+                    ) AS LastRemittance
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
                 WHERE couriers.payment_method = 'COD'
                 AND couriers.is_deleted = 0
-                AND MONTH(couriers.created_at) = $lastMonth
+                GROUP BY remittances.date
+                ORDER BY remittances.date DESC
+                LIMIT 1
                 $vendorCondition
             ");
 
@@ -1339,19 +1342,14 @@ class CourierOrderController extends Controller
         }
         else
         {
-            // $RemittedTillDate = DB::select("SELECT SUM(courier_products.amount) AS RemittedTillDate FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND vendor_id =".Auth::user()->id);
-
-            // $LastRemittance = DB::select("SELECT SUM(courier_products.amount) AS LastRemittance FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND month(couriers.created_at)=$lastMonth AND vendor_id =".Auth::user()->id);
-
-            // $NextRemittance = DB::select("SELECT SUM(courier_products.amount) AS NextRemittance FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND month(couriers.created_at)=$currentMonth AND vendor_id =".Auth::user()->id);
-
-            // $TodayExpectedRemittance = DB::select("SELECT SUM(courier_products.amount) AS TodayExpectedRemittance FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND couriers.remittances_payment_date like '%".date('Y-m-d')."%' AND couriers.remittances_status='Completed' AND vendor_id =".Auth::user()->id);
-
-            // $RemittedPendingTill = DB::select("SELECT SUM(courier_products.amount) AS RemittedPendingTill FROM `couriers` LEFT JOIN courier_products ON courier_products.courier_id = couriers.id WHERE couriers.payment_method='COD' AND couriers.is_deleted=0 AND couriers.remittances_status='Pending' AND vendor_id =".Auth::user()->id);
-
             // 1. RemittedTillDate (all remitted)
+            // (SUM(remittances.collectable_amount) - SUM(remittances.shipping_charge)) AS RemittedTillDate
             $RemittedTillDate = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS RemittedTillDate
+                SELECT 
+                (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
+                        - SUM(CASE WHEN couriers.courier_status IN (9,10,11,12,13) THEN courier_products.amount ELSE 0 END)
+                        - SUM(remittances.shipping_charge)
+                    ) AS RemittedTillDate
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
@@ -1361,15 +1359,23 @@ class CourierOrderController extends Controller
             ");
 
             // 2. LastRemittance (last month, completed only)
+            // (SUM(remittances.collectable_amount) - SUM(remittances.shipping_charge)) AS LastRemittance
             $LastRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS LastRemittance
+                SELECT 
+                (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
+                        - SUM(CASE WHEN couriers.courier_status IN (9,10,11,12,13) THEN courier_products.amount ELSE 0 END)
+                        - SUM(remittances.shipping_charge)
+                    ) AS LastRemittance
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
                 WHERE couriers.payment_method = 'COD'
                 AND couriers.is_deleted = 0
-                AND MONTH(couriers.created_at) = $lastMonth
-                AND vendor_id =".Auth::user()->id."
+                AND vendor_id = " . Auth::user()->id . "
+                AND remittances.status = 'done'
+                GROUP BY remittances.date
+                ORDER BY remittances.date DESC
+                LIMIT 1
             ");
 
             // 3. NextRemittance (current month, completed only)
