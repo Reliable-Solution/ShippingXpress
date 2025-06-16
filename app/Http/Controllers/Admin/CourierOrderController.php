@@ -975,7 +975,11 @@ class CourierOrderController extends Controller
             }
             // Apply additional filters from the DataTables request
 
-            $query->orderBy('id', 'desc');
+            if($type == 'delivered'){
+                $query->orderByDesc('courier_status_date')->orderByDesc('created_at');
+            }else{
+                $query->orderBy('id', 'desc');
+            }
 
             return DataTables::of($query)
                 ->addIndexColumn()
@@ -1684,7 +1688,11 @@ class CourierOrderController extends Controller
                 }
             }
 
-            $query->orderBy('id', 'desc');
+            if($type == 'delivered'){
+                $query->orderByDesc('courier_status_date')->orderByDesc('created_at');
+            }else{
+                $query->orderBy('id', 'desc');
+            }
 
             return DataTables::of($query)
                 ->addIndexColumn()

@@ -332,7 +332,14 @@ $(function() {
         },
         {
           data: 'created_date',
-          name: 'created_date'
+          name: 'created_date',
+          render: function(data, type, row, meta) {
+            if (!row.courier_status_date || row.courier_status_date === '') {
+              return row.created_date || '';
+            } else {
+              return row.courier_status_date + ' <span class="badge bg-info">(d)</span>';
+            }
+          }
         },
         {
           data: 'grand_total',
