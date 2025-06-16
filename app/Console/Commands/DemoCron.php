@@ -112,6 +112,14 @@ class DemoCron extends Command
                         $trackingKeys = array_keys((array)$resule->tracking_data);
                         $firstStatusKey = $trackingKeys[0];
 
+                        // Convert event_time (timestamp) to date format yyyy-mm-dd
+                        $eventTime = $resule->tracking_data->$firstStatusKey[0]->event_time ?? null;
+                        if ($eventTime) {
+                            $eventDate = date('Y-m-d', $eventTime);
+                        } else {
+                            $eventDate = date('Y-m-d');
+                        }
+
                         // if(isset($resule->tracking_data->$rtoDelivered))
                         if($firstStatusKey == 'rto delivered')
                         {
@@ -133,7 +141,7 @@ class DemoCron extends Command
                         // else if(isset($resule->tracking_data->delivered))
                         else if($firstStatusKey == 'delivered')
                         {
-                            $updateSql="update couriers set courier_status=8 where awb_number=".$awb_number;
+                            $updateSql="update couriers set courier_status=8,courier_status_date='".$eventDate."' where awb_number=".$awb_number;
                             $updateData = DB::select($updateSql);
                         }
                         // else if(isset($resule->tracking_data->$outfordelivery))
@@ -214,6 +222,13 @@ class DemoCron extends Command
                         $StatusCode = $resule->ShipmentData[$j]->Shipment->Status->StatusCode;
                         $Instructions = $resule->ShipmentData[$j]->Shipment->Status->Instructions;
                         $StatusType = $resule->ShipmentData[$j]->Shipment->Status->StatusType;
+                        // Convert StatusDateTime to yyyy-mm-dd format, fallback to today if not set
+                        $statusDateTime = $resule->ShipmentData[$j]->Shipment->Status->StatusDateTime ?? null;
+                        if ($statusDateTime) {
+                            $eventDate = date('Y-m-d', strtotime($statusDateTime));
+                        } else {
+                            $eventDate = date('Y-m-d');
+                        }
                     }
 
                     if($shipment_stage =='In Transit')
@@ -272,7 +287,7 @@ class DemoCron extends Command
                     if($shipment_stage =='Delivered')
                     {
                         // Delivered 
-                        $updateSql="update couriers set courier_status=8 where awb_number=".$awb_number;
+                        $updateSql="update couriers set courier_status=8,courier_status_date='".$eventDate."' where awb_number=".$awb_number;
                         $updateData = DB::select($updateSql);
                     }
                     if($shipment_stage =='RTO')
