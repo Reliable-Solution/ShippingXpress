@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Auth;
 use Illuminate\Support\Facades\DB;
 use PDF;
+use App\Models\TrackingHistory;
 // use DB;
 
 class XpressbeeController extends Controller
@@ -1915,6 +1916,24 @@ class XpressbeeController extends Controller
                     }
                     else
                     {
+                        // Try to get cached tracking data from TrackingHistory if available
+                        $trackData = TrackingHistory::where('awb_no', $awb_number)->latest()->first();
+
+                        if (!empty($trackData)) {
+                            $cachedResult = json_decode($trackData->tracking_response);
+                            if (isset($cachedResult->tracking_data)) {
+                                $str = $this->generateTrackingTimeline($cachedResult->tracking_data, $oredrData);
+                                $reponse = array(
+                                    'status' => true,
+                                    'data' => array(
+                                        "trackingDetail" => $str
+                                    ),
+                                    'message' => "Tracking Detail Find successfully (from database)"
+                                );
+                                return $reponse;
+                            }
+                        }
+
                         $reponse = array(
                             'status' => false,
                             'data' => array(),
@@ -2826,6 +2845,91 @@ class XpressbeeController extends Controller
             }
             else
             {
+                // Try to get cached tracking data from TrackingHistory if available
+                $trackData = TrackingHistory::where('awb_no', $awb_number)->latest()->first();
+
+                if (!empty($trackData)) {
+                    $str ="<h3>Tracking History</h3>str_1";
+                    $str .= '<div class="timeline">';
+                    $resule = json_decode($trackData->tracking_response);
+
+                    if (!empty($resule)) {
+                        $ii = count($resule->ShipmentData[0]->Shipment->Scans)-1;
+                        $delivery_date = isset($resule->ShipmentData[0]->Shipment->PromisedDeliveryDate)?$resule->ShipmentData[0]->Shipment->PromisedDeliveryDate:'';
+                        $delivery_date_new = str_replace('T',' ',$delivery_date);
+
+                        $order_no = $oredrData[0]->order_id;
+                        $tracking_no = $oredrData[0]->awb_number;
+                        $vendor_order_no = $oredrData[0]->vendor_order_no;
+                        $img = asset('img/logo-small-dark.svg');
+
+                        $html = '<div class="order-info-card">
+                            <h3>Order Information</h3>
+                            <div class="info-row"><span><i class="fa fa-box"></i> Order number:</span> <b>'.$order_no.'</b></div>
+                            <div class="info-row"><span><i class="fa fa-truck"></i> Courier:</span> <b>Delhivery</b></div>
+                            <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>'.$tracking_no.'</b></div>
+                            '.($vendor_order_no != "" ? '<div class="info-row"><span><i class="fa fa-calendar"></i> Vendor Order No:</span> <b>'.$vendor_order_no.'</b></div>' : '').'
+                            <div class="shipping-solution">
+                                Shipping solution by
+                                <img src="'.$img.'" alt="Global Ship Logo" width="25">
+                                <span class="app-brand-text menu-text fw-bold ms-2">Global Ship</span>
+                            </div>
+                            </div>
+                            <div class="tracking-history-card">
+                                <h3>Tracking History</h3>
+                                <div class="timeline">';
+
+                        while($ii>=0)
+                        {
+
+                            $shipmentStatus="In Transit";
+                            $ScanType = $resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanType;
+
+                            if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Delivered to consignee')
+                            {
+                                $delivery_date_new = "";
+                                $shipmentStatus="Delivered";
+                            }
+                            else if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Out for delivery')
+                            {
+                                $shipmentStatus="Dispatched";
+                            }
+                            else if($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions == 'Manifest uploaded')
+                            {
+                                $shipmentStatus="Manifested";
+                            }
+
+                            if($ScanType == 'RT'){
+                                $shipmentStatus .= " (RTO)";
+                            }else{
+                                $shipmentStatus =$shipmentStatus;
+                            }
+
+                            $html .= '<div class="timeline-event">
+                                    <div class="timeline-icon"><i class="fa fa-truck"></i></div>
+                                    <div class="timeline-content">
+                                        <div class="event-title">Activity : ' . $shipmentStatus . '</div>
+                                        <div class="event-location">' .$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScannedLocation.'('.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.')'. '</div>
+                                        <div class="event-desc">' . $resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions . '</div>
+                                    </div>
+                                    <div class="event-time">' . date('M d, Y H:i', strtotime($resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->StatusDateTime)) . '</div>
+                                </div>';
+                            $ii--;
+                        }
+
+                        $html .= '</div></div>';
+                        $reponse = array(
+                            'status' => true,
+                            'data' => array(
+                                "trackingDetail" => $html
+                            ),
+                            'message' => "Tracking Detail Find successfully (from database)"
+                        );
+                        return $reponse;
+                    }
+                }
+                // Try to get cached tracking data from TrackingHistory if available
+
                 $reponse = array(
                     'status' => false,
                     'data' => array(),

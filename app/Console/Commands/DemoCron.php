@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Auth;
 use Illuminate\Support\Facades\DB;
+use App\Models\TrackingHistory;
 
 class DemoCron extends Command
 {
@@ -101,6 +102,13 @@ class DemoCron extends Command
 
                     if($resule->response)
                     {
+                        // tracking history store to database
+                        TrackingHistory::updateOrCreate(
+                            ['awb_no' => $awb_number],
+                            ['courier_company' => 'xpressbee', 'tracking_response' => json_encode($resule)]
+                        );
+                        // tracking history store to database
+
                         $xpressbee_count_success++;
 
                         $intransit="in transit";
@@ -210,6 +218,13 @@ class DemoCron extends Command
                 // echo $i;echo "<pre>";print_r($resule);
                 if(!isset($resule->Error) && !empty($resule))
                 {
+                    // tracking history store to database
+                    TrackingHistory::updateOrCreate(
+                        ['awb_no' => $awb_number],
+                        ['courier_company' => 'delhivery', 'tracking_response' => json_encode($resule)]
+                    );
+                    // tracking history store to database
+
                     $delivery_count_success++;
                     $ReturnedDate = "";
                     $StatusCode = "";
