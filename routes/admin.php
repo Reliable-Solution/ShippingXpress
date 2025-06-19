@@ -25,7 +25,7 @@ Route::get('/deleteOrder', [CourierOrderController::class,'deleteOrder'])->name(
 Route::get('/deleteMultipleOrder', [CourierOrderController::class,'deleteMultipleOrder'])->name('deleteMultipleOrder');
 Route::get('/labelPrint', [XpressbeeController::class,'labelPrint'])->name('labelPrint');
 Route::get('/labelPrintAll', [XpressbeeController::class,'labelPrintAll'])->name('labelPrintAll');
-Route::get('/labelPrintMobile', [XpressbeeController::class,'labelPrintMobile'])->name('labelPrintMobile');
+// Route::get('/labelPrintMobile', [XpressbeeController::class,'labelPrintMobile'])->name('labelPrintMobile');
 Route::get('/invoicePrintAll', [CourierOrderController::class,'invoicePrintAll'])->name('invoicePrintAll');
 Route::get('/printPickList', [CourierOrderController::class,'printPickList'])->name('printPickList');
 

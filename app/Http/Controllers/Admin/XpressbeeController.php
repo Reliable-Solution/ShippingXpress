@@ -2559,7 +2559,9 @@ class XpressbeeController extends Controller
         $settingSql="SELECT * FROM `general_settings` order by id DESC limit 1";
         $settingData = DB::select($settingSql);
 
-        return view('admin.orders.label_new_format_mobile',compact('settingData','courierDetailsNew','courierProductData','courierShippingData'));
+        $awbno = $_GET['awbno'];
+
+        return view('admin.orders.label_new_format_mobile',compact('settingData','courierDetailsNew','courierProductData','courierShippingData','awbno'));
     }
 
     public function labelDownload()

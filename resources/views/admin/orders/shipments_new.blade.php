@@ -320,9 +320,9 @@ $(function() {
             var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
             // return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>';
             
-            var labelPrintUrl = "{{ route('admin.labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+            var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
             return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>' +
-              ' <a href="javascript:void(0);" class="d-none" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
+              ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
               '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
           }
         },
