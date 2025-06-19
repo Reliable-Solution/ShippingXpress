@@ -2543,6 +2543,25 @@ class XpressbeeController extends Controller
         return view('admin.orders.label_new_format',compact('settingData','courierDetailsNew','courierShippingData'));
     }
 
+    public function labelPrintMobile()
+    {
+        $courierDetailSqlNew="SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as 
+        vendor_email,users.mobile_no as vendor_mobile_no FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id WHERE 
+        couriers.awb_number=".$_GET['awbno'];
+        $courierDetailsNew = DB::select($courierDetailSqlNew);
+
+        $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$courierDetailsNew[0]->id;
+        $courierProductData = DB::select($courierProductSql);
+
+        $courierShippingSql="SELECT * FROM `courier_shipping_details` WHERE courier_id=".$courierDetailsNew[0]->id;
+        $courierShippingData = DB::select($courierShippingSql);
+
+        $settingSql="SELECT * FROM `general_settings` order by id DESC limit 1";
+        $settingData = DB::select($settingSql);
+
+        return view('admin.orders.label_new_format_mobile',compact('settingData','courierDetailsNew','courierProductData','courierShippingData'));
+    }
+
     public function labelDownload()
     {
         $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];
