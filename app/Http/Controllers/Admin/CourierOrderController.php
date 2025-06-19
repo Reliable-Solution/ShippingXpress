@@ -68,7 +68,7 @@ class CourierOrderController extends Controller
             $type = $request->input('type', '');
 
             // Base query
-            $query = Courier::with(['billingDetail', 'firstProduct'])
+            $query = Courier::with(['billingDetail', 'firstProduct', 'vendor'])
                 ->where('is_deleted', 0);
 
             // Apply filters based on type
@@ -910,7 +910,7 @@ class CourierOrderController extends Controller
             $awbno = $request->awbno ?? '';
             $search = $request->search['value'] ?? '';
 
-            $query = Courier::with(['billingDetail', 'firstProduct'])->where('is_deleted', 0);
+            $query = Courier::with(['billingDetail', 'firstProduct', 'vendor'])->where('is_deleted', 0);
 
             // Apply filters based on type
             if ($type == 'pendingPickup') {
