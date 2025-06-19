@@ -121,8 +121,33 @@
               $initials = strtoupper($initials);
               }
             @endphp
-            <div style="display: flex; align-items: center; justify-content: center; height: 52px; width: 141px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); border-radius: 12px; box-shadow: 0 2px 8px rgba(80,80,120,0.10); font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 2px; border: 2px solid #fff;">
+            {{-- <div style="display: flex; align-items: center; justify-content: center; height: 52px; width: 141px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); border-radius: 12px; box-shadow: 0 2px 8px rgba(80,80,120,0.10); font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 2px; border: 2px solid #fff;">
               <span style="text-shadow: 1px 2px 6px rgba(0,0,0,0.15);">{{ $initials }}</span>
+            </div> --}}
+            <div style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 115px;
+                width: 143px;
+                padding: 6px 10px;
+                border-radius: 32px;
+                box-shadow: 0 2px 8px rgba(80,80,120,0.10);
+                font-size: 13px;
+                font-weight: bold;
+                color: #000;
+                letter-spacing: 1px;
+                border: 2px solid #000;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                text-align: center;
+                text-shadow: 1px 2px 6px rgba(0,0,0,0.15);
+                overflow: hidden;
+                word-break: break-word;
+                text-transform: uppercase;
+              ">
+              <span style="display: block; width: 100%;">
+                {{ $courierDetailsNew[$i]->vendor_name??'Global Ship Network' }}
+              </span>
             </div>
           </td>
         </tr>
@@ -253,8 +278,18 @@
   @endfor
   </div>
 
-<div class="pull-right no-print" style="margin-top: 10px;">
-  <button class="btn btn-primary shipnowbtn" style="margin-left: 109px;padding: 10px;width: 8%;" onclick="window.print();"><i class="fas fa-package-variant-closed"></i> {{ __('Print') }}</button>
+<div class="no-print d-flex justify-content-center" style="margin-top: 10px;">
+  <button class="btn btn-primary shipnowbtn mx-2" style="padding: 10px; width: 8%;" onclick="window.print();">
+    <i class="fas fa-package-variant-closed"></i> {{ __('Print') }}
+  </button>
+  <a
+    class="btn btn-secondary shipnowbtn mx-2" 
+    style="padding: 10px; width: 8%;" 
+    href="{{ route('trackOrder', ['awbno' => $awbno ?? '']) }}" 
+    target="_blank"
+  >
+    <i class="fas fa-truck"></i> {{ __('Tracking') }}
+  </a>
 </div>
 </body>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js" integrity="sha384-HwwvtgBNo3bZJJLYd8oVXjrBZt8cqVSpeBNS5n7C8IVInixGAoxmnlMuBnhbgrkm" crossorigin="anonymous"></script>

@@ -540,6 +540,7 @@ class HomeController extends Controller
           else if($oredrData[0]->courier_company == 'xpressbee')
           {
               $token = $this->token_generate($_GET['type']);
+
               if($token !="")
               {
                   $_POST['awb_number'] = $oredrData[0]->awb_number;
@@ -573,13 +574,15 @@ class HomeController extends Controller
                       'Authorization: Bearer '.$token,
                       'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
                   ),
+                  CURLOPT_SSL_VERIFYHOST => false,
+                  CURLOPT_SSL_VERIFYPEER => false,
                   ));
       
                   $resule = json_decode(curl_exec($curl));
                   curl_close($curl);
                   $arrayKey="pending pickup";
                   //  print_r($resule->tracking_data->$h);die;
-                  // echo "<pre>";print_r($resule);die;
+                //   echo "<pre>";print_r($resule);die;
                   if($resule->response)
                   {
                       $str ="<h3>Tracking History</h3>";
@@ -875,34 +878,44 @@ class HomeController extends Controller
   {     
           try
           {
-              $data=DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
-              //echo "<pre>";print_r($data);die;
+                $data=DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
+                $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlTest');
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+
+                // live Url enter here
+                if (!empty($SettingData) && $SettingData[0]->xpressbess_live_api_use == 1) {
+                    $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlLive');
+                }
+
               if(!empty($data))
               {
-                  $curl = curl_init();
+                    $payload = json_encode([
+                        "email" => $data[0]->user_name ?? '',
+                        "password" => $data[0]->password ?? ''
+                    ]);
 
-                  curl_setopt_array($curl, array(
-                  CURLOPT_URL => 'https://ship.xpressbees.com/api/users/franchise_login',
-                  CURLOPT_RETURNTRANSFER => true,
-                  CURLOPT_ENCODING => '',
-                  CURLOPT_MAXREDIRS => 10,
-                  CURLOPT_TIMEOUT => 0,
-                  CURLOPT_FOLLOWLOCATION => true,
-                  CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                  CURLOPT_CUSTOMREQUEST => 'POST',
-                  CURLOPT_POSTFIELDS =>'{
-                      "email": "'.$data[0]->user_name.'",
-                      "password": '.$data[0]->password.'
-                  }',
-                  CURLOPT_HTTPHEADER => array(
-                      'content-type: application/json',
-                      'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
-                  ),
-                  ));
+                    $curl = curl_init();
+                    curl_setopt_array($curl, array(
+                        CURLOPT_URL => $XpressbeeTokenUrl,
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_ENCODING => '',
+                        CURLOPT_MAXREDIRS => 10,
+                        CURLOPT_TIMEOUT => 0,
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                        CURLOPT_CUSTOMREQUEST => 'POST',
+                        CURLOPT_POSTFIELDS => $payload,
+                        CURLOPT_HTTPHEADER => array(
+                            'content-type: application/json',
+                            'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
+                        ),
+                        CURLOPT_SSL_VERIFYHOST => false,
+                        CURLOPT_SSL_VERIFYPEER => false,
+                    ));
 
-                  $resule = json_decode(curl_exec($curl));
-                  
-                  curl_close($curl);
+                    $resule = json_decode(curl_exec($curl));
+                    curl_close($curl);
+
                   if($resule->status)
                   {
                       $type=isset($_GET['type'])?$_GET['type']:'';
@@ -1187,6 +1200,8 @@ class HomeController extends Controller
                 'accept: application/json',
                 'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
             ),
+            CURLOPT_SSL_VERIFYHOST => false,
+            CURLOPT_SSL_VERIFYPEER => false,
             ));
 
             $resule = json_decode(curl_exec($curl));

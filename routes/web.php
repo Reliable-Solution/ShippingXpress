@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController; 
 use App\Http\Controllers\Admin\CourierOrderController;
+use App\Http\Controllers\Admin\XpressbeeController;
 
 /*
 |--------------------------------------------------------------------------
@@ -49,3 +50,5 @@ Route::POST('getCityState/{pincode}', function ($pincode) {
 Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/fetch-ndr', [App\Http\Controllers\Admin\CourierOrderController::class, 'fetchNdr'])->name('fetch.ndr');
 });
+
+Route::get('/labelPrintMobile', [XpressbeeController::class,'labelPrintMobile'])->name('labelPrintMobile');

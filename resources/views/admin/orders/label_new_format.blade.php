@@ -121,8 +121,35 @@
               $initials = strtoupper($initials);
               }
             @endphp
-            <div style="display: flex; align-items: center; justify-content: center; height: 52px; width: 141px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); border-radius: 12px; box-shadow: 0 2px 8px rgba(80,80,120,0.10); font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 2px; border: 2px solid #fff;">
+            {{-- <div style="display: flex; align-items: center; justify-content: center; height: 52px; width: 141px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); border-radius: 12px; box-shadow: 0 2px 8px rgba(80,80,120,0.10); font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 2px; border: 2px solid #fff;">
               <span style="text-shadow: 1px 2px 6px rgba(0,0,0,0.15);">{{ $initials }}</span>
+            </div> --}}
+            {{-- background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); --}}
+            <div style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 115px;
+                width: 143px;
+                padding: 6px 10px;
+                border-radius: 32px;
+                box-shadow: 0 2px 8px rgba(80,80,120,0.10);
+                font-size: 13px;
+                font-weight: bold;
+                color: #000;
+                letter-spacing: 1px;
+                border: 2px solid #000;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                text-align: center;
+                text-shadow: 1px 2px 6px rgba(0,0,0,0.15);
+                overflow: hidden;
+                word-break: break-word;
+                text-transform: uppercase;
+              ">
+              {{-- background: linear-gradient(135deg, #f99b56 0%, #e59e56 100%); --}}
+              <span style="display: block; width: 100%;">
+                {{ $courierDetailsNew[$i]->vendor_name??'Global Ship Network' }}
+              </span>
             </div>
           </td>
         </tr>
