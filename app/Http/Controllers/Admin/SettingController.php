@@ -19,7 +19,7 @@ class SettingController extends Controller
 {
     public function index()
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && Auth::user()->type == 0) {
             $userId=Auth::id();
             $SettingData = GeneralSetting::where('user_id','=',$userId)->latest()->get();
             // echo "<pre>";print_r($data);die;
@@ -30,7 +30,7 @@ class SettingController extends Controller
 
     public function addSetting(Request $request)
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && Auth::user()->type == 0) {
             $request->validate([
                 'companyLogo' => 'image|mimes:png,jpg,jpeg',
                 'companyName' => 'required|string|min:3|max:255',
@@ -86,7 +86,7 @@ class SettingController extends Controller
 
     public function vendorIndex(Request $request)
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && Auth::user()->type == 0) {
             $userId=Auth::id();
 
             if ($request->ajax()) {
@@ -110,7 +110,7 @@ class SettingController extends Controller
 
     public function vendorAdd()
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && Auth::user()->type == 0) {
             return view('admin.setting.vendor_add');
         }
         abort(403, 'You are not allowed to access this page.'); 
@@ -118,7 +118,7 @@ class SettingController extends Controller
 
     public function storeVendorRange(Request $request)
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && Auth::user()->type == 0) {
             $baseUrl = url('/').'/login';
 
             $request->validate([
@@ -158,7 +158,7 @@ class SettingController extends Controller
 
     public function storeVendor(Request $request)
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && Auth::user()->type == 0) {
             $baseUrl = url('/').'/login';
 
             $request->validate([
@@ -258,7 +258,7 @@ class SettingController extends Controller
 
     public function vendorRange()
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && Auth::user()->type == 0) {
             $vendorRanageData = DB::select("SELECT * FROM `vendor_ranges` WHERE user_id=".$_GET['vendorId']);
 
             return view('admin.setting.vendor_range_add',compact('vendorRanageData'));
@@ -268,7 +268,7 @@ class SettingController extends Controller
 
     public function vendorRangeShow(Request $request)
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && Auth::user()->type == 0) {
             $userId=Auth::id();
 
             if ($request->ajax()) {
@@ -349,7 +349,7 @@ class SettingController extends Controller
 
     public function vendorEdit($id)
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && Auth::user()->type == 0) {
             $vendor = User::with('vendorDetails')->where('id', $id)->where('type', 1)->first();
             if (!$vendor) {
                 return redirect()->route('admin.vendorIndex')->with('error', 'Vendor not found');
@@ -361,7 +361,7 @@ class SettingController extends Controller
 
     public function updateVendor(Request $request, $id)
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && Auth::user()->type == 0) {
             $request->validate([
                 'vendorName' => 'required|string|min:3|max:255',
                 'MobileNo' => 'numeric|digits:10',
@@ -448,6 +448,84 @@ class SettingController extends Controller
         }
         abort(403, 'You are not allowed to access this page.');
     }
+
+    // profile update
+    public function profileUpdate()
+    {
+        if (Auth::check()) {
+            $vendor = User::where('id', Auth::id())->first();
+
+            if (!$vendor) {
+                return redirect()->route('dashboard')->with('error', 'Data not found');
+            }
+            return view('admin.setting.profile_update', compact('vendor'));
+        }
+        abort(403, 'You are not allowed to access this page.');
+    }
+
+    public function updateProfile(Request $request, $id)
+    {
+        // dd($request->all());
+        if (Auth::check()) {
+            $request->validate([
+                'vendorName' => 'required|string|min:3|max:255',
+                'MobileNo' => 'numeric|digits:10',
+                'Email' => "required|email|unique:users,email,".$id,
+                'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'newPassword' => 'nullable|string|min:8',
+            ], [], [
+                'vendorName' => 'name'
+            ]);
+            
+            try {
+                DB::beginTransaction();
+                
+                $vendor = User::where('id', $id)->first();
+
+                if (!$vendor) {
+                    return redirect()->route('admin.profileUpdate')->with('error', 'Profile data not found');
+                }
+
+                // Update user details
+                $vendor->name = $request->vendorName;
+                $vendor->email = $request->Email;
+                $vendor->mobile_no = $request->MobileNo;
+                if (!empty($request->newPassword)) {
+                    $vendor->password = Hash::make($request->newPassword);
+                    if ($vendor->id === Auth::id()) {
+                        // Re-authenticate the user to keep session alive
+                        Auth::login($vendor);
+                    }
+                }
+
+                // Handle profile image upload
+                if ($request->hasFile('profile_photo_path')) {
+                    // Delete old image if exists
+                    if ($vendor->profile_photo_path && file_exists(public_path($vendor->profile_photo_path))) {
+                        unlink(public_path($vendor->profile_photo_path));
+                    }
+                    
+                    $image = $request->file('profile_photo_path');
+                    $imageName = time() . '.' . $image->getClientOriginalExtension();
+                    $image->move(public_path('vendor/profile'), $imageName);
+                    $vendor->profile_photo_path = 'vendor/profile/' . $imageName;
+                }
+
+                if($vendor->save()) {
+                    DB::commit();
+                    return redirect()->route('dashboard')->with('success', 'Profile updated successfully');
+                }
+
+                DB::rollBack();
+                return back()->with('error', 'Failed to update vendor');
+            } catch(Exception $e) {
+                DB::rollBack();
+                return back()->with('error', 'Something went wrong while updating profile');
+            }
+        }
+        abort(403, 'You are not allowed to access this page.');
+    }
+    // profile update
 
     public function toggleVendorBooking(Request $request)
     {

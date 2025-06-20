@@ -198,6 +198,21 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 @section('content')
 
 <!-- sjr start work 01 apr 2023 -->
+@if (\Session::has('success'))
+<div class="alert alert-success">
+  <ul>
+    <li>{!! \Session::get('success') !!}</li>
+  </ul>
+</div>
+@endif
+
+@if (\Session::has('error'))
+<div class="alert alert-danger">
+  <ul>
+    <li>{!! \Session::get('error') !!}</li>
+  </ul>
+</div>
+@endif
 <div class="row">  
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">

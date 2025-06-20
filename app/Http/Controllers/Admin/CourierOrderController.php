@@ -63,7 +63,11 @@ class CourierOrderController extends Controller
     }
 
     public function index(Request $request)
-    {                
+    {
+        if(Auth::user()->type == 1){
+            abort(403, "You don't have permission to access this page.");
+        }
+
         if ($request->ajax()) {            
             $type = $request->input('type', '');
 
@@ -904,7 +908,10 @@ class CourierOrderController extends Controller
         return view('admin.orders.shipments',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount','rtoCount','rtoInTransitCount','rtoDeliveredCount'));
     }
     public function shipmentShow(Request $request)
-    {                        
+    {
+        if(Auth::user()->type == 1){
+            abort(403, "You don't have permission to access this page.");
+        }          
         if ($request->ajax()) {            
             $type = $request->type ?? '';
             $awbno = $request->awbno ?? '';
