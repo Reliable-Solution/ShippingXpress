@@ -2547,8 +2547,13 @@ class XpressbeeController extends Controller
     {
         $courierDetailSqlNew="SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as 
         vendor_email,users.mobile_no as vendor_mobile_no FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id WHERE 
-        couriers.awb_number=".$_GET['awbno'];
+        couriers.awb_number='".$_GET['awbno']."' OR couriers.vendor_order_no='".$_GET['awbno']."'";
         $courierDetailsNew = DB::select($courierDetailSqlNew);
+
+        if (empty($courierDetailsNew)) {
+            echo '<script>alert("Courier details not found.");</script>';
+            exit;
+        }
 
         $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$courierDetailsNew[0]->id;
         $courierProductData = DB::select($courierProductSql);
