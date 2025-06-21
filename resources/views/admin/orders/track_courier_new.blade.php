@@ -260,98 +260,7 @@
             </div>
           </div>
         </div>
-        {{-- <div class="container my-5 tracking-data-append">
-            </div> --}}
         <div class="main-container tracking-data-append">
-          <!-- Order Information Card -->
-          {{-- <div class="order-info-card">
-                  <h3>Order Information</h3>
-                  <div class="info-row"><span><i class="fa fa-box"></i> Order number:</span> <b>19110008105</b></div>
-                  <div class="info-row"><span><i class="fa fa-truck"></i> Courier:</span> <b>Global Network FRANCHISE B2C</b></div>
-                  <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>152101690101759</b></div>
-                  <div class="info-row"><span><i class="fa fa-calendar"></i> Promise Delivery Date:</span> <b>19-04-2025</b></div>
-                  <div class="shipping-solution">
-                    Shipping solution by
-                    <img src="https://www.xpressbees.com/images/logo.png" alt="XPRESSBEES">
-                  </div>
-                </div> --}}
-          <!-- Tracking History Card -->
-          {{-- <div class="tracking-history-card"> --}}
-          {{-- <h3>Tracking History</h3>
-                  <div class="timeline">
-                    <!-- Timeline Event 1 -->
-                    <div class="timeline-event">
-                      <div class="timeline-icon"><i class="fa fa-truck"></i></div>
-                      <div class="timeline-content">
-                        <div class="event-title">Activity : RTO Delivered</div>
-                        <div class="event-location">RTO/UDN, Surat, GUJARAT</div>
-                        <div class="event-desc">RTO Delivered</div>
-                      </div>
-                      <div class="event-time">Apr 26, 2025 14:03</div>
-                    </div>
-                    <!-- Timeline Event 2 -->
-                    <div class="timeline-event">
-                      <div class="timeline-icon"><i class="fa fa-truck"></i></div>
-                      <div class="timeline-content">
-                        <div class="event-title">Activity : Return to Origin Out for Delivery</div>
-                        <div class="event-location">RTO/UDN, Udhna GJ, GUJARAT</div>
-                        <div class="event-desc">Out for Delivery</div>
-                      </div>
-                      <div class="event-time">Apr 26, 2025 10:57</div>
-                    </div>
-                    <!-- Timeline Event 3 -->
-                    <div class="timeline-event">
-                      <div class="timeline-icon"><i class="fa fa-truck"></i></div>
-                      <div class="timeline-content">
-                        <div class="event-title">Activity : Reached at Origin</div>
-                        <div class="event-location">RTO/UDN, Udhna GJ, GUJARAT</div>
-                        <div class="event-desc">BagOut</div>
-                      </div>
-                      <div class="event-time">Apr 24, 2025 01:33</div>
-                    </div>
-                    <!-- Timeline Event 4 -->
-                    <div class="timeline-event">
-                      <div class="timeline-icon"><i class="fa fa-truck"></i></div>
-                      <div class="timeline-content">
-                        <div class="event-title">Activity : Return to Origin InTransit</div>
-                        <div class="event-location">RTO/UDN, Udhna GJ, GUJARAT</div>
-                        <div class="event-desc">BagInScan</div>
-                      </div>
-                      <div class="event-time">Apr 24, 2025 00:33</div>
-                    </div>
-                    <!-- Timeline Event 5 -->
-                    <div class="timeline-event">
-                      <div class="timeline-icon"><i class="fa fa-truck"></i></div>
-                      <div class="timeline-content">
-                        <div class="event-title">Activity : Return to Origin InTransit</div>
-                        <div class="event-location">SURAT/LH1, Surat, GUJARAT</div>
-                        <div class="event-desc">BagOutScan</div>
-                      </div>
-                      <div class="event-time">Apr 23, 2025 23:26</div>
-                    </div>
-                    <!-- Timeline Event 6 -->
-                    <div class="timeline-event">
-                      <div class="timeline-icon"><i class="fa fa-truck"></i></div>
-                      <div class="timeline-content">
-                        <div class="event-title">Activity : Return to Origin InTransit</div>
-                        <div class="event-location">SURAT/LH1, Surat, GUJARAT</div>
-                        <div class="event-desc">BagInScan</div>
-                      </div>
-                      <div class="event-time">Apr 23, 2025 16:10</div>
-                    </div>
-                    <!-- Timeline Event 7 -->
-                    <div class="timeline-event">
-                      <div class="timeline-icon"><i class="fa fa-truck"></i></div>
-                      <div class="timeline-content">
-                        <div class="event-title">Activity : Return to Origin InTransit</div>
-                        <div class="event-location">DEL/PTD, Delhi NCR, DELHI</div>
-                        <div class="event-desc">BagOutScan</div>
-                      </div>
-                      <div class="event-time">Apr 22, 2025 06:51</div>
-                    </div>
-                    <!-- Add more events as needed -->
-                  </div> --}}
-          {{-- </div> --}}
         </div>
         <!-- end form -->
       </div>
@@ -365,7 +274,7 @@
   // order create
   $("#idForm").submit(function(e) {
 
-    e.preventDefault(); // avoid to execute the actual submit of the form.
+    e.preventDefault();
     $('.btn-disable').prop('disabled', true);
     var form = $(this);
 
@@ -384,7 +293,6 @@
         }
         $('.tracking-data-append').empty();
         $('.tracking-data-append').append(result.data.trackingDetail);
-        //   location.reload();
       },
       error: function(result) {
         $('.btn-disable').prop('disabled', false);

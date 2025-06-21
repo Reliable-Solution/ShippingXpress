@@ -332,7 +332,11 @@ $(function() {
           render: function(data, type, row, meta) {
             if (!data || data <= 0) return '';
             var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
-            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>';
+            var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+
+            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>'+
+            ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
+              '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
           }
         },
         {
