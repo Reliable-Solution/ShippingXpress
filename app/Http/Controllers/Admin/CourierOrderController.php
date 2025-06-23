@@ -2353,4 +2353,44 @@ class CourierOrderController extends Controller
         $response['success'] = true;
         return response()->json($response);
     }
+
+    /**
+     * Update shipping charges via AJAX
+     */
+    public function updateShippingCharges(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|exists:couriers,id',
+            'shipping_charges' => 'required|numeric|min:0',
+        ]);
+
+        $courier = Courier::find($request->id);
+        $courier->shipping_charges = $request->shipping_charges;
+        $courier->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => __('Shipping charges updated successfully.'),
+        ]);
+    }
+
+    /**
+     * Update weight via AJAX
+     */
+    public function updateWeight(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|exists:couriers,id',
+            'weight' => 'required|numeric|min:0',
+        ]);
+
+        $courier = Courier::find($request->id);
+        $courier->weight = $request->weight * 1000;
+        $courier->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => __('Weight updated successfully.'),
+        ]);
+    }
 }
