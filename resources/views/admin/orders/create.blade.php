@@ -503,6 +503,14 @@
             }
         });
 
+        $(document).ready(function () {
+            var vendor_id_exist = $('#vendor_id').val();
+
+            if(vendor_id_exist != ""){
+                $('#vendor_id').trigger('change');
+            }
+        });
+
         // Verify vendor order number when changed
         $('#next_vendor_order_no').on('change', function() {
             var value = $(this).val();
