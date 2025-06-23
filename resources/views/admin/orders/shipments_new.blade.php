@@ -356,7 +356,14 @@ $(function() {
         },
         {
           data: 'shipping_charges',
-          name: 'shipping_charges'
+          name: 'shipping_charges',
+          render: function(data, type, row, meta) {
+            if (type === 'display') {
+              return '<span class="shipping-charges-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
+                '<input type="number" class="form-control shipping-charges-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">';
+            }
+            return data;
+          }
         },
         {
           data: 'payment_method',
@@ -391,7 +398,14 @@ $(function() {
         },
         {
           data: 'weight',
-          name: 'weight'
+          name: 'weight',
+          render: function(data, type, row, meta) {
+            if (type === 'display') {
+              return '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
+                '<input type="number" class="form-control weight-input d-none" value="' + (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data) + '" style="width:100px;display:inline-block;" min="0" step="0.1">';
+            }
+            return data;
+          }
         },
         {
           data: 'products',
@@ -838,6 +852,136 @@ $(function() {
     }
   });
   // sjr end
+
+  $(document).on('click', '.shipping-charges-value', function() {
+    var span = $(this);
+    var input = span.siblings('.shipping-charges-input');
+    span.hide();
+    input.removeClass('d-none').show().focus();
+  });
+
+  $(document).on('blur', '.shipping-charges-input', function() {
+    var input = $(this);
+    var span = input.siblings('.shipping-charges-value');
+    var newValue = input.val();
+    var id = span.data('id');
+    if (isNaN(newValue) || newValue === '' || Number(newValue) < 0) {
+      toastr.info('Please enter a valid number for shipping charges.')
+      input.val(span.text());
+      input.addClass('d-none').hide();
+      span.show();
+      return;
+    }
+    if (newValue == span.text()) {
+      input.addClass('d-none').hide();
+      span.show();
+      return;
+    }
+    // AJAX call to update shipping_charges
+    $.ajax({
+      url: "{{ route('admin.updateShippingCharges') }}",
+      type: 'POST',
+      data: {
+        id: id,
+        shipping_charges: newValue,
+        _token: '{{ csrf_token() }}'
+      },
+      success: function(response) {
+        if (response.status) {
+          toastr.success(response.message);
+          span.text(newValue);
+        } else {
+          toastr.error(response.message);
+          input.val(span.text());
+        }
+        input.addClass('d-none').hide();
+        span.show();
+      },
+      error: function() {
+        toastr.error('Update failed.');
+        input.val(span.text());
+        input.addClass('d-none').hide();
+        span.show();
+      }
+    });
+  });
+
+  $(document).on('keydown', '.shipping-charges-input', function(e) {
+    if (e.key === 'Enter') {
+      $(this).blur();
+    } else if (e.key === 'Escape') {
+      var input = $(this);
+      var span = input.siblings('.shipping-charges-value');
+      input.val(span.text());
+      input.addClass('d-none').hide();
+      span.show();
+    }
+  });
+
+  $(document).on('click', '.weight-value', function() {
+    var span = $(this);
+    var input = span.siblings('.weight-input');
+    span.hide();
+    input.removeClass('d-none').show().focus();
+  });
+
+  $(document).on('blur', '.weight-input', function() {
+    var input = $(this);
+    var span = input.siblings('.weight-value');
+    var newValue = input.val();
+    var id = span.data('id');
+    if (isNaN(newValue) || newValue === '' || Number(newValue) < 0) {
+      toastr.info('Please enter a valid number for weight.');
+      input.val(span.text());
+      input.addClass('d-none').hide();
+      span.show();
+      return;
+    }
+    if (newValue == span.text()) {
+      input.addClass('d-none').hide();
+      span.show();
+      return;
+    }
+    // AJAX call to update weight
+    $.ajax({
+      url: "{{ route('admin.updateWeight') }}",
+      type: 'POST',
+      data: {
+        id: id,
+        weight: newValue,
+        _token: '{{ csrf_token() }}'
+      },
+      success: function(response) {
+        if (response.status) {
+          toastr.success(response.message);
+          span.text(newValue);
+        } else {
+          toastr.error(response.message);
+          input.val(span.text());
+        }
+        input.addClass('d-none').hide();
+        span.show();
+      },
+      error: function() {
+        toastr.error('Update failed.');
+        input.val(span.text());
+        input.addClass('d-none').hide();
+        span.show();
+      }
+    });
+  });
+
+  $(document).on('keydown', '.weight-input', function(e) {
+    if (e.key === 'Enter') {
+      $(this).blur();
+    } else if (e.key === 'Escape') {
+      var input = $(this);
+      var span = input.siblings('.weight-value');
+      input.val(span.text());
+      input.addClass('d-none').hide();
+      span.show();
+    }
+  });
 });
 </script>
 @endsection

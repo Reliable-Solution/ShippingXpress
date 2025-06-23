@@ -104,3 +104,6 @@ Route::get('/download-remittances', [CourierOrderController::class, 'downloadRem
 Route::get('remittances/{id}/pdf', [CourierOrderController::class, 'downloadRemittancesPdf'])->name('download.remittances_pdf');
 
 Route::post('/toggle-vendor-booking', [App\Http\Controllers\Admin\SettingController::class, 'toggleVendorBooking'])->name('toggleVendorBooking');
+
+Route::post('/update-shipping-charges', [App\Http\Controllers\Admin\CourierOrderController::class, 'updateShippingCharges'])->name('updateShippingCharges');
+Route::post('/update-weight', [App\Http\Controllers\Admin\CourierOrderController::class, 'updateWeight'])->name('updateWeight');
