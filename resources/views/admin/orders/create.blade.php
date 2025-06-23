@@ -503,6 +503,7 @@
             }
         });
 
+        // validation check for vendor order create
         $(document).ready(function () {
             var vendor_id_exist = $('#vendor_id').val();
 
@@ -510,6 +511,7 @@
                 $('#vendor_id').trigger('change');
             }
         });
+        // validation check for vendor order create
 
         // Verify vendor order number when changed
         $('#next_vendor_order_no').on('change', function() {

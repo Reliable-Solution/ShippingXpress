@@ -347,9 +347,9 @@ class XpressbeeController extends Controller
     {
         $token = isset($_POST['xpressbee_token'])?$_POST['xpressbee_token']:'';
         $OrderId = isset($_POST['xpressbee'])?$_POST['xpressbee']:'';
-        $shippingRate = isset($_POST['shippingrate'])?$_POST['shippingrate']:'';
+        $shippingRate = (isset($_POST['shippingrate']) && $_POST['shippingrate'] !== '') ? $_POST['shippingrate'] : 0;
 
-        if($shippingRate <= 0)
+        if($shippingRate <= 0 && Auth::user()->type == 0)
         {
             $reponse = array(
             'status' => false,
@@ -540,11 +540,8 @@ class XpressbeeController extends Controller
                         // curl_close($curl);
                         // echo "<pre>";print_r($resule);die;
                         if(isset($resule->response) && $resule->response !="")
-                        {
-                            if($_POST['shippingrate'] =="" || $_POST['shippingrate'] < 0)
-                                $_POST['shippingrate']=0;
-    
-                            $updateSql="update couriers set transport_mode='SURFACE',courier_company='xpressbee',shipping_charges=".$_POST['shippingrate'].",courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
+                        {    
+                            $updateSql="update couriers set transport_mode='SURFACE',courier_company='xpressbee',shipping_charges=".$shippingRate.",courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
                             $updateData = DB::select($updateSql);
                             
                             $reponse = array(
