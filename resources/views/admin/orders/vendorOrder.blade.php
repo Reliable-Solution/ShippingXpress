@@ -105,12 +105,16 @@
           <div class='row array-append'>
           </div>
         </div>
-        <div class="modal-footer" style="display: -webkit-inline-box; !important">
-          <div class="form-group float-left" style="margin-right:300px">
-            <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate" style="">
+        <div class="modal-footer d-flex justify-content-between align-items-center" style="display: flex;">
+          <div class="form-group mb-0">
+            @if(Auth::check() && Auth::user()->type == 0)
+              <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shipping Rate">
+            @endif
           </div>
-          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-          <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
+          <div class="d-flex gap-2 ms-auto">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
+          </div>
         </div>
       </form>
     </div>
