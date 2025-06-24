@@ -74,6 +74,10 @@ Route::get('vendorShipmentShow', [CourierOrderController::class,'vendorShipmentS
 Route::get('/report', [CourierOrderController::class,'report'])->name('report');
 Route::get('/dailyReport', [CourierOrderController::class,'dailyReport'])->name('dailyReport');
 
+Route::get('delete_order', [CourierOrderController::class,'deleteShipment'])->name('deleteShipments');
+Route::get('/parameterDeleteMultipleOrder', [CourierOrderController::class,'parameterDeleteMultipleOrder'])->name('parameterDeleteMultipleOrder');
+Route::get('/restoreDeleteMultipleOrder', [CourierOrderController::class,'restoreDeleteMultipleOrder'])->name('restoreDeleteMultipleOrder');
+
 Route::get('/deliveryShipmentCount', [CourierOrderController::class,'deliveryShipmentCount'])->name('deliveryShipmentCount');
 
 Route::get('/order_status_update_cron', [XpressbeeController::class,'order_status_update_cron'])->name('order_status_update_cron');

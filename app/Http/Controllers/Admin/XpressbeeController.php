@@ -1844,7 +1844,8 @@ class XpressbeeController extends Controller
 
         if($awb_number !="")
         {
-            $orderSql="select * from couriers where awb_number=".$awb_number." or vendor_order_no=".$awb_number;
+            $orderSql="select *,courier_billing_details.id as courier_billing_id from couriers left join courier_billing_details on couriers.id = courier_billing_details.courier_id
+             where couriers.awb_number=".$awb_number." or couriers.vendor_order_no=".$awb_number;
             $oredrData = DB::select($orderSql);
 
             if(empty($oredrData))
@@ -1979,6 +1980,7 @@ class XpressbeeController extends Controller
         $tracking_no = $oredrData[0]->awb_number;
         $vendor_order_no = $oredrData[0]->vendor_order_no;
         $img = asset('img/logo-small-dark.svg');
+        $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
         // <div class="info-row"><span><i class="fa fa-calendar"></i> Promise Delivery Date:</span> <b>19-04-2025</b></div>
         $html = '<div class="order-info-card">
@@ -1987,6 +1989,7 @@ class XpressbeeController extends Controller
         <div class="info-row"><span><i class="fa fa-truck"></i> Courier:</span> <b>Xpressbees</b></div>
         <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>'.$tracking_no.'</b></div>
         '.($vendor_order_no != "" ? '<div class="info-row"><span><i class="fa fa-calendar"></i> Vendor Order No:</span> <b>'.$vendor_order_no.'</b></div>' : '').'
+        <div class="info-row"><span><i class="fa fa-user"></i> Customer Name:</span> <b>'.$customer_full_name.'</b></div>
         <div class="shipping-solution">
             Shipping solution by
             <img src="'.$img.'" alt="Global Ship Logo" width="25">
@@ -2749,7 +2752,6 @@ class XpressbeeController extends Controller
 
     public function delivery_track_order_ajax_new($POST,$oredrData)
     {
-        
         $awb_number = isset($POST['awb_number'])?$POST['awb_number']:'';
 
         if($awb_number !="")
@@ -2801,6 +2803,7 @@ class XpressbeeController extends Controller
                 $order_no = $oredrData[0]->order_id;
                 $tracking_no = $oredrData[0]->awb_number;
                 $vendor_order_no = $oredrData[0]->vendor_order_no;
+                $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
                 $img = asset('img/logo-small-dark.svg');
 
                 $html = '<div class="order-info-card">
@@ -2809,6 +2812,7 @@ class XpressbeeController extends Controller
                     <div class="info-row"><span><i class="fa fa-truck"></i> Courier:</span> <b>Delhivery</b></div>
                     <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>'.$tracking_no.'</b></div>
                     '.($vendor_order_no != "" ? '<div class="info-row"><span><i class="fa fa-calendar"></i> Vendor Order No:</span> <b>'.$vendor_order_no.'</b></div>' : '').'
+                    <div class="info-row"><span><i class="fa fa-user"></i> Customer Name:</span> <b>'.$customer_full_name.'</b></div>
                     <div class="shipping-solution">
                         Shipping solution by
                         <img src="'.$img.'" alt="Global Ship Logo" width="25">
@@ -2885,6 +2889,7 @@ class XpressbeeController extends Controller
                         $tracking_no = $oredrData[0]->awb_number;
                         $vendor_order_no = $oredrData[0]->vendor_order_no;
                         $img = asset('img/logo-small-dark.svg');
+                        $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
                         $html = '<div class="order-info-card">
                             <h3>Order Information</h3>
@@ -2892,6 +2897,7 @@ class XpressbeeController extends Controller
                             <div class="info-row"><span><i class="fa fa-truck"></i> Courier:</span> <b>Delhivery</b></div>
                             <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>'.$tracking_no.'</b></div>
                             '.($vendor_order_no != "" ? '<div class="info-row"><span><i class="fa fa-calendar"></i> Vendor Order No:</span> <b>'.$vendor_order_no.'</b></div>' : '').'
+                            <div class="info-row"><span><i class="fa fa-user"></i> Customer Name:</span> <b>'.$customer_full_name.'</b></div>
                             <div class="shipping-solution">
                                 Shipping solution by
                                 <img src="'.$img.'" alt="Global Ship Logo" width="25">

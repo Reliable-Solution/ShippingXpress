@@ -324,7 +324,14 @@
                     },
                     {
                         data: 'created_date',
-                        name: 'created_date'
+                        name: 'created_date',
+                        render: function(data, type, row, meta) {
+                            if (!row.courier_status_date || row.courier_status_date === '') {
+                            return formatDate(row.created_date);
+                            } else {
+                            return formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
+                            }
+                        }
                     },
                     {
                         data: 'products',
@@ -398,6 +405,14 @@
         }
     });
 
+    function formatDate(dateStr) {
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}-${month}-${year}`;
+    }
     // AJAX call for courier API
     function myAjax(orderId) {
         $('.btn-disable').prop('disabled', true);
