@@ -1066,6 +1066,124 @@ class CourierOrderController extends Controller
         return view('admin.orders.shipments_new', compact('type', 'nonShipCount', 'cancelCount', 'pendingPickupCount', 'inTransitCount', 'outForDeliveryCount', 'deliveredCount', 'rtoCount', 'rtoInTransitCount', 'rtoDeliveredCount'));
     }
 
+    public function deleteShipment(Request $request)
+    {
+        if(Auth::user()->type == 1){
+            abort(403, "You don't have permission to access this page.");
+        }
+        if ($request->ajax()) {            
+            $type = $request->type ?? '';
+            $search = $request->search['value'] ?? '';
+
+            $query = Courier::with(['billingDetail', 'firstProduct', 'vendor'])->where('is_deleted', 1);
+
+            // Apply additional filters from the DataTables request
+            if ($filter = $request->input('filter')) {
+                if (!empty($filter['start_date'])) {
+                    $query->whereDate('created_at', '>=', $filter['start_date']);
+                }
+                if (!empty($filter['end_date'])) {
+                    $query->whereDate('created_at', '<=', $filter['end_date']);
+                }
+                if (!empty($filter['payment_type'])) {
+                    $query->where('payment_method', '=', $filter['payment_type']);
+                }
+                if (!empty($filter['order_ids'])) {
+                    $order_ids = explode(',', $filter['order_ids']);
+                    $query->whereIn('order_id', $order_ids);
+                }
+                if (!empty($filter['search_query'])) {
+                    $search_query = $filter['search_query'];
+                    $query->where(function($q) use ($search_query) {
+                        $q->where('order_id', 'like', "%$search_query%")
+                          ->orWhere('awb_number', 'like', "%$search_query%")
+                          ->orWhere('vendor_order_no', 'like', "%$search_query%")
+                          ->orWhereHas('billingDetail', function($q2) use ($search_query) {
+                              $q2->where('first_name', 'like', "%$search_query%")
+                                 ->orWhere('phone', 'like', "%$search_query%");
+                          })
+                          ->orWhereHas('products', function($q3) use ($search_query) {
+                              $q3->where('name', 'like', "%$search_query%");
+                          });
+                    });
+                }
+                if (!empty($filter['awb_nos'])) {
+                    $awb_nos = explode(',', $filter['awb_nos']);
+                    $query->whereIn('awb_number', $awb_nos);
+                }
+            }
+            // Apply additional filters from the DataTables request
+
+            $query->orderBy('id', 'desc');
+
+            return DataTables::of($query)
+                ->addIndexColumn()
+                    ->filter(function ($query) use ($request) {
+                        if ($search = $request->input('search.value')) {
+                            $query->where(function($q) use ($search) {
+                                $q->where('order_id', 'like', "%{$search}%")
+                                  ->orWhere('vendor_order_no', 'like', "%{$search}%")
+                                  ->orWhere('created_at', 'like', "%{$search}%")
+                                  ->orWhere(function ($q4) use ($search) {
+                                        $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
+                                    })
+                                  ->orWhere('awb_number', 'like', "%{$search}%")
+                                  ->orWhere('payment_method', 'like', "%{$search}%")
+                                  ->orWhere('weight', 'like', "%{$search}%")
+                                  ->orWhereHas('products', function ($q3) use ($search) {
+                                        $q3->where('name', 'like', "%{$search}%"); // Make sure 'name' exists in your DB
+                                    })
+                                  ->orWhereHas('billingDetail', function($q) use ($search) {
+                                      $q->where('first_name', 'like', "%{$search}%")
+                                        ->orWhere('phone', 'like', "%{$search}%");
+                                  });
+                            });
+                        }
+                    })
+                ->addColumn('order_id', function ($row) {
+                    $url = route('admin.orders.show', $row->id);
+                    return '<a href="' . $url . '">' . $row->order_id . '</a>';
+                })
+                ->addColumn('awb_number', function ($row) {
+                    return $row->awb_number;
+                })
+                ->addColumn('vendor_order_no', function ($row) {
+                    return $row->vendor_order_no;
+                })
+                ->addColumn('created_date', function ($row) {
+                    return $row->created_at->format('Y-m-d');
+                })
+                ->addColumn('products', function ($row) {
+                    return collect($row->products)->pluck('name_qty')->implode(', ');
+                })
+                ->addColumn('grand_total', function ($row) {
+                    return $row->grand_total ?? 0;
+                })
+                ->addColumn('payment_method', function ($row) {
+                    return $row->payment_method;
+                })
+                ->addColumn('billing_detail.first_name', function ($row) {
+                    return $row->billingDetail->first_name ?? '';
+                })
+                ->addColumn('billing_detail.phone', function ($row) {
+                    return $row->billingDetail->phone ?? '';
+                })
+                ->addColumn('weight', function ($row) {
+                    $weight = $row->weight / 1000; // Convert grams to kg
+                    return round($weight, 2) . ' Kg';
+                })
+                ->addColumn('action', function ($row) {
+                    return ''; // Action will be handled in the frontend
+                })
+                ->rawColumns(['order_id', 'awb_number', 'vendor_order_no', 'action'])
+                ->make(true);
+        }
+
+        $type = $request->query('type', 'all');
+
+        return view('admin.orders.delete_shipments_new', compact('type'));
+    }
+
     /**
      * Display a listing of the NDR shipments.
      */
@@ -1847,12 +1965,69 @@ class CourierOrderController extends Controller
                     $ids .=$request->id[$i].',';
                 }
             }
-            // echo "<pre>";print_r($ids);die;
-            // $courier = new Courier();
-            // $courier = Courier::whereIn("id",array($ids))->update("is_deleted",1);
-            // return true;
 
             $delhiveryOrderSql = "update `couriers` set is_deleted=1 WHERE couriers.id IN (".$ids.")";
+            $delhiveryCourier = DB::select($delhiveryOrderSql);
+            return true;
+        });
+
+        if ($resonse == true) {
+            return 1;
+        }
+
+        return 0;
+    }
+
+    // parameter delete
+    public function parameterDeleteMultipleOrder(Request $request)
+    {
+        $resonse = DB::transaction(function () use ($request) 
+        {
+            $ids = '';
+            for($i=0;$i<count($request->id);$i++)
+            {
+                if($i == count($request->id)-1)
+                {
+                    $ids .=$request->id[$i];
+                }
+                else
+                {
+                    $ids .=$request->id[$i].',';
+                }
+            }
+
+            $delhiveryOrderSql = "DELETE FROM `couriers` WHERE couriers.id IN (".$ids.")";
+            $delhiveryCourier = DB::select($delhiveryOrderSql);
+            return true;
+        });
+
+        if ($resonse == true) {
+            return 1;
+        }
+
+        return 0;
+    }
+    // parameter delete
+
+    // restore delete multiple order
+    public function restoreDeleteMultipleOrder(Request $request)
+    {
+        $resonse = DB::transaction(function () use ($request) 
+        {
+            $ids = '';
+            for($i=0;$i<count($request->id);$i++)
+            {
+                if($i == count($request->id)-1)
+                {
+                    $ids .=$request->id[$i];
+                }
+                else
+                {
+                    $ids .=$request->id[$i].',';
+                }
+            }
+
+            $delhiveryOrderSql = "UPDATE `couriers` SET is_deleted=0 WHERE couriers.id IN (".$ids.")";
             $delhiveryCourier = DB::select($delhiveryOrderSql);
             return true;
         });
