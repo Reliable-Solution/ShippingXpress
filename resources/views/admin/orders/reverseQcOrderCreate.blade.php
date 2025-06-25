@@ -270,6 +270,11 @@
                             <span class="text-danger" id="vendor_range_error" style="font-weight: bold;"></span>
                             <small class="form-text text-muted" id="vendor_range_info"></small>
                         </div>
+                        <div class="form-group col-lg-6">
+                            <label>{{ __('Seller Name') }}</label>
+                            <input type="text" id="seller_name" name="seller_name" class="form-control" value="">
+                            @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
+                        </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('First Name') }}</label>
                             <input type="text" name="shipping_name" id="shipping_name" autocomplete="nope" required="" class="form-control" placeholder="{{ __('First Name') }}" value="{{ old('shipping_name') }}">

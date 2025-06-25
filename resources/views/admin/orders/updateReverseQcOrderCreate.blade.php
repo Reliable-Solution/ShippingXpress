@@ -228,6 +228,11 @@ input[type=checkbox], input[type=radio] {
                       <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ !empty($couriersShippingData)?$couriersShippingData[0]->last_name:old('shipping_lname') }}">
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_lname' ])
                   </div>
+                  <div class="form-group col-sm-6">
+                      <label>{{ __('Seller Name') }}</label>
+                      <input type="text" id="seller_name" name="seller_name" class="form-control" value="{{ !empty($couriersData)?$couriersData[0]->seller_name:old('seller_name') }}">
+                      @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
+                  </div>
               </div>
               <div class="row">
                   <div class="form-group col-sm-12">

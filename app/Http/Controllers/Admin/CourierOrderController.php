@@ -286,7 +286,7 @@ class CourierOrderController extends Controller
      * Store a newly created resource in storage.
      */
     public function store(CourierRequest $request)
-    {        
+    {
         $resonse = DB::transaction(function () use ($request) {
             $type = isset($request->payment_method) && $request->payment_method == 'reverse' ? 'reverse' : 'forward';
 
@@ -328,6 +328,7 @@ class CourierOrderController extends Controller
             $courier = new Courier();
             $courier->order_id = $request->order_id;
             $courier->courier_category = 'B2C';
+            $courier->seller_name = $request->seller_name??'';
             $courier->courier_type = $type;
             $courier->payment_method = $request->payment_method;
             $courier->weight = $request->weight * 1000;
@@ -410,6 +411,7 @@ class CourierOrderController extends Controller
             'order_id' => 'required|string|max:254|unique:couriers,order_id',
             'payment_method' => 'required|in:COD,prepaid,reverse',
             'shipping_name' => 'required|string|max:254',
+            'seller_name' => 'nullable|string|min:3',
             // 'shipping_lname' => 'nullable|string|max:254',
             'shipping_company_name' => 'nullable|string|max:254',
             'shipping_address_1' => 'required',
@@ -438,6 +440,7 @@ class CourierOrderController extends Controller
                 'order_id' => 'required|string|max:254|unique:couriers,order_id',
                 'payment_method' => 'required|in:COD,prepaid,reverse',
                 'shipping_name' => 'required|string|max:254',
+                'seller_name' => 'nullable|string|min:3',
                 // 'shipping_lname' => 'nullable|string|max:254',
                 'shipping_company_name' => 'nullable|string|max:254',
                 'shipping_address_1' => 'required',
@@ -494,6 +497,7 @@ class CourierOrderController extends Controller
             $courier = new Courier();
             $courier->order_id = $request->order_id;
             $courier->courier_category = 'B2C';
+            $courier->seller_name = $request->seller_name??'';
             $courier->courier_type = isset($_GET['ordertype'])?$_GET['ordertype']:'Forward';
             $courier->payment_method = $request->payment_method;
             $courier->weight = $request->weight * 1000;
@@ -672,6 +676,7 @@ class CourierOrderController extends Controller
                 $courier = new Courier();
                 $courier = Courier::find($request->couriersDataId);
                 $courier->courier_category = 'B2C';
+                $courier->seller_name = $request->seller_name??'';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
                 $courier->weight = $request->weight * 1000;
@@ -754,6 +759,7 @@ class CourierOrderController extends Controller
                 $courier = new Courier();
                 $courier = Courier::find($request->couriersDataId);
                 $courier->courier_category = 'B2C';
+                $courier->seller_name = $request->seller_name??'';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
                 $courier->weight = $request->weight * 1000;
