@@ -2359,6 +2359,7 @@ class XpressbeeController extends Controller
                 $height             = $product_categories[0]->height;
                 $breadth            = $product_categories[0]->breadth;
                 $cod_amount         = $product_categories[0]->totalamount;
+                $seller_name         = $product_categories[0]->seller_name;
                 $collectable_amount = 0;
                 if($product_categories[0]->payment_method == 'COD'){
                     $cod='COD';
@@ -2408,7 +2409,8 @@ class XpressbeeController extends Controller
                             "gst_cess_amount": "0",
                             "pin":"'.$consignee_pincode.'",
                             "cod_amount":"'.$collectable_amount.'",
-                            "shipping_mode":"'.$type.'"
+                            "shipping_mode":"'.$type.'",
+                            "seller_name": "'.$seller_name.'"
                         }
                     ],
                     "pickup_location": {
