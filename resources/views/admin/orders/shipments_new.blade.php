@@ -394,7 +394,11 @@ $(function() {
         },
         {
           data: 'billing_detail.phone',
-          name: 'billing_detail.phone'
+          name: 'billing_detail.phone',
+          render: function(data, type, row, meta) {
+            if (!data) return '';
+            return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
+          }
         },
         {
           data: 'weight',
