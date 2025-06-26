@@ -67,13 +67,28 @@
           <i class="bx bx-import me-1"></i> Import Shipments
         </a>
         @endif
-        <script>
+        {{-- <script>
           function filterByVendor(vendorId) {
             if (vendorId) {
               window.location.href = "{{ route('admin.remittances') }}?vendor_id=" + vendorId;
             } else {
               window.location.href = "{{ route('admin.remittances') }}";
             }
+          }
+        </script> --}}
+        <script>
+          function filterByVendor(vendorId) {
+            const url = new URL(window.location.href);
+            const params = new URLSearchParams(url.search);
+
+            if (vendorId) {
+              params.set('vendor_id', vendorId);
+            } else {
+              params.delete('vendor_id');
+            }
+
+            url.search = params.toString();
+            window.location.href = url.toString();
           }
         </script>
         <div class="dt-action-buttons text-end" style="flex: 1 0 auto; @media (max-width: 767px) { order: 4; width: 100%; text-align: right; }">
@@ -109,10 +124,10 @@
                 <h5><b>₹</b>{{ isset($TodayExpectedRemittance[0]->TodayExpectedRemittance)?$TodayExpectedRemittance[0]->TodayExpectedRemittance:0; }}</h5>
               </a>
             </div>
-            <div class="col-sm-3 text-center remittances_col">
+            {{-- <div class="col-sm-3 text-center remittances_col">
               <h5>Next Remittance<small>(Expected - {{ \Carbon\Carbon::now()->addMonth()->format('F') }})</small></h5>
               <h5><b>₹</b>{{ isset($NextRemittance[0]->NextRemittance)?$NextRemittance[0]->NextRemittance:0; }}</h5>
-            </div>
+            </div> --}}
             <div class="col-sm-2 text-center">
               <h5>Total Remittance Due</h5>
               <h5><b>₹</b>{{ isset($RemittedPendingTill[0]->RemittedPendingTill)?$RemittedPendingTill[0]->RemittedPendingTill:0; }}</h5>

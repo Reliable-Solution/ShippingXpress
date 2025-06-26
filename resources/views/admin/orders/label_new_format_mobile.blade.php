@@ -154,6 +154,9 @@
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">
             <div class="row" style="margin-left: 2px;">
+              @if(isset($courierDetailsNew[$i]->seller_name) && !is_null($courierDetailsNew[$i]->seller_name) && $courierDetailsNew[$i]->seller_name !== '')
+                <p style="margin: 0 !important;font-size: 12px;"> Seller Name<b> {{ $courierDetailsNew[$i]->seller_name }}</b></p>
+              @endif
               <p style="margin: 0 !important;font-size: 12px;"> Order Date<b> {{ isset($courierDetailsNew[$i]->created_at)?date_format(date_create($courierDetailsNew[$i]->created_at),"M d,Y"):date('M d,Y'); }}</b></p>
               <p style="margin: 0 !important;font-size: 12px;">Invoice No.<b> {{ isset($courierDetailsNew[$i]->vendor_order_no) && $courierDetailsNew[$i]->vendor_order_no > 0?$courierDetailsNew[$i]->vendor_order_no:$courierDetailsNew[$i]->order_id; }}</b></p>
               <p style="margin: 0 !important;font-size: 12px;">Company Name. <b>{{ isset($courierDetailsNew[$i]->courier_company)?strtoupper($courierDetailsNew[$i]->courier_company):''; }}</b></p>

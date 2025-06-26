@@ -1449,15 +1449,25 @@ class CourierOrderController extends Controller
             ");
 
             // 4. TodayExpectedRemittance (flagged for next remittance, pending)
+            // $TodayExpectedRemittance = DB::select("
+            //     SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
+            //     FROM couriers
+            //     JOIN courier_products ON courier_products.courier_id = couriers.id
+            //     JOIN remittances ON remittances.awb = couriers.awb_number
+            //     WHERE couriers.payment_method = 'COD'
+            //     AND couriers.is_deleted = 0
+            //     AND remittances.date = '" . date('Y-m-d') . "'
+            //     AND (remittances.status IS NULL OR remittances.status = 'pending' OR remittances.status = 'today' OR remittances.status = 'done')
+            //     $vendorCondition
+            // ");
             $TodayExpectedRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
+                SELECT (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
                 WHERE couriers.payment_method = 'COD'
                 AND couriers.is_deleted = 0
-                AND remittances.date = '" . date('Y-m-d') . "'
-                AND (remittances.status IS NULL OR remittances.status = 'pending' OR remittances.status = 'today' OR remittances.status = 'done')
+                AND remittances.status = 'today'
                 $vendorCondition
             ");
 
@@ -1522,15 +1532,25 @@ class CourierOrderController extends Controller
             ");
 
             // 4. TodayExpectedRemittance (flagged for next remittance, pending)
+            // $TodayExpectedRemittance = DB::select("
+            //     SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
+            //     FROM couriers
+            //     JOIN courier_products ON courier_products.courier_id = couriers.id
+            //     JOIN remittances ON remittances.awb = couriers.awb_number
+            //     WHERE couriers.payment_method = 'COD'
+            //     AND couriers.is_deleted = 0
+            //     AND remittances.date = '" . date('Y-m-d') . "'
+            //     AND (remittances.status IS NULL OR remittances.status = 'pending' OR remittances.status = 'today' OR remittances.status = 'done')
+            //     AND vendor_id =".Auth::user()->id."
+            // ");
             $TodayExpectedRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
+                SELECT (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
                 FROM couriers
                 JOIN courier_products ON courier_products.courier_id = couriers.id
                 JOIN remittances ON remittances.awb = couriers.awb_number
                 WHERE couriers.payment_method = 'COD'
                 AND couriers.is_deleted = 0
-                AND remittances.date = '" . date('Y-m-d') . "'
-                AND (remittances.status IS NULL OR remittances.status = 'pending' OR remittances.status = 'today' OR remittances.status = 'done')
+                AND remittances.status = 'today'
                 AND vendor_id =".Auth::user()->id."
             ");
 

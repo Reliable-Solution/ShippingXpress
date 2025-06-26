@@ -111,12 +111,13 @@ class RemittanceImportController extends Controller
                 }
 
                 // If courier status is 8, check for duplicate
-                if ($courier->courier_status == 8) {
+                if ($courier->courier_status == 8 || $courier->courier_status == 9 || $courier->courier_status == 10 || $courier->courier_status == 11
+                || $courier->courier_status == 12 || $courier->courier_status == 13) {
                     $existingRemittance = Remittance::where('awb', $data['awb'])->first();
                     if ($existingRemittance) {
                         $errors[] = [
                             'row' => $offset + 2,
-                            'errors' => ['Duplicate entry not allowed for delivered shipments (status 8)']
+                            'errors' => ['Duplicate entry not allowed for delivered/RTO shipments']
                         ];
                         $errorCount++;
                         continue;
