@@ -917,10 +917,11 @@ class CourierOrderController extends Controller
     {
         if(Auth::user()->type == 1){
             abort(403, "You don't have permission to access this page.");
-        }          
+        }
         if ($request->ajax()) {            
             $type = $request->type ?? '';
             $awbno = $request->awbno ?? '';
+
             $search = $request->search['value'] ?? '';
 
             $query = Courier::with(['billingDetail', 'firstProduct', 'vendor'])->where('is_deleted', 0);
@@ -948,7 +949,20 @@ class CourierOrderController extends Controller
 
             // Apply AWB number filter if provided
             if (!empty($awbno)) {
-                $query->where('awb_number', $awbno);
+                // $query->where('awb_number', $awbno);
+
+                $query->where(function($q) use ($awbno) {
+                    $q->where('order_id', 'like', "%$awbno%")
+                      ->orWhere('awb_number', 'like', "%$awbno%")
+                      ->orWhere('vendor_order_no', 'like', "%$awbno%")
+                      ->orWhereHas('billingDetail', function($q2) use ($awbno) {
+                          $q2->where('first_name', 'like', "%$awbno%")
+                             ->orWhere('phone', 'like', "%$awbno%");
+                      })
+                      ->orWhereHas('products', function($q3) use ($awbno) {
+                          $q3->where('name', 'like', "%$awbno%");
+                      });
+                });
             }
 
             // Apply additional filters from the DataTables request

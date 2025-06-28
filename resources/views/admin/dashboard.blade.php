@@ -241,53 +241,61 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
 <div class="row mb-4">    
       <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2 mb-2">
-        <div class="card dashboard-card-1">
-          <div class="card-body">            
-            <h3 class="card-title text-nowrap mb-2" style="color: white;">{{$totalShipments[0]->total_record}}</h3>
-            <span class="d-block mb-1">Total Shipments</span>            
-            <small class="fw-semibold">(Total forward shipments)</small>
+        <a href="{{ route('admin.shipments') }}">
+          <div class="card dashboard-card-1">
+            <div class="card-body">            
+              <h3 class="card-title text-nowrap mb-2" style="color: white;">{{$totalShipments[0]->total_record}}</h3>
+              <span class="d-block mb-1">Total Shipments</span>            
+              <small class="fw-semibold">(Total forward shipments)</small>
+            </div>
           </div>
-        </div>
+        </a>
       </div>
       
       <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2 mb-2">
-        <div class="card dashboard-card-2">
-          <div class="card-body">    
-            @php
-              $totalDeliveredPer=0;
-              if($totalShipments[0]->total_record >0 && $deliveredShipments[0]->total_record>0)
-                $totalDeliveredPer = ($deliveredShipments[0]->total_record/$totalShipments[0]->total_record)*100            
-            @endphp
-            <h3 class="card-title text-nowrap mb-2" style="color: white;">{{$deliveredShipments[0]->total_record}} ({{ round($totalDeliveredPer,2) }}%)</h3>
-            <span class="d-block mb-1">Delivered Shipments</span>            
-            <small class="fw-semibold">(Total forward delivered orders)</small>
+        <a href="{{ route('admin.shipments', ['type' => 'delivered']) }}">
+          <div class="card dashboard-card-2">
+            <div class="card-body">
+              @php
+                $totalDeliveredPer=0;
+                if($totalShipments[0]->total_record >0 && $deliveredShipments[0]->total_record>0)
+                  $totalDeliveredPer = ($deliveredShipments[0]->total_record/$totalShipments[0]->total_record)*100            
+              @endphp
+              <h3 class="card-title text-nowrap mb-2" style="color: white;">{{$deliveredShipments[0]->total_record}} ({{ round($totalDeliveredPer,2) }}%)</h3>
+              <span class="d-block mb-1">Delivered Shipments</span>            
+              <small class="fw-semibold">(Total forward delivered orders)</small>
+            </div>
           </div>
-        </div>
+        </a>
       </div>
 
       <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2 mb-2">
-        <div class="card dashboard-card-3">
-          <div class="card-body">            
-            <h3 class="card-title text-nowrap mb-2" style="color: white;">₹{{$totalRevenue[0]->total_revenue}}</h3>
-            <span class="d-block mb-1">Total Revenue</span>            
-            <small class="fw-semibold">(Value of delivered orders)</small>
+        <a href="{{ route('admin.shipments', ['type' => 'delivered']) }}">
+          <div class="card dashboard-card-3">
+            <div class="card-body">            
+              <h3 class="card-title text-nowrap mb-2" style="color: white;">₹{{$totalRevenue[0]->total_revenue}}</h3>
+              <span class="d-block mb-1">Total Revenue</span>            
+              <small class="fw-semibold">(Value of delivered orders)</small>
+            </div>
           </div>
-        </div>
+        </a>
       </div>
 
       <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2 mb-2">
-        <div class="card dashboard-card-4">
-          <div class="card-body">
-            @php
-              $totalRtoPer=0;
-              if($totalShipments[0]->total_record >0 && $totalRTO[0]->total_record>0)
-                $totalRtoPer = ($totalRTO[0]->total_record/$totalShipments[0]->total_record)*100            
-            @endphp            
-            <h3 class="card-title text-nowrap mb-2" style="color: white;">{{$totalRTO[0]->total_record}} ({{round($totalRtoPer,2)}}%)</h3>
-            <span class="d-block mb-1">Total RTO</span>            
-            <small class="fw-semibold">(Orders returned to origin)</small>
+        <a href="{{ route('admin.shipments', ['type' => 'rtoDelivered']) }}">
+          <div class="card dashboard-card-4">
+            <div class="card-body">
+              @php
+                $totalRtoPer=0;
+                if($totalShipments[0]->total_record >0 && $totalRTO[0]->total_record>0)
+                  $totalRtoPer = ($totalRTO[0]->total_record/$totalShipments[0]->total_record)*100            
+              @endphp            
+              <h3 class="card-title text-nowrap mb-2" style="color: white;">{{$totalRTO[0]->total_record}} ({{round($totalRtoPer,2)}}%)</h3>
+              <span class="d-block mb-1">Total RTO</span>            
+              <small class="fw-semibold">(Orders returned to origin)</small>
+            </div>
           </div>
-        </div>
+        </a>
       </div>
 </div>
 <!-- sjr end -->
