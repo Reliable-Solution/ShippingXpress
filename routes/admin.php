@@ -95,19 +95,14 @@ Route::post('/remittances/import', [RemittanceImportController::class, 'import']
 // NDR shipment route
 Route::get('ndrShipments', [CourierOrderController::class,'ndrShipmentShow'])->name('ndrShipments');
 
-// add in verticalMenu file afetr url": "shipments",
-// {
-//     "url": "ndrShipments",
-//     "name": "NDR Shipments",
-//     "icon": "menu-icon tf-icons la la-shipping-fast",
-//     "slug": "admin.shipments.*",
-//     "disabled" : false
-//   },
-
 Route::get('/download-remittances', [CourierOrderController::class, 'downloadRemittances'])->name('download.remittances');
 Route::get('remittances/{id}/pdf', [CourierOrderController::class, 'downloadRemittancesPdf'])->name('download.remittances_pdf');
 
-Route::post('/toggle-vendor-booking', [App\Http\Controllers\Admin\SettingController::class, 'toggleVendorBooking'])->name('toggleVendorBooking');
+Route::post('/toggle-vendor-booking', [SettingController::class, 'toggleVendorBooking'])->name('toggleVendorBooking');
 
-Route::post('/update-shipping-charges', [App\Http\Controllers\Admin\CourierOrderController::class, 'updateShippingCharges'])->name('updateShippingCharges');
-Route::post('/update-weight', [App\Http\Controllers\Admin\CourierOrderController::class, 'updateWeight'])->name('updateWeight');
+Route::post('/update-shipping-charges', [CourierOrderController::class, 'updateShippingCharges'])->name('updateShippingCharges');
+Route::post('/update-weight', [CourierOrderController::class, 'updateWeight'])->name('updateWeight');
+
+// rate calculator route
+Route::get('rate_calculator', [XpressbeeController::class,'showRateCalculator'])->name('rate_calculator');
+Route::post('rate_calculate', [XpressbeeController::class,'showRateCalculator2'])->name('rate_calculate');
