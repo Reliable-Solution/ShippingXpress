@@ -130,6 +130,12 @@
                                         </li>
                                     </ul>
                                 </div>
+
+                                <!-- Export Button -->
+                                <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center d-none">
+                                    <i class="bx bx-show me-1"></i>
+                                    {{ __('Create Bulk Order') }}
+                                </a>
                             </div>
                         </div>
 
@@ -371,7 +377,11 @@
                     },
                     {
                         data: 'billing_detail.phone',
-                        name: 'billing_detail.phone'
+                        name: 'billing_detail.phone',
+                        render: function(data, type, row, meta) {
+                            if (!data) return '';
+                            return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
+                        }
                     },
                     {
                         data: 'weight',

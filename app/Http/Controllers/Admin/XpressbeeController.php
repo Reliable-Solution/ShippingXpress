@@ -2455,6 +2455,8 @@ class XpressbeeController extends Controller
                 ));
 
                 $resule = json_decode(curl_exec($curl));
+                \Log::info('Delhivery Order Create API Response:', ['response' => $request]);
+                \Log::info('Delhivery Order Create API Response:', ['response' => $resule]);
                 // echo "<pre>";
                 // echo $delhiveryOrderCreateUrl;
                 // echo "<pre>";

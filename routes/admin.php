@@ -106,3 +106,9 @@ Route::post('/update-weight', [CourierOrderController::class, 'updateWeight'])->
 // rate calculator route
 Route::get('rate_calculator', [XpressbeeController::class,'showRateCalculator'])->name('rate_calculator');
 Route::post('rate_calculate', [XpressbeeController::class,'showRateCalculator2'])->name('rate_calculate');
+
+// bulk order routes
+Route::get('bulk-order', [CourierOrderController::class,'bulkOrder'])->name('bulkOrder');
+Route::get('bulk-order/download-sample', [CourierOrderController::class,'downloadBulkOrderSample'])->name('bulkOrder.downloadSample');
+Route::post('bulk-order/process-import', [CourierOrderController::class,'processBulkOrderForImport'])->name('bulkOrder.process');
+Route::post('bulk-order/import-processed', [CourierOrderController::class,'importProcessedOrders'])->name('bulkOrder.import');
