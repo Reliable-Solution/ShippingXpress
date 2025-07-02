@@ -18,6 +18,9 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Models\Remittance;
 use App\Exports\RemittanceExport;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Log;
+use App\Models\User;
 
 class CourierOrderController extends Controller
 {
@@ -2606,6 +2609,467 @@ class CourierOrderController extends Controller
         return response()->json([
             'status' => true,
             'message' => __('Weight updated successfully.'),
+        ]);
+    }
+
+    public function bulkOrder()
+    {
+        if (Auth::user()->type == 1) {
+            abort(403, "You don't have permission to access this page.");
+        }
+        return view('admin.orders.bulk-order');
+    }
+
+    // public function downloadBulkOrderSample()
+    // {
+    //     $filePath = public_path('samples/bulk_order_sample.csv');
+    //     $headers = ['Content-Type: text/csv'];
+
+    //     if (file_exists($filePath)) {
+    //         return response()->download($filePath, 'bulk_order_sample.csv', $headers);
+    //     }
+
+    //     return redirect()->back()->with('error', 'Sample file not found.');
+    // }
+
+    public function downloadBulkOrderSample()
+    {
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => 'attachment; filename="bulk_order_sample.csv"',
+        ];
+
+        $callback = function() {
+            $file = fopen('php://output', 'w');
+            
+            // Add CSV headers
+            fputcsv($file, [
+                'Order Type',
+                'Vendor Name',
+                'First Name',
+                'Last Name',
+                'Company Name',
+                'Address',
+                'Pin Code',
+                'City',
+                'State',
+                'Phone',
+                'GST Number',
+                'Product',
+                'Quantity',
+                'Amount(Rs.)',
+                'SKU',
+                'Weight(in KG)',
+                'Length',
+                'Breadth',
+                'Height',
+                // 'Shipping Charges',
+                // 'COD Charges',
+                // 'Tax Amount',
+                // 'Discount'
+            ]);
+
+            // Add sample data
+            fputcsv($file, [
+                'COD',
+                'Sample Vendor',
+                'John',
+                'Doe',
+                'Sample Company',
+                '123 Main Street',
+                '123456',
+                'Mumbai',
+                'Maharashtra',
+                '9876543210',
+                '22AAAAA0000A1Z5',
+                'Sample Product',
+                '1',
+                '500.00',
+                'SKU001',
+                '1.5',
+                '20',
+                '15',
+                '10',
+                // '50.00',
+                // '25.00',
+                // '25.00',
+                // '0.00'
+            ]);
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
+
+    public function processBulkOrderForImport(Request $request)
+    {
+        if (Auth::user()->type == 1) {
+            return response()->json(['error' => "You don't have permission to access this page."], 403);
+        }
+
+        $validator = Validator::make($request->all(), [
+            'csv_file' => 'required|mimes:csv,txt|max:2048',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['error' => $validator->errors()->first()], 422);
+        }
+
+        $file = $request->file('csv_file');
+        $file_path = $file->getRealPath();
+
+        $csv_data = array_map('str_getcsv', file($file_path));
+        $header = array_shift($csv_data);
+        // Normalize headers: trim spaces, remove quotes, standardize spacing
+        $header = array_map(function($h) {
+            $h = trim($h, " \t\n\r\0\x0B\"'");
+            $h = preg_replace('/\s+/', ' ', $h);
+            return $h;
+        }, $header);
+        \Log::info('Normalized Header:', $header);
+        $processed_data = [];
+
+        $rules = [
+            'Order Type' => 'required|in:COD,Prepaid',
+            'Vendor Name' => 'nullable|string',
+            'First Name' => 'required|string|max:255',
+            'Last Name' => 'nullable|string|max:255',
+            'Company Name' => 'nullable|string|max:255',
+            'Address' => 'required|string',
+            'Pin Code' => 'required|string|max:10',
+            'City' => 'required|string|max:255',
+            'State' => 'required|string|max:255',
+            'Phone' => 'required|string|max:15',
+            'GST Number' => 'nullable|string|max:100',
+            'Product' => 'required|string',
+            'Quantity' => 'required|integer|min:1',
+            'Amount(Rs.)' => 'required|numeric|min:0',
+            'SKU' => 'nullable|string|max:254',
+            'Weight(in KG)' => 'required|numeric|min:0',
+            'Length' => 'required|numeric|min:0',
+            'Breadth' => 'required|numeric|min:0',
+            'Height' => 'required|numeric|min:0',
+        ];
+
+        foreach ($csv_data as $rowIndex => $row) {
+            if (count($header) != count($row)) {
+                $processed_data[] = [
+                    'data' => array_pad($row, count($header), ''),
+                    'errors' => ['Row has incorrect number of columns.'],
+                ];
+                continue;
+            }
+            $rowData = array_combine($header, $row);
+
+            // Map 'Amount(Rs.)' to 'Amount' to avoid Laravel validation issues
+            if (isset($rowData['Amount(Rs.)'])) {
+                $rowData['Amount'] = trim($rowData['Amount(Rs.)']);
+                if ($rowData['Amount'] !== '') {
+                    $rowData['Amount'] = is_numeric($rowData['Amount']) ? $rowData['Amount'] + 0 : $rowData['Amount'];
+                }
+                // unset($rowData['Amount(Rs.)']);
+                \Log::info('Amount Value (casted):', [$rowData['Amount']]);
+            }
+            // Cast other numeric fields
+            $numericFields = ['Quantity', 'Weight(in KG)', 'Length', 'Breadth', 'Height'];
+            foreach ($numericFields as $field) {
+                if (isset($rowData[$field])) {
+                    $rowData[$field] = trim($rowData[$field]);
+                    if ($rowData[$field] !== '') {
+                        $rowData[$field] = is_numeric($rowData[$field]) ? $rowData[$field] + 0 : $rowData[$field];
+                    }
+                    \Log::info("$field Value (casted):", [$rowData[$field]]);
+                }
+            }
+            \Log::info('Full RowData:', $rowData);
+
+            // Add custom attribute mapping for error message
+            $attributes = [
+                'Amount' => 'Amount(Rs.)'
+            ];
+            $rules = [
+                'Order Type' => 'required|in:COD,Prepaid',
+                'Vendor Name' => 'nullable|string',
+                'First Name' => 'required|string|max:255',
+                'Last Name' => 'nullable|string|max:255',
+                'Company Name' => 'nullable|string|max:255',
+                'Address' => 'required|string',
+                'Pin Code' => 'required|string|max:10',
+                'City' => 'required|string|max:255',
+                'State' => 'required|string|max:255',
+                'Phone' => 'required|string|max:15',
+                'GST Number' => 'nullable|string|max:100',
+                'Product' => 'required|string',
+                'Quantity' => 'required|numeric|min:1',
+                'Amount' => 'required|numeric|min:0',
+                'SKU' => 'nullable|string|max:254',
+                'Weight(in KG)' => 'required|numeric|min:0',
+                'Length' => 'required|numeric|min:0',
+                'Breadth' => 'required|numeric|min:0',
+                'Height' => 'required|numeric|min:0',
+            ];
+            $validator = Validator::make($rowData, $rules, [], $attributes);
+            if ($validator->fails()) {
+                \Log::info('Validation Error Keys:', array_keys($validator->errors()->toArray()));
+                \Log::info('Validation Errors:', $validator->errors()->all());
+            }
+
+            $processed_data[] = [
+                'data' => $rowData,
+                'errors' => $validator->fails() ? $validator->errors()->all() : null,
+            ];
+        }
+        $vendors = User::where('type', 1)->orderBy('id', 'desc')->get(['id', 'name']);
+        return response()->json(['data' => $processed_data, 'header' => $header,'vendors' => $vendors,]);
+    }
+
+    public function importProcessedOrders(Request $request)
+    {
+        if (Auth::user()->type == 1) {
+            abort(403, "You don't have permission to access this page.");
+        }
+
+        $orders = $request->input('orders');
+        $importedCount = 0;
+        $errorCount = 0;
+        $validationErrors = [];
+        $successOrders = [];
+        $failedOrders = [];
+
+        // Validation rules from CourierRequest
+        $rules = [
+            'order_id' => 'required|string|max:254|unique:couriers,order_id',
+            'payment_method' => 'required|in:COD,prepaid',
+            'shipping_name' => 'required|string|max:254',
+            'seller_name' => 'nullable|string|min:3',
+            'shipping_company_name' => 'nullable|string|max:254',
+            'shipping_address_1' => 'required',
+            'shipping_address_2' => 'nullable',
+            'shipping_pincode' => 'required',
+            'shipping_city' => 'required|string|max:254',
+            'shipping_state' => 'required|string|max:254',
+            'shipping_phone' => 'required|string|regex:/^[0-9]{10}$/|max:10',
+            'billing_name' => 'required|string|max:254',
+            'billing_company_name' => 'nullable|string|max:254',
+            'billing_address_1' => 'required',
+            'billing_address_2' => 'nullable',
+            'billing_pincode' => 'required|string|max:254',
+            'billing_city' => 'required|string|max:254',
+            'billing_state' => 'required|string|max:254',
+            'billing_phone' => 'required|string|regex:/^[0-9]{10}$/|max:10',
+            'billing_gst_number' => 'nullable|string|max:100',
+            'weight' => 'required|numeric|min:0',
+            'length' => 'required|numeric|min:0',
+            'breadth' => 'required|numeric|min:0',
+            'height' => 'required|numeric|min:0',
+            'volumetric_weight' => 'nullable|numeric|min:0',
+            'vol_weight' => 'nullable|numeric|min:0',
+            'shipping_charges' => 'nullable|numeric|min:0',
+            'cod_charges' => 'nullable|numeric|min:0',
+            'tax_amount' => 'nullable|numeric|min:0',
+            'discount' => 'nullable|numeric|min:0',
+        ];
+
+        foreach ($orders as $orderData) {
+            // Generate unique order_id for each order
+            do {
+                $orderId = time() . rand(1000, 9999);
+            } while (\App\Models\Courier::where('order_id', $orderId)->exists());
+            $orderData['order_id'] = $orderId;
+            $orderData['payment_method'] = $orderData['Order Type'] ?? 'COD';
+            $orderData['shipping_name'] = $orderData['First Name'] ?? '';
+            $orderData['shipping_company_name'] = $orderData['Company Name'] ?? '';
+            $orderData['shipping_address_1'] = $orderData['Address'] ?? '';
+            $orderData['shipping_pincode'] = $orderData['Pin Code'] ?? '';
+            $orderData['shipping_city'] = $orderData['City'] ?? '';
+            $orderData['shipping_state'] = $orderData['State'] ?? '';
+            $orderData['shipping_phone'] = $orderData['Phone'] ?? '';
+            $orderData['billing_name'] = $orderData['First Name'] ?? '';
+            $orderData['billing_company_name'] = $orderData['Company Name'] ?? '';
+            $orderData['billing_address_1'] = $orderData['Address'] ?? '';
+            $orderData['billing_pincode'] = $orderData['Pin Code'] ?? '';
+            $orderData['billing_city'] = $orderData['City'] ?? '';
+            $orderData['billing_state'] = $orderData['State'] ?? '';
+            $orderData['billing_phone'] = $orderData['Phone'] ?? '';
+            $orderData['billing_gst_number'] = $orderData['GST Number'] ?? null;
+            $orderData['weight'] = $orderData['Weight(in KG)'] ?? 0;
+            $orderData['length'] = $orderData['Length'] ?? 0;
+            $orderData['breadth'] = $orderData['Breadth'] ?? 0;
+            $orderData['height'] = $orderData['Height'] ?? 0;
+            // Calculate volumetric_weight and vol_weight as per JS logic
+            $length = floatval($orderData['length'] ?? 0);
+            $breadth = floatval($orderData['breadth'] ?? 0);
+            $height = floatval($orderData['height'] ?? 0);
+            $sum = $length * $breadth * $height;
+            $totalsum = $sum / 5000;
+            $volumetric_weight = $totalsum * 1000; // in grams
+            $orderData['volumetric_weight'] = round($volumetric_weight);
+            if (intval($totalsum) > 0) {
+                $orderData['vol_weight'] = number_format($totalsum, 2, '.', '');
+            } else {
+                $orderData['vol_weight'] = round($volumetric_weight);
+            }
+            $orderData['shipping_charges'] = 0;
+            $orderData['cod_charges'] = 0;
+            $orderData['tax_amount'] = 0;
+            $orderData['discount'] = 0;
+            $orderData['seller_name'] = $orderData['Vendor Name'] ?? '';
+
+            // Vendor order number logic
+            $vendor_order_no = null;
+            $vendor = null;
+            if (!empty($orderData['Vendor Name'])) {
+                $vendor = \App\Models\User::where('name', $orderData['Vendor Name'])->first();
+                if ($vendor) {
+                    // Get the latest range for this vendor
+                    $vendorRange = \DB::table('vendor_ranges')
+                        ->where('user_id', $vendor->id)
+                        ->where('is_deleted', 0)
+                        ->orderByDesc('id')
+                        ->first();
+                    if ($vendorRange) {
+                        // Get all used vendor order numbers for this vendor
+                        $usedNumbers = \DB::table('couriers')
+                            ->where('vendor_id', $vendor->id)
+                            ->whereNotNull('vendor_order_no')
+                            ->pluck('vendor_order_no')
+                            ->toArray();
+                        // Handle not_use_range values
+                        $notUseRange = [];
+                        if (!empty($vendorRange->unavailable_range)) {
+                            $notUseRange = array_map('intval', explode(',', $vendorRange->unavailable_range));
+                        }
+                        $unavailableNumbers = array_unique(array_merge($usedNumbers, $notUseRange));
+                        $startRange = $vendorRange->start_range;
+                        $endRange = $vendorRange->end_range;
+                        $nextNumber = $startRange;
+                        while ($nextNumber <= $endRange) {
+                            if (!in_array($nextNumber, $unavailableNumbers)) {
+                                break;
+                            }
+                            $nextNumber++;
+                        }
+                        if ($nextNumber <= $endRange) {
+                            $vendor_order_no = $nextNumber;
+                        } else {
+                            $errorCount++;
+                            $failedOrders[] = [
+                                'order_id' => $orderId,
+                                'errors' => ['No available numbers in the current vendor range. Please add a new range.'],
+                                'row_data' => $orderData
+                            ];
+                            continue;
+                        }
+                    } else {
+                        $errorCount++;
+                        $failedOrders[] = [
+                            'order_id' => $orderId,
+                            'errors' => ['No Vendor Range Defined. Please Add a Range.'],
+                            'row_data' => $orderData
+                        ];
+                        continue;
+                    }
+                } else {
+                    $errorCount++;
+                    $failedOrders[] = [
+                        'order_id' => $orderId,
+                        'errors' => ['Vendor not found for Vendor Name: ' . $orderData['Vendor Name']],
+                        'row_data' => $orderData
+                    ];
+                    continue;
+                }
+            }
+            $orderData['vendor_order_no'] = $vendor_order_no;
+
+            $validator = \Validator::make($orderData, $rules);
+            if ($validator->fails()) {
+                $errorCount++;
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'errors' => $validator->errors()->all(),
+                    'row_data' => $orderData
+                ];
+                continue;
+            }
+
+            try {
+                DB::beginTransaction();
+                $courier = new Courier();
+                $courier->order_id = $orderId;
+                $courier->courier_category = 'B2C';
+                $courier->seller_name = $orderData['seller_name'];
+                $courier->courier_type = 'forward';
+                $courier->payment_method = $orderData['payment_method'];
+                $courier->weight = $orderData['weight'] * 1000;
+                $courier->length = $orderData['length'];
+                $courier->breadth = $orderData['breadth'];
+                $courier->height = $orderData['height'];
+                $courier->volumetric_weight = $orderData['volumetric_weight'];
+                $courier->vol_weight = $orderData['vol_weight'];
+                $courier->shipping_charges = $orderData['shipping_charges'];
+                $courier->cod_charges = $orderData['cod_charges'];
+                $courier->tax_amount = $orderData['tax_amount'];
+                $courier->discount = $orderData['discount'];
+                $courier->status = 0;
+                if($vendor) {
+                    $courier->vendor_id = $vendor->id;
+                }
+                $courier->vendor_order_no = $vendor_order_no;
+                $courier->save();
+
+                $billing = new CourierBillingDetail();
+                $billing->courier_id = $courier->id;
+                $billing->first_name = $orderData['billing_name'];
+                $billing->last_name = $orderData['Last Name'] ?? null;
+                $billing->company_name = $orderData['billing_company_name'];
+                $billing->address_1 = $orderData['billing_address_1'];
+                $billing->address_2 = null;
+                $billing->pin_code = $orderData['billing_pincode'];
+                $billing->city = $orderData['billing_city'];
+                $billing->state = $orderData['billing_state'];
+                $billing->phone = $orderData['billing_phone'];
+                $billing->gst_number = $orderData['billing_gst_number'];
+                $billing->save();
+
+                $product = new CourierProduct();
+                $product->courier_id = $courier->id;
+                $product->name = $orderData['Product'] ?? '';
+                $product->sku = $orderData['SKU'] ?? null;
+                $product->qty = $orderData['Quantity'] ?? 1;
+                $product->amount = $orderData['Amount(Rs.)'] ?? 0;
+                $product->save();
+
+                $shipping = new CourierShippingDetail();
+                $shipping->courier_id = $courier->id;
+                $shipping->first_name = $orderData['shipping_name'];
+                $shipping->last_name = $orderData['Last Name'] ?? null;
+                $shipping->company_name = $orderData['shipping_company_name'];
+                $shipping->address_1 = $orderData['shipping_address_1'];
+                $shipping->address_2 = null;
+                $shipping->pin_code = $orderData['shipping_pincode'];
+                $shipping->city = $orderData['shipping_city'];
+                $shipping->state = $orderData['shipping_state'];
+                $shipping->phone = $orderData['shipping_phone'];
+                $shipping->save();
+
+                DB::commit();
+                $importedCount++;
+                $successOrders[] = $orderId;
+            } catch (\Exception $e) {
+                DB::rollBack();
+                $errorCount++;
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'errors' => ['Bulk import error: ' . $e->getMessage()],
+                    'row_data' => $orderData
+                ];
+            }
+        }
+
+        return response()->json([
+            'success_orders' => $successOrders,
+            'failed_orders' => $failedOrders,
         ]);
     }
 }
