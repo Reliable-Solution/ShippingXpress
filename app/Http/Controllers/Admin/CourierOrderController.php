@@ -2871,12 +2871,15 @@ class CourierOrderController extends Controller
             'discount' => 'nullable|numeric|min:0',
         ];
 
-        foreach ($orders as $orderData) {
+        foreach (
+            $orders as $orderData
+        ) {
             // Generate unique order_id for each order
             do {
                 $orderId = time() . rand(1000, 9999);
             } while (\App\Models\Courier::where('order_id', $orderId)->exists());
             $orderData['order_id'] = $orderId;
+            $uniqueKey = isset($orderData['unique_key']) ? $orderData['unique_key'] : $orderId;
             $orderData['payment_method'] = $orderData['Order Type'] ?? 'COD';
             $orderData['shipping_name'] = $orderData['First Name'] ?? '';
             $orderData['shipping_company_name'] = $orderData['Company Name'] ?? '';
@@ -2955,7 +2958,7 @@ class CourierOrderController extends Controller
                         } else {
                             $errorCount++;
                             $failedOrders[] = [
-                                'order_id' => $orderId,
+                                'unique_key' => $uniqueKey,
                                 'errors' => ['No available numbers in the current vendor range. Please add a new range.'],
                                 'row_data' => $orderData
                             ];
@@ -2964,7 +2967,7 @@ class CourierOrderController extends Controller
                     } else {
                         $errorCount++;
                         $failedOrders[] = [
-                            'order_id' => $orderId,
+                            'unique_key' => $uniqueKey,
                             'errors' => ['No Vendor Range Defined. Please Add a Range.'],
                             'row_data' => $orderData
                         ];
@@ -2973,7 +2976,7 @@ class CourierOrderController extends Controller
                 } else {
                     $errorCount++;
                     $failedOrders[] = [
-                        'order_id' => $orderId,
+                        'unique_key' => $uniqueKey,
                         'errors' => ['Vendor not found for Vendor Name: ' . $orderData['Vendor Name']],
                         'row_data' => $orderData
                     ];
@@ -2986,7 +2989,7 @@ class CourierOrderController extends Controller
             if ($validator->fails()) {
                 $errorCount++;
                 $failedOrders[] = [
-                    'order_id' => $orderId,
+                    'unique_key' => $uniqueKey,
                     'errors' => $validator->errors()->all(),
                     'row_data' => $orderData
                 ];
@@ -3055,12 +3058,12 @@ class CourierOrderController extends Controller
 
                 DB::commit();
                 $importedCount++;
-                $successOrders[] = $orderId;
+                $successOrders[] = $uniqueKey;
             } catch (\Exception $e) {
                 DB::rollBack();
                 $errorCount++;
                 $failedOrders[] = [
-                    'order_id' => $orderId,
+                    'unique_key' => $uniqueKey,
                     'errors' => ['Bulk import error: ' . $e->getMessage()],
                     'row_data' => $orderData
                 ];

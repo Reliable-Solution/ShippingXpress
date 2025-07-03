@@ -132,7 +132,7 @@
                                 </div>
 
                                 <!-- Export Button -->
-                                <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center d-none">
+                                <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center">
                                     <i class="bx bx-show me-1"></i>
                                     {{ __('Create Bulk Order') }}
                                 </a>

@@ -90,6 +90,7 @@
                                 <h6 class="card-title">{{ __('Preview and Verify Data') }}</h6>
                             </div>
                             <div class="card-body">
+                                <div id="bulk-order-success-message"></div>
                                 <form id="import-form" action="{{ route('admin.bulkOrder.import') }}" method="POST">
                                     @csrf
                                     <div class="table-responsive">
@@ -135,8 +136,8 @@ Dropzone.options.csvUpload = {
 
             let hasErrors = false;
             response.data.forEach((row, index) => {
-                let tempOrderId = 'temp_' + index + '_' + Date.now();
-                let tableRow = `<tr data-order-id="${tempOrderId}" class="${row.errors ? 'table-danger' : ''}">`;
+                let uniqueKey = row.data['order_id'] ? row.data['order_id'] : ('temp_' + index + '_' + Date.now());
+                let tableRow = `<tr data-order-id="${uniqueKey}" data-row-index="${index}" data-unique-key="${uniqueKey}" class="${row.errors ? 'table-danger' : ''}">`;
                 response.header.forEach(h => {
                     if (h === 'Order Type') {
                         const orderType = (row.data[h] && ['COD', 'Prepaid'].includes(row.data[h])) ? row.data[h] : 'COD';
@@ -146,23 +147,19 @@ Dropzone.options.csvUpload = {
                         </select></td>`;
                     } else if (h === 'Vendor Name') {
                         tableRow += `<td><select class="form-control" name="orders[${index}][${h}]" style="min-width: 120px; width: 100%;">`;
-
-                        // Add default option
                         tableRow += `<option value="">Select</option>`;
-
                         const currentValue = row.data[h] ? row.data[h].toLowerCase().trim() : '';
-
                         response.vendors.forEach(vendor => {
                             const vendorName = vendor.name.toLowerCase().trim();
                             const selected = currentValue && vendorName.includes(currentValue) ? 'selected' : '';
                             tableRow += `<option value="${vendor.name}" ${selected}>${vendor.name}</option>`;
                         });
-
                         tableRow += `</select></td>`;
                     } else {
                         tableRow += `<td><input type="text" class="form-control" name="orders[${index}][${h}]" value="${row.data[h] || ''}" style="min-width: 120px; width: 100%;" autocomplete="off"></td>`;
                     }
                 });
+                tableRow += `<input type="hidden" name="orders[${index}][unique_key]" value="${uniqueKey}">`;
                 if (row.errors) {
                     hasErrors = true;
                     tableRow += `<td class="error-cell"><ul class="list-unstyled mb-0">`;
@@ -196,26 +193,34 @@ $(document).on('submit', '#import-form', function(e) {
         method: 'POST',
         data: formData,
         success: function(response) {
-            // Remove successful rows
+            // Remove any previous alert
+            $('#bulk-order-success-message').empty();
+
+            let totalSuccess = response.success_orders ? response.success_orders.length : 0;
+            let totalFailed = response.failed_orders ? response.failed_orders.length : 0;
+            let total = totalSuccess + totalFailed;
+
+            if (totalSuccess > 0) {
+                let msg = totalSuccess + ' order' + (totalSuccess > 1 ? 's' : '') + ' imported successfully.';
+                $('#bulk-order-success-message').html(
+                    '<div class="alert alert-success alert-dismissible fade show" role="alert">' +
+                    msg +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                    '</div>'
+                );
+            }
+
             if (response.success_orders && response.success_orders.length > 0) {
-                response.success_orders.forEach(function(orderId) {
-                    // Remove by data-order-id (orderId is generated in backend, so match by index if needed)
-                    $("#preview-table tr").filter(function() {
-                        return $(this).data('order-id') == orderId;
-                    }).remove();
+                response.success_orders.forEach(function(uniqueKey) {
+                    let $row = $("#preview-table tr[data-unique-key='" + uniqueKey + "']");
+                    $row.remove();
                 });
             }
-            // Show errors for failed orders
             if (response.failed_orders && response.failed_orders.length > 0) {
                 response.failed_orders.forEach(function(order) {
-                    // Try to find the row by order_id, fallback to first row with error-cell empty
-                    let $row = $("#preview-table tr[data-order-id='"+order.order_id+"']");
-                    if ($row.length === 0) {
-                        $row = $("#preview-table tr").filter(function() {
-                            return $(this).find('.error-cell').is(':empty');
-                        }).first();
-                        $row.attr('data-order-id', order.order_id);
-                    }
+                    let $row = $("#preview-table tr").filter(function() {
+                        return $(this).attr('data-unique-key') === order.unique_key;
+                    });
                     $row.addClass('table-danger');
                     let $errorCell = $row.find('.error-cell');
                     if ($errorCell.length === 0) {
@@ -225,9 +230,13 @@ $(document).on('submit', '#import-form', function(e) {
                     $errorCell.html('<ul>' + order.errors.map(e => '<li>'+e+'</li>').join('') + '</ul>');
                 });
             }
-            // If all rows removed, hide preview
+            // If all rows removed, hide preview and reset form/dropzone
             if ($('#preview-table tbody tr').length === 0) {
                 $('#preview-container').hide();
+                $form[0].reset();
+                if (Dropzone.instances.length > 0) {
+                    Dropzone.instances[0].removeAllFiles(true);
+                }
             }
             $button.prop('disabled', false).text('Import Verified Data');
         },
