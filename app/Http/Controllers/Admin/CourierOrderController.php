@@ -2669,7 +2669,7 @@ class CourierOrderController extends Controller
                 // 'Discount'
             ]);
 
-            // Add sample data
+            // Add sample data - COD example
             fputcsv($file, [
                 'COD',
                 'Sample Vendor',
@@ -2690,10 +2690,29 @@ class CourierOrderController extends Controller
                 '20',
                 '15',
                 '10',
-                // '50.00',
-                // '25.00',
-                // '25.00',
-                // '0.00'
+            ]);
+
+            // Add sample data - Prepaid example
+            fputcsv($file, [
+                'Prepaid',
+                'Sample Vendor 2',
+                'Jane',
+                'Smith',
+                'Another Company',
+                '456 Second Street',
+                '654321',
+                'Delhi',
+                'Delhi',
+                '9876543211',
+                '33BBBBB0000B2Z6',
+                'Another Product',
+                '2',
+                '750.00',
+                'SKU002',
+                '2.0',
+                '25',
+                '20',
+                '15',
             ]);
 
             fclose($file);
@@ -2789,7 +2808,7 @@ class CourierOrderController extends Controller
                 'Amount' => 'Amount(Rs.)'
             ];
             $rules = [
-                'Order Type' => 'required|in:COD,Prepaid',
+                'Order Type' => 'required|in:COD,cod,PRIPAID,prepaid,Prepaid',
                 'Vendor Name' => 'nullable|string',
                 'First Name' => 'required|string|max:255',
                 'Last Name' => 'nullable|string|max:255',
@@ -2880,7 +2899,15 @@ class CourierOrderController extends Controller
             } while (\App\Models\Courier::where('order_id', $orderId)->exists());
             $orderData['order_id'] = $orderId;
             $uniqueKey = isset($orderData['unique_key']) ? $orderData['unique_key'] : $orderId;
-            $orderData['payment_method'] = $orderData['Order Type'] ?? 'COD';
+            // Normalize payment method from Order Type
+            $orderType = strtolower(trim($orderData['Order Type'] ?? 'COD'));
+            if (in_array($orderType, ['cod'])) {
+                $orderData['payment_method'] = 'COD';
+            } elseif (in_array($orderType, ['prepaid', 'prpaid'])) {
+                $orderData['payment_method'] = 'prepaid';
+            } else {
+                $orderData['payment_method'] = 'COD'; // Default fallback
+            }
             $orderData['shipping_name'] = $orderData['First Name'] ?? '';
             $orderData['shipping_company_name'] = $orderData['Company Name'] ?? '';
             $orderData['shipping_address_1'] = $orderData['Address'] ?? '';
