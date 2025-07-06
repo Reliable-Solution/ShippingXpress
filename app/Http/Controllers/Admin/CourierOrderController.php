@@ -2663,10 +2663,7 @@ class CourierOrderController extends Controller
                 'Length',
                 'Breadth',
                 'Height',
-                // 'Shipping Charges',
-                // 'COD Charges',
-                // 'Tax Amount',
-                // 'Discount'
+                'Seller Name',
             ]);
 
             // Add sample data - COD example
@@ -2690,6 +2687,7 @@ class CourierOrderController extends Controller
                 '20',
                 '15',
                 '10',
+                ''
             ]);
 
             // Add sample data - Prepaid example
@@ -2713,6 +2711,7 @@ class CourierOrderController extends Controller
                 '25',
                 '20',
                 '15',
+                ''
             ]);
 
             fclose($file);
@@ -2909,6 +2908,7 @@ class CourierOrderController extends Controller
                 $orderData['payment_method'] = 'COD'; // Default fallback
             }
             $orderData['shipping_name'] = $orderData['First Name'] ?? '';
+            $orderData['seller_name'] = $orderData['Seller Name'] ?? '';
             $orderData['shipping_company_name'] = $orderData['Company Name'] ?? '';
             $orderData['shipping_address_1'] = $orderData['Address'] ?? '';
             $orderData['shipping_pincode'] = $orderData['Pin Code'] ?? '';
@@ -2944,7 +2944,7 @@ class CourierOrderController extends Controller
             $orderData['cod_charges'] = 0;
             $orderData['tax_amount'] = 0;
             $orderData['discount'] = 0;
-            $orderData['seller_name'] = $orderData['Vendor Name'] ?? '';
+            // $orderData['seller_name'] = $orderData['Vendor Name'] ?? '';
 
             // Vendor order number logic
             $vendor_order_no = null;
