@@ -24,8 +24,11 @@
     <div class="col-lg-12 mb-4 order-0">
         <div class="card">
             <div class="card-header border-bottom">
-                <div class="head-label text-center">
+                <div class="d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0">{{ __('Bulk Order Import') }}</h5>
+                    <a href="{{ route('admin.orders.index') }}" class="btn btn-secondary">
+                        <i class="bx bx-arrow-back me-1"></i> Back to Order Page
+                    </a>
                 </div>
             </div>
             <div class="card-body">
