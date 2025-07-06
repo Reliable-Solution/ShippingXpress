@@ -81,7 +81,7 @@
                         </div>
                     </div>
                 </div>
-
+                <div id="bulk-order-success-message"></div>
                 <!-- Data Preview Table -->
                 <div class="row mt-4" id="preview-container" style="display: none;">
                     <div class="col-12">
@@ -90,7 +90,6 @@
                                 <h6 class="card-title">{{ __('Preview and Verify Data') }}</h6>
                             </div>
                             <div class="card-body">
-                                <div id="bulk-order-success-message"></div>
                                 <form id="import-form" action="{{ route('admin.bulkOrder.import') }}" method="POST">
                                     @csrf
                                     <div class="table-responsive">
@@ -140,10 +139,10 @@ Dropzone.options.csvUpload = {
                 let tableRow = `<tr data-order-id="${uniqueKey}" data-row-index="${index}" data-unique-key="${uniqueKey}" class="${row.errors ? 'table-danger' : ''}">`;
                 response.header.forEach(h => {
                     if (h === 'Order Type') {
-                        const orderType = (row.data[h] && ['COD', 'Prepaid'].includes(row.data[h])) ? row.data[h] : 'COD';
+                        const orderType = (row.data[h] && ['COD', 'cod', 'prepaid', 'Prepaid', 'PRIPAID'].includes(row.data[h])) ? row.data[h] : 'COD';
                         tableRow += `<td><select class="form-control" name="orders[${index}][${h}]" style="min-width: 120px; width: 100%;">
                             <option value="COD" ${orderType === 'COD' ? 'selected' : ''}>COD</option>
-                            <option value="prepaid" ${orderType === 'Prepaid' ? 'selected' : ''}>Prepaid</option>
+                            <option value="prepaid" ${orderType === 'Prepaid' || orderType === 'PRIPAID' ? 'selected' : ''}>Prepaid</option>
                         </select></td>`;
                     } else if (h === 'Vendor Name') {
                         tableRow += `<td><select class="form-control" name="orders[${index}][${h}]" style="min-width: 120px; width: 100%;">`;
@@ -171,7 +170,8 @@ Dropzone.options.csvUpload = {
                 tableRow += '</tr>';
                 tableBody.append(tableRow);
             });
-            $('#import-button').prop('disabled', hasErrors);
+            //$('#import-button').prop('disabled', hasErrors);
+            $('#import-button').prop('disabled', false);
         });
 
         this.on("error", function(file, message) {
