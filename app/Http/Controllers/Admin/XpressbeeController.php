@@ -2466,8 +2466,8 @@ class XpressbeeController extends Controller
                 // echo "<pre>";print_r($resule);die;
                 if(isset($resule->success) && $resule->success == true)
                 {
-                    if($Data['shippingrate'] =="" || $Data['shippingrate'] < 0)
-                        $Data['shippingrate']=0;
+                    if (!isset($Data['shippingrate']) || $Data['shippingrate'] == "" || $Data['shippingrate'] < 0)
+                        $Data['shippingrate'] = 0;
 
                     $shippingType = ($type == 'EXPRESS') ? "transport_mode='EXPRESS'" : "transport_mode='SURFACE'";
                     $updateSql="update couriers set $shippingType,courier_company='delhivery',shipping_charges=".$Data['shippingrate'].",courier_status=1,awb_number='".$resule->packages[0]->waybill."',shipping_id='".$resule->upload_wbn."' where order_id=".$OrderId;
@@ -3869,5 +3869,237 @@ class XpressbeeController extends Controller
                 ]);
             }
         }
+    }
+
+    /**
+     * Bulk Xpressbee Order Create (AJAX for each order)
+     */
+    public function xpressbee_bulk_order_create(Request $request)
+    {
+        $OrderId = $request->input('order_id');
+        $shippingRate = $request->input('shippingrate', 0);
+        $token = '';
+        // Get token for xpressbee (simulate as in token_generate, or adapt as needed)
+        $data = DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
+        $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlTest');
+        $SettingData = DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+        if (!empty($SettingData) && $SettingData[0]->xpressbess_live_api_use == 1) {
+            $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlLive');
+        }
+        if (!empty($data)) {
+            $payload = json_encode([
+                "email" => $data[0]->user_name ?? '',
+                "password" => $data[0]->password ?? ''
+            ]);
+            $curl = curl_init();
+            curl_setopt_array($curl, array(
+                CURLOPT_URL => $XpressbeeTokenUrl,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_POSTFIELDS => $payload,
+                CURLOPT_HTTPHEADER => array(
+                    'content-type: application/json',
+                    'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
+                ),
+                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => false,
+            ));
+            $resule = json_decode(curl_exec($curl));
+            curl_close($curl);
+            if (isset($resule->status) && $resule->status && isset($resule->data)) {
+                $token = $resule->data;
+            } else {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Failed to get Xpressbee token.'
+                ]);
+            }
+        } else {
+            return response()->json([
+                'status' => false,
+                'message' => 'Xpressbee company config not found.'
+            ]);
+        }
+        // Now, duplicate the main logic for a single order (from xpressbee_order_create)
+        if ($shippingRate <= 0 && Auth::user()->type == 0) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Shipping rate must be greater than zero.'
+            ]);
+        }
+        if (!$OrderId) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Order ID is required.'
+            ]);
+        }
+        // Compose order data
+        $newvalue = explode('-', $OrderId);
+        if (isset($newvalue[1]) && $newvalue[1] == 'delhivery') {
+            // For delhivery, call existing method
+            $reponse = $this->delhivery_order_create($request->all(), 'EXPRESS');
+            return response()->json([
+                'status' => $reponse['status'] ?? false,
+                'message' => $reponse['message'] ?? 'Delhivery order create error.'
+            ]);
+        } else if (isset($newvalue[1]) && $newvalue[1] == 'delhivery_Surface') {
+            $reponse = $this->delhivery_order_create($request->all(), 'SURFACE');
+            return response()->json([
+                'status' => $reponse['status'] ?? false,
+                'message' => $reponse['message'] ?? 'Delhivery Surface order create error.'
+            ]);
+        } else {
+            if ($token != "" && $OrderId != "") {
+                $companyPincode = "395009";
+                $OrderIdNum = $newvalue[0];
+                $sql = "SELECT *,SUM(courier_products.amount) as totalamount,courier_shipping_details.first_name as first_name1,courier_shipping_details.phone as phone1
+                ,courier_shipping_details.pin_code as pin_code1,courier_shipping_details.city as city1,courier_shipping_details.state as state1,
+                courier_shipping_details.address_1 as address_11,courier_shipping_details.address_2 as address_21 FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderIdNum";
+                $product_categories = DB::select($sql);
+                $productDetailSql = "SELECT * FROM `couriers` JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderIdNum";
+                $productDetails = DB::select($productDetailSql);
+                $productStr = "";
+                for ($i = 0; $i < count($productDetails); $i++) {
+                    $productStr .= '{"product_name": "' . $productDetails[$i]->name . '",';
+                    $productStr .= '"product_qty": "' . $productDetails[$i]->qty . '",';
+                    $productStr .= '"product_price": "' . $productDetails[$i]->amount . '",';
+                    $productStr .= '"product_tax_per": "",';
+                    $productStr .= '"product_sku": "' . $productDetails[$i]->sku . '",';
+                    $productStr .= '"product_hsn": "" }';
+                    if ($i != count($productDetails) - 1) $productStr .= ',';
+                }
+                if (empty($product_categories)) {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'Data Not Found'
+                    ]);
+                } else {
+                    $order_id_new = "";
+                    if ($product_categories[0]->vendor_order_no != "" && $product_categories[0]->vendor_order_no > 0) {
+                        $order_id_new = $product_categories[0]->vendor_order_no;
+                    } else {
+                        $order_id_new = $product_categories[0]->order_id;
+                    }
+                    $date = date('Y-m-d');
+                    $destination = $product_categories[0]->pin_code;
+                    $weight = $product_categories[0]->weight;
+                    $length = $product_categories[0]->length;
+                    $height = $product_categories[0]->height;
+                    $breadth = $product_categories[0]->breadth;
+                    $cod_amount = $product_categories[0]->totalamount;
+                    $collectable_amount = 0;
+                    if ($product_categories[0]->payment_method == 'COD') {
+                        $cod = 'COD';
+                        $collectable_amount = $product_categories[0]->totalamount;
+                    } else {
+                        $cod = 'prepaid';
+                    }
+                    $shipping_charges = $product_categories[0]->shipping_charges;
+                    $cod_charges = $product_categories[0]->cod_charges;
+                    $discount = $product_categories[0]->discount;
+                    $consignee_name = $product_categories[0]->first_name1;
+                    $consignee_phone = $product_categories[0]->phone1;
+                    $consignee_pincode = $product_categories[0]->pin_code1;
+                    $consignee_city = $product_categories[0]->city1;
+                    $consignee_state = $product_categories[0]->state1;
+                    $consignee_address = $product_categories[0]->address_11 . " " . $product_categories[0]->address_21;
+                    $pincodeMiddel = "";
+                    if (!empty($productDetails)) {
+                        if ($productDetails[0]->courier_type != 'forward') {
+                            $pincodeMiddel = $consignee_pincode;
+                            $consignee_pincode = $companyPincode;
+                            $companyPincode = $pincodeMiddel;
+                        }
+                    }
+                    $requestJson = '{
+                        "id": "' . $order_id_new . '",
+                        "payment_method": "' . $cod . '",
+                        "consigner_name": "GLOBAL NETWORK",
+                        "consigner_phone": "8690690690",
+                        "consigner_pincode": "' . $companyPincode . '",
+                        "consigner_city": "SURAT",
+                        "consigner_state": "gujarat",
+                        "consigner_address": "Shop",
+                        "consigner_gst_number": "24ARRPP0411G1ZZ", 
+                        "consignee_name": "' . $consignee_name . '",
+                        "consignee_phone": "' . $consignee_phone . '",
+                        "consignee_pincode": "' . $consignee_pincode . '",
+                        "consignee_city": "' . $consignee_city . '",
+                        "consignee_state": "' . $consignee_state . '",
+                        "consignee_address": "' . preg_replace('/\s+/', ' ', trim($consignee_address)) . '",
+                        "consignee_gst_number": "",
+                        "products": [' . $productStr . '],
+                        "invoice": [
+                            {
+                                "invoice_number": "' . $order_id_new . '",
+                                "invoice_date": "' . $date . '",
+                                "ebill_number": "",
+                                "ebill_expiry_date": ""
+                            }
+                        ],
+                        "weight": "' . $weight . '",
+                        "length": "' . $length . '",
+                        "height": "' . $height . '",
+                        "breadth": "' . $breadth . '",
+                        "courier_id": "10746",
+                        "pickup_location": "franchise",
+                        "shipping_charges":"' . $shipping_charges . '",
+                        "cod_charges":"' . $cod_charges . '",
+                        "discount":"' . $discount . '",
+                        "order_amount":"' . $cod_amount . '",
+                        "collectable_amount":"' . $collectable_amount . '"
+                    }';
+                    $XpressbeeOrderCreateUrl = config('variables.XpressbeeOrderCreateUrlTest');
+                    if (!empty($SettingData)) {
+                        if ($SettingData[0]->xpressbess_live_api_use == 1)
+                            $XpressbeeOrderCreateUrl = config('variables.XpressbeeOrderCreateUrlLive');
+                    }
+                    $curl = curl_init();
+                    curl_setopt_array($curl, array(
+                        CURLOPT_URL => $XpressbeeOrderCreateUrl,
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_ENCODING => '',
+                        CURLOPT_MAXREDIRS => 10,
+                        CURLOPT_TIMEOUT => 0,
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                        CURLOPT_CUSTOMREQUEST => 'POST',
+                        CURLOPT_POSTFIELDS => $requestJson,
+                        CURLOPT_HTTPHEADER => array(
+                            'Content-Type: application/json',
+                            'Authorization: Bearer ' . $token,
+                            'Cookie: ci_session=3v5hlkkrp7ohsqaqrhpchhdts2mgg0ob'
+                        ),
+                        CURLOPT_SSL_VERIFYHOST => false,
+                        CURLOPT_SSL_VERIFYPEER => false,
+                    ));
+                    $resule = json_decode(curl_exec($curl));
+                    // curl_close($curl);
+                    if (isset($resule->response) && $resule->response != "") {
+                        $updateSql = "update couriers set transport_mode='SURFACE',courier_company='xpressbee',shipping_charges=" . $shippingRate . ",courier_status=1,awb_number='" . $resule->awb_number . "',shipping_id='" . $resule->shipping_id . "',label='" . $resule->label . "' where order_id=" . $OrderIdNum;
+                        $updateData = DB::select($updateSql);
+                        return response()->json([
+                            'status' => true,
+                            'message' => 'Order created successfully',
+                            'awb_number' => $resule->awb_number ?? null
+                        ]);
+                    } else {
+                        return response()->json([
+                            'status' => false,
+                            'message' => isset($resule->message) ? $resule->message : 'Order creation failed.'
+                        ]);
+                    }
+                }
+            }
+        }
+        return response()->json([
+            'status' => false,
+            'message' => 'Unknown error.'
+        ]);
     }
 }
