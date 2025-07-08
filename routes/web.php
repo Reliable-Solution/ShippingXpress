@@ -52,3 +52,4 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 });
 
 Route::get('/labelPrintMobile', [XpressbeeController::class,'labelPrintMobile'])->name('labelPrintMobile');
+Route::post('/admin/xpressbee/bulk-order-create', [XpressbeeController::class, 'xpressbee_bulk_order_create'])->name('admin.xpressbee_bulk_order_create');

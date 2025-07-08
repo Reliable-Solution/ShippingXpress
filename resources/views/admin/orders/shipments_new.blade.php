@@ -99,6 +99,9 @@
               <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
               <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
               <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
+                @if(isset($_GET['type']) && $_GET['type']=='book')
+                  {{-- <a href="javascript:void(0)" class="btn btn-outline-dark bulk-ship-order"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Bulk Ship Order</a> --}}
+                @endif
             </div>
           </div>
         </div>
@@ -169,6 +172,66 @@
           <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
         </div>
         <form>
+    </div>
+  </div>
+</div>
+<!-- model end -->
+
+<!-- model -->
+<div class="modal fade bulkordershipmentmodel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Ship Your Bulk Package Now</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="idForm1" action="" method="POST">
+        @csrf
+        {{--  --}}
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-check mt-3 ms-3">
+                <input class="form-check-input" type="radio" value="xpressbee" id="radioXpressbee" name="courier_option">
+                <label class="form-check-label" for="radioXpressbee">
+                  Xpressbee
+                </label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-check mt-3 ms-3">
+                <input class="form-check-input" type="radio" value="delhivery" id="radioDelhivery" name="courier_option">
+                <label class="form-check-label" for="radioDelhivery">
+                  Delhivery Express
+                </label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-check mt-3 ms-3">
+                <input class="form-check-input" type="radio" value="delhivery_Surface" id="radioDelhiverySurface" name="courier_option">
+                <label class="form-check-label" for="radioDelhiverySurface">
+                  Delhivery Surface
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="row array-append">
+          </div>
+        </div>
+        {{--  --}}
+        <div class="modal-footer" style="display: -webkit-inline-box !important;">
+          <div class="form-group float-left" style="margin-right:300px">
+            <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate">
+          </div>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
@@ -994,6 +1057,93 @@ $(function() {
       input.addClass('d-none').hide();
       span.show();
     }
+  });
+
+  // Bulk Ship Order Modal Logic
+  $(document).on('click', '.bulk-ship-order', function() {
+    // Collect selected order IDs
+    var selectedOrderIds = [];
+    $(".order-check-box:checked").each(function() {
+      selectedOrderIds.push($(this).attr('id'));
+    });
+
+    // If none selected, alert
+    if (selectedOrderIds.length === 0) {
+      alert('Please select at least one order.');
+      return;
+    }
+
+    // Populate modal with order boxes
+    var $modal = $('.bulkordershipmentmodel');
+    var $appendArea = $modal.find('.array-append');
+    $appendArea.empty();
+    selectedOrderIds.forEach(function(orderId) {
+      $appendArea.append(
+        '<div class="col-md-3 mb-2 order-status-box" data-order-id="' + orderId + '" style="padding:8px;border:1px solid #ccc;border-radius:5px;display:inline-block;margin-right:8px;">' +
+          '<span class="order-id-label">Order ID: <b>' + orderId + '</b></span>' +
+          '<span class="status-label ms-2"></span>' +
+        '</div>'
+      );
+    });
+    // Set hidden input with order IDs
+    $modal.find('input[name="order_ids[]"]').remove();
+    selectedOrderIds.forEach(function(orderId) {
+      $modal.find('form').append('<input type="hidden" name="order_ids[]" value="' + orderId + '">');
+    });
+    // Show modal
+    $modal.modal('show');
+  });
+
+  // Bulk order form submit
+  $(document).on('submit', '#idForm1', function(e) {
+    e.preventDefault();
+    var $form = $(this);
+    var orderIds = [];
+    $form.find('input[name="order_ids[]"]').each(function() {
+      orderIds.push($(this).val());
+    });
+    var shippingRate = $form.find('input[name="shippingrate"]').val();
+    var csrfToken = $form.find('input[name="_token"]').val();
+
+    // Disable submit
+    $form.find('.btn-disable').prop('disabled', true);
+
+    // Sequentially process each order
+    function processOrder(index) {
+      if (index >= orderIds.length) {
+        $form.find('.btn-disable').prop('disabled', false);
+        return;
+      }
+      var orderId = orderIds[index];
+      var $box = $('.order-status-box[data-order-id="' + orderId + '"]');
+      $box.css('background', '#f5f5f5');
+      $box.find('.status-label').html('<span class="spinner-border spinner-border-sm text-secondary"></span>');
+      $.ajax({
+        url: "{{ route('admin.xpressbee_bulk_order_create') }}", // You must define this route in web.php
+        type: 'POST',
+        data: {
+          order_id: orderId,
+          shippingrate: shippingRate,
+          _token: csrfToken
+        },
+        success: function(response) {
+          if (response.status) {
+            $box.css('background', '#d4edda'); // green
+            $box.find('.status-label').html('<span class="text-success">' + (response.message || 'Success') + '</span>');
+          } else {
+            $box.css('background', '#f8d7da'); // red
+            $box.find('.status-label').html('<span class="text-danger">' + (response.message || 'Error') + '</span>');
+          }
+          processOrder(index + 1);
+        },
+        error: function(xhr) {
+          $box.css('background', '#f8d7da'); // red
+          $box.find('.status-label').html('<span class="text-danger">' + (xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Error') + '</span>');
+          processOrder(index + 1);
+        }
+      });
+    }
+    processOrder(0);
   });
 });
 </script>
