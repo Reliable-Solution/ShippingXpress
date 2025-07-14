@@ -29,12 +29,12 @@
         </div>
         <div class="dt-action-buttons text-end">
           <div class="dt-buttons btn-group flex-wrap">
-            <div class="btn-group disabled">
+            {{-- <div class="btn-group disabled">
               <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
                 <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
                 <span class="dt-down-arrow"></span>
               </button>
-            </div>
+            </div> --}}
             {{-- Add Filters button --}}
             <button class="btn btn-label-primary me-2" id="toggleFiltersButton">
               <span><i class="bx bx-filter me-1"></i>{{ __('Filters') }}</span>
@@ -99,6 +99,9 @@
               <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
               <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
               <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
+                @if(isset($_GET['type']) && $_GET['type']=='book')
+                  {{-- <a href="javascript:void(0)" class="btn btn-outline-dark bulk-ship-order"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Bulk Ship Order</a> --}}
+                @endif
             </div>
           </div>
         </div>
@@ -169,6 +172,66 @@
           <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
         </div>
         <form>
+    </div>
+  </div>
+</div>
+<!-- model end -->
+
+<!-- model -->
+<div class="modal fade bulkordershipmentmodel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Ship Your Bulk Package Now</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="idForm1" action="" method="POST">
+        @csrf
+        {{--  --}}
+        <div class="modal-body">
+          <div class="row">
+            <div class="col-md-4">
+              <div class="form-check mt-3 ms-3">
+                <input class="form-check-input" type="radio" value="xpressbee" id="radioXpressbee" name="courier_option">
+                <label class="form-check-label" for="radioXpressbee">
+                  Xpressbee
+                </label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-check mt-3 ms-3">
+                <input class="form-check-input" type="radio" value="delhivery" id="radioDelhivery" name="courier_option">
+                <label class="form-check-label" for="radioDelhivery">
+                  Delhivery Express
+                </label>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="form-check mt-3 ms-3">
+                <input class="form-check-input" type="radio" value="delhivery_Surface" id="radioDelhiverySurface" name="courier_option">
+                <label class="form-check-label" for="radioDelhiverySurface">
+                  Delhivery Surface
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <div class="row array-append">
+          </div>
+        </div>
+        {{--  --}}
+        <div class="modal-footer" style="display: -webkit-inline-box !important;">
+          <div class="form-group float-left" style="margin-right:300px">
+            <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate">
+          </div>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
+        </div>
+      </form>
     </div>
   </div>
 </div>
@@ -318,7 +381,12 @@ $(function() {
           render: function(data, type, row, meta) {
             if (!data || data <= 0) return '';
             var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
-            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>';
+            // return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>';
+            
+            var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>' +
+              ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
+              '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
           }
         },
         {
@@ -327,12 +395,23 @@ $(function() {
           render: function(data, type, row, meta) {
             if (!data || data <= 0) return '';
             var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
-            return '<a href="' + url + '" target="_blank">' + data + '</a>';
+            var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+
+            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>'+
+            ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
+              '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
           }
         },
         {
           data: 'created_date',
-          name: 'created_date'
+          name: 'created_date',
+          render: function(data, type, row, meta) {
+            if (!row.courier_status_date || row.courier_status_date === '') {
+              return formatDate(row.created_date);
+            } else {
+              return formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
+            }
+          }
         },
         {
           data: 'grand_total',
@@ -340,7 +419,14 @@ $(function() {
         },
         {
           data: 'shipping_charges',
-          name: 'shipping_charges'
+          name: 'shipping_charges',
+          render: function(data, type, row, meta) {
+            if (type === 'display') {
+              return '<span class="shipping-charges-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
+                '<input type="number" class="form-control shipping-charges-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">';
+            }
+            return data;
+          }
         },
         {
           data: 'payment_method',
@@ -371,11 +457,22 @@ $(function() {
         },
         {
           data: 'billing_detail.phone',
-          name: 'billing_detail.phone'
+          name: 'billing_detail.phone',
+          render: function(data, type, row, meta) {
+            if (!data) return '';
+            return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
+          }
         },
         {
           data: 'weight',
-          name: 'weight'
+          name: 'weight',
+          render: function(data, type, row, meta) {
+            if (type === 'display') {
+              return '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
+                '<input type="number" class="form-control weight-input d-none" value="' + (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data) + '" style="width:100px;display:inline-block;" min="0" step="0.1">';
+            }
+            return data;
+          }
         },
         {
           data: 'products',
@@ -485,6 +582,15 @@ $(function() {
         $('.loader-main').hide();
       }
     });
+  }
+
+  function formatDate(dateStr) {
+    if (!dateStr) return '';
+    const date = new Date(dateStr);
+    const day = String(date.getDate()).padStart(2, '0');
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}-${month}-${year}`;
   }
 
   // Handle Apply button click
@@ -822,6 +928,223 @@ $(function() {
     }
   });
   // sjr end
+
+  $(document).on('click', '.shipping-charges-value', function() {
+    var span = $(this);
+    var input = span.siblings('.shipping-charges-input');
+    span.hide();
+    input.removeClass('d-none').show().focus();
+  });
+
+  $(document).on('blur', '.shipping-charges-input', function() {
+    var input = $(this);
+    var span = input.siblings('.shipping-charges-value');
+    var newValue = input.val();
+    var id = span.data('id');
+    if (isNaN(newValue) || newValue === '' || Number(newValue) < 0) {
+      toastr.info('Please enter a valid number for shipping charges.')
+      input.val(span.text());
+      input.addClass('d-none').hide();
+      span.show();
+      return;
+    }
+    if (newValue == span.text()) {
+      input.addClass('d-none').hide();
+      span.show();
+      return;
+    }
+    // AJAX call to update shipping_charges
+    $.ajax({
+      url: "{{ route('admin.updateShippingCharges') }}",
+      type: 'POST',
+      data: {
+        id: id,
+        shipping_charges: newValue,
+        _token: '{{ csrf_token() }}'
+      },
+      success: function(response) {
+        if (response.status) {
+          toastr.success(response.message);
+          span.text(newValue);
+        } else {
+          toastr.error(response.message);
+          input.val(span.text());
+        }
+        input.addClass('d-none').hide();
+        span.show();
+      },
+      error: function() {
+        toastr.error('Update failed.');
+        input.val(span.text());
+        input.addClass('d-none').hide();
+        span.show();
+      }
+    });
+  });
+
+  $(document).on('keydown', '.shipping-charges-input', function(e) {
+    if (e.key === 'Enter') {
+      $(this).blur();
+    } else if (e.key === 'Escape') {
+      var input = $(this);
+      var span = input.siblings('.shipping-charges-value');
+      input.val(span.text());
+      input.addClass('d-none').hide();
+      span.show();
+    }
+  });
+
+  $(document).on('click', '.weight-value', function() {
+    var span = $(this);
+    var input = span.siblings('.weight-input');
+    span.hide();
+    input.removeClass('d-none').show().focus();
+  });
+
+  $(document).on('blur', '.weight-input', function() {
+    var input = $(this);
+    var span = input.siblings('.weight-value');
+    var newValue = input.val();
+    var id = span.data('id');
+    if (isNaN(newValue) || newValue === '' || Number(newValue) < 0) {
+      toastr.info('Please enter a valid number for weight.');
+      input.val(span.text());
+      input.addClass('d-none').hide();
+      span.show();
+      return;
+    }
+    if (newValue == span.text()) {
+      input.addClass('d-none').hide();
+      span.show();
+      return;
+    }
+    // AJAX call to update weight
+    $.ajax({
+      url: "{{ route('admin.updateWeight') }}",
+      type: 'POST',
+      data: {
+        id: id,
+        weight: newValue,
+        _token: '{{ csrf_token() }}'
+      },
+      success: function(response) {
+        if (response.status) {
+          toastr.success(response.message);
+          span.text(newValue);
+        } else {
+          toastr.error(response.message);
+          input.val(span.text());
+        }
+        input.addClass('d-none').hide();
+        span.show();
+      },
+      error: function() {
+        toastr.error('Update failed.');
+        input.val(span.text());
+        input.addClass('d-none').hide();
+        span.show();
+      }
+    });
+  });
+
+  $(document).on('keydown', '.weight-input', function(e) {
+    if (e.key === 'Enter') {
+      $(this).blur();
+    } else if (e.key === 'Escape') {
+      var input = $(this);
+      var span = input.siblings('.weight-value');
+      input.val(span.text());
+      input.addClass('d-none').hide();
+      span.show();
+    }
+  });
+
+  // Bulk Ship Order Modal Logic
+  $(document).on('click', '.bulk-ship-order', function() {
+    // Collect selected order IDs
+    var selectedOrderIds = [];
+    $(".order-check-box:checked").each(function() {
+      selectedOrderIds.push($(this).attr('id'));
+    });
+
+    // If none selected, alert
+    if (selectedOrderIds.length === 0) {
+      alert('Please select at least one order.');
+      return;
+    }
+
+    // Populate modal with order boxes
+    var $modal = $('.bulkordershipmentmodel');
+    var $appendArea = $modal.find('.array-append');
+    $appendArea.empty();
+    selectedOrderIds.forEach(function(orderId) {
+      $appendArea.append(
+        '<div class="col-md-3 mb-2 order-status-box" data-order-id="' + orderId + '" style="padding:8px;border:1px solid #ccc;border-radius:5px;display:inline-block;margin-right:8px;">' +
+          '<span class="order-id-label">Order ID: <b>' + orderId + '</b></span>' +
+          '<span class="status-label ms-2"></span>' +
+        '</div>'
+      );
+    });
+    // Set hidden input with order IDs
+    $modal.find('input[name="order_ids[]"]').remove();
+    selectedOrderIds.forEach(function(orderId) {
+      $modal.find('form').append('<input type="hidden" name="order_ids[]" value="' + orderId + '">');
+    });
+    // Show modal
+    $modal.modal('show');
+  });
+
+  // Bulk order form submit
+  $(document).on('submit', '#idForm1', function(e) {
+    e.preventDefault();
+    var $form = $(this);
+    var orderIds = [];
+    $form.find('input[name="order_ids[]"]').each(function() {
+      orderIds.push($(this).val());
+    });
+    var shippingRate = $form.find('input[name="shippingrate"]').val();
+    var csrfToken = $form.find('input[name="_token"]').val();
+
+    // Disable submit
+    $form.find('.btn-disable').prop('disabled', true);
+
+    // Sequentially process each order
+    function processOrder(index) {
+      if (index >= orderIds.length) {
+        $form.find('.btn-disable').prop('disabled', false);
+        return;
+      }
+      var orderId = orderIds[index];
+      var $box = $('.order-status-box[data-order-id="' + orderId + '"]');
+      $box.css('background', '#f5f5f5');
+      $box.find('.status-label').html('<span class="spinner-border spinner-border-sm text-secondary"></span>');
+      $.ajax({
+        url: "{{ route('admin.xpressbee_bulk_order_create') }}", // You must define this route in web.php
+        type: 'POST',
+        data: {
+          order_id: orderId,
+          shippingrate: shippingRate,
+          _token: csrfToken
+        },
+        success: function(response) {
+          if (response.status) {
+            $box.css('background', '#d4edda'); // green
+            $box.find('.status-label').html('<span class="text-success">' + (response.message || 'Success') + '</span>');
+          } else {
+            $box.css('background', '#f8d7da'); // red
+            $box.find('.status-label').html('<span class="text-danger">' + (response.message || 'Error') + '</span>');
+          }
+          processOrder(index + 1);
+        },
+        error: function(xhr) {
+          $box.css('background', '#f8d7da'); // red
+          $box.find('.status-label').html('<span class="text-danger">' + (xhr.responseJSON && xhr.responseJSON.message ? xhr.responseJSON.message : 'Error') + '</span>');
+          processOrder(index + 1);
+        }
+      });
+    }
+    processOrder(0);
+  });
 });
 </script>
 @endsection

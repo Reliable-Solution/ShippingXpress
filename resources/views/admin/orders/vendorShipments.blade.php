@@ -30,12 +30,12 @@
           <div style="width: 10px;" ></div>
           <div class="dt-action-buttons text-end">
               <div class="dt-buttons btn-group flex-wrap">
-                  <div class="btn-group disabled">
+                  {{-- <div class="btn-group disabled">
                     <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
                       <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
                       <span class="dt-down-arrow"></span>
                     </button>
-                  </div>
+                  </div> --}}
                   {{-- Add Filters button --}}
                   <button class="btn btn-label-primary me-2" id="toggleFiltersButton">
                     <span><i class="bx bx-filter me-1"></i>{{ __('Filters') }}</span>
@@ -133,6 +133,7 @@
               <!-- <th></th> -->
               <th>{{ __('Order') }}</th>
               <th>{{ __('AWB') }}</th>
+              <th>{{ __('GlobalShip Tracking number') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Product') }}</th>
               <th>{{ __('Payment') }}</th>
@@ -330,24 +331,43 @@
             data: 'awb_number',
             name: 'awb_number',
             render: function(data, type, row, meta) {
-              var url = "{{ route('admin.track_order', 'awbno=:id') }}";
-              url = url.replace(':id', row.awb_number);
-              if (data == null) data = "";
-              return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + row.courier_company + '</span>';
+              if (!data || data <= 0) return '';
+              var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
+              // return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>';
+              
+              var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+              return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>' +
+                ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
+                '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
+            }
+          },
+          {
+            data: 'vendor_order_no',
+            name: 'vendor_order_no',
+            render: function(data, type, row, meta) {
+              if (!data || data <= 0) return '';
+              var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
+              var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+
+              return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>'+
+              ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
+                '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
             }
           },
           {
             data: 'created_date',
-            name: 'created_date'
+            name: 'created_date',
+            render: function(data, type, row, meta) {
+              if (!row.courier_status_date || row.courier_status_date === '') {
+                return row.created_date || '';
+              } else {
+                return row.courier_status_date + ' <span class="badge bg-info">(d)</span>';
+              }
+            }
           },
           {
             data: 'products',
-            name: 'products',
-            render: {
-              _: '[, ].name_qty',
-              sb: '[].name_qty'
-            },
-            searchBuilderType: 'array'
+            name: 'products'
           },
           {
             data: 'grand_total',
@@ -386,17 +406,15 @@
           },
           {
             data: 'billing_detail.phone',
-            name: 'billing_detail.phone'
+            name: 'billing_detail.phone',
+            render: function(data, type, row, meta) {
+              if (!data) return '';
+              return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
+            }
           },
           {
             data: 'weight',
-            name: 'weight',
-            render: function(data, type, row, meta) {
-              var value = parseInt(data);
-              value = value / 1000; // Convert grams to kg
-              value = Math.round(value * 100) / 100;
-              return value + ' Kg';
-            }
+            name: 'weight'
           },
           {
             data: 'Status',

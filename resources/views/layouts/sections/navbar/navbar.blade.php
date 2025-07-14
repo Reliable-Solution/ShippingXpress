@@ -40,6 +40,7 @@ $navbarDetached = ($navbarDetached ?? '');
           <div class="navbar-nav align-items-center">
             <div class="nav-item d-flex align-items-center">
               <select class="form-select border-0 shadow-none ps-0 ps-sm-2 fs-13" id="navbar-dropdown">
+                <option value="{{ route('admin.shipments') }}">Search</option>
                 <option value="{{ route('admin.shipments') }}">Shipment</option>
                 <option value="{{ route('admin.track_order') }}">Tracking</option>
               </select>
@@ -63,7 +64,11 @@ $navbarDetached = ($navbarDetached ?? '');
           <li class="nav-item navbar-dropdown dropdown-user dropdown">
             <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
               <div class="avatar avatar-online">
-                <img src="{{ auth()->user()->profile_photo_url }}" alt class="w-px-40 h-auto rounded-circle">
+                @if(auth()->user()->profile_photo_path)
+                  <img src="{{ asset(auth()->user()->profile_photo_path) }}" alt class="w-px-40 h-auto rounded-circle">
+                @else
+                  <img src="{{ auth()->user()->profile_photo_url }}" alt class="w-px-40 h-auto rounded-circle">
+                @endif
               </div>
             </a>
             <ul class="dropdown-menu dropdown-menu-end">
@@ -72,7 +77,11 @@ $navbarDetached = ($navbarDetached ?? '');
                   <div class="d-flex">
                     <div class="flex-shrink-0 me-3">
                       <div class="avatar avatar-online">
-                        <img src="{{ auth()->user()->profile_photo_url }}" alt class="w-px-40 h-auto rounded-circle">
+                        @if(auth()->user()->profile_photo_path)
+                          <img src="{{ asset(auth()->user()->profile_photo_path) }}" alt class="w-px-40 h-auto rounded-circle">
+                        @else
+                          <img src="{{ auth()->user()->profile_photo_url }}" alt class="w-px-40 h-auto rounded-circle">
+                        @endif
                       </div>
                     </div>
                     <div class="flex-grow-1">
@@ -88,7 +97,7 @@ $navbarDetached = ($navbarDetached ?? '');
                 <div class="dropdown-divider"></div>
               </li>
               <li>
-                <a class="dropdown-item" href="javascript:void(0);">
+                <a class="dropdown-item" href="{{ route('admin.profileUpdate') }}">
                   <i class='bx bx-user me-2'></i>
                   <span class="align-middle">My Profile</span>
                 </a>

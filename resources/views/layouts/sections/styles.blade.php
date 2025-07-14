@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="{{ asset('assets/css/custom.css') }}" />
 
 <link rel="stylesheet" href="{{ asset('assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css') }}" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" rel="stylesheet"/>
 
 <!-- Vendor Styles -->
 @yield('vendor-style')

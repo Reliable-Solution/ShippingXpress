@@ -130,6 +130,12 @@
                                         </li>
                                     </ul>
                                 </div>
+
+                                <!-- Export Button -->
+                                <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center">
+                                    <i class="bx bx-show me-1"></i>
+                                    {{ __('Create Bulk Order') }}
+                                </a>
                             </div>
                         </div>
 
@@ -315,11 +321,23 @@
                     },
                     {
                         data: 'vendor_order_no',
-                        name: 'vendor_order_no'
+                        name: 'vendor_order_no',
+                        render: function(data, type, row, meta) {
+                            if (!data || data <= 0) return '';
+                            var url = "{{ route('admin.track_order', ['awbno' => '__AWBNO__']) }}".replace('__AWBNO__', encodeURIComponent(data));
+                            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>';
+                        }
                     },
                     {
                         data: 'created_date',
-                        name: 'created_date'
+                        name: 'created_date',
+                        render: function(data, type, row, meta) {
+                            if (!row.courier_status_date || row.courier_status_date === '') {
+                            return formatDate(row.created_date);
+                            } else {
+                            return formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
+                            }
+                        }
                     },
                     {
                         data: 'products',
@@ -331,7 +349,14 @@
                     },
                     {
                         data: 'shipping_charges',
-                        name: 'shipping_charges'
+                        name: 'shipping_charges',
+                        render: function(data, type, row, meta) {
+                            if (type === 'display') {
+                            return '<span class="shipping-charges-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
+                                '<input type="number" class="form-control shipping-charges-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">';
+                            }
+                            return data;
+                        }
                     },
                     {
                         data: 'payment_method',
@@ -352,11 +377,22 @@
                     },
                     {
                         data: 'billing_detail.phone',
-                        name: 'billing_detail.phone'
+                        name: 'billing_detail.phone',
+                        render: function(data, type, row, meta) {
+                            if (!data) return '';
+                            return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
+                        }
                     },
                     {
                         data: 'weight',
-                        name: 'weight'
+                        name: 'weight',
+                        render: function(data, type, row, meta) {
+                            if (type === 'display') {
+                            return '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
+                                '<input type="number" class="form-control weight-input d-none" value="' + (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data) + '" style="width:100px;display:inline-block;" min="0" step="0.1">';
+                            }
+                            return data;
+                        }
                     },
                     {
                         data: 'label',
@@ -379,6 +415,14 @@
         }
     });
 
+    function formatDate(dateStr) {
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}-${month}-${year}`;
+    }
     // AJAX call for courier API
     function myAjax(orderId) {
         $('.btn-disable').prop('disabled', true);
@@ -596,5 +640,137 @@
             }
         });
     });
+
+    // update shipping charges and weight
+    $(document).on('click', '.shipping-charges-value', function() {
+        var span = $(this);
+        var input = span.siblings('.shipping-charges-input');
+        span.hide();
+        input.removeClass('d-none').show().focus();
+    });
+
+    $(document).on('blur', '.shipping-charges-input', function() {
+        var input = $(this);
+        var span = input.siblings('.shipping-charges-value');
+        var newValue = input.val();
+        var id = span.data('id');
+        if (isNaN(newValue) || newValue === '' || Number(newValue) < 0) {
+        toastr.info('Please enter a valid number for shipping charges.')
+        input.val(span.text());
+        input.addClass('d-none').hide();
+        span.show();
+        return;
+        }
+        if (newValue == span.text()) {
+        input.addClass('d-none').hide();
+        span.show();
+        return;
+        }
+        // AJAX call to update shipping_charges
+        $.ajax({
+        url: "{{ route('admin.updateShippingCharges') }}",
+        type: 'POST',
+        data: {
+            id: id,
+            shipping_charges: newValue,
+            _token: '{{ csrf_token() }}'
+        },
+        success: function(response) {
+            if (response.status) {
+            toastr.success(response.message);
+            span.text(newValue);
+            } else {
+            toastr.error(response.message);
+            input.val(span.text());
+            }
+            input.addClass('d-none').hide();
+            span.show();
+        },
+        error: function() {
+            toastr.error('Update failed.');
+            input.val(span.text());
+            input.addClass('d-none').hide();
+            span.show();
+        }
+        });
+    });
+
+    $(document).on('keydown', '.shipping-charges-input', function(e) {
+        if (e.key === 'Enter') {
+        $(this).blur();
+        } else if (e.key === 'Escape') {
+        var input = $(this);
+        var span = input.siblings('.shipping-charges-value');
+        input.val(span.text());
+        input.addClass('d-none').hide();
+        span.show();
+        }
+    });
+
+    $(document).on('click', '.weight-value', function() {
+        var span = $(this);
+        var input = span.siblings('.weight-input');
+        span.hide();
+        input.removeClass('d-none').show().focus();
+    });
+
+    $(document).on('blur', '.weight-input', function() {
+        var input = $(this);
+        var span = input.siblings('.weight-value');
+        var newValue = input.val();
+        var id = span.data('id');
+        if (isNaN(newValue) || newValue === '' || Number(newValue) < 0) {
+        toastr.info('Please enter a valid number for weight.');
+        input.val(span.text());
+        input.addClass('d-none').hide();
+        span.show();
+        return;
+        }
+        if (newValue == span.text()) {
+        input.addClass('d-none').hide();
+        span.show();
+        return;
+        }
+        // AJAX call to update weight
+        $.ajax({
+        url: "{{ route('admin.updateWeight') }}",
+        type: 'POST',
+        data: {
+            id: id,
+            weight: newValue,
+            _token: '{{ csrf_token() }}'
+        },
+        success: function(response) {
+            if (response.status) {
+            toastr.success(response.message);
+            span.text(newValue);
+            } else {
+            toastr.error(response.message);
+            input.val(span.text());
+            }
+            input.addClass('d-none').hide();
+            span.show();
+        },
+        error: function() {
+            toastr.error('Update failed.');
+            input.val(span.text());
+            input.addClass('d-none').hide();
+            span.show();
+        }
+        });
+    });
+
+    $(document).on('keydown', '.weight-input', function(e) {
+        if (e.key === 'Enter') {
+        $(this).blur();
+        } else if (e.key === 'Escape') {
+        var input = $(this);
+        var span = input.siblings('.weight-value');
+        input.val(span.text());
+        input.addClass('d-none').hide();
+        span.show();
+        }
+    });
+    // update shipping charges and weight
 </script>
 @endsection

@@ -62,6 +62,18 @@
       "name": "Report",
       "icon": "menu-icon tf-icons bx bx-cog",
       "slug": "admin.shipmentSummaryReport.*"
+    },
+    {
+      "url": "delete_order",
+      "name": "Delete Shipments",
+      "icon": "menu-icon tf-icons bx bx-trash",
+      "slug": "admin.delete_order"
+    },
+    {
+      "url": "rate_calculator",
+      "name": "Rate Calculator",
+      "icon": "menu-icon tf-icons fa fa-inr",
+      "slug": "admin.rate_calculator"
     }
   ]
 }

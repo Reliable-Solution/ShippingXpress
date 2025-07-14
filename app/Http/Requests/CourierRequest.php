@@ -26,6 +26,7 @@ class CourierRequest extends FormRequest
             'order_id' => 'required|string|max:254|unique:couriers,order_id',
             'payment_method' => 'required|in:COD,prepaid,reverse',
             'shipping_name' => 'required|string|max:254',
+            'seller_name' => 'nullable|string|min:3',
             // 'shipping_lname' => 'nullable|string|max:254',
             'shipping_company_name' => 'nullable|string|max:254',
             'shipping_address_1' => 'required',
@@ -71,6 +72,7 @@ class CourierRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'seller_name.min' => 'The seller name must be at least 3 characters.',
             // 'order_id.required' => 'The order ID is required.',
             // 'order_id.unique' => 'The order ID must be unique.',
             // 'payment_method.required' => 'The payment method is required.',

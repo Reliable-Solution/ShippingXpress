@@ -66,6 +66,11 @@
                             <span class="text-danger" id="vendor_range_error" style="font-weight: bold;"></span>
                             <small class="form-text text-muted" id="vendor_range_info"></small>
                         </div>
+                        <div class="form-group col-lg-3">
+                            <label>{{ __('Seller Name') }}</label>
+                            <input type="text" id="seller_name" name="seller_name" class="form-control" value="">
+                            @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
+                        </div>
                     </div>
                 </div>
             </div>
@@ -502,6 +507,16 @@
                 });
             }
         });
+
+        // validation check for vendor order create
+        $(document).ready(function () {
+            var vendor_id_exist = $('#vendor_id').val();
+
+            if(vendor_id_exist != ""){
+                $('#vendor_id').trigger('change');
+            }
+        });
+        // validation check for vendor order create
 
         // Verify vendor order number when changed
         $('#next_vendor_order_no').on('change', function() {

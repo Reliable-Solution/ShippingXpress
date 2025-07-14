@@ -121,14 +121,44 @@
               $initials = strtoupper($initials);
               }
             @endphp
-            <div style="display: flex; align-items: center; justify-content: center; height: 52px; width: 141px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); border-radius: 12px; box-shadow: 0 2px 8px rgba(80,80,120,0.10); font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 2px; border: 2px solid #fff;">
+            {{-- <div style="display: flex; align-items: center; justify-content: center; height: 52px; width: 141px; background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); border-radius: 12px; box-shadow: 0 2px 8px rgba(80,80,120,0.10); font-size: 32px; font-weight: bold; color: #fff; letter-spacing: 2px; border: 2px solid #fff;">
               <span style="text-shadow: 1px 2px 6px rgba(0,0,0,0.15);">{{ $initials }}</span>
+            </div> --}}
+            {{-- background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%); --}}
+            <div style="
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                height: 115px;
+                width: 143px;
+                padding: 6px 10px;
+                border-radius: 32px;
+                box-shadow: 0 2px 8px rgba(80,80,120,0.10);
+                font-size: 13px;
+                font-weight: bold;
+                color: #000;
+                letter-spacing: 1px;
+                border: 2px solid #000;
+                font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+                text-align: center;
+                text-shadow: 1px 2px 6px rgba(0,0,0,0.15);
+                overflow: hidden;
+                word-break: break-word;
+                text-transform: uppercase;
+              ">
+              {{-- background: linear-gradient(135deg, #f99b56 0%, #e59e56 100%); --}}
+              <span style="display: block; width: 100%;">
+                {{ $courierDetailsNew[$i]->vendor_name??'Global Ship Network' }}
+              </span>
             </div>
           </td>
         </tr>
         <tr style="max-height: 125px !important;border-color: black !important" class="border-top">
           <td style="width: 50% !important;">
             <div class="row" style="margin-left: 2px;">
+              @if(isset($courierDetailsNew[$i]->seller_name) && !is_null($courierDetailsNew[$i]->seller_name) && $courierDetailsNew[$i]->seller_name !== '')
+                <p style="margin: 0 !important;font-size: 12px;"> Seller Name<b> {{ $courierDetailsNew[$i]->seller_name }}</b></p>
+              @endif
               <p style="margin: 0 !important;font-size: 12px;"> Order Date<b> {{ isset($courierDetailsNew[$i]->created_at)?date_format(date_create($courierDetailsNew[$i]->created_at),"M d,Y"):date('M d,Y'); }}</b></p>
               <p style="margin: 0 !important;font-size: 12px;">Invoice No.<b> {{ isset($courierDetailsNew[$i]->vendor_order_no) && $courierDetailsNew[$i]->vendor_order_no > 0?$courierDetailsNew[$i]->vendor_order_no:$courierDetailsNew[$i]->order_id; }}</b></p>
               <p style="margin: 0 !important;font-size: 12px;">Company Name. <b>{{ isset($courierDetailsNew[$i]->courier_company)?strtoupper($courierDetailsNew[$i]->courier_company):''; }}</b></p>
