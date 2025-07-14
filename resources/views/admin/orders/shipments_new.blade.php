@@ -100,7 +100,7 @@
               <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
               <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
                 @if(isset($_GET['type']) && $_GET['type']=='book')
-                  {{-- <a href="javascript:void(0)" class="btn btn-outline-dark bulk-ship-order"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Bulk Ship Order</a> --}}
+                  <a href="javascript:void(0)" class="btn btn-outline-dark bulk-ship-order"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Bulk Ship Order</a>
                 @endif
             </div>
           </div>
@@ -171,7 +171,7 @@
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
           <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
         </div>
-        <form>
+      </form>
     </div>
   </div>
 </div>
@@ -368,7 +368,7 @@ $(function() {
           searchable: false,
           sortable: false,
           render: function(data, type, row, meta) {
-            return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.id + '">';
+            return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.id + '" order-no="' + row.normal_order_id + '">';
           }
         },
         {
@@ -1064,7 +1064,7 @@ $(function() {
     // Collect selected order IDs
     var selectedOrderIds = [];
     $(".order-check-box:checked").each(function() {
-      selectedOrderIds.push($(this).attr('id'));
+      selectedOrderIds.push($(this).attr('order-no'));
     });
 
     // If none selected, alert
@@ -1103,6 +1103,7 @@ $(function() {
       orderIds.push($(this).val());
     });
     var shippingRate = $form.find('input[name="shippingrate"]').val();
+    var courierCompanyName = $form.find('input[name="courier_option"]:checked').val();
     var csrfToken = $form.find('input[name="_token"]').val();
 
     // Disable submit
@@ -1124,7 +1125,8 @@ $(function() {
         data: {
           order_id: orderId,
           shippingrate: shippingRate,
-          _token: csrfToken
+          _token: csrfToken,
+          company: courierCompanyName,
         },
         success: function(response) {
           if (response.status) {
