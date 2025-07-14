@@ -564,9 +564,12 @@
             var $vendorRangeError = $('#vendor_range_error');
             
             if (vendorRange) {
-                if (value < vendorRange.start || value > vendorRange.end) {
+                var intValue = parseInt(value, 10);
+                var intStart = parseInt(vendorRange.start, 10);
+                var intEnd = parseInt(vendorRange.end, 10);
+                if (intValue < intStart || intValue > intEnd) {
                     e.preventDefault();
-                    $vendorRangeError.text('Number must be between ' + vendorRange.start + ' and ' + vendorRange.end);
+                    $vendorRangeError.text('Number must be between ' + intStart + ' and ' + intEnd);
                     return false;
                 }
             }

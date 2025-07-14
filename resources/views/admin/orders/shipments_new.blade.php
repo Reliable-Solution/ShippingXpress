@@ -1099,9 +1099,20 @@ $(function() {
     e.preventDefault();
     var $form = $(this);
     var orderIds = [];
-    $form.find('input[name="order_ids[]"]').each(function() {
-      orderIds.push($(this).val());
+    // Only include orders that are not already successful (i.e., not green background or not success status)
+    $form.closest('.modal-content').find('.order-status-box').each(function() {
+      var $box = $(this);
+      // Check if this order is already successful (background is green or status-label has text-success)
+      var isSuccess = $box.css('background-color') === 'rgb(212, 237, 218)' || $box.find('.status-label .text-success').length > 0;
+      if (!isSuccess) {
+        orderIds.push($box.data('order-id'));
+      }
     });
+    if (orderIds.length === 0) {
+      alert('No pending or error orders to process.');
+      $form.find('.btn-disable').prop('disabled', false);
+      return;
+    }
     var shippingRate = $form.find('input[name="shippingrate"]').val();
     var courierCompanyName = $form.find('input[name="courier_option"]:checked').val();
     var csrfToken = $form.find('input[name="_token"]').val();
@@ -1113,6 +1124,14 @@ $(function() {
     function processOrder(index) {
       if (index >= orderIds.length) {
         $form.find('.btn-disable').prop('disabled', false);
+        // Reload the DataTable after all orders are processed
+        if (typeof dt_basic !== 'undefined') {
+          dt_basic.ajax.reload();
+        }
+        // Hide the modal
+        $form.closest('.modal').modal('hide');
+        // Refresh the page
+        location.reload();
         return;
       }
       var orderId = orderIds[index];

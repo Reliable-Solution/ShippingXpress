@@ -3973,7 +3973,7 @@ class XpressbeeController extends Controller
         } else {
             if ($token != "" && $OrderId != "") {
                 $companyPincode = "395009";
-                $OrderIdNum = $newvalue[0];
+                $OrderIdNum = $OrderId;
                 $sql = "SELECT *,SUM(courier_products.amount) as totalamount,courier_shipping_details.first_name as first_name1,courier_shipping_details.phone as phone1
                 ,courier_shipping_details.pin_code as pin_code1,courier_shipping_details.city as city1,courier_shipping_details.state as state1,
                 courier_shipping_details.address_1 as address_11,courier_shipping_details.address_2 as address_21 FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderIdNum";
