@@ -1039,6 +1039,9 @@ class CourierOrderController extends Controller
                     $url = route('admin.orders.show', $row->id);
                     return '<a href="' . $url . '">' . $row->order_id . '</a>';
                 })
+                ->addColumn('normal_order_id', function ($row) {
+                    return $row->order_id;
+                })
                 ->addColumn('awb_number', function ($row) {
                     return $row->awb_number;
                 })
@@ -1070,7 +1073,7 @@ class CourierOrderController extends Controller
                 ->addColumn('action', function ($row) {
                     return ''; // Action will be handled in the frontend
                 })
-                ->rawColumns(['order_id', 'awb_number', 'vendor_order_no', 'action'])
+                ->rawColumns(['order_id', 'awb_number', 'vendor_order_no', 'action', 'normal_order_id'])
                 ->make(true);
         }
 
