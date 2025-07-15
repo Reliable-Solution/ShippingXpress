@@ -2297,6 +2297,7 @@ class XpressbeeController extends Controller
         $OrderId = isset($Data['xpressbee'])?$Data['xpressbee']:'';
 
         $newvalue= explode('-',$Data['xpressbee']);
+
         if($OrderId != "")
         {
             $OrderId = $newvalue[0];
@@ -2390,7 +2391,17 @@ class XpressbeeController extends Controller
 
                 $request="";
                 $replace_array = array("&","/\/","%","#",";");
-                $delhiveryPickupLocation = config("variables.delhiveryPickupLocation");
+
+                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+
+                $delhiveryPickupLocation = config("variables.delhiveryPickupLocationTest");
+                if(!empty($SettingData))
+                {
+                    // live Url enter here
+                    if($SettingData[0]->delhivery_live_api_use == 1){
+                        $delhiveryPickupLocation = config("variables.delhiveryPickupLocationLive");
+                    }
+                }
                 // "name": "GLOBAL101 FRANCHISE",
                 $request='format=json&data={
                     "shipments": [
@@ -2423,7 +2434,6 @@ class XpressbeeController extends Controller
 
                 $delhiveryOrderCreateUrl = config('variables.delhiveryOrderCreateUrlTest');
                 $delhiveryToken = config('variables.delhiveryAPITokenTest');
-                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
                 
                 if(!empty($SettingData))
                 {
@@ -2455,15 +2465,10 @@ class XpressbeeController extends Controller
                 ));
 
                 $resule = json_decode(curl_exec($curl));
-                \Log::info('Delhivery Order Create API Response:', ['response' => $request]);
-                \Log::info('Delhivery Order Create API Response:', ['response' => $resule]);
-                // echo "<pre>";
-                // echo $delhiveryOrderCreateUrl;
-                // echo "<pre>";
-                // echo $request;
-                // echo "<pre>";
-                // echo $delhiveryToken;
-                // echo "<pre>";print_r($resule);die;
+                \Log::info('Delhivery Order Create Request:', ['response' => $request]);
+                // Log Delhivery Order Create API Response in a human-readable format
+                \Log::info('Delhivery Order Create API Response: ' . print_r($resule, true));
+
                 if(isset($resule->success) && $resule->success == true)
                 {
                     if (!isset($Data['shippingrate']) || $Data['shippingrate'] == "" || $Data['shippingrate'] < 0)
@@ -3876,54 +3881,58 @@ class XpressbeeController extends Controller
      */
     public function xpressbee_bulk_order_create(Request $request)
     {
+        // dd($request->all());
         $OrderId = $request->input('order_id');
         $shippingRate = $request->input('shippingrate', 0);
+        $companyName = $request->input('company');
         $token = '';
         // Get token for xpressbee (simulate as in token_generate, or adapt as needed)
-        $data = DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
-        $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlTest');
-        $SettingData = DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-        if (!empty($SettingData) && $SettingData[0]->xpressbess_live_api_use == 1) {
-            $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlLive');
-        }
-        if (!empty($data)) {
-            $payload = json_encode([
-                "email" => $data[0]->user_name ?? '',
-                "password" => $data[0]->password ?? ''
-            ]);
-            $curl = curl_init();
-            curl_setopt_array($curl, array(
-                CURLOPT_URL => $XpressbeeTokenUrl,
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_ENCODING => '',
-                CURLOPT_MAXREDIRS => 10,
-                CURLOPT_TIMEOUT => 0,
-                CURLOPT_FOLLOWLOCATION => true,
-                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                CURLOPT_CUSTOMREQUEST => 'POST',
-                CURLOPT_POSTFIELDS => $payload,
-                CURLOPT_HTTPHEADER => array(
-                    'content-type: application/json',
-                    'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
-                ),
-                CURLOPT_SSL_VERIFYHOST => false,
-                CURLOPT_SSL_VERIFYPEER => false,
-            ));
-            $resule = json_decode(curl_exec($curl));
-            curl_close($curl);
-            if (isset($resule->status) && $resule->status && isset($resule->data)) {
-                $token = $resule->data;
+        if($companyName == 'xpressbee'){
+            $data = DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
+            $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlTest');
+            $SettingData = DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+            if (!empty($SettingData) && $SettingData[0]->xpressbess_live_api_use == 1) {
+                $XpressbeeTokenUrl = config('variables.XpressbeeTokenUrlLive');
+            }
+            if (!empty($data)) {
+                $payload = json_encode([
+                    "email" => $data[0]->user_name ?? '',
+                    "password" => $data[0]->password ?? ''
+                ]);
+                $curl = curl_init();
+                curl_setopt_array($curl, array(
+                    CURLOPT_URL => $XpressbeeTokenUrl,
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS => $payload,
+                    CURLOPT_HTTPHEADER => array(
+                        'content-type: application/json',
+                        'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
+                    ),
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false,
+                ));
+                $resule = json_decode(curl_exec($curl));
+                curl_close($curl);
+                if (isset($resule->status) && $resule->status && isset($resule->data)) {
+                    $token = $resule->data;
+                } else {
+                    return response()->json([
+                        'status' => false,
+                        'message' => 'Failed to get Xpressbee token.'
+                    ]);
+                }
             } else {
                 return response()->json([
                     'status' => false,
-                    'message' => 'Failed to get Xpressbee token.'
+                    'message' => 'Xpressbee company config not found.'
                 ]);
             }
-        } else {
-            return response()->json([
-                'status' => false,
-                'message' => 'Xpressbee company config not found.'
-            ]);
         }
         // Now, duplicate the main logic for a single order (from xpressbee_order_create)
         if ($shippingRate <= 0 && Auth::user()->type == 0) {
@@ -3939,16 +3948,24 @@ class XpressbeeController extends Controller
             ]);
         }
         // Compose order data
-        $newvalue = explode('-', $OrderId);
-        if (isset($newvalue[1]) && $newvalue[1] == 'delhivery') {
-            // For delhivery, call existing method
-            $reponse = $this->delhivery_order_create($request->all(), 'EXPRESS');
+
+        if ($companyName == 'delhivery') {
+            // Prepare $Data array for Delhivery order create
+            $OrderNewData = [
+                'xpressbee' => $OrderId.'-test',
+                'shippingrate' => $shippingRate
+            ];
+            $reponse = $this->delhivery_order_create($OrderNewData, 'EXPRESS');
             return response()->json([
                 'status' => $reponse['status'] ?? false,
                 'message' => $reponse['message'] ?? 'Delhivery order create error.'
             ]);
-        } else if (isset($newvalue[1]) && $newvalue[1] == 'delhivery_Surface') {
-            $reponse = $this->delhivery_order_create($request->all(), 'SURFACE');
+        } else if ($companyName == 'delhivery_Surface') {
+            $OrderNewData = [
+                'xpressbee' => $OrderId.'-test',
+                'shippingrate' => $shippingRate
+            ];
+            $reponse = $this->delhivery_order_create($OrderNewData, 'SURFACE');
             return response()->json([
                 'status' => $reponse['status'] ?? false,
                 'message' => $reponse['message'] ?? 'Delhivery Surface order create error.'
@@ -3956,7 +3973,7 @@ class XpressbeeController extends Controller
         } else {
             if ($token != "" && $OrderId != "") {
                 $companyPincode = "395009";
-                $OrderIdNum = $newvalue[0];
+                $OrderIdNum = $OrderId;
                 $sql = "SELECT *,SUM(courier_products.amount) as totalamount,courier_shipping_details.first_name as first_name1,courier_shipping_details.phone as phone1
                 ,courier_shipping_details.pin_code as pin_code1,courier_shipping_details.city as city1,courier_shipping_details.state as state1,
                 courier_shipping_details.address_1 as address_11,courier_shipping_details.address_2 as address_21 FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderIdNum";

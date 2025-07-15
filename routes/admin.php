@@ -112,3 +112,5 @@ Route::get('bulk-order', [CourierOrderController::class,'bulkOrder'])->name('bul
 Route::get('bulk-order/download-sample', [CourierOrderController::class,'downloadBulkOrderSample'])->name('bulkOrder.downloadSample');
 Route::post('bulk-order/process-import', [CourierOrderController::class,'processBulkOrderForImport'])->name('bulkOrder.process');
 Route::post('bulk-order/import-processed', [CourierOrderController::class,'importProcessedOrders'])->name('bulkOrder.import');
+
+Route::post('bulk-order-create', [XpressbeeController::class, 'xpressbee_bulk_order_create'])->name('xpressbee_bulk_order_create');
