@@ -871,7 +871,11 @@ if (!function_exists('getCityState')) {
     function getCityState($pincode)
     {
         try {
-            $response = Http::get('https://api.postalpincode.in/pincode/' . $pincode);
+            // $response = Http::get('https://api.postalpincode.in/pincode/' . $pincode);
+
+            $response = Http::withHeaders([
+                'User-Agent' => 'Mozilla/5.0 (compatible; GlobalNetworkBot/1.0)'
+            ])->get('https://api.postalpincode.in/pincode/' . $pincode);
 
             $res = $response->json();
 
