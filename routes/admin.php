@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\XpressbeeController;
 */
 
 Route::resource('orders', CourierOrderController::class);
+Route::post('/get-shipment-detail-by-mobile-no', [CourierOrderController::class, 'getShipmentDetailByMobileNo'])->name('getShipmentDetailByMobileNo');
 Route::post('/get-next-vendor-order-no', [CourierOrderController::class, 'getNextVendorOrderNo'])->name('getNextVendorOrderNo');
 Route::post('/verify-vendor-order-no', [CourierOrderController::class, 'verifyVendorOrderNo'])->name('verifyVendorOrderNo');
 Route::get('/vendorOrder', [CourierOrderController::class,'vendorOrder'])->name('vendorOrder');
