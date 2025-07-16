@@ -82,6 +82,14 @@
                 </div>
                 <div class="card-body ">
                     <div class="row">
+                        <div class="form-group col-sm-12">
+                            <label>{{ __('Phone') }}</label>
+                            <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone') }}">
+                            <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
+                        </div>
+                    </div>
+                    <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('First Name') }}</label>
                             <input type="text" name="shipping_name" id="shipping_name" autocomplete="nope" required="" class="form-control" placeholder="{{ __('First Name') }}" value="{{ old('shipping_name') }}">
@@ -132,14 +140,14 @@
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_state' ])
                         </div>
                     </div>
-                    <div class="row">
+                    {{-- <div class="row">
                         <div class="form-group col-sm-12">
                             <label>{{ __('Phone') }}</label>
                             <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone') }}">
                             <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
                         </div>
-                    </div>
+                    </div> --}}
                     {{-- <div class="row">
                   <div class="form-group col-sm-12">
                       <input class="hyperlocal_check" type="checkbox" name="hyperlocal_check" value="1">
@@ -767,6 +775,71 @@
             });
         }
     });
+
+    // mobile number to order detail fetch and predefine
+    $('#shipping_phone').on('change', function() {
+        var phone = $(this).val();
+        if (phone != '') {
+            var phonePattern = /^\d{10}$/;
+            if (!phonePattern.test(phone)) {
+                $('#phone-error').show();
+                $(this).css('border-color', '#ff3e1d');
+            } else {
+                $('#phone-error').hide();
+                $(this).css('border-color', '#71dd37');
+
+                var ajaxUrl = "{{ route('admin.getShipmentDetailByMobileNo') }}";
+                $.ajax({
+                    type: 'POST',
+                    url: ajaxUrl,
+                    data: {
+                        'mobile_no': phone
+                    },
+                    beforeSend: function() {
+                        $('.loader-main').show();
+                    },
+                    success: function(response) {
+                        $('.loader-main').hide();
+                        if (response.success && response.data && response.data.billing_detail) {
+                            var billing = response.data.billing_detail;
+                            // Fill billing fields
+                            $('#billing_shipping_name').val(billing.first_name || '');
+                            $('#shipping_name').val(billing.first_name || '');
+
+                            $('#billing_shipping_lname').val(billing.last_name || '');
+                            $('#shipping_lname').val(billing.last_name || '');
+
+                            $('#billing_shipping_company_name').val(billing.company_name || '');
+                            $('#shipping_company_name').val(billing.company_name || '');
+
+                            $('#billing_shipping_address_1').val(billing.address_1 || '');
+                            $('#shipping_address_1').val(billing.address_1 || '');
+
+                            $('#billing_shipping_address_2').val(billing.address_2 || '');
+                            $('#shipping_address_2').val(billing.address_2 || '');
+
+                            $('#billing_shipping_pincode').val(billing.pin_code || '');
+                            $('#shipping_pincode').val(billing.pin_code || '');
+
+                            $('#billing_shipping_getcity').val(billing.city || '');
+                            $('#shipping_getcity').val(billing.city || '');
+
+                            $('#billing_shipping_getstate').val(billing.state || '');
+                            $('#shipping_getstate').val(billing.state || '');
+
+                            $('#billing_shipping_phone').val(billing.phone || '');
+
+                            $('#billings_gst_number').val(billing.gst_number || '');
+                        }
+                    },
+                });
+            }
+        } else {
+            $('#phone-error').hide();
+            $(this).css('border-color', '');
+        }
+    });
+    // mobile number to order detail fetch and predefine
 
 
     $(document).ready(function() {
