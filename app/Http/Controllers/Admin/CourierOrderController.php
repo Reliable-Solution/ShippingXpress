@@ -245,6 +245,34 @@ class CourierOrderController extends Controller
         return response()->json($response);
     }
 
+    // mobile number to order detail fetch and predefine
+    public function getShipmentDetailByMobileNo(Request $request)
+    {
+        $mobileNo = $request->input('mobile_no');
+        $response = ['success' => false, 'message' => '', 'data' => null];
+
+        if ($mobileNo) {
+            $billingDetail = DB::table('courier_billing_details')
+                ->where('phone', $mobileNo)
+                ->orderByDesc('id')
+                ->first();
+
+            if ($billingDetail) {
+                $response['success'] = true;
+                $response['data'] = [
+                    'billing_detail' => $billingDetail,
+                ];
+            } else {
+                $response['message'] = __('No order found for this mobile number.');
+            }
+        } else {
+            $response['message'] = __('Invalid mobile number.');
+        }
+
+        return response()->json($response);
+    }
+    // mobile number to order detail fetch and predefine
+
     /**
      * Show the form for creating a new resource.
      */
