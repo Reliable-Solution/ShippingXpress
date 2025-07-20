@@ -1,29 +1,103 @@
-<!DOCTYPE html>
-<html lang="en-US" dir="ltr">
+@extends('layouts.front_end')
 
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }}</title>
-    <link rel="shortcut icon" type="image/x-icon" href="favicon.ico">
-    <link rel="manifest" href="frontend/assets/img/favicons/manifest.json">
-    <meta name="msapplication-TileImage" content="assets/img/favicons/mstile-150x150.png">
-    <meta name="theme-color" content="#ffffff">
-    <link href="frontend/assets/css/theme.css" rel="stylesheet" />
-    <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
-    <link rel="stylesheet" href="{{ asset('assets/vendor/css/timeline.css') }}" />
-    <style>
-     /* body {
-      background: #f5f8fd;
-      font-family: 'Segoe UI', Arial, sans-serif;
-      margin: 0;
-      padding: 0;
-    } */
+@section('title', config('app.name'))
+
+@push('styles')
+<style>
+    /* Shiprocket-style Track Form Card */
+    .track-form-card {
+      background: #fff;
+      border-radius: 28px;
+      box-shadow: 0 8px 32px rgba(80, 80, 160, 0.10);
+      padding: 36px 32px 28px 32px;
+      margin-top: 24px;
+      margin-bottom: 24px;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+      border: none;
+    }
+    .track-form-card .trackby-label {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #222;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .track-form-card .trackby-options {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .track-form-card .form-check-label {
+      font-weight: 500;
+      color: #444;
+      margin-left: 4px;
+      font-size: 1rem;
+    }
+    .track-form-card .form-check-input:checked {
+      background-color: #7c4dff;
+      border-color: #7c4dff;
+    }
+    .track-form-card .form-control {
+      border-radius: 8px;
+      font-size: 1.08rem;
+      padding: 0.7rem 1rem;
+      border: 1.5px solid #e0e0e0;
+      background: #fafbfc;
+      margin-bottom: 0.5rem;
+    }
+    .track-form-card .form-control:focus {
+      border-color: #7c4dff;
+      box-shadow: 0 0 0 0.15rem rgba(124,77,255,.10);
+      background: #fff;
+    }
+    .track-form-card .error {
+      color: #d32f2f;
+      font-size: 0.98rem;
+      margin-bottom: 0.5rem;
+      margin-top: -0.2rem;
+    }
+    .track-form-card .btn-track {
+      background: #7c4dff;
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1.15rem;
+      border-radius: 8px;
+      padding: 0.7rem 0;
+      width: 100%;
+      margin-top: 0.2rem;
+      margin-bottom: 1.2rem;
+      transition: background 0.2s;
+    }
+    .track-form-card .btn-track:hover {
+      background: #5f36d6;
+      color: #fff;
+    }
+    .track-form-card .divider {
+      border: none;
+      border-top: 1.5px solid #ececec;
+      margin: 1.5rem 0 1.2rem 0;
+    }
+    .track-form-card .bottomContentWrapper h3 {
+      font-size: 1.13rem;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 0.3rem;
+    }
+    .track-form-card .bottomContentWrapper p {
+      color: #666;
+      font-size: 1rem;
+      margin-bottom: 0;
+    }
+    @media (max-width: 600px) {
+      .track-form-card {
+        padding: 18px 6vw 18px 6vw;
+        max-width: 98vw;
+      }
+    }
 
     .main-container {
       display: flex;
@@ -218,218 +292,151 @@
         min-width: 0;
       }
     }
-    </style>
-  </head>
-  <body>
-    @php
-      $logoName = config('variables.logo');;
-    @endphp
-    <main class="main" id="top">
-      <nav class="navbar navbar-expand-lg navbar-light fixed-top py-3 d-block" data-navbar-on-scroll="data-navbar-on-scroll">
-        <div class="container"><a class="navbar-brand" href="/"><img src="img/{{$logoName}}" height="45" alt="logo" /></a>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"> </span></button>
-          <div class="collapse navbar-collapse border-top border-lg-0 mt-4 mt-lg-0" id="navbarSupportedContent">
-            <ul class="navbar-nav ms-auto pt-2 pt-lg-0 font-base">
-              <li class="nav-item px-2"><a class="nav-link" aria-current="page" href="/#top">Home</a></li>
-              <li class="nav-item px-2"><a class="nav-link" href="/#services">Our Services</a></li>
-              <li class="nav-item px-2"><a class="nav-link" href="/#findUs">Find Us</a></li>
-              <li class="nav-item px-2"><a class="nav-link" href="{{ route('trackOrder') }}">Track Order</a></li>
-              @if(Session::get('phone_no'))
-              <li class="nav-item px-2"><a class="nav-link" href="{{ route('userorder') }}">My Order</a></li>
-              @endif
-            </ul>
-            <div class="dropdown d-none d-lg-block">
-              <button class="btn bg-soft-warning ms-2" id="dropdownMenuButton1" type="submit" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-search text-warning"></i></button>
-              <div class="dropdown-menu dropdown-menu-lg-end p-0 rounded" aria-labelledby="dropdownMenuButton1" style="top:55px">
-                <form>
-                  <input class="form-control border-200" type="search" placeholder="Search" aria-label="Search" style="background:#FDF1DF;" />
-                </form>
-              </div>
-            </div>
-            <a class="btn btn-primary order-1 order-lg-0 ms-lg-3" href="#contact">Contact Us</a>
-            @if(Session::get('phone_no'))
-            <a class="btn btn-primary order-1 order-lg-0 ms-lg-3" href="{{ route('userlogout') }}">Logout</a>
-            @else
-            <a class="btn btn-primary order-1 order-lg-0 ms-lg-3" href="{{ route('userlogin') }}">Login</a>
-            @endif
 
-            <form class="d-flex my-3 d-block d-lg-none">
-              <input class="form-control me-2 border-200 bg-light" type="search" placeholder="Search" aria-label="Search" />
-              <button class="btn btn-outline-primary" type="submit">Search</button>
-            </form>
-          </div>
+    .custom-message {
+        padding: 12px 18px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        margin-bottom: 15px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .custom-message.success {
+        background-color: #e6f9ec;
+        color: #2e7d32;
+        border-left: 5px solid #2e7d32;
+    }
+
+    .custom-message .icon {
+        margin-right: 10px;
+        font-size: 18px;
+    }
+
+    .custom-message.error {
+        background-color: #fdecea;
+        color: #d32f2f;
+        border-left: 5px solid #d32f2f;
+    }
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+@endpush
+
+@section('content')
+<section class="headerOne Section gradientBanner contactFormSection">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 col-md-7 mt-xl">
+                <div class="contentWrapper">
+                    <h1 class="headingText">
+                        Track your <br>
+                        <span class="blueOrangeGradient"> orders easily </span>
+                    </h1>
+                    <p class="content">Just enter your Mobile Number, AWB tracking number or Order ID &amp; it’s done.</p>
+                    <img fetchpriority="high" width="1049" height="341" decoding="async" src="https://sr-website.shiprocket.in/wp-content/uploads/2023/04/tracking.png" style="max-width: 526px;" class="mt-xl" alt="Track">
+                </div>
+            </div>
+            <div class="col-12 col-md-5 mtm-15">
+                <div class="track-form-card">
+                  <form id="idForm" action="" method="POST" autocomplete="off">
+                    @csrf
+                    <label class="trackby-label">Track By:</label>
+                    <div class="trackby-options mb-2">
+                      {{-- <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="track_by" id="track_by_mobile" value="mobile" autocomplete="off">
+                        <label class="form-check-label" for="track_by_mobile">Mobile Number</label>
+                      </div> --}}
+                      <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="track_by" id="track_by_awb" value="awb" checked autocomplete="off">
+                        <label class="form-check-label" for="track_by_awb">AWB</label>
+                      </div>
+                      {{-- <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="track_by" id="track_by_orderid" value="orderid" autocomplete="off">
+                        <label class="form-check-label" for="track_by_orderid">Order Id</label>
+                      </div> --}}
+                    </div>
+                    <input type="text" class="form-control" id="awb_number" name="awb_number" placeholder="Enter AWB number" value="{{ isset($_GET['awbno'])?$_GET['awbno']:'' }}" required>
+                    @if($errors->has('awb_number'))
+                      <div class="error">{{ $errors->first('awb_number') }}</div>
+                    @endif
+                    <button type="submit" class="btn btn-track btn-disable">Track now</button>
+                    <hr class="divider">
+                    <div class="bottomContentWrapper">
+                        <h3>Can’t Find Your Order Details?</h3>
+                        <p>We sent your AWB tracking number to you via Email &amp; SMS upon order confirmation.</p>
+                    </div>
+                  </form>
+                </div>
+            </div>
         </div>
-      </nav>
-      <section class="py-xxl-10 pb-0" id="home">
+    </div>
+</section>
+<section class="py-xxl-10 pb-0" id="home">
         <div class="bg-holder bg-size" style="background-image:url(frontend/assets/img/gallery/hero-header-bg.png);background-position:top center;background-size:cover;">
         </div>
-        <div class="container my-5">
-            <div class="row justify-content-center">
-                <div class="col-lg-6">
-                    <h3 class="mb-3">Track Your Order</h3>
-                    <form id="idForm" action="" method="POST">
-                    @csrf
-                        <div class="row g-3"> 
-                            <div class="col-md-6">
-                                <label for="your-name" class="form-label">{{ __('Awb Number') }}</label>
-                                <input type="text" class="form-control" id="awb_number" name="awb_number" placeholder="Enter awb_number" value="{{ isset($_GET['awbno'])?$_GET['awbno']:'' }}" required>
-                                @if($errors->has('awb_number'))
-                                  <div class="error">{{ $errors->first('awb_number') }}</div>
-                                @endif
-                            </div>                               
-                            <div class="col-12">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <button type="submit" class="btn btn-dark w-100 fw-bold btn-disable" >Submit</button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-        <div class="main-container tracking-data-append">
-        </div>
-      </section>
-      <section class="bg-1000">
-        <div class="container">
-          <div class="row">
-            <div class="col-lg-6">
-              <h2 class="fw-bold text-white">Get an update every week</h2>
-              <p class="text-300">We ensure that your product is delivered in the safest possible<br />manner, at the correct location, at the right time.</p>
-            </div>
-            <div class="col-lg-6">
-              <h5 class="text-primary mb-3">SUBSCRIBE TO NEWSLETTER </h5>
-              <form class="row gx-2 gy-2 align-items-center">
-                <div class="col">
-                  <div class="input-group-icon">
-                    <label class="visually-hidden" for="inputEmailCta">Address</label>
-                    <input class="form-control input-box form-quriar-control text-light" id="inputEmailCta" type="email" placeholder="Enter your mail" />
-                  </div>
-                </div>
-                <div class="d-grid gap-3 col-sm-auto">
-                  <button class="btn btn-danger" type="submit">Subscribe</button>
-                </div>
-              </form>
-            </div>
-          </div>
-        </div>
-      </section>
-      <section class="bg-900 pb-0 pt-5">
+</section>
 
-        <div class="container">
-          <div class="row justify-content-between">
-            <div class="col-12 col-sm-12 col-lg-6 mb-4 order-0 order-sm-0"><a class="text-decoration-none" href="#"><img src="img/logo-white.svg" height="51" alt="" /></a>
-              <p class="text-500 my-4">The most trusted Courier<br />company in your area.</p>
-            </div>
-            {{-- <div class="col-6 col-sm-4 col-lg-2 mb-3 order-2 order-sm-1">
-              <h5 class="lh-lg fw-bold mb-4 text-light font-sans-serif">Other links </h5>
-              <ul class="list-unstyled mb-md-4 mb-lg-0">
-                <li class="lh-lg"><a class="text-500" href="#!">Blogs</a></li>
-                <li class="lh-lg"><a class="text-500" href="#!">Movers website</a></li>
-                <li class="lh-lg"><a class="text-500" href="#!">Traffic Update</a></li>
-              </ul>
-            </div> --}}
-            {{-- <div class="col-6 col-sm-4 col-lg-2 mb-3 order-3 order-sm-2">
-              <h5 class="lh-lg fw-bold text-light mb-4 font-sans-serif">Services</h5>
-              <ul class="list-unstyled mb-md-4 mb-lg-0">
-                <li class="lh-lg"><a class="text-500" href="#!">Corporate goods</a></li>
-                <li class="lh-lg"><a class="text-500" href="#!">Artworks</a></li>
-                <li class="lh-lg"><a class="text-500" href="#!">Documents</a></li>
-              </ul>
-            </div> --}}
-            <div class="col-6 col-sm-4 col-lg-2 mb-3 order-3 order-sm-2">
-              <h5 class="lh-lg fw-bold text-light mb-4 font-sans-serif"> Customer Care</h5>
-              <ul class="list-unstyled mb-md-4 mb-lg-0">
-                <li class="lh-lg"><a class="text-500" href="#!">About Us</a></li>
-                <li class="lh-lg"><a class="text-500" href="#!">Contact US</a></li>
-                <li class="lh-lg"><a class="text-500" href="#!">Get Update</a></li>
-              </ul>
-            </div>
-          </div>
-        </div>
-        <!-- end of .container-->
+<section class="py-xxl-10 pb-0" id="home">
+    <div class="bg-holder bg-size" style="background-image:url(frontend/assets/img/gallery/hero-header-bg.png);background-position:top center;background-size:cover;">
+    </div>
+    
+    <div class="main-container tracking-data-append">
+    </div>
+  </section>
+@endsection
 
-      </section>
-      <section class="py-0 bg-1000">
-        <div class="container">
-          <div class="row justify-content-md-between justify-content-evenly py-4">
-            <div class="col-12 col-sm-8 col-md-6 col-lg-auto text-center text-md-start">
-              <p class="fs--1 my-2 fw-bold text-200">All rights Reserved &copy; {{ config('app.name') }}, {{ date('Y') }}</p>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-    <script src="frontend/vendors/@popperjs/popper.min.js"></script>
-    <script src="frontend/vendors/bootstrap/bootstrap.min.js"></script>
-    <script src="frontend/vendors/is/is.min.js"></script>
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=window.scroll"></script>
-    <script src="frontend/vendors/fontawesome/all.min.js"></script>
-    <script src="frontend/assets/js/theme.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@200;300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
-  </body>
-  <script src="{{asset('assets/vendor/libs/jquery/jquery.js')}}"></script>
-  <!-- <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script> -->
-  <script>
-// order create
-$("#idForm").submit(function(e) {
+@push('jscripts')
+<script>
+  // order create
+  $("#idForm").submit(function(e) {
+    e.preventDefault();
+    $('.btn-disable').prop('disabled', true);
+    var form = $(this);
+    $.ajax({
+        type: "POST",
+        url: "{{ route('trackorderajax') }}",
+        data: form.serialize(),
+        success: function(result)
+        {
+          $('.btn-disable').prop('disabled', false);
+          if (result.message) {
+              if(result.status){
+                var successElement = $('<div class="custom-message success"><span class="icon">✔</span> Tracking Detail Found Successfully</div>');
+                $('#awb_number').after(successElement);
 
-e.preventDefault();
-$('.btn-disable').prop('disabled', true);
-var form = $(this);
+                $('.tracking-data-append').attr('tabindex', -1).focus();
+                // $('html, body').animate({ scrollTop: $('.tracking-data-append').offset().top }, 500);
 
-$.ajax({
-    type: "POST",
-    url: "{{ route('trackorderajax') }}",
-    data: form.serialize(),
-    success: function(result)
-    {
-      $('.btn-disable').prop('disabled', false);
-      if (result.message) {
-          var messageElement = $('<div class="alert alert-info mt-2">' + result.message + '</div>');
-          $('#awb_number').after(messageElement);
-          setTimeout(function() {
-            messageElement.remove();
-          }, 2000);
-        }
-      $('.tracking-data-append').empty();
-      $('.tracking-data-append').append(result.data.trackingDetail);
-    },
-    error: function(result) 
-    {
-      $('.btn-disable').prop('disabled', false);
-      alert(result.message);
-    }
-});
+                setTimeout(function() {
+                  successElement.remove();
+                }, 2500);
+              }else{
+                var successElement = $('<div class="custom-message error"><span class="icon">✖</span> Tracking Number Not Found or Invalid</div>');
+                $('#awb_number').after(successElement);
 
-});
-
-$(document).ready(function(){
-    var awbNo = $('#awb_number').val();
-    if(awbNo !="")
-    {
-        $('#idForm').submit();
-        $.ajax({
-            type: "POST",
-            url: "{{ route('trackorderajax') }}",
-            data: form.serialize(),
-            success: function(result)
-            {
-            $('.btn-disable').prop('disabled', false);
-            alert(result.message);
-            $('.tracking-data-append').empty();
-            $('.tracking-data-append').append(result.data.trackingDetail);
-            //   location.reload();
-            },
-            error: function(result) 
-            {
-            $('.btn-disable').prop('disabled', false);
-            alert(result.message);
+                setTimeout(function() {
+                  successElement.remove();
+                }, 2500);
+              }
             }
-        });
-    }
-});
+          $('.tracking-data-append').empty();
+          $('.tracking-data-append').append(result.data.trackingDetail);
+        },
+        error: function(result) 
+        {
+          $('.btn-disable').prop('disabled', false);
+          alert(result.message);
+        }
+    });
+  });
+  $(document).ready(function(){
+      var awbNo = $('#awb_number').val();
+      if(awbNo !="")
+      {
+          $('#idForm').submit();
+      }
+  });
 </script>
-</html>
+@endpush

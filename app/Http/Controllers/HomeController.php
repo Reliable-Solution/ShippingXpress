@@ -55,6 +55,12 @@ class HomeController extends Controller
     return view('frontend.index');
   }
 
+  public function adminLogout()
+  {
+    Session::flush();
+    return redirect(config('app.url') . '/login');
+  }
+
   public function userlogin(Request $request)
   {
       if(Session::get('phone_no'))
@@ -201,6 +207,7 @@ class HomeController extends Controller
 
   public function trackOrder(Request $request)
   {                
+    // return view('frontend.trackOrder');
     return view('frontend.trackOrder');
   }
 
