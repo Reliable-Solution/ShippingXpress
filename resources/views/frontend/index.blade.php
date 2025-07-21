@@ -33,7 +33,7 @@
 
                                 <div class="imageWrapper">
                                     <picture>
-                                        <source media="(min-width: 768px)" srcset="frontend/img/image-6.webp" id="bannerCurvedImage" />
+                                        <source media="(min-width: 768px)" srcset="frontend/img/image_6_new.webp" id="bannerCurvedImage" />
                                         <img src="frontend/img/mweb-1.webp" alt="img" data-no-lazy="1" />
                                     </picture>
                                     <img src="" />
@@ -65,7 +65,7 @@
                                 </div>
                                 <div class="imageWrapper">
                                     <picture>
-                                        <source media="(min-width: 768px)" srcset="frontend/img/Banner-3-scaled.webp" id="bannerCurvedImage" />
+                                        <source media="(min-width: 768px)" srcset="frontend/img/banner_3_scaled_new.webp" id="bannerCurvedImage" />
                                         <img src="frontend/img/mweb-2.webp" alt="img" data-no-lazy="1" />
                                     </picture>
                                 </div>
@@ -96,7 +96,7 @@
                                 </div>
                                 <div class="imageWrapper">
                                     <picture>
-                                        <source media="(min-width: 768px)" srcset="frontend/img/banner-3.webp" id="bannerCurvedImage" />
+                                        <source media="(min-width: 768px)" srcset="frontend/img/banner_3_new.webp" id="bannerCurvedImage" />
                                         <img src="frontend/img/mweb-3-1.webp" alt="img" data-no-lazy="1" />
                                     </picture>
                                 </div>
@@ -127,7 +127,7 @@
                                 </div>
                                 <div class="imageWrapper">
                                     <picture>
-                                        <source media="(min-width: 768px)" srcset="frontend/img/banner-4.webp" id="bannerCurvedImage" />
+                                        <source media="(min-width: 768px)" srcset="frontend/img/banner_4_new.webp" id="bannerCurvedImage" />
                                         <img src="frontend/img/mweb-3.webp" alt="img" data-no-lazy="1" />
                                     </picture>
                                 </div>
@@ -158,7 +158,7 @@
                                 </div>
                                 <div class="imageWrapper">
                                     <picture>
-                                        <source media="(min-width: 768px)" srcset="frontend/img/banner-5.webp" id="bannerCurvedImage" />
+                                        <source media="(min-width: 768px)" srcset="frontend/img/banner_5_new.webp" id="bannerCurvedImage" />
                                         <img src="frontend/img/mweb-5.webp" alt="img" data-no-lazy="1" />
                                     </picture>
                                 </div>
@@ -303,8 +303,8 @@
                         </a>
                             </div>
                             <div class="imageWrapper greenBg hideMob">
-                                <img width="3856" height="3198" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%203856%203198'%3E%3C/svg%3E" data-lazy-src="frontend/img/Desktop.webp" />
-                                <noscript><img width="3856" height="3198" src="frontend/img/Desktop.webp" /></noscript>
+                                <img width="3856" height="3198" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%203856%203198'%3E%3C/svg%3E" data-lazy-src="frontend/img/desktop_new.webp" />
+                                <noscript><img width="3856" height="3198" src="frontend/img/desktop_new.webp" /></noscript>
                             </div>
                             <div class="imageWrapper hideDesk">
                                 <img width="1560" height="1712" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201560%201712'%3E%3C/svg%3E" data-lazy-src="frontend/img/Engage-popup-2.webp" />
@@ -329,8 +329,8 @@
                         </a>
                             </div>
                             <div class="imageWrapper orangeBg hideMob">
-                                <img width="2052" height="1792" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%202052%201792'%3E%3C/svg%3E" data-lazy-src="frontend/img/demo-img-v-3.webp" />
-                                <noscript><img width="2052" height="1792" src="frontend/img/demo-img-v-3.webp" /></noscript>
+                                <img width="2052" height="1792" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%202052%201792'%3E%3C/svg%3E" data-lazy-src="frontend/img/demo_img_v_3_new.webp" />
+                                <noscript><img width="2052" height="1792" src="frontend/img/demo_img_v_3_new.webp" /></noscript>
                             </div>
                             <div class="imageWrapper hideDesk">
                                 <img width="780" height="856" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20780%20856'%3E%3C/svg%3E" data-lazy-src="frontend/img/demo-6.webp" />
@@ -355,8 +355,8 @@
                         </a>
                             </div>
                             <div class="imageWrapper purpelBg hideMob">
-                                <img width="2052" height="1792" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%202052%201792'%3E%3C/svg%3E" data-lazy-src="frontend/img/demo-img-v-1.webp" />
-                                <noscript><img width="2052" height="1792" src="frontend/img/demo-img-v-1.webp" /></noscript>
+                                <img width="2052" height="1792" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%202052%201792'%3E%3C/svg%3E" data-lazy-src="frontend/img/demo_img_v_1_new.webp" />
+                                <noscript><img width="2052" height="1792" src="frontend/img/demo_img_v_1_new.webp" /></noscript>
                             </div>
                             <div class="imageWrapper hideDesk">
                                 <img width="780" height="856" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20780%20856'%3E%3C/svg%3E" data-lazy-src="frontend/img/demo-4.webp" />
@@ -530,8 +530,8 @@
                         <strong>1.5 Lakh </strong> Businesses/ <br />
                         Sellers Annually
                     </h3>
-                            <img width="1248" height="1048" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201248%201048'%3E%3C/svg%3E" data-lazy-src="frontend/img/values-diff-1.png" />
-                            <noscript><img width="1248" height="1048" src="frontend/img/values-diff-1.png" /></noscript>
+                            <img width="1248" height="1048" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201248%201048'%3E%3C/svg%3E" data-lazy-src="frontend/img/values_diff_1_new.webp" />
+                            <noscript><img width="1248" height="1048" src="frontend/img/values_diff_1_new.webp" /></noscript>
                         </div>
 
                         <div class="singleSlider contentWrapper">
@@ -566,8 +566,8 @@
                         <strong>220+ </strong> Digital <br />
                         Channel Integrations
                     </h3>
-                            <img width="1537" height="1315" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201537%201315'%3E%3C/svg%3E" data-lazy-src="frontend/img/Integration-1.png" />
-                            <noscript><img width="1537" height="1315" src="frontend/img/Integration-1.png" /></noscript>
+                            <img width="1537" height="1315" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201537%201315'%3E%3C/svg%3E" data-lazy-src="frontend/img/Integration_1_new.webp" />
+                            <noscript><img width="1537" height="1315" src="frontend/img/Integration_1_new.webp" /></noscript>
                         </div>
 
                         <div class="singleSlider contentWrapper">
@@ -659,7 +659,7 @@
                             </div>
                             <div class="imageWrapper">
                                 <picture>
-                                    <source media="(min-width: 768px)" srcset="frontend/img/cards-4.webp" id="bannerCurvedImage" />
+                                    <source media="(min-width: 768px)" srcset="frontend/img/cards_4_new.webp" id="bannerCurvedImage" />
                                     <img src="frontend/img/mob-card-2.webp" alt="img" data-no-lazy="1" />
                                 </picture>
                             </div>
@@ -704,7 +704,7 @@
                             </div>
                             <div class="imageWrapper">
                                 <picture>
-                                    <source media="(min-width: 768px)" srcset="frontend/img/cards-3.webp" id="bannerCurvedImage" />
+                                    <source media="(min-width: 768px)" srcset="frontend/img/cards_3_new.webp" id="bannerCurvedImage" />
                                     <img src="frontend/img/mob-card-1.webp" alt="img" data-no-lazy="1" />
                                 </picture>
                             </div>
@@ -810,7 +810,7 @@
 
                             <div class="imageWrapper">
                                 <picture>
-                                    <source media="(min-width: 768px)" srcset="frontend/img/cards-2.webp" id="bannerCurvedImage" />
+                                    <source media="(min-width: 768px)" srcset="frontend/img/cards_2_new.webp" id="bannerCurvedImage" />
                                     <img src="frontend/img/mob-card-3.webp" alt="img" data-no-lazy="1" />
                                 </picture>
                             </div>
@@ -915,8 +915,8 @@
                                 </div>
                                 <div class="videoWrap">
                                     <a href="https://www.youtube.com/watch?v=QnXqPhsA12g" target="_blank">
-                                        <img width="1258" height="718" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201258%20718'%3E%3C/svg%3E" data-lazy-src="frontend/img/QnXqPhsA12g-HD-1.webp" />
-                                        <noscript><img width="1258" height="718" src="frontend/img/QnXqPhsA12g-HD-1.webp" /></noscript>
+                                        <img width="1258" height="718" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201258%20718'%3E%3C/svg%3E" data-lazy-src="frontend/img/our_sellers.webp" />
+                                        <noscript><img width="1258" height="718" src="frontend/img/our_sellers.webp" /></noscript>
                                     </a>
                                 </div>
                             </div>
@@ -929,9 +929,9 @@
                                     <h4>Phool</h4>
                                 </div>
                                 <div class="videoWrap">
-                                    <a href="https://www.youtube.com/watch?v=mYKY_CJglE8" target="_blank"> <img width="1258" height="715" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201258%20715'%3E%3C/svg%3E" data-lazy-src="frontend/img/mYKY_CJglE8-HD-1.webp"
+                                    <a href="https://www.youtube.com/watch?v=mYKY_CJglE8" target="_blank"> <img width="1258" height="715" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201258%20715'%3E%3C/svg%3E" data-lazy-src="frontend/img/our_sellers.webp"
                                         />
-                                        <noscript><img width="1258" height="715" src="frontend/img/mYKY_CJglE8-HD-1.webp" /></noscript>
+                                        <noscript><img width="1258" height="715" src="frontend/img/our_sellers.webp" /></noscript>
                                     </a>
                                 </div>
                             </div>
@@ -1018,8 +1018,8 @@
                 </div>
                 <div class="col-12 col-md-6 imageOrder">
                     <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <img width="1348" height="934" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201348%20934'%3E%3C/svg%3E" data-lazy-src="frontend/img/1-4.webp" />
-                        <noscript><img width="1348" height="934" src="frontend/img/1-4.webp" /></noscript>
+                        <img width="1348" height="934" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201348%20934'%3E%3C/svg%3E" data-lazy-src="frontend/img/our_services.webp" />
+                        <noscript><img width="1348" height="934" src="frontend/img/our_services.webp" /></noscript>
                     </div>
                 </div>
             </div>
@@ -1056,16 +1056,16 @@
                 </div>
                 <div class="col-12 col-md-6 imageOrder">
                     <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <img width="1446" height="996" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201446%20996'%3E%3C/svg%3E" data-lazy-src="frontend/img/graphici.webp" />
-                        <noscript><img width="1446" height="996" src="frontend/img/graphici.webp" /></noscript>
+                        <img width="1446" height="996" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201446%20996'%3E%3C/svg%3E" data-lazy-src="frontend/img/graphici_new.webp" />
+                        <noscript><img width="1446" height="996" src="frontend/img/graphici_new.webp" /></noscript>
                     </div>
                 </div>
             </div>
             <div class="row mt-56 mt-m-56">
                 <div class="col-12 col-md-6 imageOrder">
                     <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <img width="1485" height="1116" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201485%201116'%3E%3C/svg%3E" data-lazy-src="frontend/img/6-3.webp" />
-                        <noscript><img width="1485" height="1116" src="frontend/img/6-3.webp" /></noscript>
+                        <img width="1485" height="1116" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201485%201116'%3E%3C/svg%3E" data-lazy-src="frontend/img/cross_border_trade.webp" />
+                        <noscript><img width="1485" height="1116" src="frontend/img/cross_border_trade.webp" /></noscript>
                     </div>
                 </div>
                 <div class="col-12 col-md-6">
