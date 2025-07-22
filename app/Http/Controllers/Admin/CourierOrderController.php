@@ -564,15 +564,15 @@ class CourierOrderController extends Controller
             if ($request->toshipping_checkbox) {
                 $courierBillingDetail->same_as_shipping = "YES"; // enum
             }
-            $courierBillingDetail->first_name = $request->billing_name;
-            $courierBillingDetail->last_name = $request->billing_lname;
-            $courierBillingDetail->company_name = $request->billing_company_name;
-            $courierBillingDetail->address_1 = $request->billing_address_1;
-            $courierBillingDetail->address_2 = $request->billing_address_2;
-            $courierBillingDetail->pin_code = $request->billing_pincode;
-            $courierBillingDetail->city = $request->billing_city;
+            $courierBillingDetail->first_name = $request->shipping_name;
+            $courierBillingDetail->last_name = $request->shipping_lname;
+            $courierBillingDetail->company_name = $request->shipping_company_name;
+            $courierBillingDetail->address_1 = $request->shipping_address_1;
+            $courierBillingDetail->address_2 = $request->shipping_address_2;
+            $courierBillingDetail->pin_code = $request->shipping_pincode;
+            $courierBillingDetail->city = $request->shipping_city;
             $courierBillingDetail->state = $request->billing_state;
-            $courierBillingDetail->phone = $request->billing_phone;
+            $courierBillingDetail->phone = $request->shipping_phone;
             $courierBillingDetail->gst_number = $request->billing_gst_number;
             $courierBillingDetail->save();
 
