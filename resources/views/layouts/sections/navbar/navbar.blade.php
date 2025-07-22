@@ -44,7 +44,7 @@ $navbarDetached = ($navbarDetached ?? '');
                 <option value="{{ route('admin.shipments') }}">Shipment</option>
                 <option value="{{ route('admin.track_order') }}">Tracking</option>
               </select>
-              <input type="text" class="form-control border-0 shadow-none d-flex align-items-center" placeholder="Enter AWB Number(s)" aria-label="Search..." name="awbno">
+              <input type="text" class="form-control border-0 shadow-none d-flex align-items-center" placeholder="Search here..." aria-label="Search..." name="awbno">
               <button type="submit" class="btn btn-icon btn-primary me-3"><i class="bx bx-search fs-4 lh-0"></i></button>
             </div>
           </div>
@@ -132,13 +132,17 @@ $navbarDetached = ($navbarDetached ?? '');
                 <div class="dropdown-divider"></div>
               </li>
               <li>
-              <form method="POST" action="{{ route('logout') }}" class="ms-4">
-              @csrf
-                <button class="dropdown-item" type="submit">
+                <a class="dropdown-item" href="{{ route('adminLogout') }}">
                   <i class='bx bx-power-off me-2'></i>
                   <span class="align-middle">Log Out</span>
-                </button>
-              </form>
+                </a>
+                {{-- <form method="POST" action="{{ route('logout') }}" class="ms-4">
+                @csrf
+                  <button class="dropdown-item" type="submit">
+                    <i class='bx bx-power-off me-2'></i>
+                    <span class="align-middle">Log Out</span>
+                  </button>
+                </form> --}}
               </li>
             </ul>
           </li>
