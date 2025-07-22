@@ -132,13 +132,17 @@ $navbarDetached = ($navbarDetached ?? '');
                 <div class="dropdown-divider"></div>
               </li>
               <li>
-              <form method="POST" action="{{ route('logout') }}" class="ms-4">
-              @csrf
-                <button class="dropdown-item" type="submit">
+                <a class="dropdown-item" href="{{ route('adminLogout') }}">
                   <i class='bx bx-power-off me-2'></i>
                   <span class="align-middle">Log Out</span>
-                </button>
-              </form>
+                </a>
+                {{-- <form method="POST" action="{{ route('logout') }}" class="ms-4">
+                @csrf
+                  <button class="dropdown-item" type="submit">
+                    <i class='bx bx-power-off me-2'></i>
+                    <span class="align-middle">Log Out</span>
+                  </button>
+                </form> --}}
               </li>
             </ul>
           </li>

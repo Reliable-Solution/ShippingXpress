@@ -22,6 +22,7 @@ use App\Http\Controllers\Admin\XpressbeeController;
 Route::get('/', [HomeController::class,'userDashboard'])->name('userDashboard');
 Route::get('/userlogin', [HomeController::class,'userlogin'])->name('userlogin');
 Route::get('/userlogout', [HomeController::class,'userLogout'])->name('userlogout');
+Route::get('/adminLogout', [HomeController::class,'adminLogout'])->name('adminLogout');
 Route::post('/userlogin', [HomeController::class,'userlogin'])->name('userchecklogin');
 Route::get('/otpverification', [HomeController::class,'otpverification'])->name('otpverification');
 Route::post('/otpverification', [HomeController::class,'otpverification'])->name('userotpverification');
