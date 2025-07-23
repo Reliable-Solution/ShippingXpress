@@ -314,12 +314,12 @@
 @section('page-script')
 
 <script>
-    $(document).ready(function() {
-        var printPage = "{{$courier->courier_status}}";
+    // /$(document).ready(function() {
+    //     var printPage = "{{$courier->courier_status}}";
 
-        if(printPage !=0)
-            window.print()
-    });
+    //     if(printPage !=0)
+    //         window.print()
+    // });
     // show pop up
 function myAjax($OrderId)
 {
