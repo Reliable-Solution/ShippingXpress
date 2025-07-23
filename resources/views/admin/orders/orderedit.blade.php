@@ -71,7 +71,7 @@
               <div class="row">
                   <div class="form-group col-sm-6">
                       <label>{{ __('First Name') }}</label>
-                      <input type="hidden" name="couriersBillingDataId" id="couriersBillingDataId" autocomplete="nope" class="form-control" placeholder="{{ __('First Name') }}" value="{{ !empty($couriersShippingData)?$couriersShippingData[0]->id:'' }}">
+                      <input type="hidden" name="couriersShippingDataId" id="couriersShippingDataId" autocomplete="nope" class="form-control" placeholder="{{ __('First Name') }}" value="{{ !empty($couriersShippingData)?$couriersShippingData[0]->id:'' }}">
                       <input type="text" name="shipping_name" id="shipping_name" autocomplete="nope" required="" class="form-control" placeholder="{{ __('First Name') }}" value="{{ !empty($couriersShippingData)?$couriersShippingData[0]->first_name:'' }}">
                       @include('layouts.sections.input-error', [ 'field' => 'shipping_name' ])
                   </div>
@@ -163,7 +163,7 @@
               <div class="row">
                   <div class="form-group col-sm-6">
                       <label>{{ __('First Name') }}</label>
-                      <input type="hidden" name="couriersShippingDataId" id="couriersShippingDataId" autocomplete="nope" class="form-control" placeholder="{{ __('First Name') }}" value="{{ !empty($couriersBillingData)?$couriersBillingData[0]->id:'' }}">
+                      <input type="hidden" name="couriersBillingDataId" id="couriersBillingDataId" autocomplete="nope" class="form-control" placeholder="{{ __('First Name') }}" value="{{ !empty($couriersBillingData)?$couriersBillingData[0]->id:'' }}">
                       <input type="text" name="billing_name" id="billing_shipping_name" autocomplete="nope" class="form-control" placeholder="{{ __('First Name') }}" value="{{ !empty($couriersBillingData)?$couriersBillingData[0]->first_name:'' }}">
                       @include('layouts.sections.input-error', [ 'field' => 'billing_name' ])
                   </div>
