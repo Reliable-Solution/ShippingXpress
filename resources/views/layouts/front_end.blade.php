@@ -134,6 +134,6 @@
         if(is_iframe){iframe_count+=1}}});if(image_count>0||iframe_count>0||rocketlazy_count>0){lazyLoadInstance.update()}});var b=document.getElementsByTagName("body")[0];var config={childList:!0,subtree:!0};observer.observe(b,config)}},!1)
     </script>
     <script data-no-minify="1" async src="{{ asset('frontend/js/lazyload.min.js') }}"></script>
-    <script data-minify="1" id="uc_shiprocket" src="{{ asset('frontend/js/uc.js') }}?ver=1752666721"></script>
+    {{-- <script data-minify="1" id="uc_shiprocket" src="{{ asset('frontend/js/uc.js') }}?ver=1752666721"></script> --}}
 </body>
 </html>

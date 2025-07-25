@@ -335,7 +335,7 @@
                         <span class="blueOrangeGradient"> orders easily </span>
                     </h1>
                     <p class="content">Just enter your Mobile Number, AWB tracking number or Order ID &amp; it’s done.</p>
-                    <img fetchpriority="high" width="1049" height="341" decoding="async" src="https://sr-website.shiprocket.in/wp-content/uploads/2023/04/tracking.png" style="max-width: 526px;" class="mt-xl" alt="Track">
+                    <img fetchpriority="high" width="1049" height="341" decoding="async" src="{{ asset('frontend/img/tracking.png') }}" style="max-width: 526px;" class="mt-xl" alt="Track">
                 </div>
             </div>
             <div class="col-12 col-md-5 mtm-15">
@@ -406,11 +406,9 @@
                 var successElement = $('<div class="custom-message success"><span class="icon">✔</span> Tracking Detail Found Successfully</div>');
                 $('#awb_number').after(successElement);
 
-                $('.tracking-data-append').attr('tabindex', -1).focus();
-                // $('html, body').animate({ scrollTop: $('.tracking-data-append').offset().top }, 500);
-
                 setTimeout(function() {
                   successElement.remove();
+                  $('.tracking-data-append').attr('tabindex', -1).focus();
                 }, 2500);
               }else{
                 var successElement = $('<div class="custom-message error"><span class="icon">✖</span> Tracking Number Not Found or Invalid</div>');
@@ -435,7 +433,8 @@
       var awbNo = $('#awb_number').val();
       if(awbNo !="")
       {
-          $('#idForm').submit();
+        $('.btn-track').click();
+          // $('#idForm').submit();
       }
   });
 </script>
