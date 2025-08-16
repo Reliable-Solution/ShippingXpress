@@ -42,6 +42,12 @@
       "name": "Report",
       "icon": "menu-icon tf-icons bx bx-cog",
       "slug": "admin.shipmentSummaryReport.*"
+    },
+    {
+      "url": "pincode-serviceability",
+      "name": "Pincode Serviceability",
+      "icon": "menu-icon tf-icons bx bx-map-pin",
+      "slug": "admin.pincode.serviceability"
     }
   ]
 }

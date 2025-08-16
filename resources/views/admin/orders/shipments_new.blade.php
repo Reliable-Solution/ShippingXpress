@@ -560,7 +560,7 @@ $(function() {
         }
       ],
       displayLength: 50,
-      lengthMenu: [50, 75, 100, 250],
+      lengthMenu: [25, 50, 75, 100, 250],
       order: [
         [4, 'desc']
       ], // Sort by created_date by default

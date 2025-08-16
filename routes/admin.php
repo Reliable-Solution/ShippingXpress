@@ -5,6 +5,9 @@ use App\Http\Controllers\Admin\CourierOrderController;
 use App\Http\Controllers\Admin\RemittanceImportController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\XpressbeeController;
+use App\Http\Controllers\Admin\PincodeServiceabilityController;
+use App\Http\Controllers\Admin\RateCartController;
+use App\Http\Controllers\Admin\VendorController;
 
 /*
 |--------------------------------------------------------------------------
@@ -43,7 +46,7 @@ Route::GET('/vendorIndex', [SettingController::class,'vendorIndex'])->name('vend
 Route::GET('/vendorAdd', [SettingController::class,'vendorAdd'])->name('vendorAdd');
 Route::POST('/storeVendor', [SettingController::class,'storeVendor'])->name('storeVendor');
 Route::GET('/vendorEdit/{id}', [SettingController::class,'vendorEdit'])->name('vendorEdit');
-Route::POST('/updateVendor/{id}', [SettingController::class,'updateVendor'])->name('updateVendor');
+Route::match(['POST', 'PUT', 'PATCH'], '/updateVendor/{id}', [SettingController::class,'updateVendor'])->name('updateVendor');
 Route::POST('/storeVendorRange', [SettingController::class,'storeVendorRange'])->name('storeVendorRange');
 Route::GET('/vendorRange', [SettingController::class,'vendorRange'])->name('vendorRange');
 Route::GET('/vendorRangeShow', [SettingController::class,'vendorRangeShow'])->name('vendorRangeShow');
@@ -115,3 +118,19 @@ Route::post('bulk-order/process-import', [CourierOrderController::class,'process
 Route::post('bulk-order/import-processed', [CourierOrderController::class,'importProcessedOrders'])->name('bulkOrder.import');
 
 Route::post('bulk-order-create', [XpressbeeController::class, 'xpressbee_bulk_order_create'])->name('xpressbee_bulk_order_create');
+
+// Pincode Serviceability Routes
+Route::get('pincode-serviceability', [PincodeServiceabilityController::class, 'index'])->name('pincode.serviceability');
+Route::post('xpressbees/serviceability', [PincodeServiceabilityController::class, 'checkXpressbeesServiceability'])->name('xpressbees.serviceability');
+Route::post('delhivery/serviceability', [PincodeServiceabilityController::class, 'checkDelhiveryServiceability'])->name('delhivery.serviceability');
+Route::post('export-serviceability', [PincodeServiceabilityController::class, 'exportServiceabilityFile'])->name('export.serviceability');
+// Direct route for /rate_carts to match menu and allow access like vendorRangeShow
+Route::get('/rate_carts', [RateCartController::class, 'index'])->name('rate_carts.index');
+Route::get('/create', [RateCartController::class, 'create'])->name('rate_carts.create');
+Route::post('/store', [RateCartController::class, 'store'])->name('rate_carts.store');
+Route::get('/{id}/edit', [RateCartController::class, 'edit'])->name('rate_carts.edit');
+Route::post('/{id}/update', [RateCartController::class, 'update'])->name('rate_carts.update');
+Route::delete('/{id}', [RateCartController::class, 'destroy'])->name('rate_carts.destroy');
+
+// Vendor assignment to rate cart
+Route::post('/vendor/{vendor}/assign-rate-cart', [VendorController::class, 'assignRateCart'])->name('vendor.assignRateCart');
