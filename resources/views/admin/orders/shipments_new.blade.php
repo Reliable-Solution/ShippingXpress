@@ -134,7 +134,7 @@
               <th>{{ __('Shipping Charges') }}</th>
               <th>{{ __('Method') }}</th>
               <th>{{ __('Customer') }}</th>
-              <th>{{ __('Phone') }}</th>
+              <th>{{ __('Phone') }} <i class="fa fa-phone"></i></th>
               <th>{{ __('Weight') }}</th>
               <th>{{ __('Product') }}</th>
               <th>{{ __('Status') }}</th>
