@@ -239,7 +239,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
   </div>
 </div>
 
-<div class="row mb-4">    
+{{-- <div class="row mb-4">    
       <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2 mb-2">
         <a href="{{ route('admin.shipments') }}">
           <div class="card dashboard-card-1">
@@ -297,7 +297,316 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
           </div>
         </a>
       </div>
+</div> --}}
+
+{{--  --}}
+{{--  --}}
+
+<style>
+.dashboard-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    position: relative;
+    height: 120px;
+}
+
+.dashboard-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+}
+
+.dashboard-card .card-body {
+    padding: 20px;
+    position: relative;
+    z-index: 2;
+}
+
+.dashboard-card .icon-container {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.9;
+    font-size: 1.8rem;
+}
+
+.dashboard-card .card-title {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+}
+
+.dashboard-card .card-subtitle {
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.dashboard-card .card-description {
+    font-size: 0.8rem;
+    margin: 0;
+}
+
+.dashboard-card-1 {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.dashboard-card-2 {
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    color: white;
+}
+
+.dashboard-card-3 {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+}
+
+.dashboard-card-4 {
+    background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    color: white;
+}
+
+.dashboard-card-1 .card-title,
+.dashboard-card-1 .card-subtitle,
+.dashboard-card-1 .card-description,
+.dashboard-card-2 .card-title,
+.dashboard-card-2 .card-subtitle,
+.dashboard-card-2 .card-description,
+.dashboard-card-3 .card-title,
+.dashboard-card-3 .card-subtitle,
+.dashboard-card-3 .card-description,
+.dashboard-card-4 .card-title,
+.dashboard-card-4 .card-subtitle,
+.dashboard-card-4 .card-description {
+    color: white;
+}
+
+.dashboard-card-1 .icon-container,
+.dashboard-card-2 .icon-container,
+.dashboard-card-3 .icon-container,
+.dashboard-card-4 .icon-container {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.dashboard-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.dashboard-link:hover {
+    text-decoration: none;
+    color: inherit;
+}
+</style>
+
+<div class="row g-3 mb-4">    
+    <!-- Row 1 -->
+    <!-- Total Shipments -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments') }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-1">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-shipping-fast"></i>
+                    </div>
+                    <h3 class="card-title">{{$totalShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">Consignments/Shipments</div>
+                    <div class="card-description">Total consignments/shipments booked</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Pending Consignments -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'pending']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-6">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <h3 class="card-title">{{$pendingShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">Pending Consignments/Shipments</div>
+                    <div class="card-description">Total Pending consignments/shipments</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Ready to Pickup -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'ready_to_pickup']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-7">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-box"></i>
+                    </div>
+                    <h3 class="card-title">{{$readyToPickupShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">Ready to Pickup</div>
+                    <div class="card-description">Total number of shipments in ready to pickup state</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- In Transit -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'in_transit']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-8">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <h3 class="card-title">{{$inTransitShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">In Transit</div>
+                    <div class="card-description">Total number of shipments are in transit</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Row 2 -->
+    <!-- Out For Delivery -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'out_for_delivery']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-3">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-truck-loading"></i>
+                    </div>
+                    <h3 class="card-title">{{$outForDeliveryShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">Out For Delivery</div>
+                    <div class="card-description">Total number of shipments are out for delivery</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Delivered Shipments -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'delivered']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-2">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="card-title">{{$deliveredShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">Delivered</div>
+                    <div class="card-description">Total number of shipments delivered successfully</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Return In Transit -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'return_in_transit']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-4">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-undo"></i>
+                    </div>
+                    <h3 class="card-title">{{$returnInTransitShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">Return In Transit</div>
+                    <div class="card-description">Total number of shipments are returning back</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- RTO -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'rto']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-5">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h3 class="card-title">{{$totalRTO[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">RTO</div>
+                    <div class="card-description">Total number of shipments are returning by RTO</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Row 3 -->
+    <!-- RTO Dispatch -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'rto_dispatch']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-1">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-exchange-alt"></i>
+                    </div>
+                    <h3 class="card-title">{{$rtoDispatchShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">RTO Dispatch</div>
+                    <div class="card-description">Total number of shipments under RTO Dispatch status</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- NDR -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'ndr']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-6">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-exclamation-circle"></i>
+                    </div>
+                    <h3 class="card-title">{{$ndrShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">NDR</div>
+                    <div class="card-description">Total number of NDR shipments</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Cancelled -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'cancelled']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-7">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-times-circle"></i>
+                    </div>
+                    <h3 class="card-title">{{$cancelledShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">Cancelled</div>
+                    <div class="card-description">Total number of shipments in cancelled state</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Lost -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'lost']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-8">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-search"></i>
+                    </div>
+                    <h3 class="card-title">{{$lostShipments[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">LOST</div>
+                    <div class="card-description">Total number of shipments in lost state</div>
+                </div>
+            </div>
+        </a>
+    </div>
 </div>
+{{--  --}}
+{{--  --}}
 <!-- sjr end -->
 
 <!-- sjr add datatable for show booking -->
