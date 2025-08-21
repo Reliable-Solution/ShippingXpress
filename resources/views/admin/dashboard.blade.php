@@ -355,26 +355,79 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     margin: 0;
 }
 
+/* Total Shipments - Royal Blue */
 .dashboard-card-1 {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
 }
 
+/* Delivered - Success Green */
 .dashboard-card-2 {
-    background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
     color: white;
 }
 
+/* Out For Delivery - Bright Blue */
 .dashboard-card-3 {
     background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
     color: white;
 }
 
+/* Return In Transit - Emerald Green */
 .dashboard-card-4 {
     background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
     color: white;
 }
 
+/* RTO - Orange Warning */
+.dashboard-card-5 {
+    background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+    color: white;
+}
+
+/* Pending Consignments - Warm Orange */
+.dashboard-card-6 {
+    background: linear-gradient(135deg, #ff9a56 0%, #ff6b35 100%);
+    color: white;
+}
+
+/* Ready to Pickup - Teal */
+.dashboard-card-7 {
+    background: linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%);
+    color: white;
+}
+
+/* In Transit - Deep Blue */
+.dashboard-card-8 {
+    background: linear-gradient(135deg, #4568dc 0%, #b06ab3 100%);
+    color: white;
+}
+
+/* RTO Delivered - Purple */
+.dashboard-card-9 {
+    background: linear-gradient(135deg, #8360c3 0%, #2ebf91 100%);
+    color: white;
+}
+
+/* NDR - Red Warning */
+.dashboard-card-10 {
+    background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+    color: white;
+}
+
+/* Cancelled - Dark Red */
+.dashboard-card-11 {
+    background: linear-gradient(135deg, #c94b4b 0%, #4b134f 100%);
+    color: white;
+}
+
+/* Lost - Dark Gray */
+.dashboard-card-12 {
+    background: linear-gradient(135deg, #bdc3c7 0%, #2c3e50 100%);
+    color: white;
+}
+
+/* Common styles for all colored cards */
 .dashboard-card-1 .card-title,
 .dashboard-card-1 .card-subtitle,
 .dashboard-card-1 .card-description,
@@ -386,14 +439,46 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 .dashboard-card-3 .card-description,
 .dashboard-card-4 .card-title,
 .dashboard-card-4 .card-subtitle,
-.dashboard-card-4 .card-description {
+.dashboard-card-4 .card-description,
+.dashboard-card-5 .card-title,
+.dashboard-card-5 .card-subtitle,
+.dashboard-card-5 .card-description,
+.dashboard-card-6 .card-title,
+.dashboard-card-6 .card-subtitle,
+.dashboard-card-6 .card-description,
+.dashboard-card-7 .card-title,
+.dashboard-card-7 .card-subtitle,
+.dashboard-card-7 .card-description,
+.dashboard-card-8 .card-title,
+.dashboard-card-8 .card-subtitle,
+.dashboard-card-8 .card-description,
+.dashboard-card-9 .card-title,
+.dashboard-card-9 .card-subtitle,
+.dashboard-card-9 .card-description,
+.dashboard-card-10 .card-title,
+.dashboard-card-10 .card-subtitle,
+.dashboard-card-10 .card-description,
+.dashboard-card-11 .card-title,
+.dashboard-card-11 .card-subtitle,
+.dashboard-card-11 .card-description,
+.dashboard-card-12 .card-title,
+.dashboard-card-12 .card-subtitle,
+.dashboard-card-12 .card-description {
     color: white;
 }
 
 .dashboard-card-1 .icon-container,
 .dashboard-card-2 .icon-container,
 .dashboard-card-3 .icon-container,
-.dashboard-card-4 .icon-container {
+.dashboard-card-4 .icon-container,
+.dashboard-card-5 .icon-container,
+.dashboard-card-6 .icon-container,
+.dashboard-card-7 .icon-container,
+.dashboard-card-8 .icon-container,
+.dashboard-card-9 .icon-container,
+.dashboard-card-10 .icon-container,
+.dashboard-card-11 .icon-container,
+.dashboard-card-12 .icon-container {
     background: rgba(255, 255, 255, 0.2);
     color: white;
 }
@@ -406,6 +491,55 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 .dashboard-link:hover {
     text-decoration: none;
     color: inherit;
+}
+
+/* Additional hover effects for better UX */
+.dashboard-card-1:hover {
+    box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+}
+
+.dashboard-card-2:hover {
+    box-shadow: 0 8px 25px rgba(86, 171, 47, 0.3);
+}
+
+.dashboard-card-3:hover {
+    box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+}
+
+.dashboard-card-4:hover {
+    box-shadow: 0 8px 25px rgba(67, 233, 123, 0.3);
+}
+
+.dashboard-card-5:hover {
+    box-shadow: 0 8px 25px rgba(247, 151, 30, 0.3);
+}
+
+.dashboard-card-6:hover {
+    box-shadow: 0 8px 25px rgba(255, 154, 86, 0.3);
+}
+
+.dashboard-card-7:hover {
+    box-shadow: 0 8px 25px rgba(54, 209, 220, 0.3);
+}
+
+.dashboard-card-8:hover {
+    box-shadow: 0 8px 25px rgba(69, 104, 220, 0.3);
+}
+
+.dashboard-card-9:hover {
+    box-shadow: 0 8px 25px rgba(131, 96, 195, 0.3);
+}
+
+.dashboard-card-10:hover {
+    box-shadow: 0 8px 25px rgba(255, 65, 108, 0.3);
+}
+
+.dashboard-card-11:hover {
+    box-shadow: 0 8px 25px rgba(201, 75, 75, 0.3);
+}
+
+.dashboard-card-12:hover {
+    box-shadow: 0 8px 25px rgba(189, 195, 199, 0.3);
 }
 </style>
 
@@ -429,13 +563,13 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Pending Consignments -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'pending']) }}" class="dashboard-link">
+        <a href="{{ route('admin.shipments', ['type' => 'book']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-6">
                 <div class="card-body">
                     <div class="icon-container">
                         <i class="fas fa-clock"></i>
                     </div>
-                    <h3 class="card-title">{{$pendingShipments[0]->total_record ?? 0}}</h3>
+                    <h3 class="card-title">{{$totalPendingShipments[0]->total_record ?? 0}}</h3>
                     <div class="card-subtitle">Pending Consignments/Shipments</div>
                     <div class="card-description">Total Pending consignments/shipments</div>
                 </div>
@@ -445,13 +579,13 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Ready to Pickup -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'ready_to_pickup']) }}" class="dashboard-link">
+        <a href="{{ route('admin.shipments', ['type' => 'pendingPickup']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-7">
                 <div class="card-body">
                     <div class="icon-container">
                         <i class="fas fa-box"></i>
                     </div>
-                    <h3 class="card-title">{{$readyToPickupShipments[0]->total_record ?? 0}}</h3>
+                    <h3 class="card-title">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</h3>
                     <div class="card-subtitle">Ready to Pickup</div>
                     <div class="card-description">Total number of shipments in ready to pickup state</div>
                 </div>
@@ -461,7 +595,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- In Transit -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'in_transit']) }}" class="dashboard-link">
+        <a href="{{ route('admin.shipments', ['type' => 'inTransit']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-8">
                 <div class="card-body">
                     <div class="icon-container">
@@ -478,7 +612,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     <!-- Row 2 -->
     <!-- Out For Delivery -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'out_for_delivery']) }}" class="dashboard-link">
+        <a href="{{ route('admin.shipments', ['type' => 'outForDelivery']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-3">
                 <div class="card-body">
                     <div class="icon-container">
@@ -508,13 +642,29 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
         </a>
     </div>
 
+    <!-- RTO -->
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.shipments', ['type' => 'rto']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-5">
+                <div class="card-body">
+                    <div class="icon-container">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <h3 class="card-title">{{$RTOShipment[0]->total_record ?? 0}}</h3>
+                    <div class="card-subtitle">RTO</div>
+                    <div class="card-description">Total number of shipments are returning by RTO</div>
+                </div>
+            </div>
+        </a>
+    </div>
+
     <!-- Return In Transit -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'return_in_transit']) }}" class="dashboard-link">
+        <a href="{{ route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-4">
                 <div class="card-body">
                     <div class="icon-container">
-                        <i class="fas fa-undo"></i>
+                        <i class="fas fa-exchange-alt"></i>
                     </div>
                     <h3 class="card-title">{{$returnInTransitShipments[0]->total_record ?? 0}}</h3>
                     <div class="card-subtitle">Return In Transit</div>
@@ -524,33 +674,17 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
         </a>
     </div>
 
-    <!-- RTO -->
+    <!-- Row 3 -->
+    <!-- RTO Delivered -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'rto']) }}" class="dashboard-link">
-            <div class="card dashboard-card dashboard-card-5">
+        <a href="{{ route('admin.shipments', ['type' => 'rtoDelivered']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-9">
                 <div class="card-body">
                     <div class="icon-container">
-                        <i class="fas fa-history"></i>
+                        <i class="fas fa-undo"></i>
                     </div>
                     <h3 class="card-title">{{$totalRTO[0]->total_record ?? 0}}</h3>
-                    <div class="card-subtitle">RTO</div>
-                    <div class="card-description">Total number of shipments are returning by RTO</div>
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <!-- Row 3 -->
-    <!-- RTO Dispatch -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'rto_dispatch']) }}" class="dashboard-link">
-            <div class="card dashboard-card dashboard-card-1">
-                <div class="card-body">
-                    <div class="icon-container">
-                        <i class="fas fa-exchange-alt"></i>
-                    </div>
-                    <h3 class="card-title">{{$rtoDispatchShipments[0]->total_record ?? 0}}</h3>
-                    <div class="card-subtitle">RTO Dispatch</div>
+                    <div class="card-subtitle">RTO Delivered</div>
                     <div class="card-description">Total number of shipments under RTO Dispatch status</div>
                 </div>
             </div>
@@ -559,13 +693,13 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- NDR -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'ndr']) }}" class="dashboard-link">
-            <div class="card dashboard-card dashboard-card-6">
+        <a href="{{ route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-10">
                 <div class="card-body">
                     <div class="icon-container">
                         <i class="fas fa-exclamation-circle"></i>
                     </div>
-                    <h3 class="card-title">{{$ndrShipments[0]->total_record ?? 0}}</h3>
+                    <h3 class="card-title">{{$NDRShipment[0]->total_record ?? 0}}</h3>
                     <div class="card-subtitle">NDR</div>
                     <div class="card-description">Total number of NDR shipments</div>
                 </div>
@@ -575,8 +709,8 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Cancelled -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'cancelled']) }}" class="dashboard-link">
-            <div class="card dashboard-card dashboard-card-7">
+        <a href="{{ route('admin.shipments', ['type' => 'cancel']) }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-11">
                 <div class="card-body">
                     <div class="icon-container">
                         <i class="fas fa-times-circle"></i>
@@ -590,9 +724,9 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 
     <!-- Lost -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-none">
         <a href="{{ route('admin.shipments', ['type' => 'lost']) }}" class="dashboard-link">
-            <div class="card dashboard-card dashboard-card-8">
+            <div class="card dashboard-card dashboard-card-12">
                 <div class="card-body">
                     <div class="icon-container">
                         <i class="fas fa-search"></i>
@@ -610,7 +744,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 <!-- sjr end -->
 
 <!-- sjr add datatable for show booking -->
-<div class="row">
+<div class="row d-none">
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header">
@@ -639,7 +773,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
   </div>
 </div>
 
-<div class="row">
+<div class="row d-none">
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header">

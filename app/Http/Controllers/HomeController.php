@@ -35,11 +35,22 @@ class HomeController extends Controller
          $vendorData = 'AND couriers.vendor_id ='.$userId;
       }
       $totalShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_type='forward' $str $vendorData");
+      $totalPendingShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=0 $str $vendorData");
+
+      $totalReadytoPickupShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=1 $str $vendorData");
+      $inTransitShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (3, 4, 5, 6) $str $vendorData");
+      $outForDeliveryShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status = 7 $str $vendorData");
+      $returnInTransitShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (10, 11, 12) $str $vendorData");
+      $cancelledShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status =2 $str $vendorData");
+
+
       $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND  courier_status=8 $str $vendorData");
       $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where is_deleted = 0 AND courier_status=8 $str $vendorData");
-      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND  (courier_type='QCReverse' || courier_type='reverse') $str $vendorData");
+      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=13 $str $vendorData");
+      $RTOShipment           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=9 $str $vendorData");
+      $NDRShipment           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 and ndr_status=2 $str $vendorData");
 
-      return view('admin.dashboard',compact('totalShipments','deliveredShipments','totalRevenue','totalRTO'));
+      return view('admin.dashboard',compact('NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments'));
     }
     abort(403, 'You are not allowed to access this page.'); 
   }
