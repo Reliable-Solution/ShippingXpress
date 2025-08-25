@@ -19,6 +19,12 @@
       "slug": "admin.vendorRangeShow.*"
     },
     {
+      "url": "rate_carts",
+      "name": "Rate Cart",
+      "icon": "menu-icon tf-icons fa fa-money-bill",
+      "slug": "admin.rate_carts.*"
+    },
+    {
       "url": "orders",
       "name": "Orders",
       "icon": "menu-icon tf-icons bx bx-box",

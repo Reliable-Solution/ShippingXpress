@@ -21,6 +21,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use App\Helpers\VendorRateHelper;
 
 class CourierOrderController extends Controller
 {
@@ -3131,6 +3132,47 @@ class CourierOrderController extends Controller
         return response()->json([
             'success_orders' => $successOrders,
             'failed_orders' => $failedOrders,
+        ]);
+    }
+
+    /**
+     * Calculate shipping rate for a vendor based on weight
+     * This method demonstrates how to use the vendor rate logic
+     */
+    public function calculateVendorRate(Request $request)
+    {
+        $request->validate([
+            'vendor_id' => 'required|exists:users,id',
+            'weight' => 'required|numeric|min:0.1'
+        ]);
+
+        $vendorId = $request->vendor_id;
+        $weight = $request->weight;
+
+        // Get vendor rate using the helper
+        $rateItem = VendorRateHelper::calculateShippingRate($vendorId, $weight);
+        
+        if (!$rateItem) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No rate found for this weight'
+            ], 404);
+        }
+
+        // Check if vendor has custom rate cart
+        $hasCustomRateCart = VendorRateHelper::hasCustomRateCart($vendorId);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'weight' => $weight,
+                'rate' => $rateItem->rate,
+                'cod_charge' => $rateItem->cod_charge,
+                'cod_percent' => $rateItem->cod_percent,
+                'rto_amount' => $rateItem->rto_amount,
+                'is_custom_rate' => $hasCustomRateCart,
+                'rate_cart_name' => $rateItem->rateCart->name
+            ]
         ]);
     }
 }

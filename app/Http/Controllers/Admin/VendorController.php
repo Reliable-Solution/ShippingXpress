@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\VendorRateCart;
+use App\Models\VendorRateCartAssignment;
 use App\Models\RateCart;
 use App\Models\Courier;
+use App\Models\User;
 
 class VendorController extends Controller
 {
@@ -34,5 +36,21 @@ class VendorController extends Controller
         return redirect()->back()->with('success', 'Rate cart assigned to vendor successfully.');
     }
 
-    // Add other vendor-related methods as needed
+    /**
+     * Show vendor rate cart details.
+     */
+    public function showRateCart($id)
+    {
+        $vendor = User::findOrFail($id);
+        $vendorRateCarts = VendorRateCart::where('vendor_id', $id)->get();
+        $vendorRateCartAssignment = VendorRateCartAssignment::where('vendor_id', $id)->first();
+        
+        // Check if it's an AJAX request (for modal)
+        if (request()->ajax()) {
+            return view('admin.setting.vendor_rate_cart_modal', compact('vendor', 'vendorRateCarts', 'vendorRateCartAssignment'));
+        }
+        
+        // Return full page view for direct access
+        return view('admin.setting.vendor_rate_cart', compact('vendor', 'vendorRateCarts', 'vendorRateCartAssignment'));
+    }
 } 

@@ -139,6 +139,44 @@
                                     </div>
                                 </div>
 
+                                <div class="col-md-6">
+                                    <label for="rate_cart_id" class="form-label">Rate Cart</label>
+                                    <select name="rate_cart_id" id="rate_cart_id" class="form-select" required>
+                                        @foreach($rateCarts as $cart)
+                                            <option value="{{ $cart->id }}" data-type="{{ $cart->type }}">{{ ucfirst($cart->name) }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div id="custom-rate-table-section" style="display:none;" class="col-12 mt-4">
+                                    <h6>Rate Table</h6>
+                                    <table class="table table-bordered" id="rate-items-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Weight</th>
+                                                <th>Rate</th>
+                                                <th>COD Charge</th>
+                                                <th>COD %</th>
+                                                <th>RTO Amount</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach([0.5,1,2,3,5,10,15,20] as $defaultWeight)
+                                                <tr>
+                                                    <td><input type="text" name="weights[]" value="{{ $defaultWeight }}" class="form-control" required></td>
+                                                    <td><input type="text" name="rates[]" class="form-control" required></td>
+                                                    <td><input type="text" name="cod_charges[]" class="form-control" required></td>
+                                                    <td><input type="text" name="cod_percents[]" class="form-control" required></td>
+                                                    <td><input type="text" name="rto_amounts[]" class="form-control" required></td>
+                                                    <td><button type="button" class="btn btn-danger btn-sm remove-row">Remove</button></td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="add-row">Add Row</button>
+                                </div>
+
                                 <div class="col-12 text-center">
                                     <div class="d-flex justify-content-center gap-2">
                                         <a href="{{ route('admin.vendorIndex') }}" class="btn btn-secondary">Back</a>
@@ -208,10 +246,79 @@ function previewIdProof(input) {
     }
 }
 
+function toggleCustomRateTable() {
+    var select = document.getElementById('rate_cart_id');
+    var selectedOption = select.options[select.selectedIndex];
+    var type = selectedOption.getAttribute('data-type');
+    var customSection = document.getElementById('custom-rate-table-section');
+    if (type === 'custom') {
+        customSection.style.display = '';
+        // Enable required validation for custom rate inputs
+        var customInputs = customSection.querySelectorAll('input[required]');
+        customInputs.forEach(function(input) {
+            input.required = true;
+        });
+    } else {
+        customSection.style.display = 'none';
+        // Disable required validation for custom rate inputs when not custom
+        var customInputs = customSection.querySelectorAll('input[required]');
+        customInputs.forEach(function(input) {
+            input.required = false;
+        });
+    }
+}
+document.getElementById('rate_cart_id').addEventListener('change', toggleCustomRateTable);
+document.addEventListener('DOMContentLoaded', function() {
+    toggleCustomRateTable();
+    
+    // Also handle the case where the page loads with a non-custom selection
+    var select = document.getElementById('rate_cart_id');
+    var selectedOption = select.options[select.selectedIndex];
+    var type = selectedOption.getAttribute('data-type');
+    if (type !== 'custom') {
+        var customSection = document.getElementById('custom-rate-table-section');
+        var customInputs = customSection.querySelectorAll('input[required]');
+        customInputs.forEach(function(input) {
+            input.required = false;
+        });
+    }
+    document.getElementById('add-row').onclick = function() {
+        var table = document.getElementById('rate-items-table').getElementsByTagName('tbody')[0];
+        var row = table.insertRow();
+        for (let i = 0; i < 6; i++) {
+            let cell = row.insertCell(i);
+            if (i < 5) {
+                cell.innerHTML = '<input type="text" name="' + ['weights','rates','cod_charges','cod_percents','rto_amounts'][i] + '[]" class="form-control" required>';
+            } else {
+                cell.innerHTML = '<button type="button" class="btn btn-danger btn-sm remove-row">Remove</button>';
+            }
+        }
+    };
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.classList.contains('remove-row')) {
+            e.target.closest('tr').remove();
+        }
+    });
+});
+
 // Add form submission handler
 document.getElementById('vendorForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    this.submit();
+    // Ensure proper validation before submission
+    var select = document.getElementById('rate_cart_id');
+    var selectedOption = select.options[select.selectedIndex];
+    var type = selectedOption.getAttribute('data-type');
+    var customSection = document.getElementById('custom-rate-table-section');
+    
+    if (type !== 'custom') {
+        // For non-custom rate carts, disable validation on hidden inputs
+        var customInputs = customSection.querySelectorAll('input[required]');
+        customInputs.forEach(function(input) {
+            input.required = false;
+        });
+    }
+    
+    // Allow form submission
+    return true;
 });
 </script>
 @endsection

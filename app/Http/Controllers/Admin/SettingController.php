@@ -14,6 +14,11 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Mail;
 use App\Models\VendorDetail;
+use App\Models\RateCart;
+use App\Models\VendorRateCart;
+use App\Models\VendorRateCartAssignment;
+use App\Models\RateCartItem;
+use App\Helpers\VendorRateHelper;
 
 class SettingController extends Controller
 {
@@ -111,7 +116,8 @@ class SettingController extends Controller
     public function vendorAdd()
     {
         if (Auth::check() && Auth::user()->type == 0) {
-            return view('admin.setting.vendor_add');
+            $rateCarts = RateCart::all();
+            return view('admin.setting.vendor_add', compact('rateCarts'));
         }
         abort(403, 'You are not allowed to access this page.'); 
     }
@@ -241,7 +247,50 @@ class SettingController extends Controller
                     //     $message->to( $email_data['recipient'] )
                     //             ->subject( $email_data['subject'] );
                     // });
-                    return redirect()->route('admin.vendorIndex')->with('success', 'Vendor added successfully');
+                    $vendor = User::find($user->id); // Get the user object after saving
+                    $rateCartId = $request->input('rate_cart_id');
+                    $rateCart = RateCart::find($rateCartId);
+                    $isCustom = $rateCart && $rateCart->type === 'custom';
+                    
+                    if ($isCustom) {
+                        // Save custom rate items directly to vendor_rate_carts table
+                        $weights = $request->input('weights', []);
+                        $rates = $request->input('rates', []);
+                        $cod_charges = $request->input('cod_charges', []);
+                        $cod_percents = $request->input('cod_percents', []);
+                        $rto_amounts = $request->input('rto_amounts', []);
+                        
+                        foreach ($weights as $i => $weight) {
+                            if (!empty($weight) && !empty($rates[$i])) {
+                                VendorRateCart::create([
+                                    'vendor_id' => $vendor->id,
+                                    'weight' => $weight,
+                                    'rate' => $rates[$i],
+                                    'cod_charge' => $cod_charges[$i] ?? 0,
+                                    'cod_percent' => $cod_percents[$i] ?? 0,
+                                    'rto_amount' => $rto_amounts[$i] ?? 0,
+                                ]);
+                            }
+                        }
+                        
+                        // Create assignment record for custom rate cart
+                        VendorRateCartAssignment::create([
+                            'vendor_id' => $vendor->id,
+                            'rate_cart_id' => $rateCartId,
+                            'is_custom' => true
+                        ]);
+                        
+                        return redirect()->route('admin.vendorIndex')->with('success', 'Vendor added successfully with custom rate cart');
+                    } else {
+                        // Create assignment record for non-custom rate cart
+                        VendorRateCartAssignment::create([
+                            'vendor_id' => $vendor->id,
+                            'rate_cart_id' => $rateCartId,
+                            'is_custom' => false
+                        ]);
+                        
+                        return redirect()->route('admin.vendorIndex')->with('success', 'Vendor added successfully with rate cart: ' . $rateCart->name);
+                    }
                 }
 
                 DB::rollBack();
@@ -350,11 +399,11 @@ class SettingController extends Controller
     public function vendorEdit($id)
     {
         if (Auth::check() && Auth::user()->type == 0) {
-            $vendor = User::with('vendorDetails')->where('id', $id)->where('type', 1)->first();
-            if (!$vendor) {
-                return redirect()->route('admin.vendorIndex')->with('error', 'Vendor not found');
-            }
-            return view('admin.setting.vendor_edit', compact('vendor'));
+            $vendor = User::findOrFail($id);
+            $rateCarts = RateCart::all();
+            $vendorRateCarts = VendorRateCart::where('vendor_id', $vendor->id)->get();
+            $vendorRateCartAssignment = VendorRateCartAssignment::where('vendor_id', $vendor->id)->first();
+            return view('admin.setting.vendor_edit', compact('vendor', 'rateCarts', 'vendorRateCarts', 'vendorRateCartAssignment'));
         }
         abort(403, 'You are not allowed to access this page.');
     }
@@ -362,6 +411,8 @@ class SettingController extends Controller
     public function updateVendor(Request $request, $id)
     {
         if (Auth::check() && Auth::user()->type == 0) {
+            // Debug: Log all request data
+            \Log::info('Vendor Update Request Data:', $request->all());
             $request->validate([
                 'vendorName' => 'required|string|min:3|max:255',
                 'MobileNo' => 'numeric|digits:10',
@@ -374,7 +425,13 @@ class SettingController extends Controller
                 'branch_name' => 'nullable|string',
                 'account_type' => 'nullable|in:Savings,Current',
                 'id_proof' => 'nullable|array|max:2',
-                'id_proof.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048'
+                'id_proof.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+                'rate_cart_id' => 'required|exists:rate_carts,id',
+                'weights' => 'nullable|array',
+                'rates' => 'nullable|array',
+                'cod_charges' => 'nullable|array',
+                'cod_percents' => 'nullable|array',
+                'rto_amounts' => 'nullable|array'
             ]);
             
             try {
@@ -435,8 +492,79 @@ class SettingController extends Controller
                     }
 
                     $vendorDetail->save();
-                    DB::commit();
-                    return redirect()->route('admin.vendorIndex')->with('success', 'Vendor updated successfully');
+
+                    $rateCartId = $request->input('rate_cart_id');
+                    $rateCart = RateCart::find($rateCartId);
+                    $isCustom = $rateCart && $rateCart->type === 'custom';
+                    
+                    // Debug: Log the received data
+                    \Log::info('Vendor Update - Rate Cart Data:', [
+                        'rate_cart_id' => $rateCartId,
+                        'rate_cart_type' => $request->input('rate_cart_type'),
+                        'is_custom' => $isCustom,
+                        'weights' => $request->input('weights'),
+                        'rates' => $request->input('rates'),
+                        'cod_charges' => $request->input('cod_charges'),
+                        'cod_percents' => $request->input('cod_percents'),
+                        'rto_amounts' => $request->input('rto_amounts')
+                    ]);
+                    
+                    if ($isCustom) {
+                        // Delete existing vendor rate cart entries and assignments
+                        VendorRateCart::where('vendor_id', $vendor->id)->delete();
+                        VendorRateCartAssignment::where('vendor_id', $vendor->id)->delete();
+                        
+                        // Get rate data from form
+                        $weights = $request->input('weights', []);
+                        $rates = $request->input('rates', []);
+                        $cod_charges = $request->input('cod_charges', []);
+                        $cod_percents = $request->input('cod_percents', []);
+                        $rto_amounts = $request->input('rto_amounts', []);
+                        
+                        // Create new vendor rate cart entries
+                        foreach ($weights as $i => $weight) {
+                            if (!empty($weight) && !empty($rates[$i])) {
+                                VendorRateCart::create([
+                                    'vendor_id' => $vendor->id,
+                                    'weight' => $weight,
+                                    'rate' => $rates[$i],
+                                    'cod_charge' => $cod_charges[$i] ?? 0,
+                                    'cod_percent' => $cod_percents[$i] ?? 0,
+                                    'rto_amount' => $rto_amounts[$i] ?? 0,
+                                ]);
+                                \Log::info('Vendor rate cart item created:', ['vendor_id' => $vendor->id, 'weight' => $weight, 'rate' => $rates[$i]]);
+                            }
+                        }
+                        
+                        // Create assignment record for custom rate cart
+                        VendorRateCartAssignment::updateOrCreate(
+                            ['vendor_id' => $vendor->id],
+                            [
+                                'rate_cart_id' => $rateCartId,
+                                'is_custom' => true
+                            ]
+                        );
+                        
+                        DB::commit();
+                        return redirect()->route('admin.vendorIndex')->with('success', 'Vendor updated successfully with custom rate cart');
+                    } else {
+                        // For non-custom rate carts, delete existing custom entries and create assignment
+                        VendorRateCart::where('vendor_id', $vendor->id)->delete();
+                        
+                        // Create or update assignment record
+                        VendorRateCartAssignment::updateOrCreate(
+                            ['vendor_id' => $vendor->id],
+                            [
+                                'rate_cart_id' => $rateCartId,
+                                'is_custom' => false
+                            ]
+                        );
+                        
+                        \Log::info('Vendor rate cart assignment created:', ['vendor_id' => $vendor->id, 'rate_cart_id' => $rateCartId]);
+                        
+                        DB::commit();
+                        return redirect()->route('admin.vendorIndex')->with('success', 'Vendor updated successfully with rate cart: ' . $rateCart->name);
+                    }
                 }
 
                 DB::rollBack();
@@ -545,4 +673,6 @@ class SettingController extends Controller
             ], 500);
         }
     }
+
+
 }
