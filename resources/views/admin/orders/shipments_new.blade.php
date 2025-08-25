@@ -344,244 +344,256 @@ $(function() {
   var dt_basic_table = $('.datatables-basic');
 
   if (dt_basic_table.length) {
-    dt_basic = dt_basic_table.DataTable({
-      ajax: {
-        url: "{{ route('admin.shipments',['type' => $type]) }}",
-        type: 'GET',
-        data: function(d) {
-          d.type = "{{ $type }}";
-          d.awbno = "{{ isset($_GET['awbno']) ? $_GET['awbno'] : '' }}";
-          d.search = d.search || {};
-          
-          // Get filter parameters from URL
-          const params = getUrlParams();
-          d.filter = params;
-        }
-      },
-      serverSide: true,
-      processing: true,
-      deferRender: true,
-      searchDelay: 500,
-      columns: [{
-          data: "",
-          visible: true,
-          searchable: false,
-          sortable: false,
-          render: function(data, type, row, meta) {
-            return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.id + '" order-no="' + row.normal_order_id + '">';
+      dt_basic = dt_basic_table.DataTable({
+          ajax: {
+              url: "{{ route('admin.shipments', ['type' => $type]) }}",
+              type: 'GET',
+              data: function(d) {
+                  d.type = "{{ $type }}";
+                  d.awbno = "{{ isset($_GET['awbno']) ? $_GET['awbno'] : '' }}";
+                  d.search = d.search || {};
+                  const params = getUrlParams();
+                  d.filter = params;
+              }
+          },
+          serverSide: true,
+          processing: true,
+          deferRender: true,
+          searchDelay: 500,
+          columns: [
+              {
+                  data: "",
+                  visible: true,
+                  searchable: false,
+                  sortable: false,
+                  render: function(data, type, row, meta) {
+                      return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.id + '" order-no="' + row.normal_order_id + '">';
+                  }
+              },
+              { data: 'order_id', name: 'order_id', searchable: true, sortable: true },
+              { 
+                  data: 'awb_number', 
+                  name: 'awb_number', 
+                  searchable: true, 
+                  sortable: true,
+                  render: function(data, type, row, meta) {
+                      if (!data || data <= 0) return '';
+                      var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
+                      var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+                      return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>' +
+                            ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
+                            '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
+                  }
+              },
+              { 
+                  data: 'vendor_order_no', 
+                  name: 'vendor_order_no', 
+                  searchable: true, 
+                  sortable: true,
+                  render: function(data, type, row, meta) {
+                      if (!data || data <= 0) return '';
+                      var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
+                      var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+                      return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>' +
+                            ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
+                            '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
+                  }
+              },
+              { 
+                  data: 'created_date', 
+                  name: 'created_at', 
+                  searchable: true, 
+                  sortable: true,
+                  render: function(data, type, row, meta) {
+                      if (!row.courier_status_date || row.courier_status_date === '') {
+                          return formatDate(row.created_date);
+                      } else {
+                          return formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
+                      }
+                  }
+              },
+              { 
+                  data: 'grand_total', 
+                  name: 'grand_total', 
+                  searchable: true, 
+                  sortable: true 
+              },
+              { 
+                  data: 'shipping_charges', 
+                  name: 'shipping_charges', 
+                  searchable: true, 
+                  sortable: true,
+                  render: function(data, type, row, meta) {
+                      if (type === 'display') {
+                          return '<span class="shipping-charges-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
+                                '<input type="number" class="form-control shipping-charges-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">';
+                      }
+                      return data;
+                  }
+              },
+              { 
+                  data: 'payment_method', 
+                  name: 'payment_method', 
+                  searchable: true, 
+                  sortable: true,
+                  render: function(data, type, row, meta) {
+                      let html = data || '';
+                      if (row.remittances_status == 'Completed') {
+                          if (row.courier_status == 8) {
+                              html += ' <span class="text-success" title="Remittance Paid">(P)</span>';
+                          } else if ([9, 10, 11, 12, 13].includes(row.courier_status)) {
+                              html += ' <span class="text-danger" title="Shipment RTO">(R)</span>';
+                          }
+                      }
+                      if (row.transport_mode == 'SURFACE') {
+                          return html + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
+                      } else if (row.transport_mode == 'EXPRESS') {
+                          return html + ' <br><i class="fa fa-plane" style="color: #696cff;" aria-hidden="true"></i>';
+                      }
+                      return html;
+                  }
+              },
+              { 
+                  data: 'billing_detail.first_name', 
+                  name: 'billing_detail.first_name', 
+                  searchable: true, 
+                  sortable: true 
+              },
+              { 
+                  data: 'billing_detail.phone', 
+                  name: 'billing_detail.phone', 
+                  searchable: true, 
+                  sortable: true,
+                  render: function(data, type, row, meta) {
+                      if (!data) return '';
+                      return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
+                  }
+              },
+              { 
+                  data: 'weight', 
+                  name: 'weight', 
+                  searchable: true, 
+                  sortable: true,
+                  render: function(data, type, row, meta) {
+                      if (type === 'display') {
+                          return '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
+                                '<input type="number" class="form-control weight-input d-none" value="' + (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data) + '" style="width:100px;display:inline-block;" min="0" step="0.1">';
+                      }
+                      return data;
+                  }
+              },
+              { 
+                  data: 'products', 
+                  name: 'products', 
+                  searchable: true, 
+                  sortable: true 
+              },
+              { 
+                  data: 'Status', 
+                  name: 'courier_status', 
+                  searchable: true, 
+                  sortable: true,
+                  render: function(data, type, row, meta) {
+                      var statuses = {
+                          0: '<button type="button" class="btn btn-outline-primary btn-sm">Shipment Create</button>',
+                          1: '<button type="button" class="btn btn-outline-info btn-sm">Waiting for Pickup</button>',
+                          2: '<button type="button" class="btn btn-outline-danger btn-sm">Cancelled</button>',
+                          3: '<button type="button" class="btn btn-outline-success btn-sm">Ready for Shipment</button>',
+                          4: '<button type="button" class="btn btn-outline-secondary btn-sm">Pick Done</button>',
+                          5: '<button type="button" class="btn btn-outline-warning btn-sm">In Transit</button>',
+                          6: '<button type="button" class="btn btn-outline-dark btn-sm">Reached at Destination</button>',
+                          7: '<button type="button" class="btn btn-outline-primary btn-sm">Out for Delivery</button>',
+                          8: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                              ? '<button type="button" class="btn btn-outline-danger btn-sm">Delivered</button>'
+                              : '<button type="button" class="btn btn-outline-success btn-sm">Delivered</button>',
+                          9: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                              ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO</button>'
+                              : '<button type="button" class="btn btn-outline-warning btn-sm">RTO</button>',
+                          10: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                              ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
+                              : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
+                          11: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                              ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
+                              : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
+                          12: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                              ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
+                              : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
+                          13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                              ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO Delivered</button>'
+                              : '<button type="button" class="btn btn-outline-warning btn-sm">RTO Delivered</button>'
+                      };
+                      return statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm">Unknown</button>';
+                  }
+              },
+              { 
+                  data: 'action', 
+                  name: 'action', 
+                  visible: false, 
+                  searchable: false, 
+                  sortable: false,
+                  render: function(data, type, row, meta) {
+                      var url = "{{ route('admin.orders.show', ':id') }}".replace(':id', row.id);
+                      switch (row.courier_status) {
+                          case 0:
+                              return '<button type="button" onclick="myAjax(' + row.id + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + row.id + '">Ship</button>';
+                          case 1:
+                              if (row.courier_company === 'xpressbee') {
+                                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + row.id + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + row.id + '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' + row.id + ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' + row.id + '">Pickup Shipment</button>';
+                              } else if (row.courier_company === 'delhivery') {
+                                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + row.id + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + row.id + '">Cancel</button>';
+                              }
+                              break;
+                          case 2:
+                              return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
+                          case 3:
+                              return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+                          case 4:
+                              return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
+                          case 5:
+                              return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
+                          case 6:
+                              return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
+                          case 7:
+                              return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+                          case 8:
+                              return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment(' + row.id + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="' + row.id + '">RTO</button>&nbsp;&nbsp;<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
+                          case 9:
+                              return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order Created</button>';
+                          case 10:
+                              return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+                          case 11:
+                              return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+                          case 12:
+                              return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+                          case 13:
+                              return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
+                          default:
+                              return '';
+                      }
+                  }
+              }
+          ],
+          displayLength: 50,
+          lengthMenu: [25, 50, 75, 100, 250],
+          order: [[4, 'desc']], // Default sort by created_date
+          language: {
+              search: "",
+              searchPlaceholder: "Search...",
+              lengthMenu: "_MENU_",
+              info: "Showing _START_ to _END_ of _TOTAL_ entries",
+              infoEmpty: "Showing 0 to 0 of 0 entries",
+              infoFiltered: "(filtered from _MAX_ total entries)"
           }
-        },
-        {
-          data: 'order_id',
-          name: 'order_id'
-        },
-        {
-          data: 'awb_number',
-          name: 'awb_number',
-          render: function(data, type, row, meta) {
-            if (!data || data <= 0) return '';
-            var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
-            // return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>';
-            
-            var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
-            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>' +
-              ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
-              '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
-          }
-        },
-        {
-          data: 'vendor_order_no',
-          name: 'vendor_order_no',
-          render: function(data, type, row, meta) {
-            if (!data || data <= 0) return '';
-            var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
-            var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+      });
 
-            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>'+
-            ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
-              '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
+      // Show/hide loader based on DataTable processing state
+      dt_basic.on('processing.dt', function (e, settings, processing) {
+          if (processing) {
+              $('.loader-main').show();
+          } else {
+              $('.loader-main').hide();
           }
-        },
-        {
-          data: 'created_date',
-          name: 'created_date',
-          render: function(data, type, row, meta) {
-            if (!row.courier_status_date || row.courier_status_date === '') {
-              return formatDate(row.created_date);
-            } else {
-              return formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
-            }
-          }
-        },
-        {
-          data: 'grand_total',
-          name: 'grand_total'
-        },
-        {
-          data: 'shipping_charges',
-          name: 'shipping_charges',
-          render: function(data, type, row, meta) {
-            if (type === 'display') {
-              return '<span class="shipping-charges-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
-                '<input type="number" class="form-control shipping-charges-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">';
-            }
-            return data;
-          }
-        },
-        {
-          data: 'payment_method',
-          name: 'payment_method',
-          render: function(data, type, row, meta) {
-            let html = data || '';
-            if (row.remittances_status == 'Completed') {
-                if(row.courier_status == 8){
-                  html += ' <span class="text-success" title="Remittance Paid">(P)</span>';
-                }else if(row.courier_status == 9 || row.courier_status == 10 || row.courier_status == 11 || row.courier_status == 12 || row.courier_status == 13){
-                    html += ' <span class="text-danger" title="Shipment RTO">(R)</span>';
-                }
-            }
-            if(row.transport_mode == 'SURFACE'){
-                return html + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
-            }
-            else if(row.transport_mode == 'EXPRESS'){
-                return html + ' <br><i class="fa fa-plane" style="color: #696cff;" aria-hidden="true"></i>';
-            }else{
-                return html;
-            }
-            // return html;
-          }
-        },
-        {
-          data: 'billing_detail.first_name',
-          name: 'billing_detail.first_name'
-        },
-        {
-          data: 'billing_detail.phone',
-          name: 'billing_detail.phone',
-          render: function(data, type, row, meta) {
-            if (!data) return '';
-            return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
-          }
-        },
-        {
-          data: 'weight',
-          name: 'weight',
-          render: function(data, type, row, meta) {
-            if (type === 'display') {
-              return '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
-                '<input type="number" class="form-control weight-input d-none" value="' + (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data) + '" style="width:100px;display:inline-block;" min="0" step="0.1">';
-            }
-            return data;
-          }
-        },
-        {
-          data: 'products',
-          name: 'products'
-        },
-        {
-          data: 'Status',
-          name: 'courier_status',
-          render: function(data, type, row, meta) {
-            var statuses = {
-              0: '<button type="button" class="btn btn-outline-primary btn-sm">Shipment Create</button>',
-              1: '<button type="button" class="btn btn-outline-info btn-sm">Waiting for Pickup</button>',
-              2: '<button type="button" class="btn btn-outline-danger btn-sm">Cancelled</button>',
-              3: '<button type="button" class="btn btn-outline-success btn-sm">Ready for Shipment</button>',
-              4: '<button type="button" class="btn btn-outline-secondary btn-sm">Pick Done</button>',
-              5: '<button type="button" class="btn btn-outline-warning btn-sm">In Transit</button>',
-              6: '<button type="button" class="btn btn-outline-dark btn-sm">Reached at Destination</button>',
-              7: '<button type="button" class="btn btn-outline-primary btn-sm">Out for Delivery</button>',
-              8: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                ? '<button type="button" class="btn btn-outline-danger btn-sm">Delivered</button>'
-                : '<button type="button" class="btn btn-outline-success btn-sm">Delivered</button>',
-              9: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO</button>'
-                : '<button type="button" class="btn btn-outline-warning btn-sm">RTO</button>',
-              10: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
-                : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-              11: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
-                : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-              12: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>'
-                : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-              13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO Delivered</button>'
-                : '<button type="button" class="btn btn-outline-warning btn-sm">RTO Delivered</button>'
-            };
-            return statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm">Unknown</button>';
-          }
-        },
-        {
-          data: 'action',
-          visible: false,
-          name: 'order_id',
-          render: function(data, type, row, meta) {
-            var url = "{{ route('admin.orders.show', ':id') }}".replace(':id', row.id);
-            switch (row.courier_status) {
-              case 0:
-                return '<button type="button" onclick="myAjax(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Ship</button>';
-              case 1:
-                if (row.courier_company === 'xpressbee') {
-                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' + data + '">Pickup Shipment</button>';
-                } else if (row.courier_company === 'delhivery') {
-                  return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Cancel</button>';
-                }
-                break;
-              case 2:
-                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
-              case 3:
-                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
-              case 4:
-                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
-              case 5:
-                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
-              case 6:
-                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
-              case 7:
-                return '<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
-              case 8:
-                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="' + data + '">RTO</button>&nbsp;&nbsp;<a href="' + url + '" target="_blank"><i class="fa fa-print" aria-hidden="true"></i></a>';
-              case 9:
-                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order Created</button>';
-              case 10:
-                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
-              case 11:
-                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
-              case 12:
-                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
-              case 13:
-                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
-              default:
-                return '';
-            }
-          }
-        }
-      ],
-      displayLength: 50,
-      lengthMenu: [25, 50, 75, 100, 250],
-      order: [
-        [4, 'desc']
-      ], // Sort by created_date by default
-      language: {
-        search: "",
-        searchPlaceholder: "Search...",
-        lengthMenu: "_MENU_",
-        info: "Showing _START_ to _END_ of _TOTAL_ entries",
-        infoEmpty: "Showing 0 to 0 of 0 entries",
-        infoFiltered: "(filtered from _MAX_ total entries)"
-      }
-    });
-
-    // Show/hide loader based on DataTable processing state
-    dt_basic.on('processing.dt', function (e, settings, processing) {
-      if (processing) {
-        $('.loader-main').show();
-      } else {
-        $('.loader-main').hide();
-      }
-    });
+      });
   }
 
   function formatDate(dateStr) {
