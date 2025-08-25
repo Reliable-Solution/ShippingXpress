@@ -295,12 +295,12 @@
 <script>
     var dt_basic;
     $(function() {
-        'use strict';
-
-        var dt_basic_table = $('.datatables-basic');
-
+    'use strict';
+    
+    var dt_basic_table = $('.datatables-basic');
+    
         if (dt_basic_table.length) {
-            dt_basic = dt_basic_table.DataTable({
+            var dt_basic = dt_basic_table.DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
@@ -330,18 +330,20 @@
                     },
                     {
                         data: 'created_date',
-                        name: 'created_date',
+                        name: 'created_at',
                         render: function(data, type, row, meta) {
                             if (!row.courier_status_date || row.courier_status_date === '') {
-                            return formatDate(row.created_date);
+                                return formatDate(row.created_date);
                             } else {
-                            return formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
+                                return formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
                             }
                         }
                     },
                     {
                         data: 'products',
-                        name: 'products'
+                        name: 'products',
+                        orderable: true, // Enable sorting
+                        searchable: true
                     },
                     {
                         data: 'grand_total',
@@ -352,8 +354,8 @@
                         name: 'shipping_charges',
                         render: function(data, type, row, meta) {
                             if (type === 'display') {
-                            return '<span class="shipping-charges-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
-                                '<input type="number" class="form-control shipping-charges-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">';
+                                return '<span class="shipping-charges-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
+                                    '<input type="number" class="form-control shipping-charges-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">';
                             }
                             return data;
                         }
@@ -373,11 +375,11 @@
                     },
                     {
                         data: 'billing_detail.first_name',
-                        name: 'billing_detail.first_name'
+                        name: 'billingDetail.first_name'
                     },
                     {
                         data: 'billing_detail.phone',
-                        name: 'billing_detail.phone',
+                        name: 'billingDetail.phone',
                         render: function(data, type, row, meta) {
                             if (!data) return '';
                             return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
@@ -388,15 +390,17 @@
                         name: 'weight',
                         render: function(data, type, row, meta) {
                             if (type === 'display') {
-                            return '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
-                                '<input type="number" class="form-control weight-input d-none" value="' + (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data) + '" style="width:100px;display:inline-block;" min="0" step="0.1">';
+                                return '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
+                                    '<input type="number" class="form-control weight-input d-none" value="' + (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data) + '" style="width:100px;display:inline-block;" min="0" step="0.1">';
                             }
                             return data;
                         }
                     },
                     {
                         data: 'label',
-                        name: 'label'
+                        name: 'label',
+                        orderable: false,
+                        searchable: false
                     },
                     {
                         data: 'action',

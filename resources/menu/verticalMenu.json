@@ -74,6 +74,12 @@
       "name": "Rate Calculator",
       "icon": "menu-icon tf-icons fa fa-inr",
       "slug": "admin.rate_calculator"
+    },
+    {
+      "url": "pincode-serviceability",
+      "name": "Pincode Serviceability",
+      "icon": "menu-icon tf-icons bx bx-map-pin",
+      "slug": "admin.pincode.serviceability"
     }
   ]
 }

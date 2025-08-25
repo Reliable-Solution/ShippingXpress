@@ -72,4 +72,11 @@
 
     "delhiveryAPITokenTest"           => "0388d2d078528af6c514bc729b53cc5027fd6c27",
     "delhiveryAPITokenLive"           => "7797f0f37df10c77d0c1d254973d547df1517054",
+
+    // Pincode Serviceability API URLs
+    "xpressbeesPincodeServiceabilityUrlTest" => "https://ship.xpressbees.com/api/franchise/pincodes",
+    "xpressbeesPincodeServiceabilityUrlLive" => "https://ship.xpressbees.com/api/franchise/pincodes",
+    
+    "delhiveryPincodeServiceabilityUrlTest" => "https://staging-express.delhivery.com/c/api/pin-codes/json",
+    "delhiveryPincodeServiceabilityUrlLive" => "https://track.delhivery.com/c/api/pin-codes/json",
   ];
