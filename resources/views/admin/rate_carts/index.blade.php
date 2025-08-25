@@ -25,12 +25,16 @@
                 <td>{{ $cart->name }}</td>
                 <td>{{ $cart->type }}</td>
                 <td>
-                  <a href="{{ route('admin.rate_carts.edit', $cart->id) }}" class="btn btn-sm btn-info">Edit</a>
-                  <form action="{{ route('admin.rate_carts.destroy', $cart->id) }}" method="POST" style="display:inline-block;">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
-                  </form>
+                  @if($cart->name == 'custom')
+                  -
+                  @else
+                    <a href="{{ route('admin.rate_carts.edit', $cart->id) }}" class="btn btn-sm btn-info">Edit</a>
+                    <form action="{{ route('admin.rate_carts.destroy', $cart->id) }}" method="POST" style="display:inline-block;">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                    </form>
+                  @endif
                 </td>
               </tr>
             @empty

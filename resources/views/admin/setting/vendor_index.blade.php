@@ -121,6 +121,43 @@
     </div>
   </div>
 </div>
+
+<!-- Rate Cart Modal -->
+<div class="modal fade" id="rateCartModal" tabindex="-1" aria-labelledby="rateCartModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+        <h5 class="modal-title" id="rateCartModalLabel">
+          <i class="bx bx-cart me-2"></i>Rate Cart Details
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <div class="vendor-info mb-3">
+          <h6><i class="bx bx-user me-2"></i>Vendor Information</h6>
+          <div class="row">
+            <div class="col-md-6">
+              <p><strong>Name:</strong> <span id="vendorName"></span></p>
+            </div>
+            <div class="col-md-6">
+              {{-- <p><strong>ID:</strong> <span id="vendorId"></span></p> --}}
+            </div>
+          </div>
+        </div>
+        
+        <div id="rateCartContent">
+          <!-- Rate cart content will be loaded here -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" id="editRateCartBtn">
+          <i class="bx bx-edit me-1"></i>Edit Rate Cart
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 @endsection
 
 @section('page-script')
@@ -146,6 +183,76 @@
     .dt-buttons .btn {
       margin-top: 10px;
     }
+    
+    /* Action buttons responsive styling */
+    .btn-sm {
+      font-size: 11px !important;
+      padding: 4px 8px !important;
+      margin-bottom: 2px !important;
+    }
+    
+    .btn-sm i {
+      font-size: 10px !important;
+    }
+  }
+  
+  /* Action column styling */
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  
+  .action-buttons .btn {
+    flex: 0 0 auto;
+  }
+  
+  /* Modal styling */
+  .modal-lg {
+    max-width: 900px;
+  }
+  
+  .modal-header {
+    border-bottom: none;
+  }
+  
+  .modal-footer {
+    border-top: none;
+    background-color: #f8f9fa;
+  }
+  
+  .vendor-info {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+  }
+  
+  .vendor-info h6 {
+    color: #495057;
+    margin-bottom: 10px;
+  }
+  
+  .vendor-info p {
+    margin-bottom: 5px;
+    color: #6c757d;
+  }
+  
+  /* Table styling in modal */
+  .modal-body .table th {
+    background-color: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+    font-weight: 600;
+    color: #495057;
+  }
+  
+  .modal-body .table td {
+    vertical-align: middle;
+    border-bottom: 1px solid #dee2e6;
+  }
+  
+  .modal-body .table tbody tr:hover {
+    background-color: #f8f9fa;
   }
 </style>
 <script>
@@ -210,9 +317,14 @@
               loginUrl = loginUrl.replace(':id', row.id);
               var editUrl = "{{ route('admin.vendorEdit', ':id') }}";
               editUrl = editUrl.replace(':id', row.id);
-              return '<a href="' + editUrl + '"><button type="button" class="btn btn-outline-primary btn-sm me-1">Edit</button></a>' +
+              var rateCartUrl = "{{ route('admin.vendor.rateCart', ':id') }}";
+              rateCartUrl = rateCartUrl.replace(':id', row.id);
+              return '<div class="action-buttons">' +
+                     '<a href="' + editUrl + '"><button type="button" class="btn btn-outline-primary btn-sm">Edit</button></a>' +
                      '<a href="' + url + '"><button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add Range</button></a>' +
-                     ' <a href="' + loginUrl + '"><button type="button" class="btn btn-outline-info btn-sm">Login as Vendor</button></a>';
+                     '<button type="button" class="btn btn-outline-success btn-sm" onclick="showRateCartModal(' + row.id + ', \'' + row.name + '\')"><i class="bx bx-cart me-1"></i>Rate Cart</button>' +
+                     '<a href="' + loginUrl + '"><button type="button" class="btn btn-outline-info btn-sm">Login as Vendor</button></a>' +
+                     '</div>';
             }
           },
         ],
@@ -255,5 +367,35 @@
       });
     }
   });
+
+  // Function to show rate cart modal
+  function showRateCartModal(vendorId, vendorName) {
+    // Set vendor information in modal
+    $('#vendorName').text(vendorName);
+    $('#vendorId').text(vendorId);
+    
+    // Show loading state
+    $('#rateCartContent').html('<div class="text-center"><i class="bx bx-loader bx-spin bx-lg"></i><p class="mt-2">Loading rate cart...</p></div>');
+    
+    // Show modal
+    $('#rateCartModal').modal('show');
+    
+    // Load rate cart data via AJAX
+    $.ajax({
+      url: "{{ route('admin.vendor.rateCart', ':id') }}".replace(':id', vendorId),
+      method: 'GET',
+      success: function(response) {
+        $('#rateCartContent').html(response);
+      },
+      error: function() {
+        $('#rateCartContent').html('<div class="alert alert-danger">Failed to load rate cart data.</div>');
+      }
+    });
+    
+    // Set edit button href and click handler
+    $('#editRateCartBtn').off('click').on('click', function() {
+      window.location.href = "{{ route('admin.vendorEdit', ':id') }}".replace(':id', vendorId);
+    });
+  }
 </script>
 @endsection

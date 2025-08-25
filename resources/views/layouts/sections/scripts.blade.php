@@ -29,3 +29,6 @@
 <!-- BEGIN: Page JS-->
 @yield('page-script')
 <!-- END: Page JS-->
+<!-- BEGIN: Custom Scripts -->
+@stack('scripts')
+<!-- END: Custom Scripts -->

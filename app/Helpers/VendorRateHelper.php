@@ -3,32 +3,39 @@
 namespace App\Helpers;
 
 use App\Models\VendorRateCart;
+use App\Models\VendorRateCartAssignment;
 use App\Models\RateCart;
+use App\Models\RateCartItem;
 
 class VendorRateHelper
 {
     /**
      * Get vendor rates based on custom logic
      * If vendor has custom rate cart, return custom rates
-     * Otherwise, return general rate cart rates
+     * Otherwise, return assigned rate cart rates or default rates
      */
     public static function getVendorRates($vendorId)
     {
-        $vendorRateCart = VendorRateCart::where('vendor_id', $vendorId)->first();
+        // First check if vendor has custom rate cart
+        $vendorRateCarts = VendorRateCart::where('vendor_id', $vendorId)->get();
         
-        if (!$vendorRateCart) {
-            // Return default/general rates if no rate cart assigned
-            $defaultRateCart = RateCart::where('type', 'regular')->first();
-            return $defaultRateCart ? $defaultRateCart->items : collect();
-        }
-        
-        if ($vendorRateCart->is_custom) {
+        if ($vendorRateCarts->count() > 0) {
             // Return custom rates for this vendor
-            return $vendorRateCart->rateCart->items;
-        } else {
-            // Return general rate cart rates
-            return $vendorRateCart->rateCart->items;
+            return $vendorRateCarts;
         }
+        
+        // Check if vendor has assigned rate cart
+        $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
+        if ($assignment && !$assignment->is_custom) {
+            $rateCart = RateCart::find($assignment->rate_cart_id);
+            if ($rateCart) {
+                return $rateCart->items;
+            }
+        }
+        
+        // Return default/general rates if no rate cart assigned
+        $defaultRateCart = RateCart::where('type', 'regular')->first();
+        return $defaultRateCart ? $defaultRateCart->items : collect();
     }
 
     /**
@@ -36,14 +43,22 @@ class VendorRateHelper
      */
     public static function getVendorRateCart($vendorId)
     {
-        $vendorRateCart = VendorRateCart::where('vendor_id', $vendorId)->first();
+        // First check if vendor has custom rate cart
+        $vendorRateCarts = VendorRateCart::where('vendor_id', $vendorId)->get();
         
-        if (!$vendorRateCart) {
-            // Return default rate cart if no rate cart assigned
-            return RateCart::where('type', 'regular')->first();
+        if ($vendorRateCarts->count() > 0) {
+            // Return custom rate cart data
+            return $vendorRateCarts;
         }
         
-        return $vendorRateCart->rateCart;
+        // Check if vendor has assigned rate cart
+        $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
+        if ($assignment && !$assignment->is_custom) {
+            return RateCart::find($assignment->rate_cart_id);
+        }
+        
+        // Return default rate cart if no rate cart assigned
+        return RateCart::where('type', 'regular')->first();
     }
 
     /**
@@ -51,17 +66,31 @@ class VendorRateHelper
      */
     public static function calculateShippingRate($vendorId, $weight)
     {
-        $rateItems = self::getVendorRates($vendorId);
+        // First check if vendor has custom rate cart
+        $vendorRateCarts = VendorRateCart::where('vendor_id', $vendorId)->get();
         
-        // Find the appropriate rate based on weight
-        $applicableRate = $rateItems->where('weight', '>=', $weight)->sortBy('weight')->first();
-        
-        if (!$applicableRate) {
-            // If no rate found, get the highest weight rate
-            $applicableRate = $rateItems->sortByDesc('weight')->first();
+        if ($vendorRateCarts->count() > 0) {
+            // Find the appropriate rate based on weight
+            $rateItem = $vendorRateCarts->where('weight', '>=', $weight)->sortBy('weight')->first();
+            return $rateItem;
         }
         
-        return $applicableRate;
+        // Check if vendor has assigned rate cart
+        $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
+        if ($assignment && !$assignment->is_custom) {
+            $rateCart = RateCart::find($assignment->rate_cart_id);
+            if ($rateCart) {
+                return $rateCart->items->where('weight', '>=', $weight)->sortBy('weight')->first();
+            }
+        }
+        
+        // Use default rate cart
+        $defaultRateCart = RateCart::where('type', 'regular')->first();
+        if ($defaultRateCart) {
+            return $defaultRateCart->items->where('weight', '>=', $weight)->sortBy('weight')->first();
+        }
+        
+        return null;
     }
 
     /**
@@ -69,7 +98,6 @@ class VendorRateHelper
      */
     public static function hasCustomRateCart($vendorId)
     {
-        $vendorRateCart = VendorRateCart::where('vendor_id', $vendorId)->first();
-        return $vendorRateCart && $vendorRateCart->is_custom;
+        return VendorRateCart::where('vendor_id', $vendorId)->count() > 0;
     }
 } 

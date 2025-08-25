@@ -7,15 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 class VendorRateCart extends Model
 {
     use HasFactory;
-    protected $fillable = ['vendor_id', 'rate_cart_id', 'is_custom'];
-
-    public function rateCart()
-    {
-        return $this->belongsTo(RateCart::class);
-    }
+    
+    protected $fillable = [
+        'vendor_id', 
+        'weight', 
+        'rate', 
+        'cod_charge', 
+        'cod_percent', 
+        'rto_amount'
+    ];
 
     public function vendor()
     {
-        return $this->belongsTo(Courier::class, 'vendor_id');
+        return $this->belongsTo(User::class, 'vendor_id');
     }
 } 
