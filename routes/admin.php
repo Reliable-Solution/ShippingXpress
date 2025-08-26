@@ -154,5 +154,8 @@ Route::post('/vendor/{vendor}/assign-rate-cart', [VendorController::class, 'assi
 // Vendor rate cart view
 Route::get('/vendor/{id}/rate-cart', [VendorController::class, 'showRateCart'])->name('vendor.rateCart');
 
+// Vendor's own rate cart route
+Route::get('/my-rate-cart', [VendorController::class, 'myRateCart'])->name('vendor.my.rate.cart');
+
 // Vendor rate calculation
 Route::post('/calculate-vendor-rate', [CourierOrderController::class, 'calculateVendorRate'])->name('calculateVendorRate');
