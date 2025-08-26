@@ -53,4 +53,24 @@ class VendorController extends Controller
         // Return full page view for direct access
         return view('admin.setting.vendor_rate_cart', compact('vendor', 'vendorRateCarts', 'vendorRateCartAssignment'));
     }
+
+    /**
+     * Show vendor's own rate cart (for vendor login).
+     */
+    public function myRateCart()
+    {
+        $userType = auth()->user()->type;
+        $userId = auth()->id();
+        
+        // Check if user is a vendor
+        if ($userType != 1) {
+            return redirect()->back()->with('error', 'Access denied. Only vendors can view their rate cart.');
+        }
+        
+        $vendor = auth()->user();
+        $vendorRateCarts = VendorRateCart::where('vendor_id', $userId)->get();
+        $vendorRateCartAssignment = VendorRateCartAssignment::where('vendor_id', $userId)->first();
+        
+        return view('admin.setting.vendor_my_rate_cart', compact('vendor', 'vendorRateCarts', 'vendorRateCartAssignment'));
+    }
 } 
