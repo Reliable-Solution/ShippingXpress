@@ -547,7 +547,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     <!-- Row 1 -->
     <!-- Total Shipments -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments') }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow') : route('admin.shipments') }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-1">
                 <div class="card-body">
                     <div class="icon-container">
@@ -563,7 +563,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Pending Consignments -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'book']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'book']) : route('admin.shipments', ['type' => 'book']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-6">
                 <div class="card-body">
                     <div class="icon-container">
@@ -579,7 +579,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Ready to Pickup -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'pendingPickup']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'pendingPickup']) : route('admin.shipments', ['type' => 'pendingPickup']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-7">
                 <div class="card-body">
                     <div class="icon-container">
@@ -595,7 +595,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- In Transit -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'inTransit']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'inTransit']) : route('admin.shipments', ['type' => 'inTransit']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-8">
                 <div class="card-body">
                     <div class="icon-container">
@@ -612,7 +612,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     <!-- Row 2 -->
     <!-- Out For Delivery -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'outForDelivery']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'outForDelivery']) : route('admin.shipments', ['type' => 'outForDelivery']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-3">
                 <div class="card-body">
                     <div class="icon-container">
@@ -628,7 +628,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Delivered Shipments -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'delivered']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'delivered']) : route('admin.shipments', ['type' => 'delivered']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-2">
                 <div class="card-body">
                     <div class="icon-container">
@@ -644,7 +644,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- RTO -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'rto']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rto']) : route('admin.shipments', ['type' => 'rto']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-5">
                 <div class="card-body">
                     <div class="icon-container">
@@ -660,7 +660,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Return In Transit -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoInTransit']) : route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-4">
                 <div class="card-body">
                     <div class="icon-container">
@@ -677,7 +677,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     <!-- Row 3 -->
     <!-- RTO Delivered -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'rtoDelivered']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoDelivered']) : route('admin.shipments', ['type' => 'rtoDelivered']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-9">
                 <div class="card-body">
                     <div class="icon-container">
@@ -693,7 +693,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- NDR -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-10">
                 <div class="card-body">
                     <div class="icon-container">
@@ -709,7 +709,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Cancelled -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ route('admin.shipments', ['type' => 'cancel']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'cancel']) : route('admin.shipments', ['type' => 'cancel']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-11">
                 <div class="card-body">
                     <div class="icon-container">
@@ -725,7 +725,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Lost -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-none">
-        <a href="{{ route('admin.shipments', ['type' => 'lost']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'lost']) : route('admin.shipments', ['type' => 'lost']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-12">
                 <div class="card-body">
                     <div class="icon-container">
