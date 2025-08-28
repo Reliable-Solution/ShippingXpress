@@ -62,35 +62,73 @@ class VendorRateHelper
     }
 
     /**
-     * Calculate shipping rate for a vendor based on weight
+     * Calculate shipping rate for a vendor based on weight, price and courier type
+     * @param int $vendorId
+     * @param float $weightInGrams
+     * @param float $price
+     * @param string $courierType (COD or prepaid)
+     * @return float
      */
-    public static function calculateShippingRate($vendorId, $weight)
+    public static function calculateShippingRate($vendorId, $weightInGrams, $price = 0, $courierType = 'prepaid')
     {
+        $weight = $weightInGrams / 1000;
+        $rateItem = null;
+        $codCharge = 0;
+        $codPercent = 0;
+        
         // First check if vendor has custom rate cart
         $vendorRateCarts = VendorRateCart::where('vendor_id', $vendorId)->get();
-        
+
         if ($vendorRateCarts->count() > 0) {
             // Find the appropriate rate based on weight
             $rateItem = $vendorRateCarts->where('weight', '>=', $weight)->sortBy('weight')->first();
-            return $rateItem;
-        }
-        
-        // Check if vendor has assigned rate cart
-        $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
-        if ($assignment && !$assignment->is_custom) {
-            $rateCart = RateCart::find($assignment->rate_cart_id);
-            if ($rateCart) {
-                return $rateCart->items->where('weight', '>=', $weight)->sortBy('weight')->first();
+            if ($rateItem) {
+                $codCharge = $rateItem->cod_charge ?? 0;
+                $codPercent = $rateItem->cod_percent ?? 0;
+            }
+        } else {
+            // Check if vendor has assigned rate cart
+            $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
+            if ($assignment && !$assignment->is_custom) {
+                $rateCart = RateCart::find($assignment->rate_cart_id);
+                if ($rateCart) {
+                    $rateItem = $rateCart->items->where('weight', '>=', $weight)->sortBy('weight')->first();
+                    if ($rateItem) {
+                        $codCharge = $rateItem->cod_charge ?? 0;
+                        $codPercent = $rateItem->cod_percent ?? 0;
+                    }
+                }
+            } else {
+                // Use default rate cart
+                $defaultRateCart = RateCart::where('type', 'regular')->first();
+                if ($defaultRateCart) {
+                    $rateItem = $defaultRateCart->items->where('weight', '>=', $weight)->sortBy('weight')->first();
+                    if ($rateItem) {
+                        $codCharge = $rateItem->cod_charge ?? 0;
+                        $codPercent = $rateItem->cod_percent ?? 0;
+                    }
+                }
             }
         }
         
-        // Use default rate cart
-        $defaultRateCart = RateCart::where('type', 'regular')->first();
-        if ($defaultRateCart) {
-            return $defaultRateCart->items->where('weight', '>=', $weight)->sortBy('weight')->first();
+        if (!$rateItem) {
+            return 0;
         }
         
-        return null;
+        $baseRate = $rateItem->rate ?? 0;
+        $totalRate = $baseRate;
+        
+        // Calculate COD charges if courier type is COD
+        if (strtoupper($courierType) === 'COD') {
+            // Check if cod_charge > 0 and order price is greater than cod_charge
+            if ($codCharge > 0 && $price > $codCharge) {
+                // Calculate cod_percent on the price
+                $codAmount = ($price * $codPercent) / 100;
+                $totalRate += $codAmount;
+            }
+        }
+        
+        return $totalRate;
     }
 
     /**

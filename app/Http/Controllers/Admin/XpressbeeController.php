@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use PDF;
 use App\Models\TrackingHistory;
 use App\Http\Requests\RateCalculatorRequest;
+use App\Helpers\VendorRateHelper;
 // use DB;
 
 class XpressbeeController extends Controller
@@ -79,6 +80,7 @@ class XpressbeeController extends Controller
                             $product_categories = DB::select($sql);
                             
                             $shipping_charges = 0;
+                            $automatic_shipping_charges = 0;
                             if(!empty($product_categories))
                             {
                                 $shipping_charges=$product_categories[0]->shipping_charges;
@@ -86,6 +88,13 @@ class XpressbeeController extends Controller
                             
                             // Collect all messages that are not empty
                             $newResult['shipping_charges']=$shipping_charges;
+                            if($product_categories[0]->vendor_id > 0){
+                                $automatic_shipping_charges = VendorRateHelper::calculateShippingRate($product_categories[0]->vendor_id, $product_categories[0]->weight, $product_categories[0]->totalamount, $product_categories[0]->payment_method);
+
+                                if($automatic_shipping_charges > 0){
+                                    $newResult['shipping_charges']=$automatic_shipping_charges;
+                                }
+                            }
                             $messages = [];
                             if (!empty($rateFind['message'])) $messages[] = $rateFind['message'];
                             if (!empty($rateFindNew['message'])) $messages[] = $rateFindNew['message'];
@@ -112,60 +121,6 @@ class XpressbeeController extends Controller
                             if (!empty($rateFindNew['data']['html'])) $htmlValues[] = $rateFindNew['data']['html'];
                             if (!empty($rateFindNew2['data']['html'])) $htmlValues[] = $rateFindNew2['data']['html'];
                             $newResult['data']['html'] = implode('', $htmlValues);
-
-
-                            // if(isset($rateFind['status']) && isset($rateFindNew['status']) && isset($rateFindNew2['status']) && $rateFind['status'] && $rateFindNew['status'] && $rateFindNew2['status'])
-                            // if (!empty($rateFind['status']) && !empty($rateFindNew['status']) && !empty($rateFindNew2['status']))
-                            // {
-                            //     $newResult['shipping_charges']=$shipping_charges;
-                            //     $newResult['status']=1;
-                            //     $newResult['status']=$rateFind['message'].' , '.$rateFindNew['message'].' , '.$rateFindNew2['message'];
-                            //     $newResult['data']['name']=$rateFind['data']['name'].','.$rateFindNew['data']['name'].','.$rateFindNew2['data']['name'];
-                            //     $newResult['data']['price']=$rateFind['data']['price'].','.$rateFindNew['data']['price'].','.$rateFindNew2['data']['price'];
-                            //     $newResult['data']['html']=$rateFind['data']['html'].$rateFindNew['data']['html'].$rateFindNew2['data']['html'];
-                            // }
-                            // else if(isset($rateFindNew['status']) && $rateFindNew2['status'])
-                            // else if(!empty($rateFindNew['status']) && !empty($rateFindNew2['status']))
-                            // {
-                            //     $newResult['shipping_charges']=$shipping_charges;
-                            //     $newResult['status']=1;
-                            //     $newResult['status']=$rateFindNew['message'].' , '.$rateFindNew2['message'];
-                            //     $newResult['data']['name']=$rateFindNew['data']['name'].','.$rateFindNew2['data']['name'];
-                            //     $newResult['data']['price']=$rateFindNew['data']['price'].','.$rateFindNew2['data']['price'];
-                            //     $newResult['data']['html']=$rateFindNew['data']['html'].$rateFindNew2['data']['html'];
-                            // }
-                            // else if(!empty($rateFind['status']))
-                            // {
-                            //     $newResult['shipping_charges']=$shipping_charges;
-                            //     $newResult['status']=1;
-                            //     $newResult['status']=$rateFind['message'];
-                            //     $newResult['data']['name']=$rateFind['data']['name'];
-                            //     $newResult['data']['price']=$rateFind['data']['price'];
-                            //     $newResult['data']['html']=$rateFind['data']['html'];
-                            // }
-                            // else if(!empty($rateFindNew['status']))
-                            // {
-                            //     $newResult['shipping_charges']=$shipping_charges;
-                            //     $newResult['status']=1;
-                            //     $newResult['status']=$rateFindNew['message'];
-                            //     $newResult['data']['name']=$rateFindNew['data']['name'];
-                            //     $newResult['data']['price']=$rateFindNew['data']['price'];
-                            //     $newResult['data']['html']=$rateFindNew['data']['html'];
-                            // }
-                            // else if(!empty($rateFindNew2['status']))
-                            // {
-                            //     $newResult['shipping_charges']=$shipping_charges;
-                            //     $newResult['status']=1;
-                            //     $newResult['status']=$rateFindNew2['message'];
-                            //     $newResult['data']['name']=$rateFindNew2['data']['name'];
-                            //     $newResult['data']['price']=$rateFindNew2['data']['price'];
-                            //     $newResult['data']['html']=$rateFindNew2['data']['html'];
-                            // }
-                            // else
-                            // {
-                            //     $rateFind['shipping_charges']=$shipping_charges;
-                            //     $newResult = $rateFind;
-                            // }
 
                             $reponse = $newResult;
                         }
