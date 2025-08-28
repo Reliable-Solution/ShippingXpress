@@ -13,16 +13,22 @@
         <form action="{{ route('admin.rate_carts.update', $rateCart->id) }}" method="POST">
           @csrf
           <div class="row">
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="mb-3">
                 <label for="name" class="form-label">Name</label>
                 <input type="text" name="name" id="name" class="form-control form-control-lg" value="{{ $rateCart->name }}" required>
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="mb-3">
                 <label for="type" class="form-label">Type</label>
                 <input type="text" name="type" id="type" class="form-control form-control-lg" value="{{ $rateCart->type }}" required>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="cod_amount" class="form-label">COD Amount</label>
+                <input type="number" step="0.01" name="cod_amount" id="cod_amount" class="form-control form-control-lg" value="{{ $rateCart->cod_amount ?? 0 }}" required placeholder="0.00">
               </div>
             </div>
           </div>
@@ -34,7 +40,8 @@
                 <thead class="table-light">
                     <tr>
                         <th style="min-width: 100px;">Weight</th>
-                        <th style="min-width: 120px;">Rate</th>
+                        <th style="min-width: 120px;">Surface Rate</th>
+                        <th style="min-width: 120px;">Air Rate</th>
                         <th style="min-width: 130px;">COD Charge</th>
                         <th style="min-width: 100px;">COD %</th>
                         <th style="min-width: 130px;">RTO Amount</th>
@@ -46,7 +53,8 @@
                         @foreach($items as $item)
                             <tr>
                                 <td><input type="text" name="weights[]" value="{{ rtrim(rtrim($item->weight, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 80px;" required></td>
-                                <td><input type="text" name="rates[]" value="{{ rtrim(rtrim($item->rate, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 100px;" required></td>
+                                <td><input type="number" step="0.01" name="surface_rates[]" value="{{ rtrim(rtrim($item->surface_rate, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 100px;" required></td>
+                                <td><input type="number" step="0.01" name="air_rates[]" value="{{ rtrim(rtrim($item->air_rate, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 100px;" required></td>
                                 <td><input type="text" name="cod_charges[]" value="{{ rtrim(rtrim($item->cod_charge, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 110px;" required></td>
                                 <td><input type="text" name="cod_percents[]" value="{{ rtrim(rtrim($item->cod_percent, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 80px;" required></td>
                                 <td><input type="text" name="rto_amounts[]" value="{{ rtrim(rtrim($item->rto_amount, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 110px;" required></td>
@@ -64,7 +72,8 @@
                         @foreach($default_weights as $weight)
                             <tr>
                                 <td><input type="text" name="weights[]" value="{{ rtrim(rtrim($weight, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 80px;" required></td>
-                                <td><input type="text" name="rates[]" class="form-control form-control-lg" style="min-width: 100px;" required></td>
+                                <td><input type="number" step="0.01" name="surface_rates[]" class="form-control form-control-lg" style="min-width: 100px;" required></td>
+                                <td><input type="number" step="0.01" name="air_rates[]" class="form-control form-control-lg" style="min-width: 100px;" required></td>
                                 <td><input type="text" name="cod_charges[]" class="form-control form-control-lg" style="min-width: 110px;" required></td>
                                 <td><input type="text" name="cod_percents[]" class="form-control form-control-lg" style="min-width: 80px;" required></td>
                                 <td><input type="text" name="rto_amounts[]" class="form-control form-control-lg" style="min-width: 110px;" required></td>
@@ -104,13 +113,16 @@
         document.getElementById('add-row').onclick = function() {
             var table = document.getElementById('rate-items-table').getElementsByTagName('tbody')[0];
             var row = table.insertRow();
-            var inputNames = ['weights','rates','cod_charges','cod_percents','rto_amounts'];
-            var minWidths = ['80px', '100px', '110px', '80px', '110px'];
+            var inputNames = ['weights','surface_rates','air_rates','cod_charges','cod_percents','rto_amounts'];
+            var minWidths = ['80px', '100px', '100px', '110px', '80px', '110px'];
+            var inputTypes = ['text', 'number', 'number', 'text', 'text', 'text'];
+            var stepValues = ['', '0.01', '0.01', '', '', ''];
             
-            for (let i = 0; i < 6; i++) {
+            for (let i = 0; i < 7; i++) {
                 let cell = row.insertCell(i);
-                if (i < 5) {
-                    cell.innerHTML = '<input type="text" name="' + inputNames[i] + '[]" class="form-control form-control-lg" style="min-width: ' + minWidths[i] + ';" required>';
+                if (i < 6) {
+                    let stepAttr = stepValues[i] ? ' step="' + stepValues[i] + '"' : '';
+                    cell.innerHTML = '<input type="' + inputTypes[i] + '"' + stepAttr + ' name="' + inputNames[i] + '[]" class="form-control form-control-lg" style="min-width: ' + minWidths[i] + ';" required>';
                 } else {
                     cell.innerHTML = '<button type="button" class="btn btn-danger btn-sm remove-row"><i class="bx bx-trash"></i> Remove</button>';
                 }

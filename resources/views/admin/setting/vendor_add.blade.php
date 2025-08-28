@@ -38,7 +38,7 @@
             @endif
             <div class="container my-5">
                 <div class="row justify-content-center">
-                    <div class="col-lg-9">
+                    <div class="col-lg-12">
                         <form action="{{ route('admin.storeVendor') }}" method="POST" enctype="multipart/form-data" id="vendorForm">
                             @csrf
                             <div class="row g-3"> 
@@ -149,32 +149,42 @@
                                 </div>
 
                                 <div id="custom-rate-table-section" style="display:none;" class="col-12 mt-4">
-                                    <h6>Rate Table</h6>
-                                    <table class="table table-bordered" id="rate-items-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Weight</th>
-                                                <th>Rate</th>
-                                                <th>COD Charge</th>
-                                                <th>COD %</th>
-                                                <th>RTO Amount</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach([0.5,1,2,3,5,10,15,20] as $defaultWeight)
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="cod_amount" class="form-label">COD Amount</label>
+                                            <input type="number" step="0.01" name="cod_amount" id="cod_amount" class="form-control form-control-lg" placeholder="0.00" required>
+                                        </div>
+                                    </div>
+                                    <h6 class="mb-3">Rate Table</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered" id="rate-items-table">
+                                            <thead class="table-light">
                                                 <tr>
-                                                    <td><input type="text" name="weights[]" value="{{ $defaultWeight }}" class="form-control" required></td>
-                                                    <td><input type="text" name="rates[]" class="form-control" required></td>
-                                                    <td><input type="text" name="cod_charges[]" class="form-control" required></td>
-                                                    <td><input type="text" name="cod_percents[]" class="form-control" required></td>
-                                                    <td><input type="text" name="rto_amounts[]" class="form-control" required></td>
-                                                    <td><button type="button" class="btn btn-danger btn-sm remove-row">Remove</button></td>
+                                                    <th style="min-width: 120px;">Weight</th>
+                                                    <th style="min-width: 140px;">Surface Rate</th>
+                                                    <th style="min-width: 140px;">Air Rate</th>
+                                                    <th style="min-width: 140px;">COD Charge</th>
+                                                    <th style="min-width: 120px;">COD %</th>
+                                                    <th style="min-width: 140px;">RTO Amount</th>
+                                                    <th style="min-width: 100px;">Action</th>
                                                 </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                    <button type="button" class="btn btn-secondary btn-sm" id="add-row">Add Row</button>
+                                            </thead>
+                                            <tbody>
+                                                @foreach([0.5,1,2,3,5,10,15,20] as $defaultWeight)
+                                                    <tr>
+                                                        <td><input type="text" name="weights[]" value="{{ $defaultWeight }}" class="form-control form-control-lg" style="min-width: 100px;" required></td>
+                                                        <td><input type="number" step="0.01" name="surface_rates[]" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                        <td><input type="number" step="0.01" name="air_rates[]" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                        <td><input type="text" name="cod_charges[]" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                        <td><input type="text" name="cod_percents[]" class="form-control form-control-lg" style="min-width: 100px;" required></td>
+                                                        <td><input type="text" name="rto_amounts[]" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                        <td><button type="button" class="btn btn-danger btn-sm remove-row"><i class="bx bx-trash"></i> Remove</button></td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm mt-3" id="add-row"><i class="bx bx-plus"></i> Add Row</button>
                                 </div>
 
                                 <div class="col-12 text-center">
@@ -285,12 +295,18 @@ document.addEventListener('DOMContentLoaded', function() {
     document.getElementById('add-row').onclick = function() {
         var table = document.getElementById('rate-items-table').getElementsByTagName('tbody')[0];
         var row = table.insertRow();
-        for (let i = 0; i < 6; i++) {
+        var inputNames = ['weights','surface_rates','air_rates','cod_charges','cod_percents','rto_amounts'];
+        var inputTypes = ['text', 'number', 'number', 'text', 'text', 'text'];
+        var stepValues = ['', '0.01', '0.01', '', '', ''];
+        var minWidths = ['100px', '120px', '120px', '120px', '100px', '120px'];
+        
+        for (let i = 0; i < 7; i++) {
             let cell = row.insertCell(i);
-            if (i < 5) {
-                cell.innerHTML = '<input type="text" name="' + ['weights','rates','cod_charges','cod_percents','rto_amounts'][i] + '[]" class="form-control" required>';
+            if (i < 6) {
+                let stepAttr = stepValues[i] ? ' step="' + stepValues[i] + '"' : '';
+                cell.innerHTML = '<input type="' + inputTypes[i] + '"' + stepAttr + ' name="' + inputNames[i] + '[]" class="form-control form-control-lg" style="min-width: ' + minWidths[i] + ';" required>';
             } else {
-                cell.innerHTML = '<button type="button" class="btn btn-danger btn-sm remove-row">Remove</button>';
+                cell.innerHTML = '<button type="button" class="btn btn-danger btn-sm remove-row"><i class="bx bx-trash"></i> Remove</button>';
             }
         }
     };

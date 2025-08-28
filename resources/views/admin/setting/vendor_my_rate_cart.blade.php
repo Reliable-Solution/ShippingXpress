@@ -109,12 +109,24 @@
             
             <div class="rate-table">
                 @if($vendorRateCarts->count() > 0)
+                    <div class="row mb-3 p-3">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title mb-2"><i class="bx bx-money me-2"></i>COD Amount</h6>
+                                    <p class="card-text h5 text-primary mb-0">₹{{ number_format($vendor->cod_amount ?? 0, 2) }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
                     <div class="table-responsive">
                         <table class="table table-hover mb-0">
                             <thead>
                                 <tr>
                                     <th>Weight (kg)</th>
-                                    <th>Rate (₹)</th>
+                                    <th>Surface Rate (₹)</th>
+                                    <th>Air Rate (₹)</th>
                                     <th>COD Charge (₹)</th>
                                     <th>COD Percentage (%)</th>
                                     <th>RTO Amount (₹)</th>
@@ -124,7 +136,8 @@
                                 @foreach($vendorRateCarts as $rate)
                                     <tr>
                                         <td>{{ $rate->weight }}</td>
-                                        <td>₹{{ number_format($rate->rate, 2) }}</td>
+                                        <td class="text-success fw-bold">₹{{ number_format($rate->surface_rate, 2) }}</td>
+                                        <td class="text-info fw-bold">₹{{ number_format($rate->air_rate, 2) }}</td>
                                         <td>₹{{ number_format($rate->cod_charge, 2) }}</td>
                                         <td>{{ $rate->cod_percent }}%</td>
                                         <td>₹{{ number_format($rate->rto_amount, 2) }}</td>
@@ -139,8 +152,9 @@
                             <div class="col-md-4">
                                 <h6 class="text-muted">Summary</h6>
                                 <p class="mb-1"><strong>Total Weight Slabs:</strong> {{ $vendorRateCarts->count() }}</p>
-                                <p class="mb-1"><strong>Lowest Rate:</strong> ₹{{ number_format($vendorRateCarts->min('rate'), 2) }}</p>
-                                <p class="mb-0"><strong>Highest Rate:</strong> ₹{{ number_format($vendorRateCarts->max('rate'), 2) }}</p>
+                                <p class="mb-1"><strong>Lowest Surface Rate:</strong> ₹{{ number_format($vendorRateCarts->min('surface_rate'), 2) }}</p>
+                                <p class="mb-1"><strong>Highest Surface Rate:</strong> ₹{{ number_format($vendorRateCarts->max('surface_rate'), 2) }}</p>
+                                <p class="mb-0"><strong>Lowest Air Rate:</strong> ₹{{ number_format($vendorRateCarts->min('air_rate'), 2) }}</p>
                             </div>
                             <div class="col-md-4">
                                 <h6 class="text-muted">Rate Cart Type</h6>
@@ -165,7 +179,8 @@
                             <thead>
                                 <tr>
                                     <th>Weight (kg)</th>
-                                    <th>Rate (₹)</th>
+                                    <th>Surface Rate (₹)</th>
+                                    <th>Air Rate (₹)</th>
                                     <th>COD Charge (₹)</th>
                                     <th>COD Percentage (%)</th>
                                     <th>RTO Amount (₹)</th>
@@ -176,7 +191,8 @@
                                     @foreach($vendorRateCartAssignment->rateCart->items as $rate)
                                         <tr>
                                             <td>{{ $rate->weight }}</td>
-                                            <td>₹{{ number_format($rate->rate, 2) }}</td>
+                                            <td class="text-success fw-bold">₹{{ number_format($rate->surface_rate, 2) }}</td>
+                                        <td class="text-info fw-bold">₹{{ number_format($rate->air_rate, 2) }}</td>
                                             <td>₹{{ number_format($rate->cod_charge, 2) }}</td>
                                             <td>{{ $rate->cod_percent }}%</td>
                                             <td>₹{{ number_format($rate->rto_amount, 2) }}</td>
@@ -184,7 +200,7 @@
                                     @endforeach
                                 @else
                                     <tr>
-                                        <td colspan="5" class="text-center text-muted">
+                                        <td colspan="6" class="text-center text-muted">
                                             <div class="py-4">
                                                 <i class="bx bx-cart bx-lg text-muted mb-3"></i>
                                                 <p class="mb-0">No rate cart items found.</p>
@@ -223,3 +239,4 @@
     </div>
 </div>
 @endsection
+
