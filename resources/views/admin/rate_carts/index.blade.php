@@ -16,6 +16,7 @@
             <tr>
               <th>Name</th>
               <th>Type</th>
+              <th>COD Amount</th>
               <th>Actions</th>
             </tr>
           </thead>
@@ -24,6 +25,7 @@
               <tr>
                 <td>{{ $cart->name }}</td>
                 <td>{{ $cart->type }}</td>
+                <td>{{ number_format($cart->cod_amount ?? 0, 2) }}</td>
                 <td>
                   @if($cart->name == 'custom')
                   -
@@ -38,7 +40,7 @@
                 </td>
               </tr>
             @empty
-              <tr><td colspan="3">No rate carts found.</td></tr>
+              <tr><td colspan="4">No rate carts found.</td></tr>
             @endforelse
           </tbody>
         </table>

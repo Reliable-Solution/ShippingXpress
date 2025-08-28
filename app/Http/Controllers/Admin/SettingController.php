@@ -192,6 +192,7 @@ class SettingController extends Controller
                 $user->password = Hash::make('12345678');
                 $user->type = 1;
                 $user->mobile_no = $request->MobileNo;
+                $user->cod_amount = $request->cod_amount ?? 0;
 
                 // Handle profile image upload
                 if ($request->hasFile('profile_photo_path')) {
@@ -255,17 +256,19 @@ class SettingController extends Controller
                     if ($isCustom) {
                         // Save custom rate items directly to vendor_rate_carts table
                         $weights = $request->input('weights', []);
-                        $rates = $request->input('rates', []);
+                        $surface_rates = $request->input('surface_rates', []);
+                        $air_rates = $request->input('air_rates', []);
                         $cod_charges = $request->input('cod_charges', []);
                         $cod_percents = $request->input('cod_percents', []);
                         $rto_amounts = $request->input('rto_amounts', []);
                         
                         foreach ($weights as $i => $weight) {
-                            if (!empty($weight) && !empty($rates[$i])) {
+                            if (!empty($weight) && !empty($surface_rates[$i])) {
                                 VendorRateCart::create([
                                     'vendor_id' => $vendor->id,
                                     'weight' => $weight,
-                                    'rate' => $rates[$i],
+                                    'surface_rate' => $surface_rates[$i],
+                                    'air_rate' => $air_rates[$i] ?? 0,
                                     'cod_charge' => $cod_charges[$i] ?? 0,
                                     'cod_percent' => $cod_percents[$i] ?? 0,
                                     'rto_amount' => $rto_amounts[$i] ?? 0,
@@ -428,7 +431,8 @@ class SettingController extends Controller
                 'id_proof.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
                 'rate_cart_id' => 'required|exists:rate_carts,id',
                 'weights' => 'nullable|array',
-                'rates' => 'nullable|array',
+                'surface_rates' => 'nullable|array',
+                'air_rates' => 'nullable|array',
                 'cod_charges' => 'nullable|array',
                 'cod_percents' => 'nullable|array',
                 'rto_amounts' => 'nullable|array'
@@ -446,6 +450,7 @@ class SettingController extends Controller
                 $vendor->name = $request->vendorName;
                 $vendor->email = $request->Email;
                 $vendor->mobile_no = $request->MobileNo;
+                $vendor->cod_amount = $request->cod_amount ?? 0;
 
                 // Handle profile image upload
                 if ($request->hasFile('profile_photo_path')) {
@@ -503,7 +508,8 @@ class SettingController extends Controller
                         'rate_cart_type' => $request->input('rate_cart_type'),
                         'is_custom' => $isCustom,
                         'weights' => $request->input('weights'),
-                        'rates' => $request->input('rates'),
+                        'surface_rates' => $request->input('surface_rates'),
+                        'air_rates' => $request->input('air_rates'),
                         'cod_charges' => $request->input('cod_charges'),
                         'cod_percents' => $request->input('cod_percents'),
                         'rto_amounts' => $request->input('rto_amounts')
@@ -516,23 +522,25 @@ class SettingController extends Controller
                         
                         // Get rate data from form
                         $weights = $request->input('weights', []);
-                        $rates = $request->input('rates', []);
+                        $surface_rates = $request->input('surface_rates', []);
+                        $air_rates = $request->input('air_rates', []);
                         $cod_charges = $request->input('cod_charges', []);
                         $cod_percents = $request->input('cod_percents', []);
                         $rto_amounts = $request->input('rto_amounts', []);
                         
                         // Create new vendor rate cart entries
                         foreach ($weights as $i => $weight) {
-                            if (!empty($weight) && !empty($rates[$i])) {
+                            if (!empty($weight) && !empty($surface_rates[$i])) {
                                 VendorRateCart::create([
                                     'vendor_id' => $vendor->id,
                                     'weight' => $weight,
-                                    'rate' => $rates[$i],
+                                    'surface_rate' => $surface_rates[$i],
+                                    'air_rate' => $air_rates[$i] ?? 0,
                                     'cod_charge' => $cod_charges[$i] ?? 0,
                                     'cod_percent' => $cod_percents[$i] ?? 0,
                                     'rto_amount' => $rto_amounts[$i] ?? 0,
                                 ]);
-                                \Log::info('Vendor rate cart item created:', ['vendor_id' => $vendor->id, 'weight' => $weight, 'rate' => $rates[$i]]);
+                                \Log::info('Vendor rate cart item created:', ['vendor_id' => $vendor->id, 'weight' => $weight, 'surface_rate' => $surface_rates[$i]]);
                             }
                         }
                         
