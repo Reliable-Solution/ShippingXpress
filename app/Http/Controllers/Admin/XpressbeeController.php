@@ -303,7 +303,31 @@ class XpressbeeController extends Controller
     {
         $token = isset($_POST['xpressbee_token'])?$_POST['xpressbee_token']:'';
         $OrderId = isset($_POST['xpressbee'])?$_POST['xpressbee']:'';
-        $shippingRate = (isset($_POST['shippingrate']) && $_POST['shippingrate'] !== '') ? $_POST['shippingrate'] : 0;
+
+        // Ensure $OrderId is set correctly from $_POST['xpressbee']
+        $orderIdWithCompanyNmae = explode('-', $_POST['xpressbee']);
+        $OrderId = isset($orderIdWithCompanyNmae[0]) ? $orderIdWithCompanyNmae[0] : '';
+        $transport_mode = isset($orderIdWithCompanyNmae[1]) ? $orderIdWithCompanyNmae[1] : '';
+
+        if($transport_mode == 'delhivery'){
+            $transport_mode = 'air';
+        }else if($transport_mode == 'delhivery_Surface'){
+            $transport_mode = 'surface';
+        }else{
+            $transport_mode = 'surface';
+        }
+        
+        $OrderDataSql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderId";
+        $orderData = DB::select($OrderDataSql);
+        $shippingRate =  VendorRateHelper::calculateShippingRate(
+            $orderData[0]->vendor_id, 
+            $orderData[0]->weight, 
+            $orderData[0]->totalamount, 
+            $orderData[0]->payment_method,
+            $transport_mode,
+        );
+        $_POST['shippingrate'] = $shippingRate;
+        // $shippingRate = (isset($_POST['shippingrate']) && $_POST['shippingrate'] !== '') ? $_POST['shippingrate'] : 0;
 
         if($shippingRate <= 0 && Auth::user()->type == 0)
         {

@@ -28,44 +28,6 @@ class CourierOrderController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function indexOld(Request $request)
-    {                
-        if ($request->ajax()) {            
-            $type=isset($request->type)?$request->type:'';
-
-            if($type=='not-ship')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='cancel')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
-            }
-            else
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->get();
-            }
-            
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function($row){
-
-                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-    
-                        return $btn;
-                })
-                ->rawColumns(['action']) 
-                ->make(true);
-        }
-        $type=isset($_GET['type'])?$_GET['type']:'all';
-        
-        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->count();
-        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->count();        
-        $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->count();        
-        
-        return view('admin.orders.index',compact('type','nonShipCount','cancelCount','allCount'));
-    }
-
     public function index(Request $request)
     {
         if (Auth::user()->type == 1) {
