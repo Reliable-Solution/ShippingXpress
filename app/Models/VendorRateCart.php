@@ -11,6 +11,7 @@ class VendorRateCart extends Model
     protected $fillable = [
         'vendor_id', 
         'weight', 
+        'cod_amount',
         'surface_rate', 
         'air_rate',
         'cod_charge', 
