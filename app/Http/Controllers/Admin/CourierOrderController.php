@@ -3243,8 +3243,8 @@ class CourierOrderController extends Controller
         LostCourier::create([
             'courier_id' => $request->courier_id,
             'lost_description' => $validated['lost_description'],
-            'lost_image' => $validated['lost_image'],
-            'lost_amount' => $validated['lost_amount'],
+            'lost_image' => $request->lost_image,
+            'lost_amount' => $request->lost_amount,
         ]);
 
         return redirect()->back()->with('success', 'Lost courier details added successfully.');
