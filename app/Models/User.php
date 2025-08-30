@@ -34,6 +34,8 @@ class User extends Authenticatable
         'password',
         'mobile_no',
         'cod_amount',
+        'mobile_no',
+        'type',
     ];
 
     /**

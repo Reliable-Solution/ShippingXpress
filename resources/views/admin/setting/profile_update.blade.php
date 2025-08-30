@@ -50,7 +50,7 @@
                                 </div>
                                 <div class="col-md-6">
                                     <label for="your-email" class="form-label">{{ __('Email') }}</label>
-                                    <input type="email" class="form-control" id="Email" name="Email" placeholder="Enter Email" value="{{ $vendor->email }}" required>
+                                    <input type="email" class="form-control" id="Email" name="Email" placeholder="Enter Email" value="{{ $vendor->email }}" readonly required style="filter: blur(0.5px);">
                                     @if($errors->has('Email'))
                                         <div class="error">{{ $errors->first('Email') }}</div>
                                     @endif
@@ -80,6 +80,23 @@
                                             <img src="{{ asset($vendor->profile_photo_path) }}" alt="Current Profile" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
                                         </div>
                                     @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="id_proof" class="form-label">{{ __('Upload ID Proof (Max 2 images)') }}</label>
+                                    <input type="file" class="form-control" id="id_proof" name="id_proof[]" accept="image/*" multiple onchange="previewIdProof(this)">
+                                    @if($errors->has('id_proof'))
+                                        <div class="error">{{ $errors->first('id_proof') }}</div>
+                                    @endif
+                                    <div id="existingIdProof" class="row mt-2">
+                                        @if($vendor->vendorDetails && $vendor->vendorDetails->id_proof_images)
+                                            @foreach($vendor->vendorDetails->id_proof_images as $image)
+                                                <div class="col-md-6 mb-2">
+                                                    <img src="{{ asset($image) }}" alt="ID Proof" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
+                                                </div>
+                                            @endforeach
+                                        @endif
+                                    </div>
+                                    <div id="idProofPreview" class="row mt-2" style="display: none;"></div>
                                 </div>
 
                                 <div class="col-12 text-center">

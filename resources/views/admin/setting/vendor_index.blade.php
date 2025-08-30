@@ -60,10 +60,50 @@
   .form-check-input.booking-toggle[disabled] ~ .form-check-label {
     opacity: 0.5;
   }
+  .form-check-input.verification-toggle {
+    width: 16em; /* Increased width */
+    height: 8em; /* Increased height proportionally */
+    margin-top: 0.25em;
+    vertical-align: middle;
+    background-color: #dc3545; /* Red for disabled */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e"); /* White circle */
+    background-position: left center;
+    background-size: 65%; /* Keep size proportional */
+    background-repeat: no-repeat;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    color-adjust: exact;
+    transition: background-position .15s ease-in-out, background-color .15s ease-in-out;
+    border-radius: 8em; /* Adjusted border-radius */
+    cursor: pointer;
+  }
+
+  .form-check-input.verification-toggle:checked {
+    background-color: #198754; /* Green for enabled */
+    border-color: #198754;
+    background-position: right center;
+  }
+
+  .form-check-input.verification-toggle:focus {
+    border-color: #86b7fe;
+    outline: 0;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+  }
+
+  .form-check-input.verification-toggle:disabled {
+    pointer-events: none;
+    filter: none;
+    opacity: 0.5;
+  }
+
+  .form-check-input.verification-toggle:disabled ~ .form-check-label,
+  .form-check-input.verification-toggle[disabled] ~ .form-check-label {
+    opacity: 0.5;
+  }
 </style>
 @endsection
-
-
 
 @section('content')
 
@@ -112,6 +152,7 @@
               <th>{{ __('Email') }}</th>
               <th>{{ __('Mobile No') }}</th>
               <th>{{ __('Booking Enable') }}</th>
+              <th>{{ __('Is Verified') }}</th>
               <th>{{ __('Created At') }}</th>
               <th>{{ __('Action') }}</th>
             </tr>
@@ -304,6 +345,18 @@
             }
           },
           {
+            data: 'is_verify',
+            name: 'is_verify',
+            render: function(data, type, row) {
+              return '<div class="form-check form-switch">' +
+                     '<input class="form-check-input verification-toggle" type="checkbox" ' +
+                     (data == 1 ? 'checked' : '') +
+                     ' data-vendor-id="' + row.id + '" ' +
+                     '>' +
+                     '</div>';
+            }
+          },
+          {
             data: 'created_at',
             name: 'created_at'
           },
@@ -354,6 +407,38 @@
               dt_basic.ajax.reload(null, false);
             } else {
               toastr.error('Failed to update booking status');
+              // Revert the toggle if failed
+              $toggle.prop('checked', !isEnabled);
+            }
+          },
+          error: function() {
+            toastr.error('An error occurred');
+            // Revert the toggle if failed
+            $toggle.prop('checked', !isEnabled);
+          }
+        });
+      });
+      // Add event listener for verification toggle
+      $(document).on('change', '.verification-toggle', function() {
+        var $toggle = $(this);
+        var vendorId = $toggle.data('vendor-id');
+        var isEnabled = $toggle.prop('checked');
+        
+        $.ajax({
+          url: "{{ route('admin.toggleVendorVerification') }}",
+          method: 'POST',
+          data: {
+            vendor_id: vendorId,
+            is_verify: isEnabled ? 1 : 0,
+            _token: "{{ csrf_token() }}"
+          },
+          success: function(response) {
+            if(response.success) {
+              toastr.success('Verification status updated successfully');
+              // Refresh the table to get updated data
+              dt_basic.ajax.reload(null, false);
+            } else {
+              toastr.error('Failed to update Verification status');
               // Revert the toggle if failed
               $toggle.prop('checked', !isEnabled);
             }

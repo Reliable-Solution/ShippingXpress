@@ -608,6 +608,8 @@ class SettingController extends Controller
                 'MobileNo' => 'numeric|digits:10',
                 'Email' => "required|email|unique:users,email,".$id,
                 'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'id_proof' => 'nullable|array|max:2',
+                'id_proof.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
                 'newPassword' => 'nullable|string|min:8',
             ], [], [
                 'vendorName' => 'name'
@@ -633,6 +635,17 @@ class SettingController extends Controller
                         Auth::login($vendor);
                     }
                 }
+                $vendorDetail = $vendor->vendorDetails ?? new VendorDetail();
+                $idProofImages = [];
+                    if ($request->hasFile('id_proof')) {
+                        foreach ($request->file('id_proof') as $image) {
+                            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+                            $image->move(public_path('vendor/id_proof'), $imageName);
+                            $idProofImages[] = 'vendor/id_proof/' . $imageName;
+                        }
+                    }
+                    $vendorDetail->id_proof_images = $idProofImages;
+                    $vendorDetail->save();
 
                 // Handle profile image upload
                 if ($request->hasFile('profile_photo_path')) {
@@ -683,4 +696,23 @@ class SettingController extends Controller
     }
 
 
+
+    public function toggleVendorVerification(Request $request)
+    {
+        try {
+            $vendor = User::findOrFail($request->vendor_id);
+            $vendor->is_verify = $request->is_verify;
+            $vendor->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Verification status updated successfully'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update Verification status'
+            ], 500);
+        }
+    }
 }
