@@ -339,7 +339,7 @@ class XpressbeeController extends Controller
             $reponse = array(
             'status' => false,
             'data' => array(),
-            'message' => "Shipping rate must be greater than zero."
+            'message' => "Please check your rate cart. Shipping rate must be greater than zero."
             );
         }
         else if($OrderId != "")
@@ -3865,10 +3865,32 @@ class XpressbeeController extends Controller
      */
     public function xpressbee_bulk_order_create(Request $request)
     {
-        // dd($request->all());
         $OrderId = $request->input('order_id');
         $shippingRate = $request->input('shippingrate', 0);
         $companyName = $request->input('company');
+
+        //rate calculate
+        if($companyName == 'delhivery'){
+            $transport_mode = 'air';
+        }else if($transport_mode == 'delhivery_Surface'){
+            $companyName = 'surface';
+        }else{
+            $transport_mode = 'surface';
+        }
+
+        $orderData = \App\Models\Courier::withSum('products', 'amount')
+        ->where('order_id', $OrderId)
+        ->first();
+
+        $shippingRate =  VendorRateHelper::calculateShippingRate(
+            $orderData->vendor_id, 
+            $orderData->weight, 
+            $orderData->grand_total, 
+            $orderData->payment_method,
+            $transport_mode,
+        );
+        //rate calculate
+
         $token = '';
         // Get token for xpressbee (simulate as in token_generate, or adapt as needed)
         if($companyName == 'xpressbee'){
@@ -3922,7 +3944,7 @@ class XpressbeeController extends Controller
         if ($shippingRate <= 0 && Auth::user()->type == 0) {
             return response()->json([
                 'status' => false,
-                'message' => 'Shipping rate must be greater than zero.'
+                'message' => 'Please check your rate cart. Shipping rate must be greater than zero.'
             ]);
         }
         if (!$OrderId) {

@@ -226,7 +226,7 @@
                     <div class='row array-append'>
                     </div>
                 </div>
-                <div class="modal-footer" style="display: -webkit-inline-box !important;">
+                <div class="modal-footer">
                     <div class="form-group float-left" style="margin-right:300px">
                         {{-- <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shipping Rate" required> --}}
                     </div>

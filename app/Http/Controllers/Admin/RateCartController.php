@@ -22,7 +22,18 @@ class RateCartController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                function ($attribute, $value, $fail) {
+                    $exists = \App\Models\RateCart::whereRaw('LOWER(name) = ?', [strtolower($value)])
+                        ->exists();
+                    if ($exists) {
+                        $fail('The ' . $attribute . ' has already been taken.');
+                    }
+                },
+            ],
             'type' => 'required|string|max:255',
             'cod_amount' => 'required|numeric|min:0',
         ]);
