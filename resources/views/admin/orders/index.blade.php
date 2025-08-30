@@ -300,7 +300,7 @@
     var dt_basic_table = $('.datatables-basic');
     
         if (dt_basic_table.length) {
-            var dt_basic = dt_basic_table.DataTable({
+            dt_basic = dt_basic_table.DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
@@ -484,7 +484,7 @@
                     $('.deleteOrder').prop('disabled', false);
                     if (result == 1) {
                         alert("Data Deleted Successfully.");
-                        dt_basic.ajax.reload();
+                        dt_basic.ajax.reload(null, false);
                     } else {
                         alert("Data Not Deleted, Please Try Again.");
                     }

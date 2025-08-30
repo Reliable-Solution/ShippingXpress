@@ -317,15 +317,20 @@ class XpressbeeController extends Controller
             $transport_mode = 'surface';
         }
         
-        $OrderDataSql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderId";
-        $orderData = DB::select($OrderDataSql);
+        // $OrderDataSql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderId";
+        // $orderData = DB::select($OrderDataSql);
+        $orderData = \App\Models\Courier::withSum('products', 'amount')
+        ->where('order_id', $OrderId)
+        ->first();
+
         $shippingRate =  VendorRateHelper::calculateShippingRate(
-            $orderData[0]->vendor_id, 
-            $orderData[0]->weight, 
-            $orderData[0]->totalamount, 
-            $orderData[0]->payment_method,
+            $orderData->vendor_id, 
+            $orderData->weight, 
+            $orderData->grand_total, 
+            $orderData->payment_method,
             $transport_mode,
         );
+
         $_POST['shippingrate'] = $shippingRate;
         // $shippingRate = (isset($_POST['shippingrate']) && $_POST['shippingrate'] !== '') ? $_POST['shippingrate'] : 0;
 

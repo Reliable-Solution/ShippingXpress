@@ -394,9 +394,12 @@ $(function() {
                       if (!data || data <= 0) return '';
                       var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
                       var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+                      var sellerName = row.seller_name ? row.seller_name : '';
+                      var sellerNameView = `<br><span class="badge bg-info" style="font-size:12px; padding:4px 6px;" title="Seller Name">
+                        ${sellerName || 'N/A'}</span>`;
                       return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>' +
                             ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
-                            '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
+                            '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>'+sellerNameView;
                   }
               },
               { 

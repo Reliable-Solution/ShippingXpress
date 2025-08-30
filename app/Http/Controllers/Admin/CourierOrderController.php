@@ -360,7 +360,8 @@ class CourierOrderController extends Controller
             $courier->seller_name = $request->seller_name??'';
             $courier->courier_type = $type;
             $courier->payment_method = $request->payment_method;
-            $courier->weight = $request->weight * 1000;
+            // $courier->weight = $request->weight * 1000;
+            $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
             $courier->length = $request->length;
             $courier->breadth = $request->breadth;
             $courier->height = $request->height;
@@ -529,7 +530,8 @@ class CourierOrderController extends Controller
             $courier->seller_name = $request->seller_name??'';
             $courier->courier_type = isset($_GET['ordertype'])?$_GET['ordertype']:'Forward';
             $courier->payment_method = $request->payment_method;
-            $courier->weight = $request->weight * 1000;
+            // $courier->weight = $request->weight * 1000;
+            $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
             $courier->length = $request->length;
             $courier->breadth = $request->breadth;
             $courier->height = $request->height;
@@ -708,7 +710,8 @@ class CourierOrderController extends Controller
                 $courier->seller_name = $request->seller_name??'';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
-                $courier->weight = $request->weight * 1000;
+                // $courier->weight = $request->weight * 1000;
+                $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
                 $courier->length = $request->length;
                 $courier->breadth = $request->breadth;
                 $courier->height = $request->height;
@@ -791,7 +794,8 @@ class CourierOrderController extends Controller
                 $courier->seller_name = $request->seller_name??'';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
-                $courier->weight = $request->weight * 1000;
+                // $courier->weight = $request->weight * 1000;
+                $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
                 $courier->length = $request->length;
                 $courier->breadth = $request->breadth;
                 $courier->height = $request->height;
@@ -2678,7 +2682,8 @@ class CourierOrderController extends Controller
         ]);
 
         $courier = Courier::find($request->id);
-        $courier->weight = $request->weight * 1000;
+        // $courier->weight = $request->weight * 1000;
+        $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
         $courier->save();
 
         return response()->json([
