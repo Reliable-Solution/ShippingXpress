@@ -16,7 +16,7 @@ class Admin
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {
+        if (Auth::check() && (Auth::user()->hasRole('Admin') || Auth::user()->type == 1)) {
             return $next($request);
         }
     }

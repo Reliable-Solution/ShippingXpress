@@ -240,6 +240,24 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
   </div>
 </div>
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-primary ">
+        <h5 class="mb-0 text-white">Delivery Ratio</h5>
+    </div>
+    <div class="card-body text-center">
+        <h2 class="display-4" style="padding: 15px 0px; margin-bottom: 0px;">{{ $deliveryRatio }}%</h2>
+        <p class="text-muted">Successful Deliveries</p>
+        <div class="progress">
+            <div class="progress-bar bg-success" role="progressbar" style="width: {{ $deliveryRatio }}%;" 
+                 aria-valuenow="{{ $deliveryRatio }}" aria-valuemin="0" aria-valuemax="100">
+                {{ number_format($deliveryRatio, 2) }}%
+            </div>
+        </div>
+    </div>
+    <div class="card-footer text-muted">
+        Updated: {{ now()->format('M d, Y') }}
+    </div>
+</div>
 
 {{-- <div class="row mb-4">    
       <div class="col-12 col-md-3 col-lg-3 order-3 order-md-2 mb-2">
