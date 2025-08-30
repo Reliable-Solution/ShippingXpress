@@ -21,6 +21,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use App\Models\LostCourier;
 use App\Helpers\VendorRateHelper;
 
 class CourierOrderController extends Controller
@@ -957,7 +958,7 @@ class CourierOrderController extends Controller
             $awbno = $request->awbno ?? '';
             $search = $request->search['value'] ?? '';
 
-            $query = Courier::with(['billingDetail', 'firstProduct', 'vendor'])->where('is_deleted', 0);
+            $query = Courier::with(['billingDetail', 'firstProduct', 'vendor','lostCourier'])->where('is_deleted', 0);
 
             // Apply filters based on type
             if ($type == 'pendingPickup') {
@@ -978,6 +979,8 @@ class CourierOrderController extends Controller
                 $query->where('courier_status', 13);
             } else if ($type == 'book') {
                 $query->where('courier_status', 0);
+            } else if ($type == 'lost') {
+                $query->where('courier_status', 15);
             }
 
             // Apply AWB number filter if provided
@@ -1164,8 +1167,9 @@ class CourierOrderController extends Controller
         $rtoInTransitCount = Courier::whereIn('courier_status', [10, 11, 12])->where('is_deleted', 0)->count();
         $rtoDeliveredCount = Courier::where('courier_status', 13)->where('is_deleted', 0)->count();
         $cancelCount = Courier::where('courier_status', 2)->where('is_deleted', 0)->count();
+        $lostCount = Courier::where('courier_status', 15)->where('is_deleted', 0)->count();
 
-        return view('admin.orders.shipments_new', compact('type', 'nonShipCount', 'cancelCount', 'pendingPickupCount', 'inTransitCount', 'outForDeliveryCount', 'deliveredCount', 'rtoCount', 'rtoInTransitCount', 'rtoDeliveredCount'));
+        return view('admin.orders.shipments_new', compact('type', 'nonShipCount', 'cancelCount','lostCount', 'pendingPickupCount', 'inTransitCount', 'outForDeliveryCount', 'deliveredCount', 'rtoCount', 'rtoInTransitCount', 'rtoDeliveredCount'));
     }
 
     public function deleteShipment(Request $request)
@@ -3222,5 +3226,27 @@ class CourierOrderController extends Controller
                 'rate_cart_name' => $rateItem->rateCart->name
             ]
         ]);
+    }
+    
+    public function storeLost(Request $request)
+    {
+        $validated = $request->validate([
+            'lost_description' => 'required|string|max:1000',
+            'lost_image' => 'nullable',
+            'lost_amount' => 'nullable',
+        ]);
+        
+        if ($request->hasFile('lost_image')) {
+            $path = $request->file('lost_image')->store('lost_images', 'public');
+            $validated['lost_image'] = $path;
+        }
+        LostCourier::create([
+            'courier_id' => $request->courier_id,
+            'lost_description' => $validated['lost_description'],
+            'lost_image' => $request->lost_image,
+            'lost_amount' => $request->lost_amount,
+        ]);
+
+        return redirect()->back()->with('success', 'Lost courier details added successfully.');
     }
 }

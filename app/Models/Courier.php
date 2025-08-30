@@ -81,4 +81,8 @@ class Courier extends Model
     {
         return $this->belongsTo(User::class, 'vendor_id');
     }
+    public function lostCourier()
+    {
+        return $this->hasOne(LostCourier::class, 'courier_id');
+    }
 }

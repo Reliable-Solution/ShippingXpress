@@ -52,4 +52,7 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
     Route::get('/fetch-ndr', [App\Http\Controllers\Admin\CourierOrderController::class, 'fetchNdr'])->name('fetch.ndr');
 });
 
+Route::get('/register', [HomeController::class, 'create'])->name('create');
+Route::post('register', [HomeController::class, 'register'])->name('register');
+Route::post('/lost-couriers', [CourierOrderController::class, 'storeLost'])->name('lost-couriers.store');
 Route::get('/labelPrintMobile', [XpressbeeController::class,'labelPrintMobile'])->name('labelPrintMobile');
