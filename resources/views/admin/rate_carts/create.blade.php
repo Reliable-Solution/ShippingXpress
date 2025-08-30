@@ -15,6 +15,10 @@
               <div class="mb-3">
                 <label for="name" class="form-label">Name</label>
                 <input type="text" name="name" id="name" class="form-control form-control-lg" required>
+                @error('name')
+                  <div class="text-danger mt-1">{{ $message }}</div>
+                @enderror
+                
               </div>
             </div>
             <div class="col-md-4">

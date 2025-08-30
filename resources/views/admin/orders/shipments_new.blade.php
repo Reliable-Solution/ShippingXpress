@@ -224,9 +224,9 @@
           </div>
         </div>
         {{--  --}}
-        <div class="modal-footer" style="display: -webkit-inline-box !important;">
+        <div class="modal-footer">
           <div class="form-group float-left" style="margin-right:300px">
-            <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate">
+            {{-- <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate"> --}}
           </div>
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
           <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
