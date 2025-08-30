@@ -357,7 +357,7 @@
                                     required
                                     id="weight"
                                     class="form-control"
-                                    placeholder="{{ __('in grams') }}"
+                                    placeholder="{{ __('in kilo grams') }}"
                                     value="{{ old('weight') }}"
                                     step="0.01">
                             </div>

@@ -21,50 +21,13 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use App\Helpers\VendorRateHelper;
 
 class CourierOrderController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function indexOld(Request $request)
-    {                
-        if ($request->ajax()) {            
-            $type=isset($request->type)?$request->type:'';
-
-            if($type=='not-ship')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->get();
-            }
-            else if($type=='cancel')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->get();
-            }
-            else
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->get();
-            }
-            
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function($row){
-
-                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-    
-                        return $btn;
-                })
-                ->rawColumns(['action']) 
-                ->make(true);
-        }
-        $type=isset($_GET['type'])?$_GET['type']:'all';
-        
-        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->count();
-        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->count();        
-        $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->latest()->count();        
-        
-        return view('admin.orders.index',compact('type','nonShipCount','cancelCount','allCount'));
-    }
-
     public function index(Request $request)
     {
         if (Auth::user()->type == 1) {
@@ -397,7 +360,8 @@ class CourierOrderController extends Controller
             $courier->seller_name = $request->seller_name??'';
             $courier->courier_type = $type;
             $courier->payment_method = $request->payment_method;
-            $courier->weight = $request->weight * 1000;
+            // $courier->weight = $request->weight * 1000;
+            $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
             $courier->length = $request->length;
             $courier->breadth = $request->breadth;
             $courier->height = $request->height;
@@ -566,7 +530,8 @@ class CourierOrderController extends Controller
             $courier->seller_name = $request->seller_name??'';
             $courier->courier_type = isset($_GET['ordertype'])?$_GET['ordertype']:'Forward';
             $courier->payment_method = $request->payment_method;
-            $courier->weight = $request->weight * 1000;
+            // $courier->weight = $request->weight * 1000;
+            $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
             $courier->length = $request->length;
             $courier->breadth = $request->breadth;
             $courier->height = $request->height;
@@ -745,7 +710,8 @@ class CourierOrderController extends Controller
                 $courier->seller_name = $request->seller_name??'';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
-                $courier->weight = $request->weight * 1000;
+                // $courier->weight = $request->weight * 1000;
+                $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
                 $courier->length = $request->length;
                 $courier->breadth = $request->breadth;
                 $courier->height = $request->height;
@@ -828,7 +794,8 @@ class CourierOrderController extends Controller
                 $courier->seller_name = $request->seller_name??'';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
-                $courier->weight = $request->weight * 1000;
+                // $courier->weight = $request->weight * 1000;
+                $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
                 $courier->length = $request->length;
                 $courier->breadth = $request->breadth;
                 $courier->height = $request->height;
@@ -2715,7 +2682,8 @@ class CourierOrderController extends Controller
         ]);
 
         $courier = Courier::find($request->id);
-        $courier->weight = $request->weight * 1000;
+        // $courier->weight = $request->weight * 1000;
+        $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
         $courier->save();
 
         return response()->json([
@@ -3212,6 +3180,47 @@ class CourierOrderController extends Controller
         return response()->json([
             'success_orders' => $successOrders,
             'failed_orders' => $failedOrders,
+        ]);
+    }
+
+    /**
+     * Calculate shipping rate for a vendor based on weight
+     * This method demonstrates how to use the vendor rate logic
+     */
+    public function calculateVendorRate(Request $request)
+    {
+        $request->validate([
+            'vendor_id' => 'required|exists:users,id',
+            'weight' => 'required|numeric|min:0.1'
+        ]);
+
+        $vendorId = $request->vendor_id;
+        $weight = $request->weight;
+
+        // Get vendor rate using the helper
+        $rateItem = VendorRateHelper::calculateShippingRate($vendorId, $weight);
+        
+        if (!$rateItem) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No rate found for this weight'
+            ], 404);
+        }
+
+        // Check if vendor has custom rate cart
+        $hasCustomRateCart = VendorRateHelper::hasCustomRateCart($vendorId);
+
+        return response()->json([
+            'success' => true,
+            'data' => [
+                'weight' => $weight,
+                'rate' => $rateItem->rate,
+                'cod_charge' => $rateItem->cod_charge,
+                'cod_percent' => $rateItem->cod_percent,
+                'rto_amount' => $rateItem->rto_amount,
+                'is_custom_rate' => $hasCustomRateCart,
+                'rate_cart_name' => $rateItem->rateCart->name
+            ]
         ]);
     }
 }

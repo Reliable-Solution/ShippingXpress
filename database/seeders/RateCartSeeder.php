@@ -19,6 +19,8 @@ class RateCartSeeder extends Seeder
         ];
         $regular = RateCart::create(['name' => 'Regular', 'type' => 'regular', 'created_by' => 1]);
         $flat = RateCart::create(['name' => 'Flat', 'type' => 'flat', 'created_by' => 1]);
+        $custom = RateCart::create(['name' => 'Custom', 'type' => 'custom', 'created_by' => 1]);
+        
         foreach ($slabs as $slab) {
             RateCartItem::create(array_merge($slab, ['rate_cart_id' => $regular->id]));
             RateCartItem::create(array_merge($slab, ['rate_cart_id' => $flat->id]));

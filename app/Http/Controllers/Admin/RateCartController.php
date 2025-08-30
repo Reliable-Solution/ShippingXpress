@@ -24,15 +24,18 @@ class RateCartController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|string|max:255',
+            'cod_amount' => 'required|numeric|min:0',
         ]);
         $rateCart = RateCart::create([
             'name' => $request->name,
             'type' => $request->type,
+            'cod_amount' => $request->cod_amount,
             'created_by' => auth()->id(),
         ]);
         // Save RateCartItems
         $weights = $request->input('weights', []);
-        $rates = $request->input('rates', []);
+        $surface_rates = $request->input('surface_rates', []);
+        $air_rates = $request->input('air_rates', []);
         $cod_charges = $request->input('cod_charges', []);
         $cod_percents = $request->input('cod_percents', []);
         $rto_amounts = $request->input('rto_amounts', []);
@@ -40,7 +43,8 @@ class RateCartController extends Controller
             RateCartItem::create([
                 'rate_cart_id' => $rateCart->id,
                 'weight' => $weight,
-                'rate' => $rates[$i],
+                'surface_rate' => $surface_rates[$i] ?? 0,
+                'air_rate' => $air_rates[$i] ?? 0,
                 'cod_charge' => $cod_charges[$i],
                 'cod_percent' => $cod_percents[$i],
                 'rto_amount' => $rto_amounts[$i],
@@ -62,16 +66,19 @@ class RateCartController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'type' => 'required|string|max:255',
+            'cod_amount' => 'required|numeric|min:0',
         ]);
         $rateCart->update([
             'name' => $request->name,
             'type' => $request->type,
+            'cod_amount' => $request->cod_amount,
         ]);
         // Delete old items
         $rateCart->items()->delete();
         // Save new RateCartItems
         $weights = $request->input('weights', []);
-        $rates = $request->input('rates', []);
+        $surface_rates = $request->input('surface_rates', []);
+        $air_rates = $request->input('air_rates', []);
         $cod_charges = $request->input('cod_charges', []);
         $cod_percents = $request->input('cod_percents', []);
         $rto_amounts = $request->input('rto_amounts', []);
@@ -79,7 +86,8 @@ class RateCartController extends Controller
             RateCartItem::create([
                 'rate_cart_id' => $rateCart->id,
                 'weight' => $weight,
-                'rate' => $rates[$i],
+                'surface_rate' => $surface_rates[$i] ?? 0,
+                'air_rate' => $air_rates[$i] ?? 0,
                 'cod_charge' => $cod_charges[$i],
                 'cod_percent' => $cod_percents[$i],
                 'rto_amount' => $rto_amounts[$i],

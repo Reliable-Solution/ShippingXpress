@@ -134,3 +134,28 @@ Route::delete('/{id}', [RateCartController::class, 'destroy'])->name('rate_carts
 
 // Vendor assignment to rate cart
 Route::post('/vendor/{vendor}/assign-rate-cart', [VendorController::class, 'assignRateCart'])->name('vendor.assignRateCart');
+
+
+// Direct route for /rate_carts to match menu and allow access like vendorRangeShow
+Route::get('/rate_carts', [RateCartController::class, 'index'])->name('rate_carts.index');
+Route::get('/create', [RateCartController::class, 'create'])->name('rate_carts.create');
+Route::post('/store', [RateCartController::class, 'store'])->name('rate_carts.store');
+Route::get('/{id}/edit', [RateCartController::class, 'edit'])->name('rate_carts.edit');
+Route::post('/{id}/update', [RateCartController::class, 'update'])->name('rate_carts.update');
+Route::delete('/{id}', [RateCartController::class, 'destroy'])->name('rate_carts.destroy');
+
+// Vendor Add/Edit routes (replacing the generic create/edit routes)
+Route::get('/vendorAdd', [SettingController::class, 'vendorAdd'])->name('vendorAdd');
+Route::get('/vendorEdit/{id}', [SettingController::class, 'vendorEdit'])->name('vendorEdit');
+
+// Vendor assignment to rate cart
+Route::post('/vendor/{vendor}/assign-rate-cart', [VendorController::class, 'assignRateCart'])->name('vendor.assignRateCart');
+
+// Vendor rate cart view
+Route::get('/vendor/{id}/rate-cart', [VendorController::class, 'showRateCart'])->name('vendor.rateCart');
+
+// Vendor's own rate cart route
+Route::get('/my-rate-cart', [VendorController::class, 'myRateCart'])->name('vendor.my.rate.cart');
+
+// Vendor rate calculation
+Route::post('/calculate-vendor-rate', [CourierOrderController::class, 'calculateVendorRate'])->name('calculateVendorRate');

@@ -33,33 +33,35 @@
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script type="text/javascript">
 $(function() {
+  // Get dates from URL if present
+  var urlParams = new URLSearchParams(window.location.search);
+  var startDateParam = urlParams.get('startDate');
+  var endDateParam = urlParams.get('endDate');
 
-    var start = moment().subtract(29, 'days');
-    var end = moment();
+  var start = startDateParam ? moment(startDateParam, 'YYYY-MM-DD') : moment().subtract(29, 'days');
+  var end = endDateParam ? moment(endDateParam, 'YYYY-MM-DD') : moment();
 
-    function cb(start, end) {      
-        $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+  function cb(start, end) {
+    $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+    $('#startDate').val(start.format('YYYY-MM-DD'));
+    $('#endDate').val(end.format('YYYY-MM-DD'));
+  }
 
-        $('#startDate').val(start.format('YYYY-MM-DD'));
-        $('#endDate').val(end.format('YYYY-MM-DD'));
+  $('#reportrange').daterangepicker({
+    startDate: start,
+    endDate: end,
+    showDropdowns: true,
+    ranges: {
+       'Today': [moment(), moment()],
+       'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+       'Last 7 Days': [moment().subtract(6, 'days'), moment()],
+       'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+       'This Month': [moment().startOf('month'), moment().endOf('month')],
+       'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
     }
+  }, cb);
 
-    $('#reportrange').daterangepicker({
-        startDate: start,
-        endDate: end,
-        "showDropdowns": true,
-        ranges: {
-           'Today': [moment(), moment()],
-           'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
-           'Last 7 Days': [moment().subtract(6, 'days'), moment()],
-           'Last 30 Days': [moment().subtract(29, 'days'), moment()],
-           'This Month': [moment().startOf('month'), moment().endOf('month')],
-           'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
-        }
-    }, cb);
-
-    cb(start, end);
-
+  cb(start, end);
 });
 
 // datatable data fetch

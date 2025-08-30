@@ -37,7 +37,7 @@
             @endif
             <div class="container my-5">
                 <div class="row justify-content-center">
-                    <div class="col-lg-9">
+                    <div class="col-lg-12">
                         <form action="{{ route('admin.updateVendor', $vendor->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                             <div class="row g-3"> 
@@ -148,6 +148,76 @@
                                     <div id="idProofPreview" class="row mt-2" style="display: none;"></div>
                                 </div>
 
+                                <!-- Rate Cart Section -->
+                                <div class="col-12">
+                                    <h5 class="mb-3 border-bottom pb-2">{{ __('Rate Cart') }}</h5>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="rate_cart_id" class="form-label">Rate Cart</label>
+                                    <select name="rate_cart_id" id="rate_cart_id" class="form-select" required>
+                                        @foreach($rateCarts as $cart)
+                                            <option value="{{ $cart->id }}" data-type="{{ $cart->type }}" 
+                                                {{ ($vendorRateCartAssignment && $vendorRateCartAssignment->rate_cart_id == $cart->id) ? 'selected' : '' }}>
+                                                {{ ucfirst($cart->name) }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <input type="hidden" name="rate_cart_type" id="rate_cart_type" value="">
+                                </div>
+
+                                <div id="custom-rate-table-section" style="display:none;" class="col-12 mt-4">
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="cod_amount" class="form-label">COD Amount</label>
+                                            <input type="number" step="0.01" name="cod_amount" id="cod_amount" class="form-control form-control-lg" value="{{ $vendor->cod_amount ?? 0 }}" placeholder="0.00" required>
+                                        </div>
+                                    </div>
+                                    <h6 class="mb-3">Rate Table</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-bordered" id="rate-items-table">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th style="min-width: 120px;">Weight</th>
+                                                    <th style="min-width: 140px;">Surface Rate</th>
+                                                    <th style="min-width: 140px;">Air Rate</th>
+                                                    <th style="min-width: 140px;">COD Charge</th>
+                                                    <th style="min-width: 120px;">COD %</th>
+                                                    <th style="min-width: 140px;">RTO Amount</th>
+                                                    <th style="min-width: 100px;">Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @if($vendorRateCarts->count() > 0)
+                                                    @foreach($vendorRateCarts as $item)
+                                                        <tr>
+                                                            <td><input type="text" name="weights[]" value="{{ $item->weight }}" class="form-control form-control-lg" style="min-width: 100px;" required></td>
+                                                            <td><input type="number" step="0.01" name="surface_rates[]" value="{{ $item->surface_rate }}" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                            <td><input type="number" step="0.01" name="air_rates[]" value="{{ $item->air_rate }}" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                            <td><input type="text" name="cod_charges[]" value="{{ $item->cod_charge }}" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                            <td><input type="text" name="cod_percents[]" value="{{ $item->cod_percent }}" class="form-control form-control-lg" style="min-width: 100px;" required></td>
+                                                            <td><input type="text" name="rto_amounts[]" value="{{ $item->rto_amount }}" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                            <td><button type="button" class="btn btn-danger btn-sm remove-row"><i class="bx bx-trash"></i> Remove</button></td>
+                                                        </tr>
+                                                    @endforeach
+                                                @else
+                                                    @foreach([0.5,1,2,3,5,10,15,20] as $defaultWeight)
+                                                        <tr>
+                                                            <td><input type="text" name="weights[]" value="{{ $defaultWeight }}" class="form-control form-control-lg" style="min-width: 100px;" required></td>
+                                                            <td><input type="number" step="0.01" name="surface_rates[]" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                            <td><input type="number" step="0.01" name="air_rates[]" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                            <td><input type="text" name="cod_charges[]" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                            <td><input type="text" name="cod_percents[]" class="form-control form-control-lg" style="min-width: 100px;" required></td>
+                                                            <td><input type="text" name="rto_amounts[]" class="form-control form-control-lg" style="min-width: 120px;" required></td>
+                                                            <td><button type="button" class="btn btn-danger btn-sm remove-row"><i class="bx bx-trash"></i> Remove</button></td>
+                                                            </tr>
+                                                    @endforeach
+                                                @endif
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    <button type="button" class="btn btn-secondary btn-sm mt-3" id="add-row"><i class="bx bx-plus"></i> Add Row</button>
+                                </div>
+
                                 <div class="col-12 text-center">
                                     <div class="d-flex justify-content-center gap-2">
                                         <a href="{{ route('admin.vendorIndex') }}" class="btn btn-secondary">Back</a>
@@ -230,10 +300,99 @@ function previewIdProof(input) {
     }
 }
 
-// Add form submission handler
-document.querySelector('form').addEventListener('submit', function(e) {
-    e.preventDefault();
-    this.submit();
+function toggleCustomRateTable() {
+    var select = document.getElementById('rate_cart_id');
+    var selectedOption = select.options[select.selectedIndex];
+    var type = selectedOption.getAttribute('data-type');
+    var customSection = document.getElementById('custom-rate-table-section');
+    var rateCartTypeField = document.getElementById('rate_cart_type');
+    
+    // Set the hidden field value
+    rateCartTypeField.value = type;
+    
+    if (type === 'custom') {
+        customSection.style.display = '';
+        // Enable required validation for custom rate inputs
+        var customInputs = customSection.querySelectorAll('input[required]');
+        customInputs.forEach(function(input) {
+            input.required = true;
+        });
+    } else {
+        customSection.style.display = 'none';
+        // Disable required validation for custom rate inputs when not custom
+        var customInputs = customSection.querySelectorAll('input[required]');
+        customInputs.forEach(function(input) {
+            input.required = false;
+        });
+    }
+}
+document.getElementById('rate_cart_id').addEventListener('change', toggleCustomRateTable);
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize based on current selection
+    toggleCustomRateTable();
+    
+    // Also handle the case where the page loads with a non-custom selection
+    var select = document.getElementById('rate_cart_id');
+    var selectedOption = select.options[select.selectedIndex];
+    var type = selectedOption.getAttribute('data-type');
+    if (type !== 'custom') {
+        var customSection = document.getElementById('custom-rate-table-section');
+        var customInputs = customSection.querySelectorAll('input[required]');
+        customInputs.forEach(function(input) {
+            input.required = false;
+        });
+    }
+    
+    // Add form submission debugging
+    document.querySelector('form').addEventListener('submit', function(e) {
+        console.log('Form submitted');
+        console.log('Rate cart ID:', document.getElementById('rate_cart_id').value);
+        console.log('Rate cart type:', document.getElementById('rate_cart_type').value);
+        
+        // Ensure proper validation before submission
+        var select = document.getElementById('rate_cart_id');
+        var selectedOption = select.options[select.selectedIndex];
+        var type = selectedOption.getAttribute('data-type');
+        var customSection = document.getElementById('custom-rate-table-section');
+        
+        if (type !== 'custom') {
+            // For non-custom rate carts, disable validation on hidden inputs
+            var customInputs = customSection.querySelectorAll('input[required]');
+            customInputs.forEach(function(input) {
+                input.required = false;
+            });
+        }
+        
+        // Log all form data
+        var formData = new FormData(this);
+        for (var pair of formData.entries()) {
+            console.log(pair[0] + ': ' + pair[1]);
+        }
+    });
+    
+    document.getElementById('add-row').onclick = function() {
+        var table = document.getElementById('rate-items-table').getElementsByTagName('tbody')[0];
+        var row = table.insertRow();
+        var inputNames = ['weights','surface_rates','air_rates','cod_charges','cod_percents','rto_amounts'];
+        var inputTypes = ['text', 'number', 'number', 'text', 'text', 'text'];
+        var stepValues = ['', '0.01', '0.01', '', '', ''];
+        var minWidths = ['100px', '120px', '120px', '120px', '100px', '120px'];
+        
+        for (let i = 0; i < 7; i++) {
+            let cell = row.insertCell(i);
+            if (i < 6) {
+                let stepAttr = stepValues[i] ? ' step="' + stepValues[i] + '"' : '';
+                cell.innerHTML = '<input type="' + inputTypes[i] + '"' + stepAttr + ' name="' + inputNames[i] + '[]" class="form-control form-control-lg" style="min-width: ' + minWidths[i] + ';" required>';
+            } else {
+                cell.innerHTML = '<button type="button" class="btn btn-danger btn-sm remove-row"><i class="bx bx-trash"></i> Remove</button>';
+            }
+        }
+    };
+    document.addEventListener('click', function(e) {
+        if (e.target && e.target.classList.contains('remove-row')) {
+            e.target.closest('tr').remove();
+        }
+    });
 });
 </script>
 @endsection 

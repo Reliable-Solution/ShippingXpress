@@ -48,6 +48,12 @@
       "name": "Pincode Serviceability",
       "icon": "menu-icon tf-icons bx bx-map-pin",
       "slug": "admin.pincode.serviceability"
+    },
+    {
+      "url": "my-rate-cart",
+      "name": "Show Rate Cart",
+      "icon": "menu-icon tf-icons bx bx-cart",
+      "slug": "admin.vendor.my.rate.cart"
     }
   ]
 }
