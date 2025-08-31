@@ -449,8 +449,11 @@
                             <li>
                                 <a class="loginCta" href="{{ route('userlogin') }}">Log In</a>
                             </li>
-                            <li>
+                            <li style="margin-right: 11px;">
                                 <a class="button-light-blue registerCta link-click" href="{{ config('app.url') }}/login">Vendor Login</a>
+                            </li>
+                            <li>
+                                <a class="button-light-blue registerCta link-click" href="{{ config('app.url') }}/register">Vendor Register</a>
                             </li>
                             @endif
                         </ul>

@@ -312,7 +312,15 @@
 
     if (dt_basic_table.length) {
       var dt_basic = dt_basic_table.DataTable({
-        ajax: "{{ route('admin.vendorIndex') }}",
+        ajax: {
+          url: "{{ route('admin.vendorIndex') }}",
+          data: function (d) {
+            let urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('filter')) {
+              d.filter = urlParams.get('filter');
+            }
+          }
+        },
         deferRender: true,
         columns: [{
             data: 'DT_RowIndex',

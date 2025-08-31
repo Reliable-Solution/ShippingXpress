@@ -488,16 +488,19 @@ $(function() {
                   searchable: true,
                   sortable: true,
                   render: function(data, type, row, meta) {
-                      var str_test = '';
+                    var str_test = '';
+                    @if(request()->get('type') == 'lost')
                       if (!row.lost_courier) {
                           str_test=`<a href="javascript:void(0);" onclick="showRemittancesModelAll()" class="edit-order" data-order-id="${row.id}" title="Edit Order">
                               <i class="fa fa-pencil-alt" style="cursor:pointer;margin-left:5px;color:#696cff;"></i>
                           </a>`;
                       }
-                      return `
-                          ${data+ str_test}
-                          
-                      `;
+                    @endif
+
+                    return `
+                        ${data+ str_test}
+                        
+                    `;
                   }
               },
               { 

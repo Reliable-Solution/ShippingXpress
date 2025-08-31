@@ -47,13 +47,17 @@ class HomeController extends Controller
       $outForDeliveryShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status = 7 $str $vendorData");
       $returnInTransitShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (10, 11, 12) $str $vendorData");
       $cancelledShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status =2 $str $vendorData");
-
+      $lostShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status =15 $str $vendorData");
 
       $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND  courier_status=8 $str $vendorData");
       $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where is_deleted = 0 AND courier_status=8 $str $vendorData");
       $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=13 $str $vendorData");
-      $RTOShipment           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=9 $str $vendorData");
-      $NDRShipment           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 and ndr_status=2 $str $vendorData");
+      $RTOShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=9 $str $vendorData");
+      $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 and ndr_status=2 $str $vendorData");
+
+      $todayRegisterVendorRequests = DB::select("SELECT COUNT(*) as total_record FROM users WHERE type = 1 AND is_verify = '0' AND DATE(created_at) = CURDATE()");
+      $totalPendingVendorRequests = DB::select("SELECT COUNT(*) as total_record FROM users WHERE type = 1 AND is_verify = '0'");
+
       $deliveredCount = $deliveredShipments[0]->total_record;
       $totalCount = $totalShipments[0]->total_record;
       $totalRtoCount = $totalRTO[0]->total_record;
@@ -66,7 +70,7 @@ class HomeController extends Controller
         $deliveryRatio = round(($totalDelivered / $totalCount) * 100);
       }
 
-      return view('admin.dashboard',compact('NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio'));
+      return view('admin.dashboard',compact('todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio'));
     }
     abort(403, 'You are not allowed to access this page.'); 
   }

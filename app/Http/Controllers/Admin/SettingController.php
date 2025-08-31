@@ -95,7 +95,19 @@ class SettingController extends Controller
             $userId=Auth::id();
 
             if ($request->ajax()) {
-                $data = DB::select("SELECT * FROM `users` WHERE type=1 ORDER BY id DESC");
+                
+                if ($request->has('filter') && !empty($request->filter)) {
+                    if ($request->filter === 'today') {
+                        $data = DB::select("SELECT * FROM `users` WHERE type=1 and is_verify = '0' AND DATE(created_at) = CURDATE() ORDER BY id DESC");
+                    }else  if ($request->filter === 'pending') {
+                        $data = DB::select("SELECT * FROM `users` WHERE type=1 and is_verify = '0' ORDER BY id DESC");
+                    }else{
+                        $data = DB::select("SELECT * FROM `users` WHERE type=1 ORDER BY id DESC");
+                    }
+                }else{
+                    $data = DB::select("SELECT * FROM `users` WHERE type=1 ORDER BY id DESC");
+                }
+
                 return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){
@@ -191,6 +203,7 @@ class SettingController extends Controller
                 $user->email = $request->Email;
                 $user->password = Hash::make('12345678');
                 $user->type = 1;
+                $user->is_verify = '1';
                 $user->mobile_no = $request->MobileNo;
                 $user->cod_amount = $request->cod_amount ?? 0;
 
