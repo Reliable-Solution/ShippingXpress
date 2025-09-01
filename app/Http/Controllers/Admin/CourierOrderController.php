@@ -3238,7 +3238,7 @@ class CourierOrderController extends Controller
         
         if ($request->hasFile('lost_image')) {
             $path = $request->file('lost_image')->store('lost_images', 'public');
-            $validated['lost_image'] = $path;
+            $request->lost_image = $path;
         }
         LostCourier::create([
             'courier_id' => $request->courier_id,
@@ -3248,5 +3248,10 @@ class CourierOrderController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Lost courier details added successfully.');
+    }
+
+    public function showLost($courier_id) {
+        $lostCourier = LostCourier::where('courier_id', $courier_id)->first();
+        return response()->json(['lost_courier' => $lostCourier]);
     }
 }
