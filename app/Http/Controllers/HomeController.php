@@ -13,12 +13,17 @@ use App\Models\CourierBillingDetail;
 use App\Models\CourierProduct;
 use App\Models\CourierShippingDetail;
 use App\Models\courier_qc_question;
+use App\Models\User;
+use App\Models\VendorDetail;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Support\Facades\Auth as FacadesAuth;
+use Illuminate\Support\Facades\Hash;
 
 class HomeController extends Controller
 {
   public function index()
   {
-    if (Auth::check() && Auth::user()->hasRole('Admin')) {
+      if (Auth::check() && (Auth::user()->hasRole('Admin') || Auth::user()->type == 1)) {
       $stratDate = isset($_GET['startDate'])?$_GET['startDate']:'';
       $endDate = isset($_GET['endDate'])?$_GET['endDate']:'';
       $str="";
@@ -42,15 +47,30 @@ class HomeController extends Controller
       $outForDeliveryShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status = 7 $str $vendorData");
       $returnInTransitShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (10, 11, 12) $str $vendorData");
       $cancelledShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status =2 $str $vendorData");
-
+      $lostShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status =15 $str $vendorData");
 
       $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND  courier_status=8 $str $vendorData");
       $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where is_deleted = 0 AND courier_status=8 $str $vendorData");
       $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=13 $str $vendorData");
-      $RTOShipment           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=9 $str $vendorData");
-      $NDRShipment           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 and ndr_status=2 $str $vendorData");
+      $RTOShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=9 $str $vendorData");
+      $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 and ndr_status=2 $str $vendorData");
 
-      return view('admin.dashboard',compact('NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments'));
+      $todayRegisterVendorRequests = DB::select("SELECT COUNT(*) as total_record FROM users WHERE type = 1 AND is_verify = '0' AND DATE(created_at) = CURDATE()");
+      $totalPendingVendorRequests = DB::select("SELECT COUNT(*) as total_record FROM users WHERE type = 1 AND is_verify = '0'");
+
+      $deliveredCount = $deliveredShipments[0]->total_record;
+      $totalCount = $totalShipments[0]->total_record;
+      $totalRtoCount = $totalRTO[0]->total_record;
+      
+      $totalDelivered = $deliveredCount + $totalRtoCount;
+      if($totalCount == 0 || $deliveredCount == 0)
+      {
+        $deliveryRatio = 0;
+      }else{
+        $deliveryRatio = round(($totalDelivered / $totalCount) * 100);
+      }
+
+      return view('admin.dashboard',compact('todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio'));
     }
     abort(403, 'You are not allowed to access this page.'); 
   }
@@ -1525,5 +1545,45 @@ class HomeController extends Controller
 
         $html .= '</div></div>';
         return $html;
+    }
+
+    public function register(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
+            'mobile_no' => [
+                'required',
+                'string',
+                'regex:/^([0-9]{10})$/',
+                'unique:users,mobile_no'
+            ],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'confirmed',
+            ],
+        ]);
+
+        return DB::transaction(function () use ($validated, $request) {
+            $user = User::create([
+                'name' => $validated['name'],
+                'email' => $validated['email'],
+                'mobile_no' => $validated['mobile_no'],
+                'password' => Hash::make($validated['password']),
+                'type' => "1",
+            ]);
+            VendorDetail::create([
+                'user_id' => $user->id
+            ]);
+            
+            return redirect()->route('dashboard')->with('success', 'Registration successful! Welcome aboard!');
+        });
+    }
+
+    public function create()
+    {
+        return view('admin.orders.register');
     }
 }

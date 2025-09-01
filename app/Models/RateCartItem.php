@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class RateCartItem extends Model
 {
     use HasFactory;
-    protected $fillable = ['rate_cart_id', 'weight', 'rate', 'cod_charge', 'cod_percent', 'rto_amount'];
+    protected $fillable = ['rate_cart_id', 'weight', 'surface_rate', 'air_rate', 'cod_charge', 'cod_percent', 'rto_amount'];
 
     public function rateCart()
     {

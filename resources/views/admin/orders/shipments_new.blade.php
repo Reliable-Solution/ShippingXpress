@@ -118,6 +118,7 @@
               <a href="{{ route('admin.shipments',['type' => 'rto']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$rtoCount}})</a>
               <a href="{{ route('admin.shipments',['type' => 'rtoInTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoInTransit'?'btn-dark':'btn-outline-dark'}}">RTO In Transit ({{$rtoInTransitCount}})</a>
               <a href="{{ route('admin.shipments',['type' => 'rtoDelivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoDelivered'?'btn-dark':'btn-outline-dark'}}">RTO Delivered({{$rtoDeliveredCount}})</a>
+              <a href="{{ route('admin.shipments',['type' => 'lost']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='lost'?'btn-dark':'btn-outline-dark'}}">Lost({{$lostCount}})</a>
             </div>
           </div>
         </div>
@@ -176,6 +177,117 @@
   </div>
 </div>
 <!-- model end -->
+{{-- <div class="modal fade remittancesModel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Add Lost Detail</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="idForm" action="" method="POST" enctype="multipart/form-data">
+        @csrf
+        <div class="modal-body">
+          <div class='row'>
+            <div class="row">
+              <input type="hidden" name="courier_id" id="courierId">
+              <div class="form-check col-md-12">
+                <div>
+                  <label class="form-check-label" for="flexCheckDefault">
+                    Lost Description
+                  </label>
+                  <textarea class="form-control form-input" id="lostDescription" name="lostDescription" required></textarea>
+                </div>
+              </div>
+              <div class="form-check col-md-6" style="margin-top: 10px">
+                <div>
+                  <label class="form-check-label" for="flexCheckDefault">
+                    Lost Image
+                  </label>
+                  <input class="form-control form-input" type="file" id="lostImage" name="lostImage">
+                </div>
+              </div>
+              <div class="form-check col-md-6" style="margin-top: 10px">
+                <div>
+                  <label class="form-check-label" for="flexCheckDefault">
+                    Lost Amount
+                  </label>
+                  <input class="form-control form-input" type="number" id="lostAmount" name="lostAmount">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="display: -webkit-inline-box !important">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary btn-disable">Add Lost</button>
+        </div>
+        <form>
+    </div>
+  </div>
+</div> --}}
+
+<div class="modal fade remittancesModel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="exampleModalLongTitle">Add Lost Detail</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <form id="idForm" action="{{ route('lost-couriers.store') }}" method="POST" enctype="multipart/form-data">
+        @csrf
+        <div class="modal-body">
+          <div class="row">
+            <input type="hidden" name="courier_id" id="courierId" value="">
+            <div class="col-md-12 mb-3">
+              <label class="form-label" for="lostDescription">Lost Description</label>
+              <textarea class="form-control form-input" id="lostDescription" name="lost_description" required></textarea>
+              @error('lostDescription')
+                <span class="text-danger">{{ $message }}</span>
+              @enderror
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="lostImage">Lost Image</label>
+              <input class="form-control form-input" type="file" id="lostImage" name="lost_image" accept="image/*">
+              @error('lostImage')
+                <span class="text-danger">{{ $message }}</span>
+              @enderror
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="form-label" for="lostAmount">Lost Amount</label>
+              <input class="form-control form-input" type="number" id="lostAmount" name="lost_amount" step="0.01">
+              @error('lostAmount')
+                <span class="text-danger">{{ $message }}</span>
+              @enderror
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+          <button type="submit" class="btn btn-primary btn-disable">Add Lost</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{{-- <script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Listen for the modal show event
+    var modal = document.querySelector('.remittancesModel');
+    modal.addEventListener('show.bs.modal', function (event) {
+        // Get the button that triggered the modal
+        var button = event.relatedTarget;
+        // Extract courier_id from the button's data attribute
+        var courierId = button.getAttribute('data-courier-id');
+        // Set the courier_id in the hidden input
+        document.getElementById('courierId').value = courierId;
+    });
+});
+</script> --}}
 
 <!-- model -->
 <div class="modal fade bulkordershipmentmodel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
@@ -224,9 +336,9 @@
           </div>
         </div>
         {{--  --}}
-        <div class="modal-footer" style="display: -webkit-inline-box !important;">
+        <div class="modal-footer">
           <div class="form-group float-left" style="margin-right:300px">
-            <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate">
+            {{-- <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate"> --}}
           </div>
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
           <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
@@ -370,7 +482,27 @@ $(function() {
                       return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.id + '" order-no="' + row.normal_order_id + '">';
                   }
               },
-              { data: 'order_id', name: 'order_id', searchable: true, sortable: true },
+              {
+                  data: 'order_id',
+                  name: 'order_id',
+                  searchable: true,
+                  sortable: true,
+                  render: function(data, type, row, meta) {
+                    var str_test = '';
+                    @if(request()->get('type') == 'lost')
+                      if (!row.lost_courier) {
+                          str_test=`<a href="javascript:void(0);" onclick="showRemittancesModelAll()" class="edit-order" data-order-id="${row.id}" title="Edit Order">
+                              <i class="fa fa-pencil-alt" style="cursor:pointer;margin-left:5px;color:#696cff;"></i>
+                          </a>`;
+                      }
+                    @endif
+
+                    return `
+                        ${data+ str_test}
+                        
+                    `;
+                  }
+              },
               { 
                   data: 'awb_number', 
                   name: 'awb_number', 
@@ -394,9 +526,12 @@ $(function() {
                       if (!data || data <= 0) return '';
                       var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
                       var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+                      var sellerName = row.seller_name ? row.seller_name : '';
+                      var sellerNameView = `<br><span class="badge bg-info" style="font-size:12px; padding:4px 6px;" title="Seller Name">
+                        ${sellerName || 'N/A'}</span>`;
                       return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>' +
                             ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
-                            '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
+                            '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>'+sellerNameView;
                   }
               },
               { 
@@ -520,7 +655,10 @@ $(function() {
                               : '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
                           13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
                               ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO Delivered</button>'
-                              : '<button type="button" class="btn btn-outline-warning btn-sm">RTO Delivered</button>'
+                              : '<button type="button" class="btn btn-outline-warning btn-sm">RTO Delivered</button>',
+                          15: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                              ? '<button type="button" class="btn btn-outline-danger btn-sm">Lost</button>'
+                              : '<button type="button" class="btn btn-outline-warning btn-sm">Lost</button>'
                       };
                       return statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm">Unknown</button>';
                   }
@@ -1188,5 +1326,11 @@ $(function() {
     processOrder(0);
   });
 });
+function showRemittancesModelAll() {
+  var order_id_value=$(".edit-order").attr('data-order-id');
+    $('#courierId').val(order_id_value);
+    $('.remittancesModel').modal('toggle');
+    $('#remittancesType').val('all');
+}
 </script>
 @endsection

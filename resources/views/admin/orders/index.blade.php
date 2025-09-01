@@ -226,9 +226,9 @@
                     <div class='row array-append'>
                     </div>
                 </div>
-                <div class="modal-footer" style="display: -webkit-inline-box !important;">
+                <div class="modal-footer">
                     <div class="form-group float-left" style="margin-right:300px">
-                        <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shipping Rate" required>
+                        {{-- <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shipping Rate" required> --}}
                     </div>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                     <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
@@ -300,7 +300,7 @@
     var dt_basic_table = $('.datatables-basic');
     
         if (dt_basic_table.length) {
-            var dt_basic = dt_basic_table.DataTable({
+            dt_basic = dt_basic_table.DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
@@ -484,7 +484,7 @@
                     $('.deleteOrder').prop('disabled', false);
                     if (result == 1) {
                         alert("Data Deleted Successfully.");
-                        dt_basic.ajax.reload();
+                        dt_basic.ajax.reload(null, false);
                     } else {
                         alert("Data Not Deleted, Please Try Again.");
                     }
