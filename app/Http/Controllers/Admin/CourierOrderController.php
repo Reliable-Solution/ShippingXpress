@@ -2992,7 +2992,6 @@ class CourierOrderController extends Controller
         foreach (
             $orders as $orderData
         ) {
-            dd($orderData);
             // Generate unique order_id for each order
             do {
                 $orderId = time() . rand(1000, 9999);
