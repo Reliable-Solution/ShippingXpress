@@ -2230,14 +2230,30 @@ class CourierOrderController extends Controller
                 $courier->product_summary = $courier->products->map(function ($product) {
                     return $product['name'] . ' (' . $product['qty'] . ')';
                 })->implode(', ');
-
+            
                 $courier->total_qty = $courier->products->sum('qty');
             }
-            // Export to Excel
-            return Excel::download(new ShipmentSummaryExport($data, $selectedFields), 'shipment_summary.xlsx');
+            // Store data in session
+            $request->session()->put('shipment_summary_data', $data);
+            $request->session()->put('shipment_summary_fields', $selectedFields);
+            return redirect()->route('admin.orders.downloadShipmentSummary');
         }
         
         return view('admin.orders.shipmentSummaryReport',compact('data'));
+    }
+
+    public function downloadShipmentSummary(Request $request)
+    {
+        $data = $request->session()->get('shipment_summary_data');
+        $selectedFields = $request->session()->get('shipment_summary_fields');
+
+        $request->session()->forget(['shipment_summary_data', 'shipment_summary_fields']);
+
+        if (!$data) {
+            return redirect()->back()->with('error', 'No data available for download.');
+        }
+
+        return Excel::download(new ShipmentSummaryExport($data, $selectedFields), 'shipment_summary.xlsx');
     }
     // sjr end
 
@@ -3238,7 +3254,7 @@ class CourierOrderController extends Controller
         
         if ($request->hasFile('lost_image')) {
             $path = $request->file('lost_image')->store('lost_images', 'public');
-            $validated['lost_image'] = $path;
+            $request->lost_image = $path;
         }
         LostCourier::create([
             'courier_id' => $request->courier_id,
@@ -3248,5 +3264,10 @@ class CourierOrderController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Lost courier details added successfully.');
+    }
+
+    public function showLost($courier_id) {
+        $lostCourier = LostCourier::where('courier_id', $courier_id)->first();
+        return response()->json(['lost_courier' => $lostCourier]);
     }
 }

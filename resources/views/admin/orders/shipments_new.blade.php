@@ -274,6 +274,91 @@
   </div>
 </div>
 
+{{-- <div class="modal fade" id="viewLostCourierModal" tabindex="-1" role="dialog" aria-labelledby="viewLostCourierModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewLostCourierModalTitle">Lost Courier Details</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12 mb-3">
+                        <label class="form-label"><strong>Lost Description</strong></label>
+                        <p id="viewLostDescription" class="form-control-static">N/A</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Lost Image</strong></label>
+                        <img id="viewLostImage" class="img-fluid" style="max-height: 200px; display: none;" alt="Lost Courier Image">
+                        <p id="noImage" class="form-control-static">No image available</p>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label"><strong>Lost Amount</strong></label>
+                        <p id="viewLostAmount" class="form-control-static">N/A</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div> --}}
+
+<div class="modal fade" id="viewLostCourierModal" tabindex="-1" role="dialog" aria-labelledby="viewLostCourierModalTitle" aria-hidden="true" style="backdrop-filter: blur(5px);">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document" style="max-width: 800px;">
+        <div class="modal-content" style="border: none; border-radius: 15px; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); background: linear-gradient(145deg, #ffffff, #f8f9fa); overflow: hidden;">
+            <div class="modal-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border-bottom: none; padding: 20px 30px; position: relative;">
+                <h5 class="modal-title" id="viewLostCourierModalTitle" style="font-weight: 600; font-size: 1.4rem; margin: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.1); color: white;">
+                    📦 Lost Courier Details
+                </h5>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close" style="background: rgba(255,255,255,0.2); border: none; border-radius: 50%; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; color: white; font-size: 18px; transition: all 0.3s ease; cursor: pointer; backdrop-filter: blur(10px);" onmouseover="this.style.background='rgba(255,255,255,0.3)'; this.style.transform='scale(1.1)'" onmouseout="this.style.background='rgba(255,255,255,0.2)'; this.style.transform='scale(1)'">
+                    <span aria-hidden="true" style="line-height: 1;">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body" style="padding: 30px; background-color: #fafbfc;">
+                <div class="row">
+                    <div class="col-md-12 mb-4">
+                        <label class="form-label" style="font-weight: 600; color: #2c3e50; font-size: 0.95rem; margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px;">
+                            📝 Lost Description
+                        </label>
+                        <div style="background: white; border: 2px solid #e3f2fd; border-radius: 8px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); transition: all 0.3s ease;">
+                            <p id="viewLostDescription" style="margin: 0; color: #34495e; line-height: 1.6; font-size: 0.95rem;">N/A</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label" style="font-weight: 600; color: #2c3e50; font-size: 0.95rem; margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px;">
+                            🖼️ Lost Image
+                        </label>
+                        <div style="background: white; border: 2px solid #e8f5e8; border-radius: 12px; padding: 15px; text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06); min-height: 120px; display: flex; align-items: center; justify-content: center;">
+                            <img id="viewLostImage" class="img-fluid" style="max-height: 200px; display: none; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.3s ease;" alt="Lost Courier Image" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                            <p id="noImage" style="margin: 0; color: #7f8c8d; font-style: italic; display: flex; flex-direction: column; align-items: center; gap: 8px;">
+                                <span style="font-size: 2rem; opacity: 0.5;">📷</span>
+                                No image available
+                            </p>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <label class="form-label" style="font-weight: 600; color: #2c3e50; font-size: 0.95rem; margin-bottom: 8px; display: block; text-transform: uppercase; letter-spacing: 0.5px;">
+                            💰 Lost Amount
+                        </label>
+                        <div style="background: linear-gradient(135deg, #fff5f5 0%, #fed7d7 100%); border: 2px solid #feb2b2; border-radius: 8px; padding: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.06);">
+                            <p id="viewLostAmount" style="margin: 0; color: #c53030; font-weight: 600; font-size: 1.1rem; text-align: center;">N/A</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer" style="background: linear-gradient(145deg, #f8f9fa, #e9ecef); border-top: 1px solid #dee2e6; padding: 20px 30px; justify-content: center;">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" style="background: linear-gradient(135deg, #6c757d, #5a6268); border: none; border-radius: 25px; padding: 12px 30px; font-weight: 500; text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(0,0,0,0.25)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.15)'">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 {{-- <script>
 document.addEventListener('DOMContentLoaded', function () {
     // Listen for the modal show event
@@ -488,19 +573,16 @@ $(function() {
                   searchable: true,
                   sortable: true,
                   render: function(data, type, row, meta) {
-                    var str_test = '';
-                    @if(request()->get('type') == 'lost')
-                      if (!row.lost_courier) {
-                          str_test=`<a href="javascript:void(0);" onclick="showRemittancesModelAll()" class="edit-order" data-order-id="${row.id}" title="Edit Order">
-                              <i class="fa fa-pencil-alt" style="cursor:pointer;margin-left:5px;color:#696cff;"></i>
-                          </a>`;
-                      }
-                    @endif
+                      var str_test = '';
+                      @if(request()->get('type') == 'lost')
+                        if (!row.lost_courier) {
+                            str_test = `<a href="javascript:void(0);" onclick="showRemittancesModelAll(this)" class="edit-order" data-order-id="${row.id}" title="Edit Order">
+                                <i class="fa fa-pencil-alt" style="cursor:pointer;margin-left:5px;color:#696cff;"></i>
+                            </a>`;
+                        }
+                      @endif
 
-                    return `
-                        ${data+ str_test}
-                        
-                    `;
+                      return `${data}${str_test}`;
                   }
               },
               { 
@@ -656,11 +738,18 @@ $(function() {
                           13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
                               ? '<button type="button" class="btn btn-outline-danger btn-sm">RTO Delivered</button>'
                               : '<button type="button" class="btn btn-outline-warning btn-sm">RTO Delivered</button>',
-                          15: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                              ? '<button type="button" class="btn btn-outline-danger btn-sm">Lost</button>'
-                              : '<button type="button" class="btn btn-outline-warning btn-sm">Lost</button>'
+                          15: (row.lost_courier) 
+                              ? '<button type="button" class="btn btn-outline-success btn-sm">lost</button>' 
+                              : '<button type="button" class="btn btn-outline-danger btn-sm">Lost</button>'
                       };
-                      return statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm">Unknown</button>';
+                      var statusButton = statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm">Unknown</button>';
+                      var str_test = '';
+                      if (row.lost_courier && row.courier_status == 15) {
+                          str_test = `<a href="javascript:void(0);" onclick="showRemittancesModelShow(this)" class="edit-order" data-order-id="${row.id}" title="Edit Order">
+                            <i class="fa fa-info-circle" style="cursor:pointer;margin-left:5px;color:#696cff;"></i>
+                        </a>`;
+                      }
+                      return statusButton + str_test;
                   }
               },
               { 
@@ -1326,11 +1415,45 @@ $(function() {
     processOrder(0);
   });
 });
-function showRemittancesModelAll() {
-  var order_id_value=$(".edit-order").attr('data-order-id');
+function showRemittancesModelAll(element) {
+    var order_id_value = $(element).attr('data-order-id'); // Get data-order-id from the clicked element
+    $('#courierId').val(order_id_value); // Set the value of the courierId input
+    $('.remittancesModel').modal('toggle'); // Toggle the modal
+    $('#remittancesType').val('all'); // Set remittancesType to 'all'
+}
+
+function showRemittancesModelShow(element) {
+    var order_id_value = $(element).attr('data-order-id'); // Get data-order-id from the clicked element
     $('#courierId').val(order_id_value);
-    $('.remittancesModel').modal('toggle');
-    $('#remittancesType').val('all');
+    $.ajax({
+        url: '/lost-couriers/' + order_id_value,
+        method: 'GET',
+        success: function(response) {
+            if (response && response.lost_courier) {
+              console.log(response.lost_courier);
+              
+                $('#viewLostDescription').text(response.lost_courier.lost_description || 'N/A');
+                $('#viewLostAmount').text(response.lost_courier.lost_amount ? '₹' + response.lost_courier.lost_amount : 'N/A');
+                if (response.lost_courier.lost_image) {
+                    $('#viewLostImage').attr('src', '/storage/' + response.lost_courier.lost_image).show();
+                    $('#noImage').hide();
+                } else {
+                    $('#viewLostImage').hide();
+                    $('#noImage').show();
+                }
+                $('#viewLostCourierModal').modal('show');
+            } else {
+                $('#viewLostDescription').text('No details available');
+                $('#viewLostAmount').text('N/A');
+                $('#viewLostImage').hide();
+                $('#noImage').show();
+                $('#viewLostCourierModal').modal('show');
+            }
+        },
+        error: function() {
+            alert('Error fetching lost courier details.');
+        }
+    });
 }
 </script>
 @endsection
