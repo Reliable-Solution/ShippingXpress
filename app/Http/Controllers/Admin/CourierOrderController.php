@@ -2195,6 +2195,100 @@ class CourierOrderController extends Controller
     // sjr end
 
     // sjr add show Shipment Summary report
+    // public function shipmentSummaryReport(Request $request)
+    // {
+    //     $data = array();
+    //     if ($request->isMethod('post'))
+    //     {
+    //         $selectedFields = $request->input('fields', []);
+
+    //         // Fetch your data based on ShipmentType or other filters
+    //         $query = Courier::with(['billingDetail', 'products'])->where('is_deleted', 0);
+
+    //         if (auth()->user()->type == 1) {
+    //             $vendorId = auth()->user()->id;
+    //             $query->where('vendor_id', $vendorId);
+    //         }
+
+    //         // Filter by date range
+    //         if ($request->has('date_range') && !empty($request->input('date_range'))) {
+    //             $dateRange = explode(' - ', $request->input('date_range'));
+    //             if (count($dateRange) === 2) {
+    //                 $startDate = date('Y-m-d 00:00:00', strtotime($dateRange[0]));
+    //                 $endDate = date('Y-m-d 23:59:59', strtotime($dateRange[1]));
+    //                 $query->whereBetween('created_at', [$startDate, $endDate]);
+    //             }
+    //         } else {
+    //             $startDate = now()->startOfMonth()->format('Y-m-d 00:00:00');
+    //             $endDate = now()->endOfMonth()->format('Y-m-d 23:59:59');
+    //             $query->whereBetween('created_at', [$startDate, $endDate]);
+    //         }
+
+    //         $data = $query->latest()->get();
+
+    //         foreach ($data as $courier) {
+    //             $courier->product_summary = $courier->products->map(function ($product) {
+    //                 return $product['name'] . ' (' . $product['qty'] . ')';
+    //             })->implode(', ');
+            
+    //             $courier->total_qty = $courier->products->sum('qty');
+    //         }
+    //         // Store data in session
+    //         $request->session()->put('shipment_summary_data', $data);
+    //         $request->session()->put('shipment_summary_fields', $selectedFields);
+    //         return redirect()->route('admin.orders.downloadShipmentSummary');
+    //     }
+        
+    //     return view('admin.orders.shipmentSummaryReport',compact('data'));
+    // }
+    // public function shipmentSummaryReport(Request $request)
+    // {
+    //     $data = array();
+    //     if ($request->isMethod('post'))
+    //     {
+    //         $selectedFields = $request->input('fields', []);
+
+    //         // Fetch your data based on ShipmentType or other filters
+    //         $query = Courier::with(['billingDetail', 'products'])->where('is_deleted', 0);
+
+    //         if (auth()->user()->type == 1) {
+    //             $vendorId = auth()->user()->id;
+    //             $query->where('vendor_id', $vendorId);
+    //         }
+
+    //         // Filter by date range
+    //         if ($request->has('date_range') && !empty($request->input('date_range'))) {
+    //             $dateRange = explode(' - ', $request->input('date_range'));
+    //             if (count($dateRange) === 2) {
+    //                 $startDate = date('Y-m-d 00:00:00', strtotime($dateRange[0]));
+    //                 $endDate = date('Y-m-d 23:59:59', strtotime($dateRange[1]));
+    //                 $query->whereBetween('created_at', [$startDate, $endDate]);
+    //             }
+    //         } else {
+    //             $startDate = now()->startOfMonth()->format('Y-m-d 00:00:00');
+    //             $endDate = now()->endOfMonth()->format('Y-m-d 23:59:59');
+    //             $query->whereBetween('created_at', [$startDate, $endDate]);
+    //         }
+
+    //         $data = $query->latest()->get();
+
+    //         foreach ($data as $courier) {
+    //             $courier->product_summary = $courier->products->map(function ($product) {
+    //                 return $product['name'] . ' (' . $product['qty'] . ')';
+    //             })->implode(', ');
+            
+    //             $courier->total_qty = $courier->products->sum('qty');
+    //         }
+    //         // Store data in session
+    //         $request->session()->put('shipment_summary_data', $data);
+    //         $request->session()->put('shipment_summary_fields', $selectedFields);
+        
+    //         return redirect()->route('admin.orders.showBlankPage');
+    //     }
+    
+    //     return view('admin.orders.shipmentSummaryReport', compact('data'));
+    // }
+
     public function shipmentSummaryReport(Request $request)
     {
         $data = array();
@@ -2236,10 +2330,14 @@ class CourierOrderController extends Controller
             // Store data in session
             $request->session()->put('shipment_summary_data', $data);
             $request->session()->put('shipment_summary_fields', $selectedFields);
-            return redirect()->route('admin.orders.downloadShipmentSummary');
+
+            $returnUrl = url()->previous();
+            $request->session()->put('return_url', $returnUrl);
+
+            return redirect()->route('admin.orders.showBlankPage');
         }
-        
-        return view('admin.orders.shipmentSummaryReport',compact('data'));
+
+        return view('admin.orders.shipmentSummaryReport', compact('data'));
     }
 
     public function downloadShipmentSummary(Request $request)
@@ -2247,13 +2345,19 @@ class CourierOrderController extends Controller
         $data = $request->session()->get('shipment_summary_data');
         $selectedFields = $request->session()->get('shipment_summary_fields');
 
-        $request->session()->forget(['shipment_summary_data', 'shipment_summary_fields']);
+        $request->session()->forget(['shipment_summary_data', 'shipment_summary_fields', 'return_url']);
 
         if (!$data) {
             return redirect()->back()->with('error', 'No data available for download.');
         }
 
         return Excel::download(new ShipmentSummaryExport($data, $selectedFields), 'shipment_summary.xlsx');
+    }
+
+    public function showBlankPage(Request $request)
+    {
+        $returnUrl = $request->session()->get('return_url', route('admin.shipmentSummaryReport'));
+        return view('admin.orders.blank', compact('returnUrl'));
     }
     // sjr end
 
