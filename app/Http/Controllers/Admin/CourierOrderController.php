@@ -2230,14 +2230,30 @@ class CourierOrderController extends Controller
                 $courier->product_summary = $courier->products->map(function ($product) {
                     return $product['name'] . ' (' . $product['qty'] . ')';
                 })->implode(', ');
-
+            
                 $courier->total_qty = $courier->products->sum('qty');
             }
-            // Export to Excel
-            return Excel::download(new ShipmentSummaryExport($data, $selectedFields), 'shipment_summary.xlsx');
+            // Store data in session
+            $request->session()->put('shipment_summary_data', $data);
+            $request->session()->put('shipment_summary_fields', $selectedFields);
+            return redirect()->route('admin.orders.downloadShipmentSummary');
         }
         
         return view('admin.orders.shipmentSummaryReport',compact('data'));
+    }
+
+    public function downloadShipmentSummary(Request $request)
+    {
+        $data = $request->session()->get('shipment_summary_data');
+        $selectedFields = $request->session()->get('shipment_summary_fields');
+
+        $request->session()->forget(['shipment_summary_data', 'shipment_summary_fields']);
+
+        if (!$data) {
+            return redirect()->back()->with('error', 'No data available for download.');
+        }
+
+        return Excel::download(new ShipmentSummaryExport($data, $selectedFields), 'shipment_summary.xlsx');
     }
     // sjr end
 
@@ -2976,6 +2992,7 @@ class CourierOrderController extends Controller
         foreach (
             $orders as $orderData
         ) {
+            dd($orderData);
             // Generate unique order_id for each order
             do {
                 $orderId = time() . rand(1000, 9999);
