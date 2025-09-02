@@ -67,7 +67,7 @@ class HomeController extends Controller
       {
         $deliveryRatio = 0;
       }else{
-        $deliveryRatio = round(($totalDelivered / $totalCount) * 100);
+        $deliveryRatio = round($deliveredCount/($deliveredCount + $totalRtoCount) * 100);
       }
 
       return view('admin.dashboard',compact('todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio'));
