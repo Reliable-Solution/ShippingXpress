@@ -2924,6 +2924,128 @@ class CourierOrderController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
+    // public function processBulkOrderForImport(Request $request)
+    // {
+    //     if (Auth::user()->type == 1) {
+    //         return response()->json(['error' => "You don't have permission to access this page."], 403);
+    //     }
+
+    //     $validator = Validator::make($request->all(), [
+    //         'csv_file' => 'required|mimes:csv,txt|max:2048',
+    //     ]);
+
+    //     if ($validator->fails()) {
+    //         return response()->json(['error' => $validator->errors()->first()], 422);
+    //     }
+
+    //     $file = $request->file('csv_file');
+    //     $file_path = $file->getRealPath();
+
+    //     $csv_data = array_map('str_getcsv', file($file_path));
+    //     $header = array_shift($csv_data);
+    //     // Normalize headers: trim spaces, remove quotes, standardize spacing
+    //     $header = array_map(function($h) {
+    //         $h = trim($h, " \t\n\r\0\x0B\"'");
+    //         $h = preg_replace('/\s+/', ' ', $h);
+    //         return $h;
+    //     }, $header);
+    //     \Log::info('Normalized Header:', $header);
+    //     $processed_data = [];
+
+    //     $rules = [
+    //         'Order Type' => 'required|in:COD,Prepaid',
+    //         'Vendor Name' => 'nullable|string',
+    //         'First Name' => 'required|string|max:255',
+    //         'Last Name' => 'nullable|string|max:255',
+    //         'Company Name' => 'nullable|string|max:255',
+    //         'Address' => 'required|string',
+    //         'Pin Code' => 'required|string|max:10',
+    //         'City' => 'required|string|max:255',
+    //         'State' => 'required|string|max:255',
+    //         'Phone' => 'required|string|max:15',
+    //         'GST Number' => 'nullable|string|max:100',
+    //         'Product' => 'required|string',
+    //         'Quantity' => 'required|integer|min:1',
+    //         'Amount(Rs.)' => 'required|numeric|min:0',
+    //         'SKU' => 'nullable|string|max:254',
+    //         'Weight(in KG)' => 'required|numeric|min:0',
+    //         'Length' => 'required|numeric|min:0',
+    //         'Breadth' => 'required|numeric|min:0',
+    //         'Height' => 'required|numeric|min:0',
+    //     ];
+
+    //     foreach ($csv_data as $rowIndex => $row) {
+    //         if (count($header) != count($row)) {
+    //             $processed_data[] = [
+    //                 'data' => array_pad($row, count($header), ''),
+    //                 'errors' => ['Row has incorrect number of columns.'],
+    //             ];
+    //             continue;
+    //         }
+    //         $rowData = array_combine($header, $row);
+
+    //         // Map 'Amount(Rs.)' to 'Amount' to avoid Laravel validation issues
+    //         if (isset($rowData['Amount(Rs.)'])) {
+    //             $rowData['Amount'] = trim($rowData['Amount(Rs.)']);
+    //             if ($rowData['Amount'] !== '') {
+    //                 $rowData['Amount'] = is_numeric($rowData['Amount']) ? $rowData['Amount'] + 0 : $rowData['Amount'];
+    //             }
+    //             // unset($rowData['Amount(Rs.)']);
+    //             \Log::info('Amount Value (casted):', [$rowData['Amount']]);
+    //         }
+    //         // Cast other numeric fields
+    //         $numericFields = ['Quantity', 'Weight(in KG)', 'Length', 'Breadth', 'Height'];
+    //         foreach ($numericFields as $field) {
+    //             if (isset($rowData[$field])) {
+    //                 $rowData[$field] = trim($rowData[$field]);
+    //                 if ($rowData[$field] !== '') {
+    //                     $rowData[$field] = is_numeric($rowData[$field]) ? $rowData[$field] + 0 : $rowData[$field];
+    //                 }
+    //                 \Log::info("$field Value (casted):", [$rowData[$field]]);
+    //             }
+    //         }
+    //         \Log::info('Full RowData:', $rowData);
+
+    //         // Add custom attribute mapping for error message
+    //         $attributes = [
+    //             'Amount' => 'Amount(Rs.)'
+    //         ];
+    //         $rules = [
+    //             'Order Type' => 'required|in:COD,cod,PRIPAID,prepaid,Prepaid',
+    //             'Vendor Name' => 'nullable|string',
+    //             'First Name' => 'required|string|max:255',
+    //             'Last Name' => 'nullable|string|max:255',
+    //             'Company Name' => 'nullable|string|max:255',
+    //             'Address' => 'required|string',
+    //             'Pin Code' => 'required|string|max:10',
+    //             'City' => 'required|string|max:255',
+    //             'State' => 'required|string|max:255',
+    //             'Phone' => 'required|string|max:15',
+    //             'GST Number' => 'nullable|string|max:100',
+    //             'Product' => 'required|string',
+    //             'Quantity' => 'required|numeric|min:1',
+    //             'Amount' => 'required|numeric|min:0',
+    //             'SKU' => 'nullable|string|max:254',
+    //             'Weight(in KG)' => 'required|numeric|min:0',
+    //             'Length' => 'required|numeric|min:0',
+    //             'Breadth' => 'required|numeric|min:0',
+    //             'Height' => 'required|numeric|min:0',
+    //         ];
+    //         $validator = Validator::make($rowData, $rules, [], $attributes);
+    //         if ($validator->fails()) {
+    //             \Log::info('Validation Error Keys:', array_keys($validator->errors()->toArray()));
+    //             \Log::info('Validation Errors:', $validator->errors()->all());
+    //         }
+
+    //         $processed_data[] = [
+    //             'data' => $rowData,
+    //             'errors' => $validator->fails() ? $validator->errors()->all() : null,
+    //         ];
+    //     }
+    //     $vendors = User::where('type', 1)->orderBy('id', 'desc')->get(['id', 'name']);
+    //     return response()->json(['data' => $processed_data, 'header' => $header,'vendors' => $vendors,]);
+    // }
+
     public function processBulkOrderForImport(Request $request)
     {
         if (Auth::user()->type == 1) {
@@ -2953,20 +3075,20 @@ class CourierOrderController extends Controller
         $processed_data = [];
 
         $rules = [
-            'Order Type' => 'required|in:COD,Prepaid',
+            'Order Type' => 'required|in:COD,cod,PREPAID,prepaid,Prepaid',
             'Vendor Name' => 'nullable|string',
             'First Name' => 'required|string|max:255',
             'Last Name' => 'nullable|string|max:255',
             'Company Name' => 'nullable|string|max:255',
             'Address' => 'required|string',
             'Pin Code' => 'required|string|max:10',
-            'City' => 'required|string|max:255',
-            'State' => 'required|string|max:255',
+            'City' => 'nullable|string|max:255',
+            'State' => 'nullable|string|max:255',
             'Phone' => 'required|string|max:15',
             'GST Number' => 'nullable|string|max:100',
             'Product' => 'required|string',
-            'Quantity' => 'required|integer|min:1',
-            'Amount(Rs.)' => 'required|numeric|min:0',
+            'Quantity' => 'required|numeric|min:1',
+            'Amount' => 'required|numeric|min:0',
             'SKU' => 'nullable|string|max:254',
             'Weight(in KG)' => 'required|numeric|min:0',
             'Length' => 'required|numeric|min:0',
@@ -2990,9 +3112,9 @@ class CourierOrderController extends Controller
                 if ($rowData['Amount'] !== '') {
                     $rowData['Amount'] = is_numeric($rowData['Amount']) ? $rowData['Amount'] + 0 : $rowData['Amount'];
                 }
-                // unset($rowData['Amount(Rs.)']);
                 \Log::info('Amount Value (casted):', [$rowData['Amount']]);
             }
+
             // Cast other numeric fields
             $numericFields = ['Quantity', 'Weight(in KG)', 'Length', 'Breadth', 'Height'];
             foreach ($numericFields as $field) {
@@ -3004,33 +3126,26 @@ class CourierOrderController extends Controller
                     \Log::info("$field Value (casted):", [$rowData[$field]]);
                 }
             }
+
+            // Fetch City and State using Pin Code
+            if (isset($rowData['Pin Code'])) {
+                $pincodeResponse = getCityState(trim($rowData['Pin Code']));
+                $pincodeData = $pincodeResponse->getData(true);
+                $rowData['City'] = $pincodeData['city'] ?? '';
+                $rowData['State'] = $pincodeData['state'] ?? '';
+                \Log::info('Fetched City and State for Pin Code ' . $rowData['Pin Code'] . ':', [
+                    'City' => $rowData['City'],
+                    'State' => $rowData['State']
+                ]);
+            }
+
             \Log::info('Full RowData:', $rowData);
 
             // Add custom attribute mapping for error message
             $attributes = [
                 'Amount' => 'Amount(Rs.)'
             ];
-            $rules = [
-                'Order Type' => 'required|in:COD,cod,PRIPAID,prepaid,Prepaid',
-                'Vendor Name' => 'nullable|string',
-                'First Name' => 'required|string|max:255',
-                'Last Name' => 'nullable|string|max:255',
-                'Company Name' => 'nullable|string|max:255',
-                'Address' => 'required|string',
-                'Pin Code' => 'required|string|max:10',
-                'City' => 'required|string|max:255',
-                'State' => 'required|string|max:255',
-                'Phone' => 'required|string|max:15',
-                'GST Number' => 'nullable|string|max:100',
-                'Product' => 'required|string',
-                'Quantity' => 'required|numeric|min:1',
-                'Amount' => 'required|numeric|min:0',
-                'SKU' => 'nullable|string|max:254',
-                'Weight(in KG)' => 'required|numeric|min:0',
-                'Length' => 'required|numeric|min:0',
-                'Breadth' => 'required|numeric|min:0',
-                'Height' => 'required|numeric|min:0',
-            ];
+
             $validator = Validator::make($rowData, $rules, [], $attributes);
             if ($validator->fails()) {
                 \Log::info('Validation Error Keys:', array_keys($validator->errors()->toArray()));
@@ -3042,8 +3157,9 @@ class CourierOrderController extends Controller
                 'errors' => $validator->fails() ? $validator->errors()->all() : null,
             ];
         }
+
         $vendors = User::where('type', 1)->orderBy('id', 'desc')->get(['id', 'name']);
-        return response()->json(['data' => $processed_data, 'header' => $header,'vendors' => $vendors,]);
+        return response()->json(['data' => $processed_data, 'header' => $header, 'vendors' => $vendors]);
     }
 
     public function importProcessedOrders(Request $request)
