@@ -242,6 +242,11 @@ class HomeController extends Controller
     return view('frontend.trackOrder');
   }
 
+  public function trackOrderWithAwb(Request $request, $awb_number = null)
+  {
+      return view('frontend.track-order-url', compact('awb_number'));
+  }
+
 //   public function xpressbee_track_order_ajaxOld()
 //   {
 //       $_GET['type']='token';
