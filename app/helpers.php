@@ -909,3 +909,30 @@ if (!function_exists('gramToKg')) {
         return round((float)$value / 1000, $decimal);
     }
 }
+
+if (!function_exists('sendMessage')) {
+    function sendMessage($phone, $ticket, $order_id)
+    {
+        $payload = [
+            'sendTo' => $phone,
+            'templetName' => $ticket,
+            'exampleArr' => ['Customer', $order_id],
+            'token' => env('INSTANT_API_TOKEN'),
+        ];
+
+        $url = env('INSTANT_API_URL');
+
+        $response = Http::withHeaders([
+            'Accept' => 'application/json',
+        ])->withoutVerifying()->post($url, $payload);
+
+        if ($response->successful()) {
+            return response()->json(['status' => 'Message sent', 'response' => $response->json()]);
+        }
+
+        return response()->json([
+            'error' => 'Failed to send message',
+            'details' => $response->json()
+        ], $response->status());
+    }
+}
