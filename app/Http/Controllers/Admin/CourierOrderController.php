@@ -2195,6 +2195,100 @@ class CourierOrderController extends Controller
     // sjr end
 
     // sjr add show Shipment Summary report
+    // public function shipmentSummaryReport(Request $request)
+    // {
+    //     $data = array();
+    //     if ($request->isMethod('post'))
+    //     {
+    //         $selectedFields = $request->input('fields', []);
+
+    //         // Fetch your data based on ShipmentType or other filters
+    //         $query = Courier::with(['billingDetail', 'products'])->where('is_deleted', 0);
+
+    //         if (auth()->user()->type == 1) {
+    //             $vendorId = auth()->user()->id;
+    //             $query->where('vendor_id', $vendorId);
+    //         }
+
+    //         // Filter by date range
+    //         if ($request->has('date_range') && !empty($request->input('date_range'))) {
+    //             $dateRange = explode(' - ', $request->input('date_range'));
+    //             if (count($dateRange) === 2) {
+    //                 $startDate = date('Y-m-d 00:00:00', strtotime($dateRange[0]));
+    //                 $endDate = date('Y-m-d 23:59:59', strtotime($dateRange[1]));
+    //                 $query->whereBetween('created_at', [$startDate, $endDate]);
+    //             }
+    //         } else {
+    //             $startDate = now()->startOfMonth()->format('Y-m-d 00:00:00');
+    //             $endDate = now()->endOfMonth()->format('Y-m-d 23:59:59');
+    //             $query->whereBetween('created_at', [$startDate, $endDate]);
+    //         }
+
+    //         $data = $query->latest()->get();
+
+    //         foreach ($data as $courier) {
+    //             $courier->product_summary = $courier->products->map(function ($product) {
+    //                 return $product['name'] . ' (' . $product['qty'] . ')';
+    //             })->implode(', ');
+            
+    //             $courier->total_qty = $courier->products->sum('qty');
+    //         }
+    //         // Store data in session
+    //         $request->session()->put('shipment_summary_data', $data);
+    //         $request->session()->put('shipment_summary_fields', $selectedFields);
+    //         return redirect()->route('admin.orders.downloadShipmentSummary');
+    //     }
+        
+    //     return view('admin.orders.shipmentSummaryReport',compact('data'));
+    // }
+    // public function shipmentSummaryReport(Request $request)
+    // {
+    //     $data = array();
+    //     if ($request->isMethod('post'))
+    //     {
+    //         $selectedFields = $request->input('fields', []);
+
+    //         // Fetch your data based on ShipmentType or other filters
+    //         $query = Courier::with(['billingDetail', 'products'])->where('is_deleted', 0);
+
+    //         if (auth()->user()->type == 1) {
+    //             $vendorId = auth()->user()->id;
+    //             $query->where('vendor_id', $vendorId);
+    //         }
+
+    //         // Filter by date range
+    //         if ($request->has('date_range') && !empty($request->input('date_range'))) {
+    //             $dateRange = explode(' - ', $request->input('date_range'));
+    //             if (count($dateRange) === 2) {
+    //                 $startDate = date('Y-m-d 00:00:00', strtotime($dateRange[0]));
+    //                 $endDate = date('Y-m-d 23:59:59', strtotime($dateRange[1]));
+    //                 $query->whereBetween('created_at', [$startDate, $endDate]);
+    //             }
+    //         } else {
+    //             $startDate = now()->startOfMonth()->format('Y-m-d 00:00:00');
+    //             $endDate = now()->endOfMonth()->format('Y-m-d 23:59:59');
+    //             $query->whereBetween('created_at', [$startDate, $endDate]);
+    //         }
+
+    //         $data = $query->latest()->get();
+
+    //         foreach ($data as $courier) {
+    //             $courier->product_summary = $courier->products->map(function ($product) {
+    //                 return $product['name'] . ' (' . $product['qty'] . ')';
+    //             })->implode(', ');
+            
+    //             $courier->total_qty = $courier->products->sum('qty');
+    //         }
+    //         // Store data in session
+    //         $request->session()->put('shipment_summary_data', $data);
+    //         $request->session()->put('shipment_summary_fields', $selectedFields);
+        
+    //         return redirect()->route('admin.orders.showBlankPage');
+    //     }
+    
+    //     return view('admin.orders.shipmentSummaryReport', compact('data'));
+    // }
+
     public function shipmentSummaryReport(Request $request)
     {
         $data = array();
@@ -2230,14 +2324,69 @@ class CourierOrderController extends Controller
                 $courier->product_summary = $courier->products->map(function ($product) {
                     return $product['name'] . ' (' . $product['qty'] . ')';
                 })->implode(', ');
-
+            
                 $courier->total_qty = $courier->products->sum('qty');
             }
-            // Export to Excel
-            return Excel::download(new ShipmentSummaryExport($data, $selectedFields), 'shipment_summary.xlsx');
+            // Store data in session
+            $request->session()->put('shipment_summary_data', $data);
+            $request->session()->put('shipment_summary_fields', $selectedFields);
+
+            $returnUrl = url()->previous();
+            $request->session()->put('return_url', $returnUrl);
+
+            return redirect()->route('admin.orders.showBlankPage');
+        }
+
+        return view('admin.orders.shipmentSummaryReport', compact('data'));
+    }
+
+    public function downloadShipmentSummary(Request $request)
+    {
+        $data = $request->session()->get('shipment_summary_data');
+        $selectedFields = $request->session()->get('shipment_summary_fields');
+
+        if (!$data) {
+            return redirect()->back()->with('error', 'No data available for download.');
         }
         
-        return view('admin.orders.shipmentSummaryReport',compact('data'));
+        $request->session()->forget(['shipment_summary_data', 'shipment_summary_fields', 'return_url']);
+        
+        return Excel::download(new ShipmentSummaryExport($data, $selectedFields), 'shipment_summary.xlsx');
+    }
+
+    public function showBlankPage(Request $request)
+    {
+        $data = $request->session()->get('shipment_summary_data');
+        $selectedFields = $request->session()->get('shipment_summary_fields', []);
+        $returnUrl = $request->session()->get('return_url', route('admin.shipmentSummaryReport'));
+        
+        if (!$data) {
+            $query = Courier::with(['billingDetail', 'products'])->where('is_deleted', 0);
+
+            if (auth()->user()->type == 1) {
+                $vendorId = auth()->user()->id;
+                $query->where('vendor_id', $vendorId);
+            }
+
+            $startDate = now()->startOfMonth()->format('Y-m-d 00:00:00');
+            $endDate = now()->endOfMonth()->format('Y-m-d 23:59:59');
+            $query->whereBetween('created_at', [$startDate, $endDate]);
+
+            $data = $query->latest()->get();
+
+            foreach ($data as $courier) {
+                $courier->product_summary = $courier->products->map(function ($product) {
+                    return $product['name'] . ' (' . $product['qty'] . ')';
+                })->implode(', ');
+            
+                $courier->total_qty = $courier->products->sum('qty');
+            }
+
+            $request->session()->put('shipment_summary_data', $data);
+            $request->session()->put('shipment_summary_fields', $selectedFields);
+        }
+        
+        return view('admin.orders.blank', compact('returnUrl', 'data', 'selectedFields'));
     }
     // sjr end
 
@@ -2804,6 +2953,128 @@ class CourierOrderController extends Controller
         return response()->stream($callback, 200, $headers);
     }
 
+    // public function processBulkOrderForImport(Request $request)
+    // {
+    //     if (Auth::user()->type == 1) {
+    //         return response()->json(['error' => "You don't have permission to access this page."], 403);
+    //     }
+
+    //     $validator = Validator::make($request->all(), [
+    //         'csv_file' => 'required|mimes:csv,txt|max:2048',
+    //     ]);
+
+    //     if ($validator->fails()) {
+    //         return response()->json(['error' => $validator->errors()->first()], 422);
+    //     }
+
+    //     $file = $request->file('csv_file');
+    //     $file_path = $file->getRealPath();
+
+    //     $csv_data = array_map('str_getcsv', file($file_path));
+    //     $header = array_shift($csv_data);
+    //     // Normalize headers: trim spaces, remove quotes, standardize spacing
+    //     $header = array_map(function($h) {
+    //         $h = trim($h, " \t\n\r\0\x0B\"'");
+    //         $h = preg_replace('/\s+/', ' ', $h);
+    //         return $h;
+    //     }, $header);
+    //     \Log::info('Normalized Header:', $header);
+    //     $processed_data = [];
+
+    //     $rules = [
+    //         'Order Type' => 'required|in:COD,Prepaid',
+    //         'Vendor Name' => 'nullable|string',
+    //         'First Name' => 'required|string|max:255',
+    //         'Last Name' => 'nullable|string|max:255',
+    //         'Company Name' => 'nullable|string|max:255',
+    //         'Address' => 'required|string',
+    //         'Pin Code' => 'required|string|max:10',
+    //         'City' => 'required|string|max:255',
+    //         'State' => 'required|string|max:255',
+    //         'Phone' => 'required|string|max:15',
+    //         'GST Number' => 'nullable|string|max:100',
+    //         'Product' => 'required|string',
+    //         'Quantity' => 'required|integer|min:1',
+    //         'Amount(Rs.)' => 'required|numeric|min:0',
+    //         'SKU' => 'nullable|string|max:254',
+    //         'Weight(in KG)' => 'required|numeric|min:0',
+    //         'Length' => 'required|numeric|min:0',
+    //         'Breadth' => 'required|numeric|min:0',
+    //         'Height' => 'required|numeric|min:0',
+    //     ];
+
+    //     foreach ($csv_data as $rowIndex => $row) {
+    //         if (count($header) != count($row)) {
+    //             $processed_data[] = [
+    //                 'data' => array_pad($row, count($header), ''),
+    //                 'errors' => ['Row has incorrect number of columns.'],
+    //             ];
+    //             continue;
+    //         }
+    //         $rowData = array_combine($header, $row);
+
+    //         // Map 'Amount(Rs.)' to 'Amount' to avoid Laravel validation issues
+    //         if (isset($rowData['Amount(Rs.)'])) {
+    //             $rowData['Amount'] = trim($rowData['Amount(Rs.)']);
+    //             if ($rowData['Amount'] !== '') {
+    //                 $rowData['Amount'] = is_numeric($rowData['Amount']) ? $rowData['Amount'] + 0 : $rowData['Amount'];
+    //             }
+    //             // unset($rowData['Amount(Rs.)']);
+    //             \Log::info('Amount Value (casted):', [$rowData['Amount']]);
+    //         }
+    //         // Cast other numeric fields
+    //         $numericFields = ['Quantity', 'Weight(in KG)', 'Length', 'Breadth', 'Height'];
+    //         foreach ($numericFields as $field) {
+    //             if (isset($rowData[$field])) {
+    //                 $rowData[$field] = trim($rowData[$field]);
+    //                 if ($rowData[$field] !== '') {
+    //                     $rowData[$field] = is_numeric($rowData[$field]) ? $rowData[$field] + 0 : $rowData[$field];
+    //                 }
+    //                 \Log::info("$field Value (casted):", [$rowData[$field]]);
+    //             }
+    //         }
+    //         \Log::info('Full RowData:', $rowData);
+
+    //         // Add custom attribute mapping for error message
+    //         $attributes = [
+    //             'Amount' => 'Amount(Rs.)'
+    //         ];
+    //         $rules = [
+    //             'Order Type' => 'required|in:COD,cod,PRIPAID,prepaid,Prepaid',
+    //             'Vendor Name' => 'nullable|string',
+    //             'First Name' => 'required|string|max:255',
+    //             'Last Name' => 'nullable|string|max:255',
+    //             'Company Name' => 'nullable|string|max:255',
+    //             'Address' => 'required|string',
+    //             'Pin Code' => 'required|string|max:10',
+    //             'City' => 'required|string|max:255',
+    //             'State' => 'required|string|max:255',
+    //             'Phone' => 'required|string|max:15',
+    //             'GST Number' => 'nullable|string|max:100',
+    //             'Product' => 'required|string',
+    //             'Quantity' => 'required|numeric|min:1',
+    //             'Amount' => 'required|numeric|min:0',
+    //             'SKU' => 'nullable|string|max:254',
+    //             'Weight(in KG)' => 'required|numeric|min:0',
+    //             'Length' => 'required|numeric|min:0',
+    //             'Breadth' => 'required|numeric|min:0',
+    //             'Height' => 'required|numeric|min:0',
+    //         ];
+    //         $validator = Validator::make($rowData, $rules, [], $attributes);
+    //         if ($validator->fails()) {
+    //             \Log::info('Validation Error Keys:', array_keys($validator->errors()->toArray()));
+    //             \Log::info('Validation Errors:', $validator->errors()->all());
+    //         }
+
+    //         $processed_data[] = [
+    //             'data' => $rowData,
+    //             'errors' => $validator->fails() ? $validator->errors()->all() : null,
+    //         ];
+    //     }
+    //     $vendors = User::where('type', 1)->orderBy('id', 'desc')->get(['id', 'name']);
+    //     return response()->json(['data' => $processed_data, 'header' => $header,'vendors' => $vendors,]);
+    // }
+
     public function processBulkOrderForImport(Request $request)
     {
         if (Auth::user()->type == 1) {
@@ -2833,20 +3104,20 @@ class CourierOrderController extends Controller
         $processed_data = [];
 
         $rules = [
-            'Order Type' => 'required|in:COD,Prepaid',
+            'Order Type' => 'required|in:COD,cod,PREPAID,prepaid,Prepaid',
             'Vendor Name' => 'nullable|string',
             'First Name' => 'required|string|max:255',
             'Last Name' => 'nullable|string|max:255',
             'Company Name' => 'nullable|string|max:255',
             'Address' => 'required|string',
             'Pin Code' => 'required|string|max:10',
-            'City' => 'required|string|max:255',
-            'State' => 'required|string|max:255',
+            'City' => 'nullable|string|max:255',
+            'State' => 'nullable|string|max:255',
             'Phone' => 'required|string|max:15',
             'GST Number' => 'nullable|string|max:100',
             'Product' => 'required|string',
-            'Quantity' => 'required|integer|min:1',
-            'Amount(Rs.)' => 'required|numeric|min:0',
+            'Quantity' => 'required|numeric|min:1',
+            'Amount' => 'required|numeric|min:0',
             'SKU' => 'nullable|string|max:254',
             'Weight(in KG)' => 'required|numeric|min:0',
             'Length' => 'required|numeric|min:0',
@@ -2870,9 +3141,9 @@ class CourierOrderController extends Controller
                 if ($rowData['Amount'] !== '') {
                     $rowData['Amount'] = is_numeric($rowData['Amount']) ? $rowData['Amount'] + 0 : $rowData['Amount'];
                 }
-                // unset($rowData['Amount(Rs.)']);
                 \Log::info('Amount Value (casted):', [$rowData['Amount']]);
             }
+
             // Cast other numeric fields
             $numericFields = ['Quantity', 'Weight(in KG)', 'Length', 'Breadth', 'Height'];
             foreach ($numericFields as $field) {
@@ -2884,33 +3155,26 @@ class CourierOrderController extends Controller
                     \Log::info("$field Value (casted):", [$rowData[$field]]);
                 }
             }
+
+            // Fetch City and State using Pin Code
+            if (isset($rowData['Pin Code'])) {
+                $pincodeResponse = getCityState(trim($rowData['Pin Code']));
+                $pincodeData = $pincodeResponse->getData(true);
+                $rowData['City'] = $pincodeData['city'] ?? '';
+                $rowData['State'] = $pincodeData['state'] ?? '';
+                \Log::info('Fetched City and State for Pin Code ' . $rowData['Pin Code'] . ':', [
+                    'City' => $rowData['City'],
+                    'State' => $rowData['State']
+                ]);
+            }
+
             \Log::info('Full RowData:', $rowData);
 
             // Add custom attribute mapping for error message
             $attributes = [
                 'Amount' => 'Amount(Rs.)'
             ];
-            $rules = [
-                'Order Type' => 'required|in:COD,cod,PRIPAID,prepaid,Prepaid',
-                'Vendor Name' => 'nullable|string',
-                'First Name' => 'required|string|max:255',
-                'Last Name' => 'nullable|string|max:255',
-                'Company Name' => 'nullable|string|max:255',
-                'Address' => 'required|string',
-                'Pin Code' => 'required|string|max:10',
-                'City' => 'required|string|max:255',
-                'State' => 'required|string|max:255',
-                'Phone' => 'required|string|max:15',
-                'GST Number' => 'nullable|string|max:100',
-                'Product' => 'required|string',
-                'Quantity' => 'required|numeric|min:1',
-                'Amount' => 'required|numeric|min:0',
-                'SKU' => 'nullable|string|max:254',
-                'Weight(in KG)' => 'required|numeric|min:0',
-                'Length' => 'required|numeric|min:0',
-                'Breadth' => 'required|numeric|min:0',
-                'Height' => 'required|numeric|min:0',
-            ];
+
             $validator = Validator::make($rowData, $rules, [], $attributes);
             if ($validator->fails()) {
                 \Log::info('Validation Error Keys:', array_keys($validator->errors()->toArray()));
@@ -2922,8 +3186,9 @@ class CourierOrderController extends Controller
                 'errors' => $validator->fails() ? $validator->errors()->all() : null,
             ];
         }
+
         $vendors = User::where('type', 1)->orderBy('id', 'desc')->get(['id', 'name']);
-        return response()->json(['data' => $processed_data, 'header' => $header,'vendors' => $vendors,]);
+        return response()->json(['data' => $processed_data, 'header' => $header, 'vendors' => $vendors]);
     }
 
     public function importProcessedOrders(Request $request)
@@ -3238,7 +3503,7 @@ class CourierOrderController extends Controller
         
         if ($request->hasFile('lost_image')) {
             $path = $request->file('lost_image')->store('lost_images', 'public');
-            $validated['lost_image'] = $path;
+            $request->lost_image = $path;
         }
         LostCourier::create([
             'courier_id' => $request->courier_id,
@@ -3248,5 +3513,10 @@ class CourierOrderController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Lost courier details added successfully.');
+    }
+
+    public function showLost($courier_id) {
+        $lostCourier = LostCourier::where('courier_id', $courier_id)->first();
+        return response()->json(['lost_courier' => $lostCourier]);
     }
 }

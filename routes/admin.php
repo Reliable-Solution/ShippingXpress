@@ -87,6 +87,8 @@ Route::get('/deliveryShipmentCount', [CourierOrderController::class,'deliveryShi
 Route::get('/order_status_update_cron', [XpressbeeController::class,'order_status_update_cron'])->name('order_status_update_cron');
 
 // report route start
+Route::get('/admin/orders/blank-page', [CourierOrderController::class, 'showBlankPage'])->name('orders.showBlankPage');
+Route::get('/admin/orders/download-shipment-summary', [CourierOrderController::class, 'downloadShipmentSummary'])->name('orders.downloadShipmentSummary');
 Route::match(['get','post'],'/shipmentSummaryReport', [CourierOrderController::class,'shipmentSummaryReport'])->name('shipmentSummaryReport');
 
 Route::get('remittances', [CourierOrderController::class,'remittancesShow'])->name('remittances');

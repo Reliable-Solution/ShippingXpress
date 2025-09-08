@@ -30,6 +30,7 @@ Route::post('/otpverification', [HomeController::class,'otpverification'])->name
 Route::get('/userorder', [HomeController::class,'orderPage'])->name('userorder');
 Route::get('/orderDataFetch', [HomeController::class,'orderDataFetch'])->name('orderDataFetch');
 Route::get('/trackOrder', [HomeController::class,'trackOrder'])->name('trackOrder');
+Route::get('/track-order-url/{awb_number?}', [HomeController::class, 'trackOrderWithAwb'])->name('trackOrderWithAwb');
 Route::post('/trackorderajax', [HomeController::class,'xpressbee_track_order_ajax'])->name('trackorderajax');
 
 Route::middleware([
@@ -55,4 +56,5 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 Route::get('/register', [HomeController::class, 'create'])->name('create');
 Route::post('register', [HomeController::class, 'register'])->name('register');
 Route::post('/lost-couriers', [CourierOrderController::class, 'storeLost'])->name('lost-couriers.store');
+Route::get('/lost-couriers/{courier_id}', [CourierOrderController::class, 'showLost'])->name('lost-couriers.show');
 Route::get('/labelPrintMobile', [XpressbeeController::class,'labelPrintMobile'])->name('labelPrintMobile');
