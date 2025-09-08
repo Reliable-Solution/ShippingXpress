@@ -2347,12 +2347,15 @@ class XpressbeeController extends Controller
                 $cod_amount         = $product_categories[0]->totalamount;
                 $seller_name         = $product_categories[0]->seller_name;
                 $collectable_amount = 0;
+                $total_amount = 0;
                 if($product_categories[0]->payment_method == 'COD'){
                     $cod='COD';
                     $collectable_amount = $product_categories[0]->totalamount + $product_categories[0]->shipping_charges + $product_categories[0]->cod_charges + $product_categories[0]->tax_amount;
                 }
-                else
+                else{
                     $cod='Pre-paid';
+                    $total_amount = $product_categories[0]->totalamount + $product_categories[0]->shipping_charges + $product_categories[0]->cod_charges + $product_categories[0]->tax_amount;
+                }
 
                 if(!empty($product_categories))
                 {
@@ -2406,7 +2409,12 @@ class XpressbeeController extends Controller
                             "pin":"'.$consignee_pincode.'",
                             "cod_amount":"'.$collectable_amount.'",
                             "shipping_mode":"'.$type.'",
-                            "seller_name": "'.$seller_name.'"
+                            "seller_name": "'.$seller_name.'",
+                            "total_amount": "'.$total_amount.'",
+                            "shipment_height": "'.$height.'",
+				            "shipment_width": "'.$breadth.'",
+				            "shipment_length": "'.$length.'",
+                            "weight": "'.$weight.'"
                         }
                     ],
                     "pickup_location": {

@@ -911,12 +911,12 @@ if (!function_exists('gramToKg')) {
 }
 
 if (!function_exists('sendMessage')) {
-    function sendMessage($phone, $ticket, $order_id)
+    function sendMessage($phone, $ticket, $order_data = [])
     {
         $payload = [
             'sendTo' => $phone,
             'templetName' => $ticket,
-            'exampleArr' => ['Customer', $order_id],
+            'exampleArr' => $order_data,
             'token' => env('INSTANT_API_TOKEN'),
         ];
 
@@ -927,6 +927,10 @@ if (!function_exists('sendMessage')) {
         ])->withoutVerifying()->post($url, $payload);
 
         if ($response->successful()) {
+            \Log::info('sendMessage payload and response', [
+                'payload' => $payload,
+                'response' => $response->json()
+            ]);
             return response()->json(['status' => 'Message sent', 'response' => $response->json()]);
         }
 
