@@ -39,7 +39,9 @@ class DemoCron extends Command
         $_GET['type']='token';
         $token = '';
 
-        $orderSql = "SELECT couriers.*, courier_billing_details.* FROM `couriers` LEFT JOIN `courier_billing_details` ON couriers.id = courier_billing_details.courier_id WHERE couriers.courier_status IN (1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14) AND couriers.awb_number IS NOT NULL";
+        $orderSql = "SELECT couriers.*, courier_billing_details.*,vendor.name as user_vendor_name FROM `couriers` LEFT JOIN `users` as vendor ON couriers.vendor_id = vendor.id
+        LEFT JOIN `courier_billing_details` ON couriers.id = courier_billing_details.courier_id 
+        WHERE couriers.courier_status IN (1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14) AND couriers.awb_number IS NOT NULL";
         $oredrData = DB::select($orderSql);
         // echo "<pre>";print_r($oredrData);die;
         $xpressbee_count_success = 0;
@@ -53,6 +55,13 @@ class DemoCron extends Command
         {
             $awb_number = $oredrData[$i]->awb_number;
             $order_id = $oredrData[$i]->order_id;
+            $user_name = $oredrData[$i]->first_name.' '.$oredrData[$i]->last_name;
+            $vendor_order_no = isset($oredrData[$i]->vendor_order_no) && !empty($oredrData[$i]->vendor_order_no) ? $oredrData[$i]->vendor_order_no : $oredrData[$i]->awb_number;
+            // $vendor_name = isset($oredrData[$i]->user_vendor_name) && !empty($oredrData[$i]->user_vendor_name) ? 'Globalship Network (vendor: '.$oredrData[$i]->user_vendor_name.')' : 'Globalship Network' ;
+            $vendor_name = isset($oredrData[$i]->user_vendor_name) && !empty($oredrData[$i]->user_vendor_name) ? $oredrData[$i]->user_vendor_name : 'Globalship Network' ;
+
+            // print_r(sendMessage('7043644754', 'order_booked_v1', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]));
+
             if($oredrData[$i]->courier_company == 'xpressbee')
             {
                 if($token == "")
@@ -131,14 +140,14 @@ class DemoCron extends Command
                         // if(isset($resule->tracking_data->$rtoDelivered))
                         if($firstStatusKey == 'rto delivered')
                         {
-                            // sendMessage($oredrData[$i]->phone, 'rto_delivered', $order_id);
+                            // sendMessage($oredrData[$i]->phone, '', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]))
                             $updateSql="update couriers set courier_status=13 where awb_number=".$awb_number;
                             $updateData = DB::select($updateSql);
                         }
                         // else if(isset($resule->tracking_data->$rtoInTransit))
                         else if($firstStatusKey == 'rto in transit')
                         {
-                            // sendMessage($oredrData[$i]->phone, 'rto_in_transit', $order_id);
+                            // sendMessage($oredrData[$i]->phone, '', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]))
                             $updateSql="update couriers set courier_status=10 where awb_number=".$awb_number;
                             $updateData = DB::select($updateSql);
                         }
@@ -151,7 +160,7 @@ class DemoCron extends Command
                         // else if(isset($resule->tracking_data->delivered))
                         else if($firstStatusKey == 'delivered')
                         {
-                            // sendMessage($oredrData[$i]->phone, 'delivered', $order_id);
+                            sendMessage($oredrData[$i]->phone, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
                             $updateSql="update couriers set courier_status=8,courier_status_date='".$eventDate."' where awb_number=".$awb_number;
                             $updateData = DB::select($updateSql);
                         }
@@ -170,7 +179,7 @@ class DemoCron extends Command
                         // else if(isset($resule->tracking_data->$arrayKey))
                         else if($firstStatusKey == 'pending pickup')
                         {
-                            // sendMessage($oredrData[$i]->phone, 'pending_pickup', $order_id);
+                            // sendMessage($oredrData[$i]->phone, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
                             $updateSql="update couriers set courier_status=3 where awb_number=".$awb_number;
                             $updateData = DB::select($updateSql);
                         }
@@ -306,6 +315,7 @@ class DemoCron extends Command
                     if($shipment_stage =='Delivered')
                     {
                         // Delivered 
+                        sendMessage($oredrData[$i]->phone, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
                         $updateSql="update couriers set courier_status=8,courier_status_date='".$eventDate."' where awb_number=".$awb_number;
                         $updateData = DB::select($updateSql);
                     }
