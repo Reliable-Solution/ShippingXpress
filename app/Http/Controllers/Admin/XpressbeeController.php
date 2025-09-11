@@ -362,7 +362,11 @@ class XpressbeeController extends Controller
                     $OrderId = $newvalue[0];
                     $sql="SELECT *,SUM(courier_products.amount) as totalamount,courier_shipping_details.first_name as first_name1,courier_shipping_details.phone as phone1
                     ,courier_shipping_details.pin_code as pin_code1,courier_shipping_details.city as city1,courier_shipping_details.state as state1,
-                    courier_shipping_details.address_1 as address_11,courier_shipping_details.address_2 as address_21 FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderId";
+                    courier_shipping_details.address_1 as address_11,courier_shipping_details.address_2 as address_21,vendor.name as user_vendor_name FROM `couriers` 
+                    LEFT JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id 
+                    LEFT JOIN courier_products on courier_products.courier_id=couriers.id 
+                    LEFT JOIN `users` as vendor ON couriers.vendor_id = vendor.id
+                    WHERE couriers.order_id=$OrderId";
                     
                     $product_categories = DB::select($sql);
     
@@ -525,7 +529,15 @@ class XpressbeeController extends Controller
                         // curl_close($curl);
                         // echo "<pre>";print_r($resule);die;
                         if(isset($resule->response) && $resule->response !="")
-                        {    
+                        {
+                            if(!empty($product_categories)){
+                                $user_name = $product_categories[0]->first_name.' '.$product_categories[0]->last_name;
+                                $vendor_order_no = isset($product_categories[0]->vendor_order_no) && !empty($product_categories[0]->vendor_order_no) ? $product_categories[0]->vendor_order_no : $resule->awb_number;
+                                $vendor_name = isset($product_categories[0]->user_vendor_name) && !empty($product_categories[0]->user_vendor_name) ? $product_categories[0]->user_vendor_name : 'Globalship Network' ;
+                                
+                                sendMessage($product_categories[0]->phone1, 'order_booked_v1', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                            }
+
                             $updateSql="update couriers set transport_mode='SURFACE',courier_company='xpressbee',shipping_charges=".$shippingRate.",courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
                             $updateData = DB::select($updateSql);
                             
@@ -2287,13 +2299,18 @@ class XpressbeeController extends Controller
             $OrderId = $newvalue[0];
             $sql="SELECT *,SUM(courier_products.amount * courier_products.qty) as totalamount,courier_shipping_details.first_name as first_name1,courier_shipping_details.last_name as last_name1,courier_shipping_details.phone as phone1
             ,courier_shipping_details.pin_code as pin_code1,courier_shipping_details.city as city1,courier_shipping_details.state as state1,
-            courier_shipping_details.address_1 as address_11,courier_shipping_details.address_2 as address_21 FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderId";
+            courier_shipping_details.address_1 as address_11,courier_shipping_details.address_2 as address_21,vendor.name as user_vendor_name FROM `couriers` 
+            LEFT JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id 
+            LEFT JOIN courier_products on courier_products.courier_id=couriers.id 
+            LEFT JOIN `users` as vendor ON couriers.vendor_id = vendor.id
+            WHERE couriers.order_id=$OrderId";
 
             $product_categories = DB::select($sql);
             // echo "<pre>";print_r($product_categories);die;
             $productDetailSql="SELECT * FROM `couriers` JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderId";
             $productDetails = DB::select($productDetailSql);
             // echo "<pre>";print_r($productDetails);die;
+
             $productStr ="";
             for($i=0;$i<count($productDetails);$i++)
             {
@@ -2463,6 +2480,14 @@ class XpressbeeController extends Controller
 
                 if(isset($resule->success) && $resule->success == true)
                 {
+                    if(!empty($product_categories)){
+                        $user_name = $product_categories[0]->first_name.' '.$product_categories[0]->last_name;
+                        $vendor_order_no = isset($product_categories[0]->vendor_order_no) && !empty($product_categories[0]->vendor_order_no) ? $product_categories[0]->vendor_order_no : $resule->packages[0]->waybill;
+                        $vendor_name = isset($product_categories[0]->user_vendor_name) && !empty($product_categories[0]->user_vendor_name) ? $product_categories[0]->user_vendor_name : 'Globalship Network' ;
+                        
+                        sendMessage($product_categories[0]->phone1, 'order_booked_v1', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                    }
+
                     if (!isset($Data['shippingrate']) || $Data['shippingrate'] == "" || $Data['shippingrate'] < 0)
                         $Data['shippingrate'] = 0;
 
@@ -3990,10 +4015,16 @@ class XpressbeeController extends Controller
                 $OrderIdNum = $OrderId;
                 $sql = "SELECT *,SUM(courier_products.amount) as totalamount,courier_shipping_details.first_name as first_name1,courier_shipping_details.phone as phone1
                 ,courier_shipping_details.pin_code as pin_code1,courier_shipping_details.city as city1,courier_shipping_details.state as state1,
-                courier_shipping_details.address_1 as address_11,courier_shipping_details.address_2 as address_21 FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderIdNum";
+                courier_shipping_details.address_1 as address_11,courier_shipping_details.address_2 as address_21,vendor.name as user_vendor_name FROM `couriers` 
+                LEFT JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id 
+                LEFT JOIN courier_products on courier_products.courier_id=couriers.id 
+                LEFT JOIN `users` as vendor ON couriers.vendor_id = vendor.id
+                WHERE couriers.order_id=$OrderIdNum";
+                
                 $product_categories = DB::select($sql);
                 $productDetailSql = "SELECT * FROM `couriers` JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=$OrderIdNum";
                 $productDetails = DB::select($productDetailSql);
+
                 $productStr = "";
                 for ($i = 0; $i < count($productDetails); $i++) {
                     $productStr .= '{"product_name": "' . $productDetails[$i]->name . '",';
@@ -4112,6 +4143,15 @@ class XpressbeeController extends Controller
                     $resule = json_decode(curl_exec($curl));
                     // curl_close($curl);
                     if (isset($resule->response) && $resule->response != "") {
+
+                        if(!empty($product_categories)){
+                            $user_name = $product_categories[0]->first_name.' '.$product_categories[0]->last_name;
+                            $vendor_order_no = isset($product_categories[0]->vendor_order_no) && !empty($product_categories[0]->vendor_order_no) ? $product_categories[0]->vendor_order_no : $resule->awb_number;
+                            $vendor_name = isset($product_categories[0]->user_vendor_name) && !empty($product_categories[0]->user_vendor_name) ? $product_categories[0]->user_vendor_name : 'Globalship Network' ;
+                            
+                            sendMessage($product_categories[0]->phone1, 'order_booked_v1', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                        }
+
                         $updateSql = "update couriers set transport_mode='SURFACE',courier_company='xpressbee',shipping_charges=" . $shippingRate . ",courier_status=1,awb_number='" . $resule->awb_number . "',shipping_id='" . $resule->shipping_id . "',label='" . $resule->label . "' where order_id=" . $OrderIdNum;
                         $updateData = DB::select($updateSql);
                         return response()->json([
