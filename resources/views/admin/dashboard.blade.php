@@ -164,7 +164,31 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 </div>
 
-<div class="row g-3 mb-4">    
+<div class="row g-3 mb-4">
+    {{-- vendor total due --}}
+    @if(Auth::user()->type == 1)
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+        <a href="{{ route('admin.vendorPaymentRequests') }}" class="dashboard-link">
+        <div class="card dashboard-card dashboard-card-due shadow-sm border-0" style="background: linear-gradient(135deg, #ffe5e5 0%, #fff5f5 100%);">
+            <div class="card-body text-center py-4">
+            <div class="icon-container mb-3" style="background: #ffd6d6; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 2px 8px rgba(217,83,79,0.15);">
+                <i class="fas fa-wallet text-danger" style="font-size: 2rem;"></i>
+            </div>
+            <h3 class="card-title mb-2" style="font-size: 2.2rem; color: #d9534f; font-weight: 700;">
+                ₹{{ number_format($vendorTotalDue ?? 0, 2) }}
+            </h3>
+            <div class="card-subtitle mb-2" style="font-weight: 600; color: #d9534f; font-size: 1.1rem;">
+                Total Due Amount
+            </div>
+            <div class="card-description mb-3" style="font-size: 1rem; color: #6c757d;">
+                Your current outstanding balance as a vendor.
+            </div>
+            </div>
+        </div>
+        </a>
+    </div>
+    @endif
+    {{-- vendor total due --}}
     <!-- Row 1 -->
     <!-- Total Shipments -->
     <div class="col-12 col-sm-6 col-md-4 col-lg-3">

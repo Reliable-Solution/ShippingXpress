@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\XpressbeeController;
 use App\Http\Controllers\Admin\PincodeServiceabilityController;
 use App\Http\Controllers\Admin\RateCartController;
 use App\Http\Controllers\Admin\VendorController;
+use App\Http\Controllers\Admin\VendorPaymentRequestController;
 
 /*
 |--------------------------------------------------------------------------
@@ -162,3 +163,10 @@ Route::get('/my-rate-cart', [VendorController::class, 'myRateCart'])->name('vend
 
 // Vendor rate calculation
 Route::post('/calculate-vendor-rate', [CourierOrderController::class, 'calculateVendorRate'])->name('calculateVendorRate');
+
+Route::get('vendor-payment-requests', [VendorPaymentRequestController::class, 'index'])->name('vendorPaymentRequests');
+Route::post('vendor-payment-requests', [VendorPaymentRequestController::class, 'store'])->name('vendorPaymentRequests.store');
+Route::post('vendor-payment-requests/{id}/update', [VendorPaymentRequestController::class, 'update'])->name('vendorPaymentRequests.update');
+Route::get('vendor-payment-requests-show', [VendorPaymentRequestController::class, 'adminList'])->name('vendorPaymentRequests.list');
+Route::post('vendor-payment-requests/{id}/approve', [VendorPaymentRequestController::class, 'adminApprove'])->name('vendorPaymentRequests.approve');
+Route::get('vendor-payment-requests-ajax', [VendorPaymentRequestController::class, 'vendorAjaxList'])->name('vendorPaymentRequests.vendorAjax');
