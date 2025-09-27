@@ -95,4 +95,59 @@
     </div>
     @endforelse
 </div>
+@push('scripts')
+<script>
+$(function() {
+    $(document).on('submit', '.modal-content', function(e) {
+        e.preventDefault();
+
+        var $form = $(this);
+        var $modal = $form.closest('.modal');
+        var $submitBtn = $form.find('button[type="submit"]');
+
+        $('.loader-main').show();
+        $submitBtn.prop('disabled', true);
+
+        var formData = new FormData(this);
+
+        $.ajax({
+            url: $form.attr('action'),
+            type: $form.attr('method'), // safer
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function(res) {
+                $('.loader-main').hide();
+                $submitBtn.prop('disabled', false);
+
+                // Close modal (Bootstrap 5 way)
+                var modalInstance = bootstrap.Modal.getInstance($modal[0]);
+                modalInstance.hide();
+
+                // Reset form for next use
+                $form[0].reset();
+
+                // Reload or update UI
+                location.reload();
+            },
+            error: function(xhr) {
+                $('.loader-main').hide();
+                $submitBtn.prop('disabled', false);
+
+                if (xhr.status === 422) {
+                    let errors = xhr.responseJSON.errors;
+                    let msg = '';
+                    $.each(errors, function(key, value) {
+                        msg += value[0] + "\n";
+                    });
+                    alert(msg);
+                } else {
+                    alert('Error! Please try again.');
+                }
+            }
+        });
+    });
+});
+</script>
+@endpush
 @endsection
