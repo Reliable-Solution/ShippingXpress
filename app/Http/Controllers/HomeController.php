@@ -9,6 +9,7 @@ use App\Models\Courier;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
+use App\Models\VendorPaymentRequest;
 
 class HomeController extends Controller
 {
@@ -75,8 +76,9 @@ class HomeController extends Controller
           ");
           $vendorTotalDue = $RemittedPendingTill[0]->RemittedPendingTill ?? 0;
       }
+      $pendingCount = VendorPaymentRequest::where('status', 'pending')->count();
 
-      return view('admin.dashboard',compact('todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio', 'vendorTotalDue'));
+      return view('admin.dashboard',compact('pendingCount','todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio', 'vendorTotalDue'));
     }
     abort(403, 'You are not allowed to access this page.'); 
   }

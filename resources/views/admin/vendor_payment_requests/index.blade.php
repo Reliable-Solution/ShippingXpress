@@ -25,6 +25,8 @@
                 <tr>
                     <th>Amount</th>
                     <th>Status</th>
+                    <th>Pay Amount</th>
+                    <th>Transaction No</th>
                     <th>Remarks</th>
                     <th>Date</th>
                     <th>Proof</th>
@@ -48,6 +50,8 @@ $(function() {
         columns: [
             { data: 'amount', name: 'amount' },
             { data: 'status_badge', name: 'status', orderable: false, searchable: false },
+            { data: 'pay_amount', name: 'pay_amount' },
+            { data: 'transaction_no', name: 'transaction_no' },
             { data: 'remarks', name: 'remarks' },
             { data: 'created_at', name: 'created_at' },
             { data: 'proof', name: 'proof', orderable: false, searchable: false }

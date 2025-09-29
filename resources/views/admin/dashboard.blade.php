@@ -19,6 +19,29 @@
     }
   }
 </style>
+
+<style>
+    .highlight-card {
+        border: 3px solid #dc3545 !important;
+        border-radius: 12px;
+        animation: pulseBorder 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseBorder {
+        0% {
+            box-shadow: 0 0 6px rgba(220, 53, 69, 0.4), 0 0 12px rgba(220, 53, 69, 0.3);
+            transform: scale(1);
+        }
+        50% {
+            box-shadow: 0 0 20px rgba(220, 53, 69, 0.9), 0 0 40px rgba(220, 53, 69, 0.7);
+            transform: scale(1.02);
+        }
+        100% {
+            box-shadow: 0 0 6px rgba(220, 53, 69, 0.4), 0 0 12px rgba(220, 53, 69, 0.3);
+            transform: scale(1);
+        }
+    }
+</style>
 @endsection
 
 @section('vendor-script')
@@ -145,29 +168,79 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
   </div>
 </div>
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-primary ">
-        <h5 class="mb-0 text-white">Delivery Ratio</h5>
-    </div>
-    <div class="card-body text-center">
-        <h2 class="display-4" style="padding: 15px 0px; margin-bottom: 0px;">{{ $deliveryRatio }}%</h2>
-        <p class="text-muted">Successful Deliveries</p>
-        <div class="progress">
-            <div class="progress-bar bg-success" role="progressbar" style="width: {{ $deliveryRatio }}%;" 
-                 aria-valuenow="{{ $deliveryRatio }}" aria-valuemin="0" aria-valuemax="100">
-                {{ number_format($deliveryRatio, 2) }}%
+<div class="row mb-4">
+    <div class="col-lg-8 col-md-12 mb-3 mb-lg-0">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary ">
+                <h5 class="mb-0 text-white">Delivery Ratio</h5>
+            </div>
+            <div class="card-body text-center">
+                <h2 class="display-4" style="padding: 15px 0px; margin-bottom: 0px;">{{ $deliveryRatio }}%</h2>
+                <p class="text-muted">Successful Deliveries</p>
+                <div class="progress">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ $deliveryRatio }}%;" 
+                         aria-valuenow="{{ $deliveryRatio }}" aria-valuemin="0" aria-valuemax="100">
+                        {{ number_format($deliveryRatio, 2) }}%
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-muted">
+                Updated: {{ now()->format('M d, Y') }}
             </div>
         </div>
     </div>
-    <div class="card-footer text-muted">
-        Updated: {{ now()->format('M d, Y') }}
+    @if(Auth::user()->type == 1)
+    <div class="col-lg-4 col-md-12">
+        <a href="{{ route('admin.vendorPaymentRequests') }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-due shadow-sm border-0 h-100" style="background: linear-gradient(135deg, #ffe5e5 0%, #fff5f5 100%);">
+                <div class="card-body text-center py-4">
+                    <div class="icon-container mb-3" style="background: #ffd6d6; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 2px 8px rgba(217,83,79,0.15);">
+                        <i class="fas fa-wallet text-danger" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="card-title mb-2" style="font-size: 2.2rem; color: #d9534f; font-weight: 700;">
+                        ₹{{ number_format($vendorTotalDue ?? 0, 2) }}
+                    </h3>
+                    <div class="card-subtitle mb-2" style="font-weight: 600; color: #d9534f; font-size: 1.1rem;">
+                        Total Due Amount
+                    </div>
+                    <div class="card-description mb-3" style="font-size: 1rem; color: #6c757d;">
+                        Your current outstanding balance as a vendor.
+                    </div>
+                </div>
+            </div>
+        </a>
     </div>
+    @elseif(Auth::user()->type == 0)
+    <div class="col-lg-4 col-md-12">
+        <a href="{{ route('admin.vendorPaymentRequests.list') }}?status=pending" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-due shadow-sm h-100 
+                {{ ($pendingCount ?? 0) > 0 ? 'highlight-card' : '' }}" 
+                style="background: linear-gradient(135deg, #e5f7ff 0%, #f5fbff 100%);">
+                
+                <div class="card-body text-center py-4">
+                    <div class="icon-container mb-3" style="background: #d6f0ff; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,123,255,0.15);">
+                        <i class="fas fa-wallet text-info" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="card-title mb-2" style="font-size: 2.2rem; color: #0d6efd; font-weight: 700;">
+                        {{ $pendingCount ?? 0 }}
+                    </h3>
+                    <div class="card-subtitle mb-2" style="font-weight: 600; color: #0d6efd; font-size: 1.1rem;">
+                        Pending Vendor Payment Requests
+                    </div>
+                    <div class="card-description mb-3" style="font-size: 1rem; color: #6c757d;">
+                        All vendor payment requests awaiting approval and processing.
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    @endif
 </div>
 
 <div class="row g-3 mb-4">
     {{-- vendor total due --}}
     @if(Auth::user()->type == 1)
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-none">
         <a href="{{ route('admin.vendorPaymentRequests') }}" class="dashboard-link">
         <div class="card dashboard-card dashboard-card-due shadow-sm border-0" style="background: linear-gradient(135deg, #ffe5e5 0%, #fff5f5 100%);">
             <div class="card-body text-center py-4">

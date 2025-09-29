@@ -74,6 +74,14 @@
                     </select>
                 </div>
                 <div class="mb-3">
+                    <label class="form-label">Amount</label>
+                    <input type="number" name="amount" class="form-control" placeholder="Amount" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Transaction No</label>
+                    <input type="text" name="transaction_no" class="form-control" placeholder="Transaction No">
+                </div>
+                <div class="mb-3">
                     <label class="form-label">Remarks</label>
                     <input type="text" name="remarks" class="form-control" placeholder="Remarks">
                 </div>

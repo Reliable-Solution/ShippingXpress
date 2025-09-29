@@ -23,7 +23,7 @@ class VendorPaymentRequestController extends Controller
             AND vendor_id = $vendorId
         ");
         $totalDue = $RemittedPendingTill[0]->RemittedPendingTill ?? 0;
-        $requests = VendorPaymentRequest::where('vendor_id', $vendorId)->orderBy('created_at', 'desc')->get();
+        $requests = VendorPaymentRequest::where('vendor_id', $vendorId)->orderBy('id', 'desc')->get();
         return view('admin.vendor_payment_requests.index', compact('totalDue', 'requests'));
     }
 
@@ -71,24 +71,26 @@ class VendorPaymentRequestController extends Controller
             abort(403, 'Unauthorized action.');
         }
         $status = $request->get('status');
-        $query = \App\Models\VendorPaymentRequest::with('vendor');
+        $query = VendorPaymentRequest::with('vendor');
         if ($status) {
             $query->where('status', $status);
         }
         $requests = $query->orderBy('created_at', 'desc')->get();
 
-        $pendingCount = \App\Models\VendorPaymentRequest::where('status', 'pending')->count();
-        $doneCount = \App\Models\VendorPaymentRequest::where('status', 'approved')->count();
-        $rejectedCount = \App\Models\VendorPaymentRequest::where('status', 'rejected')->count();
+        $pendingCount = VendorPaymentRequest::where('status', 'pending')->count();
+        $doneCount = VendorPaymentRequest::where('status', 'approved')->count();
+        $rejectedCount = VendorPaymentRequest::where('status', 'rejected')->count();
 
         return view('admin.vendor_payment_requests.admin_list', compact('requests', 'pendingCount', 'doneCount', 'rejectedCount', 'status'));
     }
 
     public function adminApprove(Request $request, $id)
     {
-        $req = \App\Models\VendorPaymentRequest::findOrFail($id);
+        $req = VendorPaymentRequest::findOrFail($id);
         $req->status = $request->status;
         $req->remarks = $request->remarks;
+        $req->pay_amount = $request->amount;
+        $req->transaction_no = $request->transaction_no;
 
         if ($request->hasFile('proof_image')) {
             $path = $request->file('proof_image')->store('payment_proofs', 'public');
@@ -102,7 +104,8 @@ class VendorPaymentRequestController extends Controller
     public function vendorAjaxList(Request $request)
     {
         $vendorId = \Auth::user()->id;
-        $requests = \App\Models\VendorPaymentRequest::where('vendor_id', $vendorId);
+        $requests = VendorPaymentRequest::where('vendor_id', $vendorId)
+            ->orderBy('id', 'desc');
 
         return datatables()->of($requests)
             ->addColumn('status_badge', function($row) {
