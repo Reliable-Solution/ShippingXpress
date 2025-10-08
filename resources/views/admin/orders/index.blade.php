@@ -28,6 +28,64 @@
             padding: 10px !important;
         }
     }
+
+    /* ---------- MOBILE DATATABLE CARD DESIGN ---------- */
+    @media (max-width: 767px) {
+        .dtr-details {
+            padding: 0 !important;
+        }
+
+        .dt-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+        }
+
+        .dt-card-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #dee2e6;
+            padding: 6px 0;
+        }
+
+        .dt-card-item:last-child {
+            border-bottom: none;
+        }
+
+        .dt-card-label {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 13px;
+        }
+
+        .dt-card-value {
+            font-weight: 500;
+            color: #212529;
+            text-align: right;
+            font-size: 13px;
+        }
+
+        .dt-card-value span.badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        table.dataTable {
+            margin-bottom: 0 !important;
+        }
+    }
+
+    /* ✅ For tablet & desktop, keep default table style */
+    @media (min-width: 768px) {
+        .dt-card {
+            display: none !important;
+        }
+    }
 </style>
 @endsection
 
@@ -52,33 +110,6 @@
 <div class="row">
     <div class="col-lg-12 mb-4 order-0">
         <div class="card">
-            <!-- <div class="card-header border-bottom dataTables_custom_header">
-                <div class="head-label text-center">
-                    <h5 class="card-title mb-0">{{ __('Orders') }}</h5>
-                </div>
-                <div class="dt-action-buttons text-end">
-                    <div class="dt-buttons btn-group flex-wrap">
-                        <button class="btn btn-secondary create-new btn-primary" tabindex="0" aria-controls="DataTables_Table_0" type="button">
-                            <span><i class="bx bx-plus me-1"></i> <span class="d-none d-lg-inline-block" onclick="deliveryPickupShipmentOrder()">Delivery Shipment Pickup Request</span></span>
-                        </button>
-                        &nbsp;&nbsp;
-                        <div class="btn-group disabled">
-                            <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
-                                <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
-                                <span class="dt-down-arrow"></span>
-                            </button>
-                        </div>
-                        <div class="dropdown">
-                            <a href="javascript:;" class="btn btn-primary create-new dropdown-toggle" role="button" tabindex="0" id="dropdownMenuLink" data-bs-toggle="dropdown" aria-expanded="false">{{ __('Create Order') }}</a>
-                            <div class="dropdown-menu" aria-labelledby="dropdownMenuLink">
-                                <li><a href="{{ route('admin.orders.create',['ordertype' => 'Forward']) }}" class="dropdown-item"> <i class="fas fa-plus"></i>&nbsp;{{ __('Create Forward Order') }}</a></li>
-                                <li><a href="{{ route('admin.orders.create',['ordertype' => 'Reverse']) }}" class="dropdown-item"> <i class="fas fa-plus"></i>&nbsp;{{ __('Create Reverse Order') }}</a></li>
-                                <li><a href="{{ route('admin.orders.create',['ordertype' => 'QCReverse']) }}" class="dropdown-item"> <i class="fas fa-plus"></i>&nbsp;{{ __('Create Reverse QC Order') }}</a></li>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div> -->
             <div class="card-header border-bottom dataTables_custom_header order-card-header">
                 <div class="container-fluid">
                     <div class="row align-items-center justify-content-between gx-0 px-0">
@@ -409,6 +440,29 @@
                         searchable: false
                     }
                 ],
+                responsive: {
+                    details: {
+                        display: $.fn.dataTable.Responsive.display.childRowImmediate,
+                        type: 'none',
+                        renderer: function (api, rowIdx, columns) {
+                            if ($(window).width() > 767) {
+                                return false;
+                            }
+
+                            // For mobile → card layout
+                            var data = $.map(columns, function (col, i) {
+                                return col.title
+                                    ? `<div class="dt-card-item">
+                                        <div class="dt-card-label">${col.title}</div>
+                                        <div class="dt-card-value">${col.data}</div>
+                                    </div>`
+                                    : '';
+                            }).join('');
+
+                            return data ? $('<div class="dt-card"/>').append(data) : false;
+                        }
+                    }
+                },
                 order: [[3, 'desc']],
                 displayLength: 10,
                 lengthMenu: [10, 50, 75, 100, 250],
