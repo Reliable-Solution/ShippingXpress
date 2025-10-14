@@ -506,6 +506,530 @@
     transform: translate(-50%, -50%);
     z-index: 9999;
 }
+
+/* ============================================
+   IMPROVED MOBILE VIEW CSS - 2 COLUMNS LAYOUT
+   ============================================ */
+
+/* Mobile responsive cards for datatable */
+@media (max-width: 768px) {
+    .datatables-basic thead {
+        display: none !important;
+    }
+    
+    .datatables-basic tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+        border: none;
+        border-radius: 10px;
+        padding: 0;
+        background: white;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Checkbox positioning - top left corner */
+    .datatables-basic tbody td:first-child {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 0 !important;
+        border: none;
+        width: auto;
+        display: block !important;
+        z-index: 10;
+        background: transparent !important;
+    }
+    
+    .datatables-basic tbody td:first-child input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        border: 2px solid #d1d5db;
+        border-radius: 4px;
+    }
+    
+    .datatables-basic tbody td:first-child::before {
+        display: none;
+    }
+    
+    /* Order ID - Full width header */
+    .datatables-basic tbody td:nth-child(2) {
+        width: 100%;
+        padding: 10px 12px 10px 38px !important;
+        border: none !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        color: #2563eb;
+        font-weight: 700;
+        font-size: 0.95rem;
+        background: #f8f9fa !important;
+        margin: 0;
+        box-sizing: border-box;
+    }
+    
+    .datatables-basic tbody td:nth-child(2)::before {
+        display: none;
+    }
+    
+    /* All other fields - 2 columns layout (50% width each) */
+    .datatables-basic tbody td:nth-child(n+3):not(:last-child) {
+        width: 50%;
+        padding: 10px 10px !important;
+        border: none;
+        border-bottom: 1px solid #f3f4f6;
+        border-right: 1px solid #f3f4f6;
+        background: white !important;
+        box-sizing: border-box;
+        min-height: 70px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+    
+    /* Remove right border on even items (right column) */
+    .datatables-basic tbody td:nth-child(even):not(:nth-child(2)):not(:last-child) {
+        border-right: none;
+    }
+    
+    /* AWB Number */
+    .datatables-basic tbody td:nth-child(3)::before {
+        content: '🔖 AWB';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* GlobalShip Tracking */
+    .datatables-basic tbody td:nth-child(4)::before {
+        content: '📍 TRACKING';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Date */
+    .datatables-basic tbody td:nth-child(5)::before {
+        content: '📅 DATE';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Payment - COD Amount */
+    .datatables-basic tbody td:nth-child(6) {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+    }
+    
+    .datatables-basic tbody td:nth-child(6)::before {
+        content: '💰 COD AMOUNT';
+        display: block;
+        font-weight: 600;
+        color: #92400e;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Shipping Charges / Weight */
+    .datatables-basic tbody td:nth-child(7)::before {
+        content: '⚖️ WEIGHT';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Method / Courier */
+    .datatables-basic tbody td:nth-child(8)::before {
+        content: '🚚 COURIER';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Customer / Receiver */
+    .datatables-basic tbody td:nth-child(9)::before {
+        content: '👤 RECEIVER';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Phone / Mobile */
+    .datatables-basic tbody td:nth-child(10)::before {
+        content: '📱 MOBILE';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Net Amount */
+    .datatables-basic tbody td:nth-child(11) {
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+    }
+    
+    .datatables-basic tbody td:nth-child(11)::before {
+        content: '💸 NET AMOUNT';
+        display: block;
+        font-weight: 600;
+        color: #1e40af;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Product Description */
+    .datatables-basic tbody td:nth-child(12)::before {
+        content: '📝 PRODUCT';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Status - Full width at bottom */
+    .datatables-basic tbody td:last-child {
+        width: 100%;
+        padding: 12px !important;
+        border: none;
+        border-top: 1px solid #e5e7eb;
+        background: #f9fafb !important;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .datatables-basic tbody td:last-child::before {
+        content: '🚦 STATUS';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Field values styling */
+    .datatables-basic tbody td > * {
+        font-size: 0.8rem;
+        color: #1f2937;
+        font-weight: 500;
+        line-height: 1.3;
+    }
+    
+    /* Specific styling for value display */
+    .datatables-basic tbody td > div,
+    .datatables-basic tbody td > span:not(.badge) {
+        font-size: 0.8rem;
+        color: #1f2937;
+        font-weight: 600;
+    }
+    
+    /* COD Amount - Green bold */
+    .datatables-basic tbody td:nth-child(6) > div,
+    .datatables-basic tbody td:nth-child(6) > span:not(.badge) {
+        color: #047857;
+        font-weight: 700;
+        font-size: 0.95rem;
+    }
+    
+    /* Net Amount - Blue bold */
+    .datatables-basic tbody td:nth-child(11) > div,
+    .datatables-basic tbody td:nth-child(11) > span:not(.badge) {
+        color: #1e40af;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+    
+    /* Links styling */
+    .datatables-basic tbody td a[href*="track_order"],
+    .datatables-basic tbody td a[href*="labelPrintMobile"] {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-block;
+        font-size: 0.8rem;
+        line-height: 1.3;
+    }
+    
+    .datatables-basic tbody td a[href*="track_order"]:hover,
+    .datatables-basic tbody td a[href*="labelPrintMobile"]:hover {
+        text-decoration: underline;
+    }
+    
+    /* Badges styling */
+    .datatables-basic tbody td .badge {
+        font-size: 0.6rem;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 600;
+        margin-top: 3px;
+        display: inline-block;
+        line-height: 1.2;
+    }
+    
+    .datatables-basic tbody td .badge.bg-danger {
+        background: #fee2e2 !important;
+        color: #dc2626 !important;
+    }
+    
+    .datatables-basic tbody td .badge.bg-info {
+        background: #dbeafe !important;
+        color: #2563eb !important;
+    }
+    
+    .datatables-basic tbody td .badge.bg-success {
+        background: #d1fae5 !important;
+        color: #059669 !important;
+    }
+    
+    .datatables-basic tbody td .badge.bg-warning {
+        background: #fef3c7 !important;
+        color: #d97706 !important;
+    }
+    
+    /* Status buttons */
+    .datatables-basic tbody td:last-child .btn {
+        width: 100%;
+        padding: 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        border: none;
+        margin: 0;
+        text-align: center;
+    }
+    
+    /* Copy label link */
+    .datatables-basic tbody td a[onclick*="clipboard"] {
+        color: #6b7280;
+        font-size: 0.7rem;
+        text-decoration: none;
+        display: block;
+        margin-top: 3px;
+        line-height: 1.2;
+    }
+    
+    .datatables-basic tbody td a[onclick*="clipboard"]:hover {
+        color: #2563eb;
+    }
+    
+    /* Editable fields */
+    .editable-field {
+        display: inline-block;
+    }
+    
+    .shipping-charges-value,
+    .weight-value {
+        cursor: pointer;
+        padding: 3px 6px;
+        border-radius: 4px;
+        background: #f3f4f6;
+        display: inline-block;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+    
+    .shipping-charges-value:hover,
+    .weight-value:hover {
+        background: #e5e7eb;
+    }
+    
+    .shipping-charges-input,
+    .weight-input {
+        max-width: 100%;
+        padding: 4px 8px;
+        border: 2px solid #667eea;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+    
+    /* Phone links with icons */
+    .datatables-basic tbody td:nth-child(10) a[href^="tel:"] {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.8rem;
+        display: inline-block;
+    }
+    
+    /* Text wrapping for long content */
+    .datatables-basic tbody td {
+        word-wrap: break-word;
+        word-break: break-word;
+        overflow-wrap: break-word;
+    }
+    
+    /* Transport mode icons */
+    .datatables-basic tbody td i.fa-plane,
+    .datatables-basic tbody td i.fa-truck {
+        color: #667eea;
+        margin-right: 3px;
+        font-size: 0.75rem;
+    }
+    
+    /* Text muted styling */
+    .datatables-basic tbody td .text-muted {
+        color: #6b7280 !important;
+        font-size: 0.75rem;
+    }
+    
+    /* Adjust table responsive container */
+    .card-datatable.table-responsive {
+        overflow-x: visible;
+        padding: 6px;
+    }
+    
+    /* Card hover effect */
+    .datatables-basic tbody tr:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        transition: all 0.2s ease;
+    }
+}
+
+/* Status filter grid improvements */
+.status-filter-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.status-filter-grid .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+}
+
+/* Mobile view - grid layout with 2 buttons per row */
+@media (max-width: 768px) {
+    .status-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        width: 100%;
+    }
+    
+    .status-filter-grid .btn {
+        width: 100%;
+        text-align: center;
+        font-size: 0.75rem;
+        padding: 0.45rem 0.25rem;
+        white-space: normal;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        word-break: break-word;
+        line-height: 1.2;
+    }
+    
+    /* Filter section improvements */
+    .card-body#filterSection .col-md-3 {
+        margin-bottom: 0.75rem;
+        padding: 0 0.5rem;
+    }
+    
+    /* Header buttons for mobile */
+    .card-header .btn-group {
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+    
+    .card-header .btn-group .btn {
+        flex: 1;
+        min-width: 130px;
+        margin: 0.2rem 0;
+        font-size: 0.8rem;
+        padding: 0.45rem 0.6rem;
+    }
+}
+
+/* For very small mobile devices */
+@media (max-width: 480px) {
+    .datatables-basic tbody tr {
+        margin-bottom: 10px;
+        border-radius: 8px;
+    }
+    
+    .datatables-basic tbody td:nth-child(n+3):not(:last-child) {
+        padding: 8px !important;
+        min-height: 65px;
+    }
+    
+    .datatables-basic tbody td::before {
+        font-size: 0.6rem !important;
+        margin-bottom: 3px;
+    }
+    
+    .datatables-basic tbody td > * {
+        font-size: 0.75rem !important;
+    }
+    
+    .status-filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+    }
+    
+    .status-filter-grid .btn {
+        font-size: 0.7rem;
+        padding: 0.4rem 0.2rem;
+        min-height: 42px;
+    }
+}
+
+/* For tablets and larger mobile - 3 columns for status filter */
+@media (min-width: 481px) and (max-width: 768px) {
+    .status-filter-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Loading state */
+.loader-main {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+}
 </style>
 @endsection
 
@@ -1139,7 +1663,7 @@ $(function() {
                         render: function(data, type, row, meta) {
                             if (type === 'display') {
                                 return '<div class="editable-field">' +
-                                      '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;font-weight:500;">' + data + ' Kg</span>' +
+                                      '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;font-weight:500;">' + data + '</span>' +
                                       '<input type="number" class="form-control weight-input d-none" value="' + (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data) + '" style="max-width:120px;" min="0" step="0.1">' +
                                       '</div>';
                             }
