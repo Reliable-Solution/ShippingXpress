@@ -9,6 +9,1031 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+
+<style>
+/* ============================================
+   IMPROVED MOBILE VIEW CSS - Replace existing mobile styles
+   ============================================ */
+
+/* Mobile responsive cards for datatable */
+@media (max-width: 768px) {
+    .datatables-basic thead {
+        display: none !important;
+    }
+    
+    .datatables-basic tbody tr {
+        display: block;
+        margin-bottom: 1rem;
+        border: none;
+        border-radius: 12px;
+        padding: 0;
+        background: white;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Remove the purple header background */
+    .datatables-basic tbody tr::before {
+        display: none;
+    }
+    
+    /* Checkbox positioning - moved to top left of card */
+    .datatables-basic tbody td:first-child {
+        position: absolute;
+        top: 16px;
+        left: 16px;
+        padding: 0 !important;
+        border: none;
+        width: auto;
+        display: block !important;
+        z-index: 10;
+        background: transparent !important;
+    }
+    
+    .datatables-basic tbody td:first-child input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        cursor: pointer;
+        border: 2px solid #d1d5db;
+        border-radius: 4px;
+    }
+    
+    .datatables-basic tbody td:first-child::before {
+        display: none;
+    }
+    
+    /* Order number styling - first visible field */
+    .datatables-basic tbody td:nth-child(2) {
+        display: block !important;
+        padding: 16px 16px 12px 50px !important;
+        border: none !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        color: #1f2937;
+        font-weight: 700;
+        font-size: 1rem;
+        background: #f9fafb !important;
+        margin-top: 0;
+    }
+    
+    .datatables-basic tbody td:nth-child(2)::before {
+        content: 'ORDER';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        font-size: 0.7rem;
+        letter-spacing: 0.5px;
+        margin-bottom: 4px;
+    }
+    
+    /* All other fields */
+    .datatables-basic tbody td:not(:first-child):not(:nth-child(2)) {
+        display: block !important;
+        padding: 14px 16px !important;
+        border: none;
+        border-bottom: 1px solid #f3f4f6;
+        text-align: left;
+        background: transparent !important;
+        margin-top: 0;
+    }
+    
+    /* AWB field styling */
+    .datatables-basic tbody td:nth-child(3) {
+        background: white !important;
+        padding: 14px 16px !important;
+    }
+    
+    .datatables-basic tbody td:last-child {
+        border-bottom: none;
+        background: #fafbfc !important;
+        padding: 16px !important;
+    }
+    
+    /* Field labels */
+    .datatables-basic tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        color: #6b7280;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.5px;
+        display: block;
+        margin-bottom: 6px;
+    }
+    
+    /* Field values styling */
+    .datatables-basic tbody td > * {
+        font-size: 0.9rem;
+        color: #1f2937;
+        font-weight: 500;
+    }
+    
+    /* AWB and Tracking links */
+    .datatables-basic tbody td a[href*="track_order"],
+    .datatables-basic tbody td a[href*="labelPrintMobile"] {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 0;
+    }
+    
+    .datatables-basic tbody td a[href*="track_order"]:hover,
+    .datatables-basic tbody td a[href*="labelPrintMobile"]:hover {
+        color: #1d4ed8;
+    }
+    
+    /* Badges styling */
+    .datatables-basic tbody td .badge {
+        font-size: 0.7rem;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        margin-top: 6px;
+        display: inline-block;
+    }
+    
+    .datatables-basic tbody td .badge.bg-danger {
+        background: #fee2e2 !important;
+        color: #dc2626 !important;
+    }
+    
+    .datatables-basic tbody td .badge.bg-info {
+        background: #dbeafe !important;
+        color: #2563eb !important;
+    }
+    
+    .datatables-basic tbody td .badge.bg-success {
+        background: #d1fae5 !important;
+        color: #059669 !important;
+    }
+    
+    .datatables-basic tbody td .badge.bg-warning {
+        background: #fef3c7 !important;
+        color: #d97706 !important;
+    }
+    
+    /* Copy label link */
+    .datatables-basic tbody td a.copy-action,
+    .datatables-basic tbody td a[onclick*="clipboard"] {
+        color: #6b7280;
+        font-size: 0.8rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-top: 8px;
+        padding: 4px 0;
+    }
+    
+    .datatables-basic tbody td a.copy-action:hover,
+    .datatables-basic tbody td a[onclick*="clipboard"]:hover {
+        color: #2563eb;
+    }
+    
+    /* Payment amount styling */
+    .datatables-basic tbody td[data-label="Payment"] > div {
+        color: #059669 !important;
+        font-weight: 700 !important;
+        font-size: 1.1rem !important;
+    }
+    
+    /* Status buttons */
+    .datatables-basic tbody td[data-label="Status"] .btn {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        border: 2px solid;
+        margin: 4px 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .datatables-basic tbody td[data-label="Status"] .btn-outline-success {
+        background: #d1fae5;
+        border-color: #059669;
+        color: #059669;
+    }
+    
+    .datatables-basic tbody td[data-label="Status"] .btn-outline-warning {
+        background: #fef3c7;
+        border-color: #d97706;
+        color: #d97706;
+    }
+    
+    .datatables-basic tbody td[data-label="Status"] .btn-outline-danger {
+        background: #fee2e2;
+        border-color: #dc2626;
+        color: #dc2626;
+    }
+    
+    .datatables-basic tbody td[data-label="Status"] .btn-outline-info {
+        background: #dbeafe;
+        border-color: #2563eb;
+        color: #2563eb;
+    }
+    
+    .datatables-basic tbody td[data-label="Status"] .btn-outline-primary {
+        background: #e0e7ff;
+        border-color: #6366f1;
+        color: #6366f1;
+    }
+    
+    .datatables-basic tbody td[data-label="Status"] .btn-outline-secondary {
+        background: #f3f4f6;
+        border-color: #6b7280;
+        color: #6b7280;
+    }
+    
+    .datatables-basic tbody td[data-label="Status"] .btn-outline-dark {
+        background: #f3f4f6;
+        border-color: #374151;
+        color: #374151;
+    }
+    
+    /* Editable fields styling */
+    .editable-field {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .shipping-charges-value,
+    .weight-value {
+        cursor: pointer;
+        padding: 8px 12px;
+        border-radius: 6px;
+        background: #f3f4f6;
+        display: inline-block;
+        transition: background 0.2s;
+        font-weight: 600;
+    }
+    
+    .shipping-charges-value:hover,
+    .weight-value:hover {
+        background: #e5e7eb;
+    }
+    
+    .shipping-charges-input,
+    .weight-input {
+        max-width: 100%;
+        padding: 8px 12px;
+        border: 2px solid #667eea;
+        border-radius: 6px;
+        font-size: 0.9rem;
+    }
+    
+    /* Phone link styling */
+    .datatables-basic tbody td[data-label="Phone"] a[href^="tel:"] {
+        color: #2563eb;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        padding: 6px 0;
+    }
+    
+    .datatables-basic tbody td[data-label="Phone"] a[href^="tel:"] i {
+        font-size: 0.9rem;
+    }
+    
+    /* Transport mode icons */
+    .datatables-basic tbody td[data-label="Method"] i.fa-plane,
+    .datatables-basic tbody td[data-label="Method"] i.fa-truck {
+        color: #667eea;
+        margin-right: 4px;
+    }
+    
+    .datatables-basic tbody td[data-label="Method"] .text-muted {
+        color: #6b7280 !important;
+        font-size: 0.85rem;
+    }
+    
+    /* Product name wrapping */
+    .datatables-basic tbody td[data-label="Product"] > div {
+        word-wrap: break-word;
+        line-height: 1.5;
+    }
+    
+    /* View Details link for lost items */
+    .datatables-basic tbody td a.edit-order {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        margin-top: 8px;
+        padding: 6px 0;
+        font-size: 0.85rem;
+    }
+    
+    .datatables-basic tbody td a.edit-order:hover {
+        color: #5a67d8;
+    }
+    
+    /* Adjust table responsive container */
+    .card-datatable.table-responsive {
+        overflow-x: visible;
+        padding: 8px;
+    }
+    
+    /* Fix filter section for mobile */
+    .card-body#filterSection .row.g-3 {
+        margin-bottom: 0;
+    }
+    
+    .card-body#filterSection .col-md-3 {
+        margin-bottom: 1rem;
+        padding: 0 0.5rem;
+    }
+    
+    /* Adjust header buttons for mobile */
+    .card-header .btn-group {
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+    
+    .card-header .btn-group .btn {
+        flex: 1;
+        min-width: 140px;
+        margin: 0.25rem 0;
+        font-size: 0.875rem;
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+/* For very small mobile devices */
+@media (max-width: 480px) {
+    .datatables-basic tbody tr {
+        margin-bottom: 0.875rem;
+        border-radius: 10px;
+    }
+    
+    .datatables-basic tbody td:not(:first-child):not(:nth-child(2)) {
+        padding: 12px 14px !important;
+        font-size: 0.875rem;
+    }
+    
+    .datatables-basic tbody td::before {
+        font-size: 0.7rem;
+    }
+    
+    .datatables-basic tbody td:first-child {
+        left: 14px;
+        top: 11px;
+    }
+    
+    .datatables-basic tbody td:nth-child(2) {
+        left: 45px;
+        top: 12px;
+        font-size: 0.95rem;
+    }
+    
+    .datatables-basic tbody td:nth-child(3) {
+        margin-top: 48px;
+    }
+}
+
+/* Status filter grid improvements */
+.status-filter-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.status-filter-grid .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+}
+
+/* Mobile view - grid layout with 2-3 buttons per row */
+@media (max-width: 768px) {
+    .status-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        width: 100%;
+    }
+    
+    .status-filter-grid .btn {
+        width: 100%;
+        text-align: center;
+        font-size: 0.8125rem;
+        padding: 0.5rem 0.25rem;
+        white-space: normal;
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        word-break: break-word;
+        line-height: 1.2;
+    }
+}
+
+/* For very small mobile devices - 2 columns */
+@media (max-width: 480px) {
+    .status-filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+    }
+    
+    .status-filter-grid .btn {
+        font-size: 0.75rem;
+        padding: 0.375rem 0.25rem;
+        min-height: 44px;
+    }
+}
+
+/* For tablets and larger mobile - 3 columns */
+@media (min-width: 481px) and (max-width: 768px) {
+    .status-filter-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+    }
+    
+    .status-filter-grid .btn {
+        font-size: 0.8125rem;
+        padding: 0.5rem 0.375rem;
+    }
+}
+
+/* Ensure the header doesn't have fixed width */
+.card-header.border-bottom.order-type.dataTables_custom_header.tab-1 {
+    width: 100% !important;
+}
+
+/* Button active states */
+.status-filter-grid .btn-dark {
+    background-color: #374151;
+    border-color: #374151;
+    color: white;
+}
+
+.status-filter-grid .btn-outline-dark {
+    border-color: #d1d5db;
+    color: #374151;
+}
+
+.status-filter-grid .btn-outline-dark:hover {
+    background-color: #374151;
+    border-color: #374151;
+    color: white;
+}
+
+/* Common styles for both views */
+.datatables-basic tbody tr:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    transition: all 0.3s ease;
+}
+
+/* Loading state */
+.loader-main {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+}
+
+/* ============================================
+   IMPROVED MOBILE VIEW CSS - 2 COLUMNS LAYOUT
+   ============================================ */
+
+/* Mobile responsive cards for datatable */
+@media (max-width: 768px) {
+    .datatables-basic thead {
+        display: none !important;
+    }
+    
+    .datatables-basic tbody tr {
+        display: flex;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+        border: none;
+        border-radius: 10px;
+        padding: 0;
+        background: white;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Checkbox positioning - top left corner */
+    .datatables-basic tbody td:first-child {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        padding: 0 !important;
+        border: none;
+        width: auto;
+        display: block !important;
+        z-index: 10;
+        background: transparent !important;
+    }
+    
+    .datatables-basic tbody td:first-child input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        cursor: pointer;
+        border: 2px solid #d1d5db;
+        border-radius: 4px;
+    }
+    
+    .datatables-basic tbody td:first-child::before {
+        display: none;
+    }
+    
+    /* Order ID - Full width header */
+    .datatables-basic tbody td:nth-child(2) {
+        width: 100%;
+        padding: 10px 12px 10px 38px !important;
+        border: none !important;
+        border-bottom: 1px solid #e5e7eb !important;
+        color: #2563eb;
+        font-weight: 700;
+        font-size: 0.95rem;
+        background: #f8f9fa !important;
+        margin: 0;
+        box-sizing: border-box;
+    }
+    
+    .datatables-basic tbody td:nth-child(2)::before {
+        display: none;
+    }
+    
+    /* All other fields - 2 columns layout (50% width each) */
+    .datatables-basic tbody td:nth-child(n+3):not(:last-child) {
+        width: 50%;
+        padding: 10px 10px !important;
+        border: none;
+        border-bottom: 1px solid #f3f4f6;
+        border-right: 1px solid #f3f4f6;
+        background: white !important;
+        box-sizing: border-box;
+        min-height: 70px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+    
+    /* Remove right border on even items (right column) */
+    .datatables-basic tbody td:nth-child(even):not(:nth-child(2)):not(:last-child) {
+        border-right: none;
+    }
+    
+    /* AWB Number */
+    .datatables-basic tbody td:nth-child(3)::before {
+        content: '🔖 AWB';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* GlobalShip Tracking */
+    .datatables-basic tbody td:nth-child(4)::before {
+        content: '📍 TRACKING';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Date */
+    .datatables-basic tbody td:nth-child(5)::before {
+        content: '📅 DATE';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Payment - COD Amount */
+    .datatables-basic tbody td:nth-child(6) {
+        background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
+    }
+    
+    .datatables-basic tbody td:nth-child(6)::before {
+        content: '💰 COD AMOUNT';
+        display: block;
+        font-weight: 600;
+        color: #92400e;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Shipping Charges / Weight */
+    .datatables-basic tbody td:nth-child(7)::before {
+        /* content: '⚖️ WEIGHT'; */
+        content: '💸 SHIPPING CHARGE';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Method / Courier */
+    .datatables-basic tbody td:nth-child(8)::before {
+        content: '🚚 COURIER';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Customer / Receiver */
+    .datatables-basic tbody td:nth-child(9)::before {
+        content: '👤 RECEIVER';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Phone / Mobile */
+    .datatables-basic tbody td:nth-child(10)::before {
+        content: '📱 MOBILE';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Net Amount */
+    .datatables-basic tbody td:nth-child(11) {
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
+    }
+    
+    .datatables-basic tbody td:nth-child(11)::before {
+        /* content: '💸 NET AMOUNT'; */
+        content: '⚖️ WEIGHT';
+        display: block;
+        font-weight: 600;
+        color: #1e40af;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Product Description */
+    .datatables-basic tbody td:nth-child(12)::before {
+        content: '📝 PRODUCT';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Status - Full width at bottom */
+    .datatables-basic tbody td:last-child {
+        width: 100%;
+        padding: 12px !important;
+        border: none;
+        border-top: 1px solid #e5e7eb;
+        background: #f9fafb !important;
+        box-sizing: border-box;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .datatables-basic tbody td:last-child::before {
+        content: '🚦 STATUS';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    
+    /* Field values styling */
+    .datatables-basic tbody td > * {
+        font-size: 0.8rem;
+        color: #1f2937;
+        font-weight: 500;
+        line-height: 1.3;
+    }
+    
+    /* Specific styling for value display */
+    .datatables-basic tbody td > div,
+    .datatables-basic tbody td > span:not(.badge) {
+        font-size: 0.8rem;
+        color: #1f2937;
+        font-weight: 600;
+    }
+    
+    /* COD Amount - Green bold */
+    .datatables-basic tbody td:nth-child(6) > div,
+    .datatables-basic tbody td:nth-child(6) > span:not(.badge) {
+        color: #047857;
+        font-weight: 700;
+        font-size: 0.95rem;
+    }
+    
+    /* Net Amount - Blue bold */
+    .datatables-basic tbody td:nth-child(11) > div,
+    .datatables-basic tbody td:nth-child(11) > span:not(.badge) {
+        color: #1e40af;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+    
+    /* Links styling */
+    .datatables-basic tbody td a[href*="track_order"],
+    .datatables-basic tbody td a[href*="labelPrintMobile"] {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-block;
+        font-size: 0.8rem;
+        line-height: 1.3;
+    }
+    
+    .datatables-basic tbody td a[href*="track_order"]:hover,
+    .datatables-basic tbody td a[href*="labelPrintMobile"]:hover {
+        text-decoration: underline;
+    }
+    
+    /* Badges styling */
+    .datatables-basic tbody td .badge {
+        font-size: 0.6rem;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 600;
+        margin-top: 3px;
+        display: inline-block;
+        line-height: 1.2;
+    }
+    
+    .datatables-basic tbody td .badge.bg-danger {
+        background: #fee2e2 !important;
+        color: #dc2626 !important;
+    }
+    
+    .datatables-basic tbody td .badge.bg-info {
+        background: #dbeafe !important;
+        color: #2563eb !important;
+    }
+    
+    .datatables-basic tbody td .badge.bg-success {
+        background: #d1fae5 !important;
+        color: #059669 !important;
+    }
+    
+    .datatables-basic tbody td .badge.bg-warning {
+        background: #fef3c7 !important;
+        color: #d97706 !important;
+    }
+    
+    /* Status buttons */
+    .datatables-basic tbody td:last-child .btn {
+        width: 100%;
+        padding: 10px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        border: none;
+        margin: 0;
+        text-align: center;
+    }
+    
+    /* Copy label link */
+    .datatables-basic tbody td a[onclick*="clipboard"] {
+        color: #6b7280;
+        font-size: 0.7rem;
+        text-decoration: none;
+        display: block;
+        margin-top: 3px;
+        line-height: 1.2;
+    }
+    
+    .datatables-basic tbody td a[onclick*="clipboard"]:hover {
+        color: #2563eb;
+    }
+    
+    /* Editable fields */
+    .editable-field {
+        display: inline-block;
+    }
+    
+    .shipping-charges-value,
+    .weight-value {
+        cursor: pointer;
+        padding: 3px 6px;
+        border-radius: 4px;
+        background: #f3f4f6;
+        display: inline-block;
+        font-weight: 600;
+        font-size: 0.8rem;
+    }
+    
+    .shipping-charges-value:hover,
+    .weight-value:hover {
+        background: #e5e7eb;
+    }
+    
+    .shipping-charges-input,
+    .weight-input {
+        max-width: 100%;
+        padding: 4px 8px;
+        border: 2px solid #667eea;
+        border-radius: 4px;
+        font-size: 0.8rem;
+    }
+    
+    /* Phone links with icons */
+    .datatables-basic tbody td:nth-child(10) a[href^="tel:"] {
+        color: #2563eb;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.8rem;
+        display: inline-block;
+    }
+    
+    /* Text wrapping for long content */
+    .datatables-basic tbody td {
+        word-wrap: break-word;
+        word-break: break-word;
+        overflow-wrap: break-word;
+    }
+    
+    /* Transport mode icons */
+    .datatables-basic tbody td i.fa-plane,
+    .datatables-basic tbody td i.fa-truck {
+        color: #667eea;
+        margin-right: 3px;
+        font-size: 0.75rem;
+    }
+    
+    /* Text muted styling */
+    .datatables-basic tbody td .text-muted {
+        color: #6b7280 !important;
+        font-size: 0.75rem;
+    }
+    
+    /* Adjust table responsive container */
+    .card-datatable.table-responsive {
+        overflow-x: visible;
+        padding: 6px;
+    }
+    
+    /* Card hover effect */
+    .datatables-basic tbody tr:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+        transition: all 0.2s ease;
+    }
+}
+
+/* Status filter grid improvements */
+.status-filter-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.status-filter-grid .btn {
+    flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    padding: 0.5rem 0.75rem;
+}
+
+/* Mobile view - grid layout with 2 buttons per row */
+@media (max-width: 768px) {
+    .status-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        width: 100%;
+    }
+    
+    .status-filter-grid .btn {
+        width: 100%;
+        text-align: center;
+        font-size: 0.75rem;
+        padding: 0.45rem 0.25rem;
+        white-space: normal;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        word-break: break-word;
+        line-height: 1.2;
+    }
+    
+    /* Filter section improvements */
+    .card-body#filterSection .col-md-3 {
+        margin-bottom: 0.75rem;
+        padding: 0 0.5rem;
+    }
+    
+    /* Header buttons for mobile */
+    .card-header .btn-group {
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+    
+    .card-header .btn-group .btn {
+        flex: 1;
+        min-width: 130px;
+        margin: 0.2rem 0;
+        font-size: 0.8rem;
+        padding: 0.45rem 0.6rem;
+    }
+}
+
+/* For very small mobile devices */
+@media (max-width: 480px) {
+    .datatables-basic tbody tr {
+        margin-bottom: 10px;
+        border-radius: 8px;
+    }
+    
+    .datatables-basic tbody td:nth-child(n+3):not(:last-child) {
+        padding: 8px !important;
+        min-height: 65px;
+    }
+    
+    .datatables-basic tbody td::before {
+        font-size: 0.6rem !important;
+        margin-bottom: 3px;
+    }
+    
+    .datatables-basic tbody td > * {
+        font-size: 0.75rem !important;
+    }
+    
+    .status-filter-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+    }
+    
+    .status-filter-grid .btn {
+        font-size: 0.7rem;
+        padding: 0.4rem 0.2rem;
+        min-height: 42px;
+    }
+}
+
+/* For tablets and larger mobile - 3 columns for status filter */
+@media (min-width: 481px) and (max-width: 768px) {
+    .status-filter-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+/* Loading state */
+.loader-main {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 9999;
+}
+</style>
 @endsection
 
 @section('content')
@@ -24,24 +1049,17 @@
   <div class="col-lg-12 mb-4 order-0">
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header">
-          <div class="head-label text-center">
-            <h5 class="card-title mb-0">{{ __('Shipments') }}</h5>
+        <div class="head-label text-center">
+          <h5 class="card-title mb-0">{{ __('Shipments') }}</h5>
+        </div>
+        <div class="dt-action-buttons text-end">
+          <div class="dt-buttons btn-group flex-wrap">
+            {{-- Add Filters button --}}
+            <button class="btn btn-label-primary me-2" id="toggleFiltersButton">
+              <span><i class="bx bx-filter me-1"></i>{{ __('Filters') }}</span>
+            </button>
           </div>
-          <div style="width: 10px;" ></div>
-          <div class="dt-action-buttons text-end">
-              <div class="dt-buttons btn-group flex-wrap">
-                  {{-- <div class="btn-group disabled">
-                    <button class="btn btn-secondary buttons-collection dropdown-toggle btn-label-primary me-2" tabindex="0" aria-controls="DataTables_Table_0" type="button" aria-haspopup="dialog" aria-expanded="false">
-                      <span><i class="bx bx-show me-1"></i>{{ __('Export') }}</span>
-                      <span class="dt-down-arrow"></span>
-                    </button>
-                  </div> --}}
-                  {{-- Add Filters button --}}
-                  <button class="btn btn-label-primary me-2" id="toggleFiltersButton">
-                    <span><i class="bx bx-filter me-1"></i>{{ __('Filters') }}</span>
-                  </button>
-              </div>
-          </div>
+        </div>
       </div>
 
       {{-- Filter Section --}}
@@ -93,8 +1111,8 @@
 
       <!-- sjr add 01 apr 2023 -->
       <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
-        <div class="head-label text-center" style="overflow-x: auto; padding-left: 1rem; padding-right: 1rem; max-width: 100%;">
-          <div class="btn-group" role="group">
+        <div class="head-label text-center">
+          <div class="status-filter-grid" role="group">
             <a href="{{ route('admin.vendorShipmentShow') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">All</a>
             <a href="{{ route('admin.vendorShipmentShow',['type' => 'book']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='book'?'btn-dark':'btn-outline-dark'}}">Booked ({{$nonShipCount}})</a>
             <a href="{{ route('admin.vendorShipmentShow',['type' => 'pendingPickup']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='pendingPickup'?'btn-dark':'btn-outline-dark'}}">Pending Pickup ({{$pendingPickupCount}})</a>
@@ -112,14 +1130,28 @@
 
       <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
         <div class="head-label text-center">
-          <div class="btn-group" role="group">
-            <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
-            <a href="javascript:void(0)" class="btn btn-outline-dark label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
-            <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a>
-            <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
-            <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
-            <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
-            <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
+          <div class="btn-group" role="group" style="overflow-x:auto; -webkit-overflow-scrolling: touch; white-space: nowrap; padding: 8px 6px;">
+            <a href="javascript:void(0)" class="btn btn-outline-dark" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+              <span id="count_row"></span>&nbsp;selected
+            </a>
+            <a href="javascript:void(0)" class="btn btn-outline-dark label-print" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+              <i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label
+            </a>
+            <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+              <i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice
+            </a>
+            <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+              <i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup
+            </a>
+            <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+              <i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel
+            </a>
+            <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+              <i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List
+            </a>
+            <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+              <i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment
+            </a>
           </div>
         </div>
       </div>
@@ -130,22 +1162,23 @@
           <thead>
             <tr>
               <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th>
-              <!-- <th></th> -->
               <th>{{ __('Order') }}</th>
               <th>{{ __('AWB') }}</th>
               <th>{{ __('GlobalShip Tracking number') }}</th>
               <th>{{ __('Date') }}</th>
-              <th>{{ __('Product') }}</th>
               <th>{{ __('Payment') }}</th>
               <th>{{ __('Shipping Charges') }}</th>
               <th>{{ __('Method') }}</th>
               <th>{{ __('Customer') }}</th>
               <th>{{ __('Phone') }} <i class="fa fa-phone"></i></th>
               <th>{{ __('Weight') }}</th>
+              <th>{{ __('Product') }}</th>
               <th>{{ __('Status') }}</th>
-              <th>{{ __('Action') }}</th>
             </tr>
           </thead>
+          <tbody>
+              <!-- DataTable will populate this -->
+          </tbody>
         </table>
       </div>
     </div>
@@ -168,14 +1201,14 @@
           <div class='row array-append'>
           </div>
         </div>
-        <div class="modal-footer" style="display: -webkit-inline-box; !important">
+        <div class="modal-footer" style="display: -webkit-inline-box !important;">
           <div class="form-group float-left" style="margin-right:300px">
-            <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate" style="">
+            <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate">
           </div>
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
           <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
         </div>
-        <form>
+      </form>
     </div>
   </div>
 </div>
@@ -309,251 +1342,274 @@
         processing: true,
         deferRender: true,
         searchDelay: 500,
-        columns: [{
-            data: "",
-            visible: true,
-            searchable: false,
-            sortable: false,
-            render: function(data, type, row, meta) {
-              return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.id + '">';
-            }
-          },
+        columns: [
           {
-            data: 'order_id',
-            name: 'order_id',
-            render: function(data, type, row, meta) {
-              var url = "{{ route('admin.orders.show', ':id') }}";
-              url = url.replace(':id', row.id);
-              return '<a href="' + url + '">' + data + '</a>';
-            }
-          },
-          {
-            data: 'awb_number',
-            name: 'awb_number',
-            render: function(data, type, row, meta) {
-              if (!data || data <= 0) return '';
-              var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
-              // return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>';
-              
-              var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
-              return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>' +
-                ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
-                '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>';
-            }
-          },
-          {
-            data: 'vendor_order_no',
-            name: 'vendor_order_no',
-            render: function(data, type, row, meta) {
-              if (!data || data <= 0) return '';
-              var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
-              var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
-
-              var sellerName = row.seller_name ? row.seller_name : '';
-              var sellerNameView = `<br><span class="badge bg-info" style="font-size:12px; padding:4px 6px;" title="Seller Name">
-              ${sellerName || 'N/A'}</span>`;
-
-              return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>'+
-              ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
-                '<i class="fa fa-copy" style="cursor:pointer;margin-left:5px;"></i></a>'+sellerNameView;
-            }
-          },
-          {
-            data: 'created_date',
-            name: 'created_date',
-            render: function(data, type, row, meta) {
-              if (!row.courier_status_date || row.courier_status_date === '') {
-                return row.created_date || '';
-              } else {
-                return row.courier_status_date + ' <span class="badge bg-info">(d)</span>';
+              data: "",
+              visible: true,
+              searchable: false,
+              sortable: false,
+              render: function(data, type, row, meta) {
+                  return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.id + '" order-no="' + row.normal_order_id + '">';
               }
-            }
           },
           {
-            data: 'products',
-            name: 'products'
-          },
-          {
-            data: 'grand_total',
-            name: 'grand_total'
-          },
-          {
-            data: 'shipping_charges',
-            name: 'shipping_charges'
-          },
-          // { data: 'payment_method', name: 'payment_method' },
-          {
-            data: 'payment_method',
-            name: 'payment_method',
-            render: function(data, type, row, meta) {
-              let html = data || '';
-              if (row.remittances_status == 'Completed') {
-                if (row.courier_status == 8) {
-                  html += ' <span class="text-success" title="Remittance Paid">(P)</span>';
-                } else if (row.courier_status == 9 || row.courier_status == 10 || row.courier_status == 11 || row.courier_status == 12 || row.courier_status == 13) {
-                  html += ' <span class="text-danger" title="Shipment RTO">(R)</span>';
-                }
+              data: 'order_id',
+              name: 'order_id',
+              searchable: true,
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  var str_test = '';
+                  if (type === 'display') {
+                      return `<div>${data}${str_test}</div>`;
+                  }
+                  return `${data}${str_test}`;
               }
-              if (row.transport_mode == 'SURFACE') {
-                return html + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
-              } else if (row.transport_mode == 'EXPRESS') {
-                return html + ' <br><i class="fa fa-plane" style="color: #696cff;" aria-hidden="true"></i>';
-              } else {
-                return html;
+          },
+          {
+              data: 'awb_number', 
+              name: 'awb_number', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  if (!data || data <= 0) return '';
+                  var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
+                  var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+                  
+                  var content = '<a href="' + url + '" target="_blank" style="font-weight:600;">' + data + '</a>' +
+                              '<div><span class="badge bg-danger">' + (row.courier_company || '') + '</span></div>' +
+                              '<a href="javascript:void(0);" class="mt-1 d-inline-block" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
+                              '<i class="fa fa-copy" style="cursor:pointer;"></i> Copy Label</a>';
+                  
+                  if (type === 'display') {
+                      return content;
+                  }
+                  return data;
               }
-              // return html;
-            }
           },
-          {
-            data: 'billing_detail.first_name',
-            name: 'billing_detail.first_name'
-          },
-          {
-            data: 'billing_detail.phone',
-            name: 'billing_detail.phone',
-            render: function(data, type, row, meta) {
-              if (!data) return '';
-              return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
-            }
-          },
-          {
-            data: 'weight',
-            name: 'weight'
-          },
-          {
-            data: 'Status',
-            name: 'courier_status',
-            render: function(data, type, row, meta) {
-              var statuses = {
-                0: '<button type="button" class="btn btn-outline-primary btn-sm">Shipment Create</button>',
-                1: '<button type="button" class="btn btn-outline-info btn-sm">Waiting for Pickup</button>',
-                2: '<button type="button" class="btn btn-outline-danger btn-sm">Cancelled</button>',
-                3: '<button type="button" class="btn btn-outline-success btn-sm">Ready for Shipment</button>',
-                4: '<button type="button" class="btn btn-outline-secondary btn-sm">Pick Done</button>',
-                5: '<button type="button" class="btn btn-outline-warning btn-sm">In Transit</button>',
-                6: '<button type="button" class="btn btn-outline-dark btn-sm">Reached at Destination</button>',
-                7: '<button type="button" class="btn btn-outline-primary btn-sm">Out for Delivery</button>',
-                8: (row.next_remittance == 2 || row.remittances_status == 'Completed') ?
-                  '<button type="button" class="btn btn-outline-danger btn-sm">Delivered</button>' :
-                  '<button type="button" class="btn btn-outline-success btn-sm">Delivered</button>',
-                9: (row.next_remittance == 2 || row.remittances_status == 'Completed') ?
-                  '<button type="button" class="btn btn-outline-danger btn-sm">RTO</button>' :
-                  '<button type="button" class="btn btn-outline-warning btn-sm">RTO</button>',
-                10: (row.next_remittance == 2 || row.remittances_status == 'Completed') ?
-                  '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>' :
-                  '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-                11: (row.next_remittance == 2 || row.remittances_status == 'Completed') ?
-                  '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>' :
-                  '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-                12: (row.next_remittance == 2 || row.remittances_status == 'Completed') ?
-                  '<button type="button" class="btn btn-outline-danger btn-sm">RTO In Transit</button>' :
-                  '<button type="button" class="btn btn-outline-warning btn-sm">RTO In Transit</button>',
-                13: (row.next_remittance == 2 || row.remittances_status == 'Completed') ?
-                  '<button type="button" class="btn btn-outline-danger btn-sm">RTO Delivered</button>' :
-                  '<button type="button" class="btn btn-outline-warning btn-sm">RTO Delivered</button>'
-              };
-              return statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm">Unknown</button>';
-            }
-          },
-          {
-            data: 'action',
-            visible: false,
-            name: 'order_id',
-            render: function(data, type, row, meta) {
-              var url = "{{ route('admin.orders.show', ':id') }}";
-              url = url.replace(':id', row.id);
-              if (row.courier_status == 0) {
-                return '<button type="button" onclick="myAjax(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Ship</button>';
-              } else if (row.courier_status == 1) {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + data + ')" class="btn btn-outline-info shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' + data + '">pickup Shipment</button>';
-              } else if (row.courier_status == 2) {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancel</button>';
-              } else if (row.courier_status == 3) {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-success shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
-              } else if (row.courier_status == 4) {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-secondary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
-              } else if (row.courier_status == 5) {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">In Transit</button>';
-              } else if (row.courier_status == 6) {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-dark shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
-              } else if (row.courier_status == 7) {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
-              } else if (row.courier_status == 8) {
-                if (row.next_remittance == 2 || row.remittances_status == 'Completed') {
-                  return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Delivered</button>';
-                } else {
-                  return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-success shipnowbtn btn-sm btn-disable">Delivered</button>';
-                }
-              } else if (row.courier_status == 9) {
-                if (row.next_remittance == 2 || row.remittances_status == 'Completed') {
-                  return '<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">RTO Order created</button>';
-                } else {
-                  return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Order created</button>';
-                }
-              } else if (row.courier_status == 10) {
-                if (row.next_remittance == 2 || row.remittances_status == 'Completed') {
-                  return '<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
-                } else {
-                  return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
-                }
-              } else if (row.courier_status == 11) {
-                if (row.next_remittance == 2 || row.remittances_status == 'Completed') {
-                  return '<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
-                } else {
-                  return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
-                }
-              } else if (row.courier_status == 12) {
-                if (row.next_remittance == 2 || row.remittances_status == 'Completed') {
-                  return '<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
-                } else {
-                  return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
-                }
-              } else if (row.courier_status == 13) {
-                if (row.next_remittance == 2 || row.remittances_status == 'Completed') {
-                  return '<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
-                } else {
-                  return '<button type="button" class="btn btn-outline-warning shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
-                }
-              } else {
-                return '';
+          { 
+              data: 'vendor_order_no', 
+              name: 'vendor_order_no', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  if (!data || data <= 0) return '';
+                  var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
+                  var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
+                  var sellerName = row.seller_name ? row.seller_name : '';
+                  var sellerNameView = sellerName ? `<div><span class="badge bg-info" style="font-size:11px; padding:3px 6px;" title="Seller Name">${sellerName}</span></div>` : '';
+                  var content = '<a href="' + url + '" target="_blank" style="font-weight:600;">' + data + '</a>' +
+                              '<div class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</div>' +
+                              sellerNameView +
+                              '<a href="javascript:void(0);" class="mt-1 d-inline-block" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
+                              '<i class="fa fa-copy" style="cursor:pointer;"></i> Copy Label</a>';
+                  
+                  if (type === 'display') {
+                      return content;
+                  }
+                  return data;
               }
-            }
+          },
+          { 
+              data: 'created_date', 
+              name: 'created_at', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  var dateDisplay = '';
+                  if (!row.courier_status_date || row.courier_status_date === '') {
+                      dateDisplay = formatDate(row.created_date);
+                  } else {
+                      dateDisplay = formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
+                  }
+                  
+                  if (type === 'display') {
+                      return `<div style="font-weight:500;">${dateDisplay}</div>`;
+                  }
+                  return dateDisplay;
+              }
+          },
+          { 
+              data: 'grand_total', 
+              name: 'grand_total', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  if (type === 'display') {
+                      return `<div style="font-weight:600;color:#059669;">₹${data}</div>`;
+                  }
+                  return data;
+              }
+          },
+          { 
+              data: 'shipping_charges', 
+              name: 'shipping_charges', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  if (type === 'display') {
+                      return '<div class="editable-field">' +
+                            '<span class="shipping-charges-value" data-id="' + row.id + '" style="cursor:pointer;font-weight:500;">₹' + data + '</span>' +
+                            '<input type="number" class="form-control shipping-charges-input d-none" value="' + data + '" style="max-width:120px;" min="0">' +
+                            '</div>';
+                  }
+                  return data;
+              }
+          },
+          { 
+              data: 'payment_method', 
+              name: 'payment_method', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  let html = '<div style="font-weight:500;">' + (data || '') + '</div>';
+                  if (row.remittances_status == 'Completed') {
+                      if (row.courier_status == 8) {
+                          html += ' <span class="badge bg-success">Paid</span>';
+                      } else if ([9, 10, 11, 12, 13].includes(row.courier_status)) {
+                          html += ' <span class="badge bg-warning">RTO</span>';
+                      }
+                  }
+                  if (row.transport_mode == 'SURFACE') {
+                      html += ' <div class="text-muted small"><i class="fa fa-truck" style="color: #696cff;"></i> Surface</div>';
+                  } else if (row.transport_mode == 'EXPRESS') {
+                      html += ' <div class="text-muted small"><i class="fa fa-plane" style="color: #696cff;"></i> Express</div>';
+                  }
+                  
+                  if (type === 'display') {
+                      return html;
+                  }
+                  return data;
+              }
+          },
+          { 
+              data: 'billing_detail.first_name', 
+              name: 'billing_detail.first_name', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  if (type === 'display') {
+                      return `<div style="font-weight:500;">${data || 'N/A'}</div>`;
+                  }
+                  return data;
+              }
+          },
+          { 
+              data: 'billing_detail.phone', 
+              name: 'billing_detail.phone', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  if (!data) return '';
+                  var phoneLink = `<a href="tel:${data}" style="color: #007bff; text-decoration: none; font-weight:500;">
+                                  <i class="fa fa-phone"></i> ${data}
+                              </a>`;
+                  
+                  if (type === 'display') {
+                      return phoneLink;
+                  }
+                  return data;
+              }
+          },
+          { 
+              data: 'weight', 
+              name: 'weight', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  if (type === 'display') {
+                      return '<div class="editable-field">' +
+                            '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;font-weight:500;">' + data + '</span>' +
+                            '<input type="number" class="form-control weight-input d-none" value="' + (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data) + '" style="max-width:120px;" min="0" step="0.1">' +
+                            '</div>';
+                  }
+                  return data;
+              }
+          },
+          { 
+              data: 'products', 
+              name: 'products', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  if (type === 'display') {
+                      return `<div style="max-width:200px;word-wrap:break-word;">${data || 'N/A'}</div>`;
+                  }
+                  return data;
+              }
+          },
+          { 
+              data: 'Status', 
+              name: 'courier_status', 
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                  var statuses = {
+                      0: '<button type="button" class="btn btn-outline-primary btn-sm w-100">Shipment Create</button>',
+                      1: '<button type="button" class="btn btn-outline-info btn-sm w-100">Waiting for Pickup</button>',
+                      2: '<button type="button" class="btn btn-outline-danger btn-sm w-100">Cancelled</button>',
+                      3: '<button type="button" class="btn btn-outline-success btn-sm w-100">Ready for Shipment</button>',
+                      4: '<button type="button" class="btn btn-outline-secondary btn-sm w-100">Pick Done</button>',
+                      5: '<button type="button" class="btn btn-outline-warning btn-sm w-100">In Transit</button>',
+                      6: '<button type="button" class="btn btn-outline-dark btn-sm w-100">Reached at Destination</button>',
+                      7: '<button type="button" class="btn btn-outline-primary btn-sm w-100">Out for Delivery</button>',
+                      8: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                          ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">Delivered</button>'
+                          : '<button type="button" class="btn btn-outline-success btn-sm w-100">Delivered</button>',
+                      9: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                          ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO</button>'
+                          : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO</button>',
+                      10: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                          ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO In Transit</button>'
+                          : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO In Transit</button>',
+                      11: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                          ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO In Transit</button>'
+                          : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO In Transit</button>',
+                      12: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                          ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO In Transit</button>'
+                          : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO In Transit</button>',
+                      13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                          ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO Delivered</button>'
+                          : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO Delivered</button>',
+                      15: (row.lost_courier) 
+                          ? '<button type="button" class="btn btn-outline-success btn-sm w-100">Lost</button>' 
+                          : '<button type="button" class="btn btn-outline-danger btn-sm w-100">Lost</button>'
+                  };
+                  var statusButton = statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm w-100">Unknown</button>';
+                  var str_test = '';
+                  // if (row.lost_courier && row.courier_status == 15) {
+                  //     str_test = `<a href="javascript:void(0);" onclick="showRemittancesModelShow(this)" class="edit-order mt-2 d-inline-block" data-order-id="${row.id}" title="View Details">
+                  //       <i class="fa fa-info-circle" style="cursor:pointer;color:#696cff;"></i> View Details
+                  //   </a>`;
+                  // }
+                  
+                  if (type === 'display') {
+                      return `<div>${statusButton}${str_test}</div>`;
+                  }
+                  return statusButton + str_test;
+              }
           }
         ],
         displayLength: 50,
-        lengthMenu: [50, 75, 100, 250],
-        scrollX: true,
-        // responsive: {
-        //   details: {
-        //     display: $.fn.dataTable.Responsive.display.modal({
-        //       header: function(row) {
-        //         var data = row.data();
-        //         return 'Details of ' + data['full_name'];
-        //       }
-        //     }),
-        //     type: 'column',
-        //     renderer: function(api, rowIdx, columns) {
-        //       var data = $.map(columns, function(col, i) {
-        //         return col.title !== ''
-        //           ? '<tr data-dt-row="' +
-        //             col.rowIndex +
-        //             '" data-dt-column="' +
-        //             col.columnIndex +
-        //             '">' +
-        //             '<td>' +
-        //             col.title +
-        //             ':' +
-        //             '</td> ' +
-        //             '<td>' +
-        //             col.data +
-        //             '</td>' +
-        //             '</tr>'
-        //           : '';
-        //       }).join('');
-        //       return data ? $('<table class="table"/><tbody />').append(data) : false;
-        //     }
-        //   }
-        // }
+        lengthMenu: [25, 50, 75, 100, 250],
+        language: {
+            search: "",
+            searchPlaceholder: "Search...",
+            lengthMenu: "_MENU_",
+            info: "Showing _START_ to _END_ of _TOTAL_ entries",
+            infoEmpty: "Showing 0 to 0 of 0 entries",
+            infoFiltered: "(filtered from _MAX_ total entries)"
+        },
+        createdRow: function(row, data, dataIndex) {
+            // Add data-label attributes for mobile view
+            var headers = ['Select', 'Order', 'AWB', 'GlobalShip Tracking', 'Date', 'Payment', 'Shipping Charges', 'Method', 'Customer', 'Phone', 'Weight', 'Product', 'Status'];
+            $(row).find('td').each(function(i) {
+                if (headers[i]) {
+                    $(this).attr('data-label', headers[i]);
+                }
+                // Ensure all columns are visible in mobile
+                $(this).css('display', '');
+            });
+        }
       });
 
       // Show/hide loader based on DataTable processing state
@@ -566,6 +1622,47 @@
       });
     }
 
+    // Function to handle mobile view adjustments
+    function adjustTableForMobile() {
+        if (window.innerWidth <= 768) {
+            $('.datatables-basic').addClass('mobile-view');
+            $('.card-datatable.table-responsive').css('overflow-x', 'visible');
+            
+            // Add mobile-specific classes
+            $('.datatables-basic tbody tr').addClass('mobile-card');
+            $('.datatables-basic tbody td').addClass('mobile-field');
+            
+        } else {
+            $('.datatables-basic').removeClass('mobile-view');
+            $('.card-datatable.table-responsive').css('overflow-x', 'auto');
+            
+            // Remove mobile classes
+            $('.datatables-basic tbody tr').removeClass('mobile-card');
+            $('.datatables-basic tbody td').removeClass('mobile-field');
+        }
+    }
+
+    // Initialize on load and resize
+    $(document).ready(function() {
+        adjustTableForMobile();
+        $(window).resize(adjustTableForMobile);
+        
+        // Re-adjust when DataTable redraws
+        if (dt_basic) {
+            dt_basic.on('draw', function() {
+                setTimeout(adjustTableForMobile, 100);
+            });
+        }
+    });
+
+      function formatDate(dateStr) {
+        if (!dateStr) return '';
+        const date = new Date(dateStr);
+        const day = String(date.getDate()).padStart(2, '0');
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}-${month}-${year}`;
+      }
     // Handle Apply button click
     $(document).on('click', '.btn-success', function() {
       updateUrlWithFilters();
