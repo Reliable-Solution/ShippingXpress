@@ -9,15 +9,7 @@ use App\Models\Courier;
 use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
-use App\Models\CourierBillingDetail;
-use App\Models\CourierProduct;
-use App\Models\CourierShippingDetail;
-use App\Models\courier_qc_question;
-use App\Models\User;
-use App\Models\VendorDetail;
-use Illuminate\Auth\Events\Registered;
-use Illuminate\Support\Facades\Auth as FacadesAuth;
-use Illuminate\Support\Facades\Hash;
+use App\Models\VendorPaymentRequest;
 
 class HomeController extends Controller
 {
@@ -70,7 +62,23 @@ class HomeController extends Controller
         $deliveryRatio = round($deliveredCount/($deliveredCount + $totalRtoCount) * 100);
       }
 
-      return view('admin.dashboard',compact('todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio'));
+      $vendorTotalDue = 0;
+      if (Auth::user()->type == 1) {
+          $RemittedPendingTill = DB::select("
+              SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS RemittedPendingTill
+              FROM couriers
+              JOIN courier_products ON courier_products.courier_id = couriers.id
+              JOIN remittances ON remittances.awb = couriers.awb_number
+              WHERE couriers.payment_method = 'COD'
+              AND couriers.is_deleted = 0
+              AND (remittances.status IS NULL OR remittances.status = 'pending')
+              AND vendor_id = " . Auth::user()->id . "
+          ");
+          $vendorTotalDue = $RemittedPendingTill[0]->RemittedPendingTill ?? 0;
+      }
+      $pendingCount = VendorPaymentRequest::where('status', 'pending')->count();
+
+      return view('admin.dashboard',compact('pendingCount','todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio', 'vendorTotalDue'));
     }
     abort(403, 'You are not allowed to access this page.'); 
   }

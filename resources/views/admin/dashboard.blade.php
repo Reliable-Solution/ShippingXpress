@@ -19,6 +19,349 @@
     }
   }
 </style>
+
+<style>
+    .highlight-card {
+        border: 3px solid #dc3545 !important;
+        border-radius: 12px;
+        animation: pulseBorder 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseBorder {
+        0% {
+            box-shadow: 0 0 6px rgba(220, 53, 69, 0.4), 0 0 12px rgba(220, 53, 69, 0.3);
+            transform: scale(1);
+        }
+        50% {
+            box-shadow: 0 0 20px rgba(220, 53, 69, 0.9), 0 0 40px rgba(220, 53, 69, 0.7);
+            transform: scale(1.02);
+        }
+        100% {
+            box-shadow: 0 0 6px rgba(220, 53, 69, 0.4), 0 0 12px rgba(220, 53, 69, 0.3);
+            transform: scale(1);
+        }
+    }
+    
+    /* Mobile-First Optimizations - UPDATED FOR 2 COLUMNS */
+    @media (max-width: 768px) {
+    /* Compact spacing */
+    .row {
+        margin-left: -6px;
+        margin-right: -6px;
+    }
+    
+    .row > * {
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+    
+    .mb-4 {
+        margin-bottom: 0.75rem !important;
+    }
+    
+    .g-3 {
+        --bs-gutter-x: 0.5rem;
+        --bs-gutter-y: 0.5rem;
+    }
+
+    /* Compact card body padding */
+    .card-body {
+        padding: 0.75rem !important;
+    }
+
+    /* Date range picker - more compact */
+    #reportrange {
+        padding: 4px 8px !important;
+        font-size: 0.75rem !important;
+    }
+    
+    .calendar-dashboard {
+        font-size: 0.7rem !important;
+    }
+
+    /* Dashboard title */
+    .card-title.text-primary {
+        font-size: 1.1rem !important;
+        margin-bottom: 0.5rem !important;
+    }
+
+    /* Delivery Ratio Card - More Compact for Mobile */
+    .delivery-ratio-mobile {
+        margin-bottom: 0.75rem !important;
+    }
+    
+    .display-4 {
+        font-size: 1.5rem !important;
+        padding: 8px 0 !important;
+    }
+    
+    .card-header h5 {
+        font-size: 0.85rem !important;
+        margin-bottom: 0 !important;
+    }
+    
+    .card-footer {
+        font-size: 0.7rem !important;
+        padding: 0.4rem 0.75rem !important;
+    }
+
+    /* Due Amount / Pending Requests Card - More Compact */
+    .dashboard-card-due .card-body {
+        padding: 0.75rem 0.5rem !important;
+    }
+    
+    .dashboard-card-due .icon-container {
+        width: 36px !important;
+        height: 36px !important;
+        margin-bottom: 0.4rem !important;
+    }
+    
+    .dashboard-card-due .icon-container i {
+        font-size: 1.2rem !important;
+    }
+    
+    .dashboard-card-due .card-title {
+        font-size: 1.4rem !important;
+        margin-bottom: 0.2rem !important;
+    }
+    
+    .dashboard-card-due .card-subtitle {
+        font-size: 0.75rem !important;
+        margin-bottom: 0.2rem !important;
+    }
+    
+    .dashboard-card-due .card-description {
+        font-size: 0.7rem !important;
+        margin-bottom: 0.4rem !important;
+        line-height: 1.2;
+    }
+
+    /* Dashboard Cards - Optimized for 2 Column Layout with Better Readability */
+    .dashboard-card {
+        margin-bottom: 0.5rem !important;
+        height: 100%;
+        border-radius: 10px;
+    }
+    
+    .dashboard-card .card-body {
+        padding: 0.9rem 0.5rem !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        min-height: 130px;
+        justify-content: center;
+    }
+    
+    .dashboard-card .icon-container {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    
+    .dashboard-card .icon-container i {
+        font-size: 1.4rem;
+    }
+    
+    .dashboard-card .card-title {
+        font-size: 1.8rem !important;
+        margin-bottom: 0.3rem;
+        font-weight: 700;
+        line-height: 1.1;
+        word-break: break-word;
+    }
+    
+    .dashboard-card .card-subtitle {
+        font-size: 0.8rem !important;
+        margin-bottom: 0;
+        font-weight: 600;
+        line-height: 1.3;
+        word-break: break-word;
+    }
+    
+    /* HIDE description text on mobile */
+    .dashboard-card .card-description {
+        display: none !important;
+    }
+
+    /* KYC Warning - Compact */
+    .kyc-warning {
+        padding: 0.75rem !important;
+        margin-bottom: 0.75rem !important;
+        font-size: 0.8rem;
+    }
+    
+    .kyc-warning h5 {
+        font-size: 0.9rem !important;
+        margin-bottom: 0.25rem !important;
+    }
+    
+    .kyc-warning p {
+        font-size: 0.75rem !important;
+        line-height: 1.3;
+    }
+    
+    .kyc-warning .alert-icon {
+        margin-right: 0.75rem !important;
+    }
+    
+    .kyc-warning .alert-icon i {
+        font-size: 1.1rem;
+    }
+
+    /* Vendor Requests Section - More Compact */
+    .vendor-requests-section {
+        margin-top: 0.75rem;
+    }
+    
+    .section-header {
+        margin-bottom: 0.75rem;
+        padding: 0 6px;
+    }
+    
+    .section-title {
+        font-size: 1rem !important;
+        margin-bottom: 0.2rem;
+    }
+    
+    .section-subtitle {
+        font-size: 0.7rem !important;
+        margin-bottom: 0;
+    }
+    
+    .vendor-request-card {
+        padding: 0.65rem !important;
+        margin-bottom: 0.5rem;
+    }
+    
+    .vendor-request-card .card-header-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1.1rem;
+    }
+    
+    .vendor-request-card .vendor-number {
+        font-size: 1.4rem !important;
+        margin-bottom: 0.2rem;
+    }
+    
+    .vendor-request-card .vendor-title {
+        font-size: 0.8rem !important;
+        margin-bottom: 0.2rem;
+    }
+    
+    .vendor-request-card .vendor-description {
+        font-size: 0.65rem !important;
+        line-height: 1.25;
+        margin-bottom: 0.4rem;
+    }
+    
+    .vendor-request-card .badge {
+        font-size: 0.6rem !important;
+        padding: 0.2rem 0.4rem;
+    }
+
+    /* Alert messages - Compact */
+    .alert {
+        padding: 0.5rem 0.75rem !important;
+        margin-bottom: 0.75rem !important;
+        font-size: 0.75rem;
+    }
+    
+    .alert ul {
+        margin-bottom: 0;
+        padding-left: 1.25rem;
+    }
+
+    /* Progress bar */
+    .progress {
+        height: 0.9rem;
+        font-size: 0.65rem;
+    }
+
+    /* Text utilities */
+    .text-muted {
+        font-size: 0.7rem !important;
+    }
+    
+    /* Top Row Cards - Full width on mobile */
+    .top-row-mobile {
+        margin-bottom: 0.5rem;
+    }
+    }
+
+    /* Extra small devices - Further optimization for 2 columns */
+    @media (max-width: 576px) {
+    .col-12 {
+        margin-bottom: 0.5rem;
+    }
+    
+    /* Better readability on very small screens */
+    .dashboard-card .card-body {
+        min-height: 125px;
+        padding: 0.85rem 0.5rem !important;
+    }
+    
+    .dashboard-card .card-title {
+        font-size: 1.7rem !important;
+    }
+    
+    .dashboard-card .card-subtitle {
+        font-size: 0.75rem !important;
+        line-height: 1.25;
+    }
+    
+    /* Keep description hidden */
+    .dashboard-card .card-description {
+        display: none !important;
+    }
+    
+    .dashboard-card .icon-container {
+        width: 38px;
+        height: 38px;
+    }
+    
+    .dashboard-card .icon-container i {
+        font-size: 1.3rem;
+    }
+    }
+
+    /* Landscape mode optimization - Keep 2 columns with better readability */
+    @media (max-width: 768px) and (orientation: landscape) {
+    .dashboard-card .card-body {
+        padding: 0.7rem 0.4rem !important;
+        min-height: 115px;
+    }
+    
+    .dashboard-card .icon-container {
+        width: 36px;
+        height: 36px;
+        margin-bottom: 0.4rem;
+    }
+    
+    .dashboard-card .icon-container i {
+        font-size: 1.2rem;
+    }
+    
+    .dashboard-card .card-title {
+        font-size: 1.6rem !important;
+    }
+    
+    .dashboard-card .card-subtitle {
+        font-size: 0.7rem !important;
+        line-height: 1.2;
+    }
+    
+    /* Keep description hidden in landscape too */
+    .dashboard-card .card-description {
+        display: none !important;
+    }
+    }
+</style>
 @endsection
 
 @section('vendor-script')
@@ -145,29 +488,106 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
   </div>
 </div>
-<div class="card shadow-sm mb-4">
-    <div class="card-header bg-primary ">
-        <h5 class="mb-0 text-white">Delivery Ratio</h5>
-    </div>
-    <div class="card-body text-center">
-        <h2 class="display-4" style="padding: 15px 0px; margin-bottom: 0px;">{{ $deliveryRatio }}%</h2>
-        <p class="text-muted">Successful Deliveries</p>
-        <div class="progress">
-            <div class="progress-bar bg-success" role="progressbar" style="width: {{ $deliveryRatio }}%;" 
-                 aria-valuenow="{{ $deliveryRatio }}" aria-valuemin="0" aria-valuemax="100">
-                {{ number_format($deliveryRatio, 2) }}%
+
+<!-- Top Row Cards - Modified for Mobile -->
+<div class="row mb-4 top-row-mobile">
+    <div class="col-lg-8 col-md-12 col-12 mb-3 mb-lg-0 delivery-ratio-mobile">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-primary ">
+                <h5 class="mb-0 text-white">Delivery Ratio</h5>
+            </div>
+            <div class="card-body text-center">
+                <h2 class="display-4" style="padding: 15px 0px; margin-bottom: 0px;">{{ $deliveryRatio }}%</h2>
+                <p class="text-muted">Successful Deliveries</p>
+                <div class="progress">
+                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ $deliveryRatio }}%;" 
+                         aria-valuenow="{{ $deliveryRatio }}" aria-valuemin="0" aria-valuemax="100">
+                        {{ number_format($deliveryRatio, 2) }}%
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer text-muted">
+                Updated: {{ now()->format('M d, Y') }}
             </div>
         </div>
     </div>
-    <div class="card-footer text-muted">
-        Updated: {{ now()->format('M d, Y') }}
+    @if(Auth::user()->type == 1)
+    <div class="col-lg-4 col-md-12 col-12">
+        <a href="{{ route('admin.vendorPaymentRequests') }}" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-due shadow-sm border-0 h-100" style="background: linear-gradient(135deg, #ffe5e5 0%, #fff5f5 100%);">
+                <div class="card-body text-center py-4">
+                    <div class="icon-container mb-3" style="background: #ffd6d6; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 2px 8px rgba(217,83,79,0.15);">
+                        <i class="fas fa-wallet text-danger" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="card-title mb-2" style="font-size: 2.2rem; color: #d9534f; font-weight: 700;">
+                        ₹{{ number_format($vendorTotalDue ?? 0, 2) }}
+                    </h3>
+                    <div class="card-subtitle mb-2" style="font-weight: 600; color: #d9534f; font-size: 1.1rem;">
+                        Total Due Amount
+                    </div>
+                    <div class="card-description mb-3" style="font-size: 1rem; color: #6c757d;">
+                        Your current outstanding balance as a vendor.
+                    </div>
+                </div>
+            </div>
+        </a>
     </div>
+    @elseif(Auth::user()->type == 0)
+    <div class="col-lg-4 col-md-12 col-12">
+        <a href="{{ route('admin.vendorPaymentRequests.list') }}?status=pending" class="dashboard-link">
+            <div class="card dashboard-card dashboard-card-due shadow-sm h-100 
+                {{ ($pendingCount ?? 0) > 0 ? 'highlight-card' : '' }}" 
+                style="background: linear-gradient(135deg, #e5f7ff 0%, #f5fbff 100%);">
+                
+                <div class="card-body text-center py-4">
+                    <div class="icon-container mb-3" style="background: #d6f0ff; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 2px 8px rgba(0,123,255,0.15);">
+                        <i class="fas fa-wallet text-info" style="font-size: 2rem;"></i>
+                    </div>
+                    <h3 class="card-title mb-2" style="font-size: 2.2rem; color: #0d6efd; font-weight: 700;">
+                        {{ $pendingCount ?? 0 }}
+                    </h3>
+                    <div class="card-subtitle mb-2" style="font-weight: 600; color: #0d6efd; font-size: 1.1rem;">
+                        Pending Vendor Payment Requests
+                    </div>
+                    <div class="card-description mb-3" style="font-size: 1rem; color: #6c757d;">
+                        All vendor payment requests awaiting approval and processing.
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    @endif
 </div>
 
-<div class="row g-3 mb-4">    
-    <!-- Row 1 -->
+<!-- Main Dashboard Cards - Updated for 2 Column Mobile Layout -->
+<div class="row g-3 mb-4">
+    {{-- vendor total due --}}
+    @if(Auth::user()->type == 1)
+    <div class="col-12 col-sm-6 col-md-4 col-lg-3 d-none">
+        <a href="{{ route('admin.vendorPaymentRequests') }}" class="dashboard-link">
+        <div class="card dashboard-card dashboard-card-due shadow-sm border-0" style="background: linear-gradient(135deg, #ffe5e5 0%, #fff5f5 100%);">
+            <div class="card-body text-center py-4">
+            <div class="icon-container mb-3" style="background: #ffd6d6; border-radius: 50%; width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; margin: 0 auto; box-shadow: 0 2px 8px rgba(217,83,79,0.15);">
+                <i class="fas fa-wallet text-danger" style="font-size: 2rem;"></i>
+            </div>
+            <h3 class="card-title mb-2" style="font-size: 2.2rem; color: #d9534f; font-weight: 700;">
+                ₹{{ number_format($vendorTotalDue ?? 0, 2) }}
+            </h3>
+            <div class="card-subtitle mb-2" style="font-weight: 600; color: #d9534f; font-size: 1.1rem;">
+                Total Due Amount
+            </div>
+            <div class="card-description mb-3" style="font-size: 1rem; color: #6c757d;">
+                Your current outstanding balance as a vendor.
+            </div>
+            </div>
+        </div>
+        </a>
+    </div>
+    @endif
+    {{-- vendor total due --}}
+    <!-- Row 1 - Changed to col-6 for mobile -->
     <!-- Total Shipments -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow') : route('admin.shipments') }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-1">
                 <div class="card-body">
@@ -183,7 +603,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 
     <!-- Pending Consignments -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'book']) : route('admin.shipments', ['type' => 'book']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-6">
                 <div class="card-body">
@@ -199,7 +619,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 
     <!-- Ready to Pickup -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'pendingPickup']) : route('admin.shipments', ['type' => 'pendingPickup']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-7">
                 <div class="card-body">
@@ -215,7 +635,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 
     <!-- In Transit -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'inTransit']) : route('admin.shipments', ['type' => 'inTransit']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-8">
                 <div class="card-body">
@@ -232,7 +652,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Row 2 -->
     <!-- Out For Delivery -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'outForDelivery']) : route('admin.shipments', ['type' => 'outForDelivery']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-3">
                 <div class="card-body">
@@ -248,7 +668,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 
     <!-- Delivered Shipments -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'delivered']) : route('admin.shipments', ['type' => 'delivered']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-2">
                 <div class="card-body">
@@ -264,7 +684,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 
     <!-- RTO -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rto']) : route('admin.shipments', ['type' => 'rto']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-5">
                 <div class="card-body">
@@ -280,7 +700,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 
     <!-- Return In Transit -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoInTransit']) : route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-4">
                 <div class="card-body">
@@ -297,7 +717,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- Row 3 -->
     <!-- RTO Delivered -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoDelivered']) : route('admin.shipments', ['type' => 'rtoDelivered']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-9">
                 <div class="card-body">
@@ -313,7 +733,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 
     <!-- NDR -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-10">
                 <div class="card-body">
@@ -329,7 +749,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 
     <!-- Cancelled -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'cancel']) : route('admin.shipments', ['type' => 'cancel']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-11">
                 <div class="card-body">
@@ -345,7 +765,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
     </div>
 
     <!-- Lost -->
-    <div class="col-12 col-sm-6 col-md-4 col-lg-3">
+    <div class="col-6 col-sm-6 col-md-4 col-lg-3">
         <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'lost']) : route('admin.shipments', ['type' => 'lost']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-12">
                 <div class="card-body">

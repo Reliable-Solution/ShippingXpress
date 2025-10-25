@@ -146,6 +146,10 @@
           </div>
         </div>
       </div>
+      <!-- Place this just above <div class="card-datatable table-responsive" ... -->
+      {{-- <div style="display: flex; justify-content: flex-end; align-items: center; margin: 10px 0;">
+        <span id="selectedTotal" style="color:#0d6efd; font-size:1.1em; font-weight:bold; background: #f8f9fa; padding: 8px 18px; border-radius: 6px; border: 1px solid #e3e6ea;"></span>
+      </div> --}}
       <!-- sjr end -->
       <div class="card-datatable table-responsive" style="padding: 13px;">
         <table class="datatables-basic table border-top">
@@ -186,6 +190,9 @@
     </div>
   </div>
 </div>
+
+<!-- Show total selected amount -->
+<div id="selectedTotal" style="margin-top:10px;font-weight:bold;font-size:1.1em;"></div>
 
 <!-- model -->
 <div class="modal fade remittancesModel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
@@ -878,6 +885,37 @@
       }
     });
 
+  });
+
+  // Helper to get payment amount from row
+  function getPaymentFromRow($row) {
+    // Get the 6th cell (index 5) for admin
+    var paymentCell = $row.find('td').eq(5);
+    var html = paymentCell.html() || '';
+    // Extract only the number before any <br> or <small>
+    var mainValue = html.split('<')[0];
+    var payment = parseFloat(mainValue.replace(/[^\d.-]/g, '')) || 0;
+    return payment;
+  }
+
+  // Update total when checkboxes change
+  function updateSelectedTotal() {
+    var total = 0;
+    $('.order-check-box:checked').each(function() {
+      var $row = $(this).closest('tr');
+      total += getPaymentFromRow($row);
+    });
+    // $('#selectedTotal').text('Total Payment: ₹' + total.toLocaleString('en-IN'));
+  }
+
+  // Listen for checkbox changes (including select all)
+  $(document).on('change', '.order-check-box, #select_all', function() {
+    setTimeout(updateSelectedTotal, 50); // Wait for all checkboxes to update
+  });
+
+  // Optionally, update total on table redraw (pagination, search, etc.)
+  $('.datatables-basic').on('draw.dt', function() {
+    updateSelectedTotal();
   });
 </script>
 @endsection

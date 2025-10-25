@@ -86,6 +86,12 @@
       "name": "Pincode Serviceability",
       "icon": "menu-icon tf-icons bx bx-map-pin",
       "slug": "admin.pincode.serviceability"
+    },
+    {
+      "url": "vendor-payment-requests-show",
+      "name": "Vendor Payment Requests",
+      "icon": "menu-icon tf-icons fa fa-credit-card",
+      "slug": "admin.vendorPaymentRequests.list"
     }
   ]
 }
