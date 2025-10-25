@@ -42,6 +42,7 @@
             padding: 12px 15px;
             margin: 10px 0;
             border-left: 4px solid #007bff;
+            border-right: 4px solid #007bff;
         }
 
         .dt-card-item {

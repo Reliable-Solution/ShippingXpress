@@ -647,7 +647,7 @@
     
     /* Shipping Charges / Weight */
     .datatables-basic tbody td:nth-child(7)::before {
-        content: '⚖️ WEIGHT';
+        content: '💸 SHIPPING CHARGE';
         display: block;
         font-weight: 600;
         color: #6b7280;
@@ -699,7 +699,7 @@
     }
     
     .datatables-basic tbody td:nth-child(11)::before {
-        content: '💸 NET AMOUNT';
+        content: '⚖️ WEIGHT';
         display: block;
         font-weight: 600;
         color: #1e40af;
@@ -1105,19 +1105,33 @@
         </form>
       </div>
       <div class="card-datatable table-responsive">
-        <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2" style="width: 1200px;">
+        <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
           <div class="head-label text-center">
-            <div class="btn-group" role="group">
-              <a href="javascript:void(0)" class="btn btn-outline-dark"><span id="count_row"></span>&nbsp;selected</a>
-              <a href="javascript:void(0)" class="btn btn-outline-dark label-print"><i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label</a>
-              {{-- <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a> --}}
-              <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup"><i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup</a>
-              <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order"><i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel</a>
-              <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List</a>
-              <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment</a>
-                @if(isset($_GET['type']) && $_GET['type']=='book')
-                  <a href="javascript:void(0)" class="btn btn-outline-dark bulk-ship-order"><i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Bulk Ship Order</a>
-                @endif
+            <div class="btn-group" role="group" style="overflow-x:auto; -webkit-overflow-scrolling: touch; white-space: nowrap; padding: 8px 6px;">
+              <a href="javascript:void(0)" class="btn btn-outline-dark" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+                  <span id="count_row"></span>&nbsp;selected
+              </a>
+              <a href="javascript:void(0)" class="btn btn-outline-dark label-print" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+                <i class="fa fa-print" aria-hidden="true"></i>&nbsp; Print Label
+              </a>
+              {{-- <a href="javascript:void(0)" class="btn btn-outline-dark invoice-print" style="display:inline-block; white-space:nowrap; margin-right:6px;"><i class="fa fa-id-card" aria-hidden="true"></i>&nbsp; Print Invoice</a> --}}
+              <a href="javascript:void(0)" class="btn btn-outline-dark schedule-pickup" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+                <i class="fa fa-truck" aria-hidden="true"></i>&nbsp; Schedule Pickup
+              </a>
+              <a href="javascript:void(0)" class="btn btn-outline-dark cancel-order" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+                <i class="fa fa-ban" aria-hidden="true"></i>&nbsp; Cancel
+              </a>
+              <a href="javascript:void(0)" class="btn btn-outline-dark print-pick-list" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+                <i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Print Pick List
+              </a>
+              <a href="javascript:void(0)" class="btn btn-outline-dark delete-shipment" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+                <i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Delete Shipment
+              </a>
+              @if(isset($_GET['type']) && $_GET['type']=='book')
+                <a href="javascript:void(0)" class="btn btn-outline-dark bulk-ship-order" style="display:inline-block; white-space:nowrap; margin-right:6px;">
+                  <i class="fa fa-th-list" aria-hidden="true"></i>&nbsp; Bulk Ship Order
+                </a>
+              @endif
             </div>
           </div>
         </div>
@@ -1683,57 +1697,57 @@ $(function() {
                         }
                     },
                     { 
-                data: 'Status', 
-                name: 'courier_status', 
-                searchable: true, 
-                sortable: true,
-                render: function(data, type, row, meta) {
-                    var statuses = {
-                        0: '<button type="button" class="btn btn-outline-primary btn-sm w-100">Shipment Create</button>',
-                        1: '<button type="button" class="btn btn-outline-info btn-sm w-100">Waiting for Pickup</button>',
-                        2: '<button type="button" class="btn btn-outline-danger btn-sm w-100">Cancelled</button>',
-                        3: '<button type="button" class="btn btn-outline-success btn-sm w-100">Ready for Shipment</button>',
-                        4: '<button type="button" class="btn btn-outline-secondary btn-sm w-100">Pick Done</button>',
-                        5: '<button type="button" class="btn btn-outline-warning btn-sm w-100">In Transit</button>',
-                        6: '<button type="button" class="btn btn-outline-dark btn-sm w-100">Reached at Destination</button>',
-                        7: '<button type="button" class="btn btn-outline-primary btn-sm w-100">Out for Delivery</button>',
-                        8: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                            ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">Delivered</button>'
-                            : '<button type="button" class="btn btn-outline-success btn-sm w-100">Delivered</button>',
-                        9: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                            ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO</button>'
-                            : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO</button>',
-                        10: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                            ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO In Transit</button>'
-                            : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO In Transit</button>',
-                        11: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                            ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO In Transit</button>'
-                            : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO In Transit</button>',
-                        12: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                            ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO In Transit</button>'
-                            : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO In Transit</button>',
-                        13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
-                            ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO Delivered</button>'
-                            : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO Delivered</button>',
-                        15: (row.lost_courier) 
-                            ? '<button type="button" class="btn btn-outline-success btn-sm w-100">Lost</button>' 
-                            : '<button type="button" class="btn btn-outline-danger btn-sm w-100">Lost</button>'
-                    };
-                    var statusButton = statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm w-100">Unknown</button>';
-                    var str_test = '';
-                    if (row.lost_courier && row.courier_status == 15) {
-                        str_test = `<a href="javascript:void(0);" onclick="showRemittancesModelShow(this)" class="edit-order mt-2 d-inline-block" data-order-id="${row.id}" title="View Details">
-                          <i class="fa fa-info-circle" style="cursor:pointer;color:#696cff;"></i> View Details
-                      </a>`;
+                        data: 'Status', 
+                        name: 'courier_status', 
+                        searchable: true, 
+                        sortable: true,
+                        render: function(data, type, row, meta) {
+                            var statuses = {
+                                0: '<button type="button" class="btn btn-outline-primary btn-sm w-100">Shipment Create</button>',
+                                1: '<button type="button" class="btn btn-outline-info btn-sm w-100">Waiting for Pickup</button>',
+                                2: '<button type="button" class="btn btn-outline-danger btn-sm w-100">Cancelled</button>',
+                                3: '<button type="button" class="btn btn-outline-success btn-sm w-100">Ready for Shipment</button>',
+                                4: '<button type="button" class="btn btn-outline-secondary btn-sm w-100">Pick Done</button>',
+                                5: '<button type="button" class="btn btn-outline-warning btn-sm w-100">In Transit</button>',
+                                6: '<button type="button" class="btn btn-outline-dark btn-sm w-100">Reached at Destination</button>',
+                                7: '<button type="button" class="btn btn-outline-primary btn-sm w-100">Out for Delivery</button>',
+                                8: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                                    ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">Delivered</button>'
+                                    : '<button type="button" class="btn btn-outline-success btn-sm w-100">Delivered</button>',
+                                9: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                                    ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO</button>'
+                                    : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO</button>',
+                                10: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                                    ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO In Transit</button>'
+                                    : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO In Transit</button>',
+                                11: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                                    ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO In Transit</button>'
+                                    : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO In Transit</button>',
+                                12: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                                    ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO In Transit</button>'
+                                    : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO In Transit</button>',
+                                13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
+                                    ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO Delivered</button>'
+                                    : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO Delivered</button>',
+                                15: (row.lost_courier) 
+                                    ? '<button type="button" class="btn btn-outline-success btn-sm w-100">Lost</button>' 
+                                    : '<button type="button" class="btn btn-outline-danger btn-sm w-100">Lost</button>'
+                            };
+                            var statusButton = statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm w-100">Unknown</button>';
+                            var str_test = '';
+                            if (row.lost_courier && row.courier_status == 15) {
+                                str_test = `<a href="javascript:void(0);" onclick="showRemittancesModelShow(this)" class="edit-order mt-2 d-inline-block" data-order-id="${row.id}" title="View Details">
+                                  <i class="fa fa-info-circle" style="cursor:pointer;color:#696cff;"></i> View Details
+                              </a>`;
+                            }
+                            
+                            if (type === 'display') {
+                                return `<div>${statusButton}${str_test}</div>`;
+                            }
+                            return statusButton + str_test;
+                        }
                     }
-                    
-                    if (type === 'display') {
-                        return `<div>${statusButton}${str_test}</div>`;
-                    }
-                    return statusButton + str_test;
-                }
-            }
-        ],
+                ],
         displayLength: 50,
         lengthMenu: [25, 50, 75, 100, 250],
         order: [[4, 'desc']],
@@ -1746,16 +1760,16 @@ $(function() {
             infoFiltered: "(filtered from _MAX_ total entries)"
         },
         createdRow: function(row, data, dataIndex) {
-    // Add data-label attributes for mobile view
-    var headers = ['Select', 'Order', 'AWB', 'GlobalShip Tracking', 'Date', 'Payment', 'Shipping Charges', 'Method', 'Customer', 'Phone', 'Weight', 'Product', 'Status'];
-    $(row).find('td').each(function(i) {
-        if (headers[i]) {
-            $(this).attr('data-label', headers[i]);
+            // Add data-label attributes for mobile view
+            var headers = ['Select', 'Order', 'AWB', 'GlobalShip Tracking', 'Date', 'Payment', 'Shipping Charges', 'Method', 'Customer', 'Phone', 'Weight', 'Product', 'Status'];
+            $(row).find('td').each(function(i) {
+                if (headers[i]) {
+                    $(this).attr('data-label', headers[i]);
+                }
+                // Ensure all columns are visible in mobile
+                $(this).css('display', '');
+            });
         }
-        // Ensure all columns are visible in mobile
-        $(this).css('display', '');
-    });
-}
     });
 }
 
