@@ -1135,22 +1135,42 @@
             </div>
           </div>
         </div>
-        <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
+        {{-- Desktop: keep original grid layout --}}
+        <div class="card-header border-bottom order-type dataTables_custom_header tab-1 d-none d-md-block">
             <div class="head-label text-center">
-                <div class="status-filter-grid" role="group">
-                    <a href="{{ route('admin.shipments') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">All</a>
-                    <a href="{{ route('admin.shipments',['type' => 'book']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='book'?'btn-dark':'btn-outline-dark'}}">Booked ({{$nonShipCount}})</a>
-                    <a href="{{ route('admin.shipments',['type' => 'pendingPickup']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='pendingPickup'?'btn-dark':'btn-outline-dark'}}">Pending Pickup ({{$pendingPickupCount}})</a>
-                    <a href="{{ route('admin.shipments',['type' => 'inTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}">In Transit ({{$inTransitCount}})</a>
-                    <a href="{{ route('admin.shipments',['type' => 'outForDelivery']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='outForDelivery'?'btn-dark':'btn-outline-dark'}}">Out For Delivery ({{$outForDeliveryCount}})</a>
-                    <a href="{{ route('admin.shipments',['type' => 'delivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$deliveredCount}})</a>
-                    <a href="{{ route('admin.shipments',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">Cancelled ({{$cancelCount}})</a>
-                    <a href="{{ route('admin.shipments',['type' => 'rto']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$rtoCount}})</a>
-                    <a href="{{ route('admin.shipments',['type' => 'rtoInTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoInTransit'?'btn-dark':'btn-outline-dark'}}">RTO In Transit ({{$rtoInTransitCount}})</a>
-                    <a href="{{ route('admin.shipments',['type' => 'rtoDelivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoDelivered'?'btn-dark':'btn-outline-dark'}}">RTO Delivered({{$rtoDeliveredCount}})</a>
-                    <a href="{{ route('admin.shipments',['type' => 'lost']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='lost'?'btn-dark':'btn-outline-dark'}}">Lost({{$lostCount}})</a>
-                </div>
+              <div class="status-filter-grid" role="group">
+                  <a href="{{ route('admin.shipments') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}">All</a>
+                  <a href="{{ route('admin.shipments',['type' => 'book']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='book'?'btn-dark':'btn-outline-dark'}}">Booked ({{$nonShipCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'pendingPickup']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='pendingPickup'?'btn-dark':'btn-outline-dark'}}">Pending Pickup ({{$pendingPickupCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'inTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}">In Transit ({{$inTransitCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'outForDelivery']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='outForDelivery'?'btn-dark':'btn-outline-dark'}}">Out For Delivery ({{$outForDeliveryCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'delivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$deliveredCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}">Cancelled ({{$cancelCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'rto']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$rtoCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'rtoInTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoInTransit'?'btn-dark':'btn-outline-dark'}}">RTO In Transit ({{$rtoInTransitCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'rtoDelivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoDelivered'?'btn-dark':'btn-outline-dark'}}">RTO Delivered({{$rtoDeliveredCount}})</a>
+                  <a href="{{ route('admin.shipments',['type' => 'lost']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='lost'?'btn-dark':'btn-outline-dark'}}">Lost({{$lostCount}})</a>
+              </div>
             </div>
+        </div>
+
+        {{-- Mobile: horizontal scrollable button group (copies tab-2 look) --}}
+        <div class="card-header border-bottom order-type dataTables_custom_header d-block d-md-none tab-1">
+          <div class="head-label text-center">
+            <div class="btn-group" role="group" style="overflow-x:auto; -webkit-overflow-scrolling: touch; white-space: nowrap; padding: 8px 6px;">
+              <a href="{{ route('admin.shipments') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">All</a>
+              <a href="{{ route('admin.shipments',['type' => 'book']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='book'?'btn-dark':'btn-outline-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">Booked ({{$nonShipCount}})</a>
+              <a href="{{ route('admin.shipments',['type' => 'pendingPickup']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='pendingPickup'?'btn-dark':'btn-outline-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">Pending Pickup ({{$pendingPickupCount}})</a>
+              <a href="{{ route('admin.shipments',['type' => 'inTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">In Transit ({{$inTransitCount}})</a>
+              <a href="{{ route('admin.shipments',['type' => 'outForDelivery']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='outForDelivery'?'btn-dark':'btn-outline-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">Out For Delivery ({{$outForDeliveryCount}})</a>
+              <a href="{{ route('admin.shipments',['type' => 'delivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">Delivered ({{$deliveredCount}})</a>
+              <a href="{{ route('admin.shipments',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">Cancelled ({{$cancelCount}})</a>
+              <a href="{{ route('admin.shipments',['type' => 'rto']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">RTO ({{$rtoCount}})</a>
+              <a href="{{ route('admin.shipments',['type' => 'rtoInTransit']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoInTransit'?'btn-dark':'btn-outline-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">RTO In Transit ({{$rtoInTransitCount}})</a>
+              <a href="{{ route('admin.shipments',['type' => 'rtoDelivered']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='rtoDelivered'?'btn-dark':'btn-outline-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">RTO Delivered({{$rtoDeliveredCount}})</a>
+              <a href="{{ route('admin.shipments',['type' => 'lost']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='lost'?'btn-dark':'btn-outline-dark'}}" style="display:inline-block; white-space:nowrap; margin-right:6px;">Lost({{$lostCount}})</a>
+            </div>
+          </div>
         </div>
         <div class="card-datatable table-responsive">
             <table class="datatables-basic table border-top">

@@ -90,15 +90,24 @@ $(document).on('click', '.styled', function ()
 {    
     var numberOfChecked = $('.order-check-box:checked').length;
     $('#count_row').html(numberOfChecked);
-    if(numberOfChecked > 0)
+
+    // consider mobile < 768px (Bootstrap md breakpoint)
+    var isMobile = $(window).width() < 768;
+    if (numberOfChecked > 0)
     {
-        $('.tab-2').removeClass("d-none");
-        $('.tab-1').addClass("d-none");
+        if (isMobile) {
+            $('.tab-2').removeClass('d-none');
+            $('.tab-1').filter(function(){ return $(this).hasClass('d-md-none'); }).addClass('d-none');
+        } else {
+            $('.tab-2').removeClass('d-none');
+            $('.tab-1').filter(function(){ return $(this).hasClass('d-md-none'); }).removeClass('d-none');
+        }
     }
     else
     {
-        $('.tab-2').addClass("d-none");
-        $('.tab-1').removeClass("d-none");
+        $('.tab-2').addClass('d-none');
+        $('.tab-1').filter(function(){ return $(this).hasClass('d-md-none'); }).removeClass('d-none');
+        $('.tab-1').filter(function(){ return $(this).hasClass('d-md-block'); }).addClass('d-none');
     }
 });
 
