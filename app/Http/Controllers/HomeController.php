@@ -45,7 +45,8 @@ class HomeController extends Controller
       $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where is_deleted = 0 AND courier_status=8 $str $vendorData");
       $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=13 $str $vendorData");
       $RTOShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=9 $str $vendorData");
-      $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 and ndr_status=2 $str $vendorData");
+    //   $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 and ndr_status=2 $str $vendorData");
+      $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 $str $vendorData");
 
       $todayRegisterVendorRequests = DB::select("SELECT COUNT(*) as total_record FROM users WHERE type = 1 AND is_verify = '0' AND DATE(created_at) = CURDATE()");
       $totalPendingVendorRequests = DB::select("SELECT COUNT(*) as total_record FROM users WHERE type = 1 AND is_verify = '0'");
