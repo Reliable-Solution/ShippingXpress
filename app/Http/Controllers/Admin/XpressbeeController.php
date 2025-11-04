@@ -1587,7 +1587,8 @@ class XpressbeeController extends Controller
 
     public function xpressbee_track_order()
     {
-        if (Auth::check() && Auth::user()->hasRole('Admin')) {            
+        // if (Auth::check() && Auth::user()->hasRole('Admin')) {            
+        if (Auth::check()) {            
             // return view('admin.orders.track_courier');
             return view('admin.orders.track_courier_new');
         }
