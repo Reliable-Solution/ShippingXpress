@@ -122,7 +122,7 @@ class CourierOrderController extends Controller
                     return '';
                 })
                 ->addColumn('created_date', function ($row) {
-                    return $row->created_at->format('Y-m-d');
+                    return $row->created_at->format('Y-m-d h:i A');
                 })
                 ->addColumn('products', function ($row) {
                     return collect($row->products)->pluck('name_qty')->implode(', ');
@@ -1829,7 +1829,7 @@ class CourierOrderController extends Controller
         $userId = Auth::id();
         $vendorUser = Auth::user();
         
-        if ($request->ajax()) {            
+        if ($request->ajax()) {
             $type=isset($request->type)?$request->type:'';
 
             if($type=='not-ship')
@@ -1847,6 +1847,9 @@ class CourierOrderController extends Controller
             
             return DataTables::of($data)
                 ->addIndexColumn()
+                ->addColumn('created_date', function ($row) {
+                    return $row->created_at->format('Y-m-d h:i A');
+                })
                 ->addColumn('action', function($row){
 
                         $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
