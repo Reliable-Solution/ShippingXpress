@@ -212,7 +212,8 @@
                       <th></th>
                       <th>{{ __('Order') }}</th>
                       <th>{{ __('GlobalShip Tracking number') }}</th>
-                      <th>{{ __('Date') }}</th>
+                      <th>{{ __('Shipment Date') }}</th>
+                      <th>{{ __('Delivery Date') }}</th>
                       <th>{{ __('Product') }}</th>
                       <th>{{ __('Payment') }}</th>
                       <th>{{ __('Shipping Charges') }}</th>
@@ -360,14 +361,17 @@
               data: 'created_date',
               name: 'created_at',
               render: function(data, type, row, meta) {
-                  if (!row.courier_status_date || row.courier_status_date === '' || row.courier_status_date == 'null') {
-                    if (!row.created_date || row.created_date == '' || row.created_date == 'null') {
-                      return '';
-                    } else {
-                      return (row.created_date);
-                    }
-                  } else {
-                    return formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
+                return formatDate(row.created_date);
+              }
+          },
+          {
+              data: 'courier_status_date',
+              name: 'courier_status_date',
+              render: function(data, type, row, meta) {
+                  if (!row.courier_status_date || row.courier_status_date === '') {
+                      return '-';
+                  }else{
+                      return formatDate(row.courier_status_date,"no") + ' <span class="badge bg-info">(d)</span>';
                   }
               }
           },
@@ -411,8 +415,14 @@
               }
           },
           {
-            data: 'billing_detail.first_name',
-            name: 'billing_detail.first_name'
+              data: 'billing_detail.first_name',
+              name: 'billingDetail.first_name',
+              render: function(data, type, row, meta) {
+                  var displayName = data ? data : '—';
+                  // Static details shown on hover (browser native tooltip)
+                  var tooltip = 'Name: '+displayName+'\nMobile: '+row.billing_detail.phone+'\nAddress: '+row.billing_detail.address_1+'\n '+row.billing_detail.city+', '+row.billing_detail.state+', '+row.billing_detail.pin_code;
+                  return '<span title="' + tooltip + '" style="cursor: help; text-decoration: underline; color: #007bff;">' + displayName + '</span>';
+              }
           },
           {
               data: 'billing_detail.phone',
@@ -509,13 +519,22 @@
     }
   });
 
-  function formatDate(dateStr) {
+  function formatDate(dateStr,timeSet="") {
       if (!dateStr) return '';
       const date = new Date(dateStr);
       const day = String(date.getDate()).padStart(2, '0');
       const month = String(date.getMonth() + 1).padStart(2, '0');
       const year = date.getFullYear();
-      return `${day}-${month}-${year}`;
+      const hours = date.getHours();
+      const minutes = String(date.getMinutes()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+      const formattedHours = hours % 12 || 12;
+      const time = `${formattedHours}:${minutes} ${ampm}`;
+      if(timeSet != ""){
+          return `${day}-${month}-${year}`;
+      }else{
+          return `${day}-${month}-${year} ${time}`;
+      }
   }
 
   // ajax call for courier api call
