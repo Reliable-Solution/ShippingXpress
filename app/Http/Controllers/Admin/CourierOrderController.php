@@ -1128,7 +1128,7 @@ class CourierOrderController extends Controller
                     return $row->vendor_order_no;
                 })
                 ->addColumn('created_date', function ($row) {
-                    return $row->created_at->format('Y-m-d');
+                    return $row->created_at->format('Y-m-d h:i A');
                 })
                 ->addColumn('products', function ($row) {
                     return collect($row->products)->pluck('name_qty')->implode(', ');
@@ -1986,7 +1986,7 @@ class CourierOrderController extends Controller
                     return $row->vendor_order_no;
                 })
                 ->addColumn('created_date', function ($row) {
-                    return $row->created_at->format('Y-m-d');
+                    return $row->created_at->format('Y-m-d h:i A');
                 })
                 ->addColumn('products', function ($row) {
                     return collect($row->products)->pluck('name_qty')->implode(', ');
