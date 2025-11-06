@@ -620,7 +620,17 @@
     
     /* Date */
     .datatables-basic tbody td:nth-child(5)::before {
-        content: '📅 DATE';
+        content: '📅 Shipment Date';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
+    .datatables-basic tbody td:nth-child(6)::before {
+        content: '📅 Delivery Date';
         display: block;
         font-weight: 600;
         color: #6b7280;
@@ -631,11 +641,11 @@
     }
     
     /* Payment - COD Amount */
-    .datatables-basic tbody td:nth-child(6) {
+    .datatables-basic tbody td:nth-child(7) {
         background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
     }
     
-    .datatables-basic tbody td:nth-child(6)::before {
+    .datatables-basic tbody td:nth-child(7)::before {
         content: '💰 COD AMOUNT';
         display: block;
         font-weight: 600;
@@ -647,7 +657,7 @@
     }
     
     /* Shipping Charges / Weight */
-    .datatables-basic tbody td:nth-child(7)::before {
+    .datatables-basic tbody td:nth-child(8)::before {
         /* content: '⚖️ WEIGHT'; */
         content: '💸 SHIPPING CHARGE';
         display: block;
@@ -660,7 +670,7 @@
     }
     
     /* Method / Courier */
-    .datatables-basic tbody td:nth-child(8)::before {
+    .datatables-basic tbody td:nth-child(9)::before {
         content: '🚚 COURIER';
         display: block;
         font-weight: 600;
@@ -672,7 +682,7 @@
     }
     
     /* Customer / Receiver */
-    .datatables-basic tbody td:nth-child(9)::before {
+    .datatables-basic tbody td:nth-child(10)::before {
         content: '👤 RECEIVER';
         display: block;
         font-weight: 600;
@@ -684,7 +694,7 @@
     }
     
     /* Phone / Mobile */
-    .datatables-basic tbody td:nth-child(10)::before {
+    .datatables-basic tbody td:nth-child(11)::before {
         content: '📱 MOBILE';
         display: block;
         font-weight: 600;
@@ -696,11 +706,11 @@
     }
     
     /* Net Amount */
-    .datatables-basic tbody td:nth-child(11) {
+    .datatables-basic tbody td:nth-child(12) {
         background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
     }
     
-    .datatables-basic tbody td:nth-child(11)::before {
+    .datatables-basic tbody td:nth-child(12)::before {
         /* content: '💸 NET AMOUNT'; */
         content: '⚖️ WEIGHT';
         display: block;
@@ -713,7 +723,7 @@
     }
     
     /* Product Description */
-    .datatables-basic tbody td:nth-child(12)::before {
+    .datatables-basic tbody td:nth-child(13)::before {
         content: '📝 PRODUCT';
         display: block;
         font-weight: 600;
@@ -764,16 +774,16 @@
     }
     
     /* COD Amount - Green bold */
-    .datatables-basic tbody td:nth-child(6) > div,
-    .datatables-basic tbody td:nth-child(6) > span:not(.badge) {
+    .datatables-basic tbody td:nth-child(7) > div,
+    .datatables-basic tbody td:nth-child(7) > span:not(.badge) {
         color: #047857;
         font-weight: 700;
         font-size: 0.95rem;
     }
     
     /* Net Amount - Blue bold */
-    .datatables-basic tbody td:nth-child(11) > div,
-    .datatables-basic tbody td:nth-child(11) > span:not(.badge) {
+    .datatables-basic tbody td:nth-child(12) > div,
+    .datatables-basic tbody td:nth-child(12) > span:not(.badge) {
         color: #1e40af;
         font-weight: 700;
         font-size: 0.85rem;
@@ -1205,7 +1215,8 @@
               <th>{{ __('Order') }}</th>
               <th>{{ __('AWB') }}</th>
               <th>{{ __('GlobalShip Tracking number') }}</th>
-              <th>{{ __('Date') }}</th>
+              <th>{{ __('Shipment Date') }}</th>
+              <th>{{ __('Delivery Date') }}</th>
               <th>{{ __('Payment') }}</th>
               <th>{{ __('Shipping Charges') }}</th>
               <th>{{ __('Method') }}</th>
@@ -1449,25 +1460,59 @@
                   return data;
               }
           },
-          { 
-              data: 'created_date', 
-              name: 'created_at', 
+          {
+              data: 'created_date',
+              name: 'created_at',
               searchable: true, 
               sortable: true,
               render: function(data, type, row, meta) {
-                  var dateDisplay = '';
+                var dateDisplay = '';
+                dateDisplay = formatDate(row.created_date);
+
+                if (type === 'display') {
+                    return `<div style="font-weight:500;">${dateDisplay}</div>`;
+                }
+                return dateDisplay;
+              }
+          },
+          {
+              data: 'courier_status_date',
+              name: 'courier_status_date',
+              searchable: true, 
+              sortable: true,
+              render: function(data, type, row, meta) {
+                var dateDisplay = '';
                   if (!row.courier_status_date || row.courier_status_date === '') {
-                      dateDisplay = formatDate(row.created_date);
-                  } else {
-                      dateDisplay = formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
+                      dateDisplay = '-';
+                  }else{
+                      dateDisplay = formatDate(row.courier_status_date,"no") + ' <span class="badge bg-info">(d)</span>';
                   }
-                  
+
                   if (type === 'display') {
                       return `<div style="font-weight:500;">${dateDisplay}</div>`;
                   }
                   return dateDisplay;
               }
           },
+          // { 
+          //     data: 'created_date', 
+          //     name: 'created_at', 
+          //     searchable: true, 
+          //     sortable: true,
+          //     render: function(data, type, row, meta) {
+          //         var dateDisplay = '';
+          //         if (!row.courier_status_date || row.courier_status_date === '') {
+          //             dateDisplay = formatDate(row.created_date);
+          //         } else {
+          //             dateDisplay = formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
+          //         }
+                  
+          //         if (type === 'display') {
+          //             return `<div style="font-weight:500;">${dateDisplay}</div>`;
+          //         }
+          //         return dateDisplay;
+          //     }
+          // },
           { 
               data: 'grand_total', 
               name: 'grand_total', 
@@ -1527,10 +1572,11 @@
               searchable: true, 
               sortable: true,
               render: function(data, type, row, meta) {
+                  var tooltip = 'Name: '+data+'\nMobile: '+row.billing_detail.phone+'\nAddress: '+row.billing_detail.address_1+'\n '+row.billing_detail.city+', '+row.billing_detail.state+', '+row.billing_detail.pin_code;
                   if (type === 'display') {
-                      return `<div style="font-weight:500;">${data || 'N/A'}</div>`;
+                      return `<div style="font-weight:500;" title="${tooltip}">${data || 'N/A'}</div>`;
                   }
-                  return data;
+                  return '<span title="' + tooltip + '" style="cursor: help; text-decoration: underline; color: #007bff;">' + data + '</span>';
               }
           },
           { 
@@ -1641,7 +1687,7 @@
         },
         createdRow: function(row, data, dataIndex) {
             // Add data-label attributes for mobile view
-            var headers = ['Select', 'Order', 'AWB', 'GlobalShip Tracking', 'Date', 'Payment', 'Shipping Charges', 'Method', 'Customer', 'Phone', 'Weight', 'Product', 'Status'];
+            var headers = ['Select', 'Order', 'AWB', 'GlobalShip Tracking', 'Date', 'Delivery Date', 'Payment', 'Shipping Charges', 'Method', 'Customer', 'Phone', 'Weight', 'Product', 'Status'];
             $(row).find('td').each(function(i) {
                 if (headers[i]) {
                     $(this).attr('data-label', headers[i]);
@@ -1695,13 +1741,22 @@
         }
     });
 
-      function formatDate(dateStr) {
-        if (!dateStr) return '';
-        const date = new Date(dateStr);
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const year = date.getFullYear();
-        return `${day}-${month}-${year}`;
+      function formatDate(dateStr,timeSet="") {
+          if (!dateStr) return '';
+          const date = new Date(dateStr);
+          const day = String(date.getDate()).padStart(2, '0');
+          const month = String(date.getMonth() + 1).padStart(2, '0');
+          const year = date.getFullYear();
+          const hours = date.getHours();
+          const minutes = String(date.getMinutes()).padStart(2, '0');
+          const ampm = hours >= 12 ? 'PM' : 'AM';
+          const formattedHours = hours % 12 || 12;
+          const time = `${formattedHours}:${minutes} ${ampm}`;
+          if(timeSet != ""){
+              return `${day}-${month}-${year}`;
+          }else{
+              return `${day}-${month}-${year} ${time}`;
+          }
       }
     // Handle Apply button click
     $(document).on('click', '.btn-success', function() {
