@@ -530,14 +530,6 @@ class XpressbeeController extends Controller
                         // echo "<pre>";print_r($resule);die;
                         if(isset($resule->response) && $resule->response !="")
                         {
-                            if(!empty($product_categories)){
-                                $user_name = $product_categories[0]->first_name.' '.$product_categories[0]->last_name;
-                                $vendor_order_no = isset($product_categories[0]->vendor_order_no) && !empty($product_categories[0]->vendor_order_no) ? $product_categories[0]->vendor_order_no : $resule->awb_number;
-                                $vendor_name = isset($product_categories[0]->user_vendor_name) && !empty($product_categories[0]->user_vendor_name) ? $product_categories[0]->user_vendor_name : 'Globalship Network' ;
-                                
-                                sendMessage($product_categories[0]->phone1, 'order_booked_v1', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
-                            }
-
                             $updateSql="update couriers set transport_mode='SURFACE',courier_company='xpressbee',shipping_charges=".$shippingRate.",courier_status=1,awb_number='".$resule->awb_number."',shipping_id='".$resule->shipping_id."',label='".$resule->label."' where order_id=".$OrderId;
                             $updateData = DB::select($updateSql);
                             
@@ -546,6 +538,14 @@ class XpressbeeController extends Controller
                                 'data' => array(),
                                 'message' => "Order created successfully"
                             );
+
+                            if(!empty($product_categories)){
+                                $user_name = $product_categories[0]->first_name.' '.$product_categories[0]->last_name;
+                                $vendor_order_no = isset($product_categories[0]->vendor_order_no) && !empty($product_categories[0]->vendor_order_no) ? $product_categories[0]->vendor_order_no : $resule->awb_number;
+                                $vendor_name = isset($product_categories[0]->user_vendor_name) && !empty($product_categories[0]->user_vendor_name) ? $product_categories[0]->user_vendor_name : 'Globalship Network' ;
+                                
+                                sendMessage($product_categories[0]->phone1, 'order_booked_v1', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                            }
                         }
                         else
                         {
@@ -2481,14 +2481,6 @@ class XpressbeeController extends Controller
 
                 if(isset($resule->success) && $resule->success == true)
                 {
-                    if(!empty($product_categories)){
-                        $user_name = $product_categories[0]->first_name.' '.$product_categories[0]->last_name;
-                        $vendor_order_no = isset($product_categories[0]->vendor_order_no) && !empty($product_categories[0]->vendor_order_no) ? $product_categories[0]->vendor_order_no : $resule->packages[0]->waybill;
-                        $vendor_name = isset($product_categories[0]->user_vendor_name) && !empty($product_categories[0]->user_vendor_name) ? $product_categories[0]->user_vendor_name : 'Globalship Network' ;
-                        
-                        sendMessage($product_categories[0]->phone1, 'order_booked_v1', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
-                    }
-
                     if (!isset($Data['shippingrate']) || $Data['shippingrate'] == "" || $Data['shippingrate'] < 0)
                         $Data['shippingrate'] = 0;
 
@@ -2501,6 +2493,14 @@ class XpressbeeController extends Controller
                         'data' => array(),
                         'message' => "Order created successfully"
                     );
+
+                    if(!empty($product_categories)){
+                        $user_name = $product_categories[0]->first_name.' '.$product_categories[0]->last_name;
+                        $vendor_order_no = isset($product_categories[0]->vendor_order_no) && !empty($product_categories[0]->vendor_order_no) ? $product_categories[0]->vendor_order_no : $resule->packages[0]->waybill;
+                        $vendor_name = isset($product_categories[0]->user_vendor_name) && !empty($product_categories[0]->user_vendor_name) ? $product_categories[0]->user_vendor_name : 'Globalship Network' ;
+                        
+                        sendMessage($product_categories[0]->phone1, 'order_booked_v1', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                    }
                 }
                 else
                 {
@@ -4144,6 +4144,8 @@ class XpressbeeController extends Controller
                     $resule = json_decode(curl_exec($curl));
                     // curl_close($curl);
                     if (isset($resule->response) && $resule->response != "") {
+                        $updateSql = "update couriers set transport_mode='SURFACE',courier_company='xpressbee',shipping_charges=" . $shippingRate . ",courier_status=1,awb_number='" . $resule->awb_number . "',shipping_id='" . $resule->shipping_id . "',label='" . $resule->label . "' where order_id=" . $OrderIdNum;
+                        $updateData = DB::select($updateSql);
 
                         if(!empty($product_categories)){
                             $user_name = $product_categories[0]->first_name.' '.$product_categories[0]->last_name;
@@ -4153,8 +4155,6 @@ class XpressbeeController extends Controller
                             sendMessage($product_categories[0]->phone1, 'order_booked_v1', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
                         }
 
-                        $updateSql = "update couriers set transport_mode='SURFACE',courier_company='xpressbee',shipping_charges=" . $shippingRate . ",courier_status=1,awb_number='" . $resule->awb_number . "',shipping_id='" . $resule->shipping_id . "',label='" . $resule->label . "' where order_id=" . $OrderIdNum;
-                        $updateData = DB::select($updateSql);
                         return response()->json([
                             'status' => true,
                             'message' => 'Order created successfully',
