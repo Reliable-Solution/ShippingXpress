@@ -60,15 +60,13 @@ class DemoCron extends Command
             // $vendor_name = isset($oredrData[$i]->user_vendor_name) && !empty($oredrData[$i]->user_vendor_name) ? 'Globalship Network (vendor: '.$oredrData[$i]->user_vendor_name.')' : 'Globalship Network' ;
             $vendor_name = isset($oredrData[$i]->user_vendor_name) && !empty($oredrData[$i]->user_vendor_name) ? $oredrData[$i]->user_vendor_name : 'Globalship Network' ;
 
-            // print_r(sendMessage('7043644754', 'order_booked_v1', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]));
-
             if($oredrData[$i]->courier_company == 'xpressbee')
             {
                 if($token == "")
                 {
                     $token = $this->token_generate($_GET['type']);
                 }
-                // \Log::info('token Data:', ['token' => $token]);
+
                 if($token != "")
                 {
                     $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
@@ -105,11 +103,10 @@ class DemoCron extends Command
                     ));
         
                     $resule = json_decode(curl_exec($curl));
-                    // echo "<pre>";print_r($resule);die;
                     curl_close($curl);
                     $arrayKey="pending pickup";
 
-                    if($resule->response)
+                    if (!empty($resule) && isset($resule->response))
                     {
                         // tracking history store to database
                         TrackingHistory::updateOrCreate(
