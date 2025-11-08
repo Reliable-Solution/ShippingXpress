@@ -913,14 +913,23 @@ if (!function_exists('gramToKg')) {
 if (!function_exists('sendMessage')) {
     function sendMessage($phone, $ticket, $order_data = [])
     {
+        $url = config('services.instant_api.url');
+        $token = config('services.instant_api.token');
+
+        if (empty($url) || empty($token)) {
+            \Log::error('sendMessage: Missing instant_api config', compact('url', 'token'));
+            // return response()->json(['error' => 'API config missing'], 500);
+            $url = "https://instantbroadcast.in/api/v1/send_templet";
+            $token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiJFVWZDTWh1NTV5RW5yallxNTdQdmFFb1RyWlpqS0dFaSIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzUxNjk4MjA2fQ.Qc84Lzcl8d3JdACT_i3lVeBJ0JBVMxewPjGd3yi6zEI";
+        }
         $payload = [
             'sendTo' => $phone,
             'templetName' => $ticket,
             'exampleArr' => $order_data,
-            'token' => env('INSTANT_API_TOKEN'),
+            'token' => $token,
         ];
 
-        $url = env('INSTANT_API_URL');
+        // $url = env('INSTANT_API_URL');
 
         $response = Http::withHeaders([
             'Accept' => 'application/json',
