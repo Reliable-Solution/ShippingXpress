@@ -913,6 +913,63 @@ if (!function_exists('gramToKg')) {
 if (!function_exists('sendMessage')) {
     function sendMessage($phone, $ticket, $order_data = [])
     {
+        try {
+            $url = config('services.instant_api.url');
+            $token = config('services.instant_api.token');
+
+            // Fallback if .env or config missing
+            if (empty($url) || empty($token)) {
+                \Log::warning('sendMessage: Missing config — using fallback values');
+                $url = "https://instantbroadcast.in/api/v1/send_templet";
+                $token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1aWQiOiJFVWZDTWh1NTV5RW5yallxNTdQdmFFb1RyWlpqS0dFaSIsInJvbGUiOiJ1c2VyIiwiaWF0IjoxNzUxNjk4MjA2fQ.Qc84Lzcl8d3JdACT_i3lVeBJ0JBVMxewPjGd3yi6zEI";
+            }
+
+            $payload = [
+                'sendTo' => $phone,
+                'templetName' => $ticket,
+                'exampleArr' => $order_data,
+                'token' => $token,
+            ];
+
+            // Safe API call with timeout + error handling
+            $response = Http::timeout(10) // wait max 10 seconds
+                ->withHeaders(['Accept' => 'application/json'])
+                ->withoutVerifying()
+                ->post($url, $payload);
+
+            if ($response->successful()) {
+                \Log::info('sendMessage: success', [
+                    'payload' => $payload,
+                    'response' => $response->json()
+                ]);
+                return true; // ✅ Don’t return JSON here, just success boolean
+            } else {
+                \Log::error('sendMessage: API responded with error', [
+                    'status' => $response->status(),
+                    'response' => $response->json(),
+                ]);
+                return false;
+            }
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            // Handles timeout, DNS, SSL, etc.
+            \Log::error('sendMessage: Connection failed', [
+                'error' => $e->getMessage(),
+                'url' => $url,
+                'phone' => $phone,
+            ]);
+            return false;
+        } catch (\Throwable $e) {
+            // Any other unexpected error
+            \Log::error('sendMessage: Unexpected error', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return false;
+        }
+    }
+
+    function sendMessageOld($phone, $ticket, $order_data = [])
+    {
         $url = config('services.instant_api.url');
         $token = config('services.instant_api.token');
 
