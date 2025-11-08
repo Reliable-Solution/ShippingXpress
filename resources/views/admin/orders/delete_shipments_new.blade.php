@@ -215,7 +215,8 @@ $(function() {
       'Last 7 Days': [moment().subtract(6, 'days'), moment()],
       'Last 30 Days': [moment().subtract(29, 'days'), moment()],
       'This Month': [moment().startOf('month'), moment().endOf('month')],
-      'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+      'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
+      'Lifetime': [moment("2023-01-01", "YYYY-MM-DD"), moment()]
     }
   }, cb);
 
@@ -323,11 +324,17 @@ $(function() {
         },
         {
           data: 'billing_detail.first_name',
-          name: 'billing_detail.first_name'
+          name: 'billing_detail.first_name',
+          render: function(data, type, row, meta) {
+            return data || (row.billing_detail && row.billing_detail.first_name) || '';
+          }
         },
         {
           data: 'billing_detail.phone',
-          name: 'billing_detail.phone'
+          name: 'billing_detail.phone',
+          render: function(data, type, row, meta) {
+            return data || (row.billing_detail && row.billing_detail.phone) || '';
+          }
         },
         {
           data: 'weight',
