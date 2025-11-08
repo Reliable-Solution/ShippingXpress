@@ -31,4 +31,8 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'instant_api' => [
+        'url' => env('INSTANT_API_URL'),
+        'token' => env('INSTANT_API_TOKEN'),
+    ],
 ];
