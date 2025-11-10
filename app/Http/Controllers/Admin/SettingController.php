@@ -89,6 +89,31 @@ class SettingController extends Controller
         abort(403, 'You are not allowed to access this page.');
     }
 
+    public function deleteVendor(Request $request)
+    {
+        try {
+            $response = DB::transaction(function () use ($request) {
+                $user = User::find($request->id);
+
+                if (!$user) {
+                    return false;
+                }
+
+                $user->delete();
+                return true;
+            });
+
+            return $response ? 1 : 0;
+
+        } catch (\Throwable $e) {
+            \Log::error('deleteVendor failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return 0;
+        }
+    }
+
     public function vendorIndex(Request $request)
     {
         if (Auth::check() && Auth::user()->type == 0) {
@@ -98,14 +123,14 @@ class SettingController extends Controller
                 
                 if ($request->has('filter') && !empty($request->filter)) {
                     if ($request->filter === 'today') {
-                        $data = DB::select("SELECT * FROM `users` WHERE type=1 and is_verify = '0' AND DATE(created_at) = CURDATE() ORDER BY id DESC");
-                    }else  if ($request->filter === 'pending') {
-                        $data = DB::select("SELECT * FROM `users` WHERE type=1 and is_verify = '0' ORDER BY id DESC");
-                    }else{
-                        $data = DB::select("SELECT * FROM `users` WHERE type=1 ORDER BY id DESC");
+                        $data = DB::select("SELECT * FROM `users` WHERE type=1 AND is_verify = '0' AND DATE(created_at) = CURDATE() AND deleted_at IS NULL ORDER BY id DESC");
+                    } else if ($request->filter === 'pending') {
+                        $data = DB::select("SELECT * FROM `users` WHERE type=1 AND is_verify = '0' AND deleted_at IS NULL ORDER BY id DESC");
+                    } else {
+                        $data = DB::select("SELECT * FROM `users` WHERE type=1 AND deleted_at IS NULL ORDER BY id DESC");
                     }
-                }else{
-                    $data = DB::select("SELECT * FROM `users` WHERE type=1 ORDER BY id DESC");
+                } else {
+                    $data = DB::select("SELECT * FROM `users` WHERE type=1 AND deleted_at IS NULL ORDER BY id DESC");
                 }
 
                 return DataTables::of($data)
@@ -124,6 +149,65 @@ class SettingController extends Controller
         }
         abort(403, 'You are not allowed to access this page.'); 
     }
+
+    public function restoreVendor(Request $request)
+    {
+        try {
+            $vendor = User::onlyTrashed()->find($request->id);
+
+            if ($vendor) {
+                $vendor->restore(); // ✅ Laravel soft delete restore
+                return 1;
+            }
+
+            return 0;
+        } catch (\Throwable $e) {
+            \Log::error('restoreVendor failed', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return 0;
+        }
+    }
+
+
+    public function deleteVendorListing(Request $request)
+    {
+        if (Auth::check() && Auth::user()->type == 0) {
+
+            if ($request->ajax()) {
+                $query = User::onlyTrashed()->where('type', 1);
+
+                if ($request->has('filter') && !empty($request->filter)) {
+                    if ($request->filter === 'today') {
+                        $query->whereDate('deleted_at', now()->toDateString());
+                    } elseif ($request->filter === 'pending') {
+                        $query->where('is_verify', '0');
+                    }
+                }
+
+                // Sort latest first
+                $query->orderBy('id', 'DESC');
+
+                $data = $query->get();
+
+                // DataTables response
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->addColumn('action', function ($row) {
+                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
+                        return $btn;
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
+            }
+
+            return view('admin.setting.deleted_vendor_index');
+        }
+
+        abort(403, 'You are not allowed to access this page.');
+    }
+
 
     public function vendorAdd()
     {
@@ -240,6 +324,23 @@ class SettingController extends Controller
                     }
                     $vendorDetail->id_proof_images = $idProofImages;
                     $vendorDetail->save();
+
+                    // add log for tracking
+                    \Log::info('New vendor created', [
+                        'created_by'     => Auth::id(), // which admin/user created it
+                        'creator_email'  => Auth::user()->email ?? 'N/A',
+                        'vendor_id'      => $user->id,
+                        'vendor_name'    => $user->name,
+                        'vendor_email'   => $user->email,
+                        'vendor_mobile'  => $user->mobile_no,
+                        'rate_cart_id'   => $request->input('rate_cart_id'),
+                        'ip_address'     => $request->ip(),
+                        'user_agent'     => $request->header('User-Agent'),
+                        'timestamp'      => now()->toDateTimeString(),
+                        'request_data'   => $request->except(['password', 'profile_photo_path', 'id_proof']),
+                    ]);
+                    // add log for tracking
+
 
                     DB::commit();
 
