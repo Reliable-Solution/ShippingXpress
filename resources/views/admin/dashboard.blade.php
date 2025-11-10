@@ -735,7 +735,7 @@ $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
 
     <!-- NDR -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.ndrShipments', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-10">
                 <div class="card-body">
                     <div class="icon-container">

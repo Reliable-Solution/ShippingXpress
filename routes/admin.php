@@ -44,6 +44,9 @@ Route::POST('/add_setting', [SettingController::class,'addSetting'])->name('add_
 
 // vendor route
 Route::GET('/vendorIndex', [SettingController::class,'vendorIndex'])->name('vendorIndex');
+Route::get('/deleteVendor', [SettingController::class,'deleteVendor'])->name('deleteVendor');
+Route::get('deleteVendorListing', [SettingController::class,'deleteVendorListing'])->name('deleteVendorListing');
+Route::post('restore-vendor', [SettingController::class, 'restoreVendor'])->name('restoreVendor');
 Route::GET('/vendorAdd', [SettingController::class,'vendorAdd'])->name('vendorAdd');
 Route::POST('/storeVendor', [SettingController::class,'storeVendor'])->name('storeVendor');
 Route::GET('/vendorEdit/{id}', [SettingController::class,'vendorEdit'])->name('vendorEdit');

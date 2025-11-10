@@ -297,6 +297,7 @@
   }
 </style>
 <script>
+  var dt_basic;
   $(function() {
     'use strict';
 
@@ -311,7 +312,7 @@
     var dt_basic_table = $('.datatables-basic');
 
     if (dt_basic_table.length) {
-      var dt_basic = dt_basic_table.DataTable({
+      dt_basic = dt_basic_table.DataTable({
         ajax: {
           url: "{{ route('admin.vendorIndex') }}",
           data: function (d) {
@@ -380,12 +381,13 @@
               editUrl = editUrl.replace(':id', row.id);
               var rateCartUrl = "{{ route('admin.vendor.rateCart', ':id') }}";
               rateCartUrl = rateCartUrl.replace(':id', row.id);
-              return '<div class="action-buttons">' +
-                     '<a href="' + editUrl + '"><button type="button" class="btn btn-outline-primary btn-sm">Edit</button></a>' +
-                     '<a href="' + url + '"><button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add Range</button></a>' +
-                     '<button type="button" class="btn btn-outline-success btn-sm" onclick="showRateCartModal(' + row.id + ', \'' + row.name + '\')"><i class="bx bx-cart me-1"></i>Rate Cart</button>' +
-                     '<a href="' + loginUrl + '"><button type="button" class="btn btn-outline-info btn-sm">Login as Vendor</button></a>' +
-                     '</div>';
+                return '<div class="action-buttons">' +
+                   '<a href="' + editUrl + '"><button type="button" class="me-2 mb-1 btn btn-outline-primary btn-sm">Edit</button></a>' +
+                   '<a href="' + url + '"><button type="button" class="me-2 mb-1 btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add Range</button></a>' +
+                   '<button type="button" class="btn btn-outline-success btn-sm me-2 mb-1" onclick="showRateCartModal(' + row.id + ', \'' + row.name + '\')"><i class="bx bx-cart me-1"></i>Rate Cart</button>' +
+                   '<a href="' + loginUrl + '"><button type="button" class="me-2 mb-1 btn btn-outline-info btn-sm">Login as Vendor</button></a>' +
+                   '<a href="javascript:void(0)" class="me-2 mb-1 deleteOrder" onclick="deleteOrder(' + row.id + ')" style="color: red !important;"><button type="button" class="btn btn-outline-danger btn-sm"><i class="fa fa-trash" aria-hidden="true"></i></button></a>' +
+                   '</div>';
             }
           },
         ],
@@ -490,5 +492,39 @@
       window.location.href = "{{ route('admin.vendorEdit', ':id') }}".replace(':id', vendorId);
     });
   }
+
+  // Delete order
+    function deleteOrder(orderId) {
+        if (confirm("Are you sure?")) {
+            $('.deleteOrder').prop('disabled', true);
+            $.ajax({
+                type: "GET",
+                url: "{{ route('admin.deleteVendor') }}",
+                data: {
+                    id: orderId,
+                },
+                dataType: "json",
+                beforeSend: function() {
+                    $('.deleteOrder').prop('disabled', true);
+                    $('.loader-main').show();
+                },
+                success: function(result) {
+                    $('.deleteOrder').prop('disabled', false);
+                    if (result == 1) {
+                        alert("Data Deleted Successfully.");
+                        dt_basic.ajax.reload(null, false);
+                    } else {
+                        alert("Data Not Deleted, Please Try Again.");
+                    }
+                    $('.loader-main').hide();
+                },
+                error: function(result) {
+                    $('.deleteOrder').prop('disabled', false);
+                    alert('Error occurred');
+                    $('.loader-main').hide();
+                }
+            });
+        }
+    }
 </script>
 @endsection

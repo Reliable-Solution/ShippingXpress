@@ -10,6 +10,10 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\DB;
 use App\Models\VendorPaymentRequest;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use App\Models\TrackingHistory;
+use App\Models\VendorDetail;
 
 class HomeController extends Controller
 {
@@ -1591,6 +1595,19 @@ class HomeController extends Controller
             VendorDetail::create([
                 'user_id' => $user->id
             ]);
+
+            // add log for tracking
+            \Log::info('New vendor registered', [
+                'vendor_id'     => $user->id,
+                'vendor_name'   => $user->name,
+                'vendor_email'  => $user->email,
+                'vendor_mobile' => $user->mobile_no,
+                'ip_address'    => $request->ip(),
+                'user_agent'    => $request->header('User-Agent'),
+                'timestamp'     => now()->toDateTimeString(),
+                'request_data'  => $request->except(['password', 'password_confirmation']),
+            ]);
+            // add log for tracking
             
             return redirect()->route('dashboard')->with('success', 'Registration successful! Welcome aboard!');
         });
