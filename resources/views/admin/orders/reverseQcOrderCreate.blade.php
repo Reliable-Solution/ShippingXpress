@@ -443,7 +443,7 @@
 
                         <div class="mb-3">
                             <label for="weight" class="form-label">{{ __('Weight') }}*</label>
-                            <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" required class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') }}" step="0.01">
+                            <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" required class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') ?: '0.5' }}" step="0.01">
                             @include('layouts.sections.input-error', ['field' => 'weight'])
                             <p class="text-muted mb-0">{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>
                         </div>
@@ -451,9 +451,9 @@
                         <div class="mb-3">
                             <label class="form-label">{{ __('Dimensions') }}*</label>
                             <div class="input-group">
-                                <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="length" required name="length" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('length') ?: '' }}">
-                                <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="breadth" required name="breadth" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('breadth') ?: '' }}">
-                                <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="height" required name="height" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('height') ?: '' }}">
+                                <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="length" required name="length" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('length') ?: '10' }}">
+                                <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="breadth" required name="breadth" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('breadth') ?: '10' }}">
+                                <input type="number" min="1" onkeypress="return /[0-9]/i.test(event.key)" id="height" required name="height" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ old('height') ?: '10' }}">
                             </div>
                             @include('layouts.sections.input-error', ['field' => 'length'])
                             @include('layouts.sections.input-error', ['field' => 'breadth'])

@@ -166,7 +166,7 @@
         </div>
     </div>
     </div>
-    <div class="col-lg-6">
+    <div class="col-lg-6 d-none d-md-block">
         <div class="card mb-4">
             <div class="card-header">
                 <h5 class="mb-0">{{ __('Billing Information') }}</h5>
@@ -351,7 +351,7 @@
                                     onkeypress="return /[0-9.]/.test(event.key)"
                                     class="form-control"
                                     placeholder="{{ __('in grams') }}"
-                                    value="{{ old('weight') }}">
+                                    value="{{ old('weight') ?: '0.5' }}">
                             </div>
                             @include('layouts.sections.input-error', [ 'field' => 'weight' ])
                             <p class="mb-2">{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>
@@ -371,7 +371,7 @@
                                         onkeypress="return /[0-9]/.test(event.key)"
                                         class="form-control calculate_vol_weight"
                                         placeholder="CM"
-                                        value="{{ old('length') ?: '' }}">
+                                        value="{{ old('length') ?: '10' }}">
                                     @include('layouts.sections.input-error', [ 'field' => 'length' ])
                                 </div>
                                 <div class="col-12 col-sm-4">
@@ -384,7 +384,7 @@
                                         onkeypress="return /[0-9]/.test(event.key)"
                                         class="form-control calculate_vol_weight"
                                         placeholder="CM"
-                                        value="{{ old('breadth') ?: '' }}">
+                                        value="{{ old('breadth') ?: '10' }}">
                                     @include('layouts.sections.input-error', [ 'field' => 'breadth' ])
                                 </div>
                                 <div class="col-12 col-sm-4">
@@ -397,7 +397,7 @@
                                         onkeypress="return /[0-9]/.test(event.key)"
                                         class="form-control calculate_vol_weight"
                                         placeholder="CM"
-                                        value="{{ old('height') ?: '' }}">
+                                        value="{{ old('height') ?: '10' }}">
                                     @include('layouts.sections.input-error', [ 'field' => 'height' ])
                                 </div>
                             </div>
@@ -430,22 +430,22 @@
         <div class="col-lg-6">
             <div class="card mb-4">
                 <div class="card-body">
-                    <div class="form-group col-sm-6">
+                    <div class="form-group col-sm-6 d-none">
                         <label>{{ __('Shipping Charges') }}</label>
                         <input type="number" autocomplete="nope" name="shipping_charges" required="" class="form-control" placeholder="{{ __('Shipping Charges') }}" value="{{ old('shipping_charges') ?: '0' }}">
                         @include('layouts.sections.input-error', [ 'field' => 'shipping_charges' ])
                     </div>
-                    <div class="form-group col-sm-6">
+                    <div class="form-group col-sm-6 d-none">
                         <label>{{ __('COD Charges') }}</label>
                         <input type="number" autocomplete="nope" name="cod_charges" required="" class="form-control" placeholder="{{ __('COD Charges') }}" value="{{ old('cod_charges') ?: '0' }}">
                         @include('layouts.sections.input-error', [ 'field' => 'cod_charges' ])
                     </div>
-                    <div class="form-group col-sm-6">
+                    <div class="form-group col-sm-6 d-none">
                         <label>{{ __('Tax Amount') }}</label>
                         <input type="number" autocomplete="nope" name="tax_amount" required="" class="form-control" placeholder="{{ __('Tax Amount') }}" value="{{ old('tax_amount') ?: '0' }}">
                         @include('layouts.sections.input-error', [ 'field' => 'tax_amount' ])
                     </div>
-                    <div class="form-group col-sm-6">
+                    <div class="form-group col-sm-6 d-none">
                         <label>{{ __('Discount') }}</label>
                         <input type="number" autocomplete="nope" name="discount" required="" class="form-control" placeholder="{{ __('Discount Applied') }}" value="{{ old('discount') ?: '0' }}">
                         @include('layouts.sections.input-error', [ 'field' => 'discount' ])

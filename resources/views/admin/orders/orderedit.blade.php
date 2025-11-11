@@ -151,7 +151,7 @@
           </div>
       </div>
     </div>
-    <div class="col-lg-6">
+    <div class="col-lg-6 d-none d-md-block">
       <div class="card mb-4">
           <div class="card-header">
               <h5 class="mb-0">{{ __('Billing Information') }}</h5>
@@ -279,70 +279,77 @@
     </div>
   </div>
   <div class="row">
-    <div class="col-lg-6">
+    <div class="col-lg-6 col-md-12">
         <div class="card mb-4">
             <div class="card-body">
-                <table class="table-responsive">
-                    <tbody>
-                        <tr>
-                            <th style="margin-top: 7px;display: block;">{{ __('Weight') }}*</th>
-                            <td>
-                                <div class="input-group">
-                                    <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" class="form-control" placeholder="{{ __('in grams') }}" value="{{ !empty($couriersData)?$couriersData[0]->weight/1000:'' }}" step="0.01">
-                                </div>
-                                @include('layouts.sections.input-error', [ 'field' => 'weight' ])
-                                <p>{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style="margin-top: 7px;display: block;">{{ __('Dimensions') }}*</th>
-                            <td>
-                                <div class="input-group">
-                                    <input type="number" min="0" onkeypress="return /[0-9]/i.test(event.key)" id="length" name="length" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ !empty($couriersData)?$couriersData[0]->length:'' }}">
-                                    <input type="number" min="0" onkeypress="return /[0-9]/i.test(event.key)" id="breadth" name="breadth" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ !empty($couriersData)?$couriersData[0]->breadth:'' }}">
-                                    <input type="number" min="0" onkeypress="return /[0-9]/i.test(event.key)" id="height" name="height" autocomplete="nope" class="form-control calculate_vol_weight" placeholder="CM" value="{{ !empty($couriersData)?$couriersData[0]->height:'' }}">
-                                </div>
-                                @include('layouts.sections.input-error', [ 'field' => 'length' ])
-                                @include('layouts.sections.input-error', [ 'field' => 'breadth' ])
-                                @include('layouts.sections.input-error', [ 'field' => 'height' ])
-                            </td>
-                        </tr>
-                        <tr>
-                            <th style="margin-top: 17px;display: block;">{{ __('Volumetric Weight') }}</th>
-                            <td>
-                                <div class="input-group" style="margin-top: 10px;">
-                                    <input type="hidden" name="volumetric_weight" id="volumetric_weight" value="">
-                                    <input type="text" autocomplete="nope" name="vol_weight" id="vol_weight" class="form-control" placeholder="{{ __('Volumetric Weight') }}" value="{{ !empty($couriersData)?$couriersData[0]->volumetric_weight:'' }}" readonly="">
-                                    <span style="margin-top: 7px; margin-left: 6px;margin-right: 304px;" id="weight_in"> {{ __('Grams') }}</span>
-                                </div><br>
-                                @include('layouts.sections.input-error', [ 'field' => 'vol_weight' ])
-                                <div id="errmsgbox" class="text-warning"></div>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+                <div class="row g-3">
+                    
+                    <!-- Weight -->
+                    <div class="col-12">
+                        <label class="form-label">{{ __('Weight') }}*</label>
+                        <div class="input-group">
+                            <input type="number" autocomplete="nope" min="0" step="0.01" onkeyup="alertFunction()" onkeypress="return /[0-9.]/.test(event.key)" name="weight" id="weight" required class="form-control" placeholder="{{ __('in kilo grams') }}" value="{{ !empty($couriersData)?$couriersData[0]->weight/1000:'0.5' }}">
+                        </div>
+                        @include('layouts.sections.input-error', [ 'field' => 'weight' ])
+                        <p class="mb-2 small text-muted">{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>
+                    </div>
+
+                    <!-- Dimensions -->
+                    <div class="col-12">
+                        <label class="form-label">{{ __('Dimensions') }}*</label>
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-4">
+                                <input type="number" min="1" onkeypress="return /[0-9]/.test(event.key)" id="length" name="length" required autocomplete="nope" class="form-control calculate_vol_weight" placeholder="Length (CM)" value="{{ !empty($couriersData)?$couriersData[0]->length:'10' }}">
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <input type="number" min="1" onkeypress="return /[0-9]/.test(event.key)" id="breadth" name="breadth" required autocomplete="nope" class="form-control calculate_vol_weight" placeholder="Breadth (CM)" value="{{ !empty($couriersData)?$couriersData[0]->breadth:'10' }}">
+                            </div>
+                            <div class="col-12 col-sm-4">
+                                <input type="number" min="1" onkeypress="return /[0-9]/.test(event.key)" id="height" name="height" required autocomplete="nope" class="form-control calculate_vol_weight" placeholder="Height (CM)" value="{{ !empty($couriersData)?$couriersData[0]->height:'10' }}">
+                            </div>
+                        </div>
+                        @include('layouts.sections.input-error', [ 'field' => 'length' ])
+                        @include('layouts.sections.input-error', [ 'field' => 'breadth' ])
+                        @include('layouts.sections.input-error', [ 'field' => 'height' ])
+                    </div>
+
+                    <!-- Volumetric Weight -->
+                    <div class="col-12">
+                        <label class="form-label mt-2">{{ __('Volumetric Weight') }}</label>
+                        <div class="input-group">
+                            <input type="hidden" name="volumetric_weight" id="volumetric_weight" value="">
+                            <input type="text" autocomplete="nope" name="vol_weight" id="vol_weight" class="form-control" placeholder="{{ __('Volumetric Weight') }}" value="{{ !empty($couriersData)?$couriersData[0]->volumetric_weight:'0' }}" readonly>
+                            <div class="input-group-append">
+                                <span class="input-group-text">{{ __('Grams') }}</span>
+                            </div>
+                        </div>
+                        @include('layouts.sections.input-error', [ 'field' => 'vol_weight' ])
+                        <div id="errmsgbox" class="text-warning mt-1"></div>
+                    </div>
+
+                </div>
             </div>
         </div>
     </div>
     <div class="col-lg-6">
         <div class="card mb-4">
             <div class="card-body">
-                <div class="form-group col-sm-6">
+                <div class="form-group col-sm-6 d-none">
                     <label>{{ __('Shipping Charges') }}</label>
                     <input type="number" autocomplete="nope" name="shipping_charges" required="" class="form-control" placeholder="{{ __('Shipping Charges') }}" value="{{ !empty($couriersData)?$couriersData[0]->shipping_charges:'' }}">
                     @include('layouts.sections.input-error', [ 'field' => 'shipping_charges' ])
                 </div>
-                <div class="form-group col-sm-6">
+                <div class="form-group col-sm-6 d-none">
                     <label>{{ __('COD Charges') }}</label>
                     <input type="number" autocomplete="nope" name="cod_charges" required="" class="form-control" placeholder="{{ __('COD Charges') }}" value="{{ !empty($couriersData)?$couriersData[0]->cod_charges:'' }}">
                     @include('layouts.sections.input-error', [ 'field' => 'cod_charges' ])
                 </div>
-                <div class="form-group col-sm-6">
+                <div class="form-group col-sm-6 d-none">
                     <label>{{ __('Tax Amount') }}</label>
                     <input type="number" autocomplete="nope" name="tax_amount" required="" class="form-control" placeholder="{{ __('Tax Amount') }}" value="{{ !empty($couriersData)?$couriersData[0]->tax_amount:'' }}">
                     @include('layouts.sections.input-error', [ 'field' => 'tax_amount' ])
                 </div>
-                <div class="form-group col-sm-6">
+                <div class="form-group col-sm-6 d-none">
                     <label>{{ __('Discount') }}</label>
                     <input type="number" autocomplete="nope" name="discount" required="" class="form-control" placeholder="{{ __('Discount Applied') }}" value="{{ !empty($couriersData)?$couriersData[0]->discount:'' }}">
                     @include('layouts.sections.input-error', [ 'field' => 'discount' ])
