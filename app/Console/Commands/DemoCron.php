@@ -39,7 +39,7 @@ class DemoCron extends Command
         $_GET['type']='token';
         $token = '';
 
-        $orderSql = "SELECT couriers.*, courier_billing_details.*,vendor.name as user_vendor_name FROM `couriers` LEFT JOIN `users` as vendor ON couriers.vendor_id = vendor.id
+        $orderSql = "SELECT couriers.*, courier_billing_details.*,vendor.name as user_vendor_name,vendor.mobile_no as user_vendor_mobile FROM `couriers` LEFT JOIN `users` as vendor ON couriers.vendor_id = vendor.id
         LEFT JOIN `courier_billing_details` ON couriers.id = courier_billing_details.courier_id 
         WHERE couriers.courier_status IN (1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14) AND couriers.awb_number IS NOT NULL";
         $oredrData = DB::select($orderSql);
@@ -59,6 +59,7 @@ class DemoCron extends Command
             $vendor_order_no = isset($oredrData[$i]->vendor_order_no) && !empty($oredrData[$i]->vendor_order_no) ? $oredrData[$i]->vendor_order_no : $oredrData[$i]->awb_number;
             // $vendor_name = isset($oredrData[$i]->user_vendor_name) && !empty($oredrData[$i]->user_vendor_name) ? 'Globalship Network (vendor: '.$oredrData[$i]->user_vendor_name.')' : 'Globalship Network' ;
             $vendor_name = isset($oredrData[$i]->user_vendor_name) && !empty($oredrData[$i]->user_vendor_name) ? $oredrData[$i]->user_vendor_name : 'Globalship Network' ;
+            $vendor_mobile = isset($oredrData[$i]->user_vendor_mobile) && !empty($oredrData[$i]->user_vendor_mobile) ? $oredrData[$i]->user_vendor_mobile : '' ;
 
             if($oredrData[$i]->courier_company == 'xpressbee')
             {
@@ -157,7 +158,15 @@ class DemoCron extends Command
                         // else if(isset($resule->tracking_data->delivered))
                         else if($firstStatusKey == 'delivered')
                         {
+                            // $oredrData[$i]->phone = '7043644754';
                             sendMessage($oredrData[$i]->phone, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+
+                            if($vendor_mobile != '')
+                            {
+                                // $vendor_mobile = '7043644754';
+                                sendMessage($vendor_mobile, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                            }
+
                             $updateSql="update couriers set courier_status=8,courier_status_date='".$eventDate."' where awb_number=".$awb_number;
                             $updateData = DB::select($updateSql);
                         }
@@ -312,7 +321,15 @@ class DemoCron extends Command
                     if($shipment_stage =='Delivered')
                     {
                         // Delivered 
+                        // $oredrData[$i]->phone = '7043644754';
                         sendMessage($oredrData[$i]->phone, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+
+                        if($vendor_mobile != '')
+                        {
+                            // $vendor_mobile = '7043644754';
+                            sendMessage($vendor_mobile, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                        }
+
                         $updateSql="update couriers set courier_status=8,courier_status_date='".$eventDate."' where awb_number=".$awb_number;
                         $updateData = DB::select($updateSql);
                     }

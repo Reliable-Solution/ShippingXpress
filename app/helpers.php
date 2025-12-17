@@ -914,6 +914,11 @@ if (!function_exists('sendMessage')) {
     function sendMessage($phone, $ticket, $order_data = [])
     {
         try {
+
+            // Ensure phone number has +91 prefix
+            if (!str_starts_with($phone, '+91')) {
+                $phone = '+91' . ltrim($phone, '0');
+            }
             $url = config('services.instant_api.url');
             $token = config('services.instant_api.token');
 
