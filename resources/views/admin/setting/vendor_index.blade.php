@@ -10,99 +10,61 @@
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 <style>
+  /* Small screen button */
   @media (max-width: 360px) {
     .btn-add-vendor {
       padding: 6px !important;
-      margin-top: 0px !important;
+      margin-top: 0 !important;
     }
   }
-  
-  /* Toggle Switch Styles */
-  .form-check-input.booking-toggle {
-    width: 16em; /* Increased width */
-    height: 8em; /* Increased height proportionally */
+
+  /* ===== COMMON TOGGLE BASE (SAFE) ===== */
+  .form-check-input.custom-toggle {
+    width: 16em;
+    height: 8em;
     margin-top: 0.25em;
     vertical-align: middle;
-    background-color: #dc3545; /* Red for disabled */
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e"); /* White circle */
+    background-color: #dc3545;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
     background-position: left center;
-    background-size: 65%; /* Keep size proportional */
+    background-size: 65%;
     background-repeat: no-repeat;
     border: 1px solid rgba(0, 0, 0, 0.25);
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;
-    color-adjust: exact;
     transition: background-position .15s ease-in-out, background-color .15s ease-in-out;
-    border-radius: 8em; /* Adjusted border-radius */
+    border-radius: 8em;
     cursor: pointer;
+    color-adjust: exact;
   }
 
-  .form-check-input.booking-toggle:checked {
-    background-color: #198754; /* Green for enabled */
+  /* Checked state */
+  .form-check-input.custom-toggle:checked {
+    background-color: #198754;
     border-color: #198754;
     background-position: right center;
   }
 
-  .form-check-input.booking-toggle:focus {
+  /* Focus state */
+  .form-check-input.custom-toggle:focus {
     border-color: #86b7fe;
     outline: 0;
     box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
   }
 
-  .form-check-input.booking-toggle:disabled {
+  /* Disabled */
+  .form-check-input.custom-toggle:disabled {
     pointer-events: none;
-    filter: none;
     opacity: 0.5;
   }
 
-  .form-check-input.booking-toggle:disabled ~ .form-check-label,
-  .form-check-input.booking-toggle[disabled] ~ .form-check-label {
-    opacity: 0.5;
-  }
-  .form-check-input.verification-toggle {
-    width: 16em; /* Increased width */
-    height: 8em; /* Increased height proportionally */
-    margin-top: 0.25em;
-    vertical-align: middle;
-    background-color: #dc3545; /* Red for disabled */
-    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e"); /* White circle */
-    background-position: left center;
-    background-size: 65%; /* Keep size proportional */
-    background-repeat: no-repeat;
-    border: 1px solid rgba(0, 0, 0, 0.25);
-    appearance: none;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    color-adjust: exact;
-    transition: background-position .15s ease-in-out, background-color .15s ease-in-out;
-    border-radius: 8em; /* Adjusted border-radius */
-    cursor: pointer;
-  }
-
-  .form-check-input.verification-toggle:checked {
-    background-color: #198754; /* Green for enabled */
-    border-color: #198754;
-    background-position: right center;
-  }
-
-  .form-check-input.verification-toggle:focus {
-    border-color: #86b7fe;
-    outline: 0;
-    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
-  }
-
-  .form-check-input.verification-toggle:disabled {
-    pointer-events: none;
-    filter: none;
-    opacity: 0.5;
-  }
-
-  .form-check-input.verification-toggle:disabled ~ .form-check-label,
-  .form-check-input.verification-toggle[disabled] ~ .form-check-label {
+  .form-check-input.custom-toggle:disabled ~ .form-check-label,
+  .form-check-input.custom-toggle[disabled] ~ .form-check-label {
     opacity: 0.5;
   }
 </style>
+
 @endsection
 
 @section('content')
@@ -153,6 +115,7 @@
               <th>{{ __('Mobile No') }}</th>
               <th>{{ __('Booking Enable') }}</th>
               <th>{{ __('Is Verified') }}</th>
+                <th>{{ __('Send WhatsApp Message') }}</th>
               <th>{{ __('Created At') }}</th>
               <th>{{ __('Action') }}</th>
             </tr>
@@ -346,7 +309,7 @@
             name: 'booking_enable',
             render: function(data, type, row) {
               return '<div class="form-check form-switch">' +
-                     '<input class="form-check-input booking-toggle" type="checkbox" ' +
+                     '<input class="form-check-input custom-toggle booking-toggle" type="checkbox" ' +
                      (data == 1 ? 'checked' : '') +
                      ' data-vendor-id="' + row.id + '" ' +
                      '>' +
@@ -358,7 +321,19 @@
             name: 'is_verify',
             render: function(data, type, row) {
               return '<div class="form-check form-switch">' +
-                     '<input class="form-check-input verification-toggle" type="checkbox" ' +
+                     '<input class="form-check-input custom-toggle verification-toggle" type="checkbox" ' +
+                     (data == 1 ? 'checked' : '') +
+                     ' data-vendor-id="' + row.id + '" ' +
+                     '>' +
+                     '</div>';
+            }
+          },
+          {
+            data: 'send_whatsapp_message_enable',
+            name: 'send_whatsapp_message_enable',
+            render: function(data, type, row) {
+              return '<div class="form-check form-switch">' +
+                     '<input class="form-check-input custom-toggle send-message-toggle" type="checkbox" ' +
                      (data == 1 ? 'checked' : '') +
                      ' data-vendor-id="' + row.id + '" ' +
                      '>' +
@@ -449,6 +424,39 @@
               dt_basic.ajax.reload(null, false);
             } else {
               toastr.error('Failed to update Verification status');
+              // Revert the toggle if failed
+              $toggle.prop('checked', !isEnabled);
+            }
+          },
+          error: function() {
+            toastr.error('An error occurred');
+            // Revert the toggle if failed
+            $toggle.prop('checked', !isEnabled);
+          }
+        });
+      });
+
+      // Add event listener for send-message-toggle
+      $(document).on('change', '.send-message-toggle', function() {
+        var $toggle = $(this);
+        var vendorId = $toggle.data('vendor-id');
+        var isEnabled = $toggle.prop('checked');
+        
+        $.ajax({
+          url: "{{ route('admin.toggleVendorSendMessage') }}",
+          method: 'POST',
+          data: {
+            vendor_id: vendorId,
+            send_message: isEnabled ? 1 : 0,
+            _token: "{{ csrf_token() }}"
+          },
+          success: function(response) {
+            if(response.success) {
+              toastr.success(response.message);
+              // Refresh the table to get updated data
+              dt_basic.ajax.reload(null, false);
+            } else {
+              toastr.error('Failed to update Send message status');
               // Revert the toggle if failed
               $toggle.prop('checked', !isEnabled);
             }

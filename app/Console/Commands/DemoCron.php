@@ -39,7 +39,7 @@ class DemoCron extends Command
         $_GET['type']='token';
         $token = '';
 
-        $orderSql = "SELECT couriers.*, courier_billing_details.*,vendor.name as user_vendor_name,vendor.mobile_no as user_vendor_mobile FROM `couriers` LEFT JOIN `users` as vendor ON couriers.vendor_id = vendor.id
+        $orderSql = "SELECT couriers.*, courier_billing_details.*,vendor.name as user_vendor_name, vendor.mobile_no as user_vendor_mobile, vendor.send_whatsapp_message_enable FROM `couriers` LEFT JOIN `users` as vendor ON couriers.vendor_id = vendor.id
         LEFT JOIN `courier_billing_details` ON couriers.id = courier_billing_details.courier_id 
         WHERE couriers.courier_status IN (1, 3, 4, 5, 6, 7, 9, 10, 11, 12, 14) AND couriers.awb_number IS NOT NULL";
         $oredrData = DB::select($orderSql);
@@ -158,13 +158,16 @@ class DemoCron extends Command
                         // else if(isset($resule->tracking_data->delivered))
                         else if($firstStatusKey == 'delivered')
                         {
+                            // \Log::info('vendor mo =: '.$vendor_mobile.' for send_whatsapp_message_enable: '.$oredrData[$i]->send_whatsapp_message_enable);
                             // $oredrData[$i]->phone = '7043644754';
-                            sendMessage($oredrData[$i]->phone, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                            if($oredrData[$i]->send_whatsapp_message_enable == 1){
+                                sendMessage($oredrData[$i]->phone, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
 
-                            if($vendor_mobile != '')
-                            {
-                                // $vendor_mobile = '7043644754';
-                                sendMessage($vendor_mobile, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                                if($vendor_mobile != '')
+                                {
+                                    // $vendor_mobile = '7043644754';
+                                    sendMessage($vendor_mobile, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                                }
                             }
 
                             $updateSql="update couriers set courier_status=8,courier_status_date='".$eventDate."' where awb_number=".$awb_number;
@@ -320,14 +323,17 @@ class DemoCron extends Command
                     }
                     if($shipment_stage =='Delivered')
                     {
-                        // Delivered 
+                        // \Log::info('vendor mo =: '.$vendor_mobile.' for send_whatsapp_message_enable: '.$oredrData[$i]->send_whatsapp_message_enable);
                         // $oredrData[$i]->phone = '7043644754';
-                        sendMessage($oredrData[$i]->phone, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
 
-                        if($vendor_mobile != '')
-                        {
-                            // $vendor_mobile = '7043644754';
-                            sendMessage($vendor_mobile, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                        if($oredrData[$i]->send_whatsapp_message_enable == 1){
+                            sendMessage($oredrData[$i]->phone, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+
+                            if($vendor_mobile != '')
+                            {
+                                // $vendor_mobile = '7043644754';
+                                sendMessage($vendor_mobile, 'delivered_new', [$user_name,$vendor_order_no,$vendor_name,$vendor_order_no]);
+                            }
                         }
 
                         $updateSql="update couriers set courier_status=8,courier_status_date='".$eventDate."' where awb_number=".$awb_number;
