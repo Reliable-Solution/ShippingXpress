@@ -829,4 +829,23 @@ class SettingController extends Controller
             ], 500);
         }
     }
+
+    public function toggleVendorSendMessage(Request $request)
+    {
+        try {
+            $vendor = User::findOrFail($request->vendor_id);
+            $vendor->send_whatsapp_message_enable = $request->send_message;
+            $vendor->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Send message status updated successfully'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update Send message status'
+            ], 500);
+        }
+    }
 }
