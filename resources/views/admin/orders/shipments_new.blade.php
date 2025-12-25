@@ -638,13 +638,23 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
+    .datatables-basic tbody td:nth-child(7)::before {
+        content: '📅 Expected Delivery';
+        display: block;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 0.65rem;
+        margin-bottom: 4px;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+    }
     
-    /* Payment - COD Amount */
-    .datatables-basic tbody td:nth-child(7) {
+    /* Payment - COD Amount (shifted by 1) */
+    .datatables-basic tbody td:nth-child(8) {
         background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
     }
     
-    .datatables-basic tbody td:nth-child(7)::before {
+    .datatables-basic tbody td:nth-child(8)::before {
         content: '💰 COD AMOUNT';
         display: block;
         font-weight: 600;
@@ -655,8 +665,8 @@
         letter-spacing: 0.3px;
     }
     
-    /* Shipping Charges / Weight */
-    .datatables-basic tbody td:nth-child(8)::before {
+    /* Shipping Charges / Weight (shifted) */
+    .datatables-basic tbody td:nth-child(9)::before {
         content: '💸 SHIPPING CHARGE';
         display: block;
         font-weight: 600;
@@ -667,8 +677,8 @@
         letter-spacing: 0.3px;
     }
     
-    /* Method / Courier */
-    .datatables-basic tbody td:nth-child(9)::before {
+    /* Method / Courier (shifted) */
+    .datatables-basic tbody td:nth-child(10)::before {
         content: '🚚 COURIER';
         display: block;
         font-weight: 600;
@@ -679,8 +689,8 @@
         letter-spacing: 0.3px;
     }
     
-    /* Customer / Receiver */
-    .datatables-basic tbody td:nth-child(10)::before {
+    /* Customer / Receiver (shifted) */
+    .datatables-basic tbody td:nth-child(11)::before {
         content: '👤 RECEIVER';
         display: block;
         font-weight: 600;
@@ -691,8 +701,8 @@
         letter-spacing: 0.3px;
     }
     
-    /* Phone / Mobile */
-    .datatables-basic tbody td:nth-child(11)::before {
+    /* Phone / Mobile (shifted) */
+    .datatables-basic tbody td:nth-child(12)::before {
         content: '📱 MOBILE';
         display: block;
         font-weight: 600;
@@ -703,12 +713,12 @@
         letter-spacing: 0.3px;
     }
     
-    /* Net Amount */
-    .datatables-basic tbody td:nth-child(12) {
+    /* Net Amount (shifted) */
+    .datatables-basic tbody td:nth-child(13) {
         background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
     }
     
-    .datatables-basic tbody td:nth-child(13)::before {
+    .datatables-basic tbody td:nth-child(14)::before {
         content: '⚖️ WEIGHT';
         display: block;
         font-weight: 600;
@@ -1192,6 +1202,7 @@
                         <th>{{ __('GlobalShip Tracking number') }}</th>
                         <th>{{ __('Shipment Date') }}</th>
                         <th>{{ __('Delivery Date') }}</th>
+                        <th>{{ __('Expected Delivery') }}</th>
                         <th>{{ __('Payment') }}</th>
                         <th>{{ __('Shipping Charges') }}</th>
                         <th>{{ __('Method') }}</th>
@@ -1634,6 +1645,21 @@ $(function() {
                             return dateDisplay;
                         }
                     },
+                    {
+                        data: 'expected_tat',
+                        name: 'expected_tat',
+                        searchable: true,
+                        sortable: true,
+                        className: 'all',
+                        responsivePriority: 3,
+                        render: function(data, type, row, meta) {
+                            if (!row.expected_tat || row.expected_tat === '') {
+                                return '-';
+                            } else {
+                                return formatDate(row.expected_tat, "no") + ' <span class="badge bg-success">ED</span>';
+                            }
+                        }
+                    },
                     // { 
                     //     data: 'created_date', 
                     //     name: 'created_at', 
@@ -1828,7 +1854,7 @@ $(function() {
         },
         createdRow: function(row, data, dataIndex) {
             // Add data-label attributes for mobile view
-            var headers = ['Select', 'Order', 'AWB', 'GlobalShip Tracking', 'Date', 'Delivery Date', 'Payment', 'Shipping Charges', 'Method', 'Customer', 'Phone', 'Weight', 'Product', 'Status'];
+            var headers = ['Select', 'Order', 'AWB', 'GlobalShip Tracking', 'Date', 'Delivery Date', 'Expected Delivery', 'Payment', 'Shipping Charges', 'Method', 'Customer', 'Phone', 'Weight', 'Product', 'Status'];
             $(row).find('td').each(function(i) {
                 if (headers[i]) {
                     $(this).attr('data-label', headers[i]);

@@ -2288,6 +2288,145 @@ class XpressbeeController extends Controller
         }
     }
 
+    /**
+     * Fetch expected TAT from Delhivery and store it in `couriers.expected_tat` (date)
+     *
+     * Parameters: $id (couriers.id), $mot (S or E), $origin_pin, $destination_pin
+     */
+    /**
+     * Fetch expected TAT from Delhivery and store it in `couriers.expected_tat` (date)
+     * This method is void: it will NOT return values to callers. On errors it will only log and exit silently
+     * Parameters: $id (couriers.id), $mot (S or E), $origin_pin, $destination_pin
+     */
+    public function delhivery_expected_tat($id, $mot = 'S', $origin_pin = '', $destination_pin = '')
+    {
+        // Ensure this function is silent to callers — log issues only
+        if (!Auth::check()) {
+            \Log::warning('delhivery_expected_tat called without authenticated user', ['id' => $id]);
+            return;
+        }
+
+        try {
+            if (empty($id) || empty($origin_pin) || empty($destination_pin)) {
+                \Log::warning('delhivery_expected_tat missing parameters', ['id' => $id, 'origin_pin' => $origin_pin, 'destination_pin' => $destination_pin]);
+                return;
+            }
+
+            $SettingData = DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+
+            $delhiveryExpectedTATUrl = config('variables.delhiveryExpectedTATUrlTest');
+            $delhiveryToken = config('variables.delhiveryAPITokenTest');
+
+            if (!empty($SettingData) && $SettingData[0]->delhivery_live_api_use == 1) {
+                $delhiveryExpectedTATUrl = config('variables.delhiveryExpectedTATUrlLive');
+                $delhiveryToken = config('variables.delhiveryAPITokenLive');
+            }
+
+            $query = http_build_query([
+                'mot' => $mot,
+                'origin_pin' => $origin_pin,
+                'destination_pin' => $destination_pin
+            ]);
+
+            $curl = curl_init();
+            curl_setopt_array($curl, array(
+                CURLOPT_URL => $delhiveryExpectedTATUrl . '?' . $query,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'GET',
+                CURLOPT_HTTPHEADER => array(
+                    'Authorization: Token ' . $delhiveryToken,
+                    'Content-Type: application/json',
+                    'accept: application/json'
+                ),
+                CURLOPT_SSL_VERIFYHOST => false,
+                CURLOPT_SSL_VERIFYPEER => false,
+            ));
+
+            $res = curl_exec($curl);
+            $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+            curl_close($curl);
+
+            if ($res === false || $httpCode >= 400) {
+                \Log::error('Delhivery Expected TAT API failed', ['id' => $id, 'url' => $delhiveryExpectedTATUrl . '?' . $query, 'http_code' => $httpCode, 'response' => $res]);
+                return;
+            }
+
+            $result = json_decode($res);
+
+            \Log::info('Delhivery Expected TAT API response', ['id' => $id, 'response' => $result]);
+
+            // Try to extract expected TAT value (support multiple response shapes; e.g. stdClass->data->tat)
+            $expected = null;
+
+            if (isset($result->expected_tat)) {
+                $expected = $result->expected_tat;
+            } elseif (isset($result->tat)) {
+                $expected = $result->tat;
+            } elseif (isset($result->data) && isset($result->data->tat)) {
+                $expected = $result->data->tat;
+            } elseif (isset($result->stdClass) && isset($result->stdClass->data) && isset($result->stdClass->data->tat)) {
+                $expected = $result->stdClass->data->tat;
+            } else {
+                // Search recursively for a field that contains 'expected' or 'tat' in name
+                $queue = [$result];
+                while (!empty($queue)) {
+                    $obj = array_shift($queue);
+                    if (!is_object($obj) && !is_array($obj)) continue;
+                    foreach ((array)$obj as $k => $v) {
+                        if ((stripos($k, 'expected') !== false || stripos($k, 'tat') !== false) && (is_string($v) || is_numeric($v))) {
+                            $expected = $v;
+                            break 2;
+                        }
+                        if (is_object($v) || is_array($v)) $queue[] = $v;
+                    }
+                }
+            }
+
+            if ($expected === null || $expected === '') {
+                \Log::info('Delhivery expected_tat not found in API response', ['id' => $id, 'response' => $result]);
+                return;
+            }
+
+            // Normalize expected value to a Y-m-d date using Carbon
+            try {
+                if (is_numeric($expected)) {
+                    // If API returns a numeric TAT (days), compute expected date from today
+                    $date = \Carbon\Carbon::now()->addDays((int)$expected)->format('Y-m-d');
+                } else {
+                    $date = \Carbon\Carbon::parse($expected)->format('Y-m-d');
+                }
+            } catch (\Exception $e) {
+                \Log::error('Failed to parse expected_tat', ['id' => $id, 'expected' => $expected, 'error' => $e->getMessage()]);
+                return;
+            }
+
+            // Update couriers table - try by order_id first, then by primary id as fallback
+            $update = DB::table('couriers')->where('order_id', $id)->update(['expected_tat' => $date]);
+            if ($update && $update > 0) {
+                \Log::info('Delhivery expected_tat saved (by order_id)', ['order_id' => $id, 'expected_tat' => $date]);
+                return;
+            }
+
+            $update2 = DB::table('couriers')->where('id', $id)->update(['expected_tat' => $date]);
+            if ($update2 && $update2 > 0) {
+                \Log::info('Delhivery expected_tat saved (by id)', ['id' => $id, 'expected_tat' => $date]);
+                return;
+            }
+
+            \Log::warning('Could not update courier expected_tat - no matching record', ['id' => $id, 'date' => $date]);
+            return;
+
+        } catch (\Exception $e) {
+            \Log::error('delhivery_expected_tat exception', ['exception' => $e->getMessage(), 'id' => $id]);
+            return;
+        }
+    }
+
     // DELHIVERY API Order Create
     public function delhivery_order_create($Data,$type)
     {
@@ -2493,6 +2632,8 @@ class XpressbeeController extends Controller
                         'data' => array(),
                         'message' => "Order created successfully"
                     );
+
+                    $this->delhivery_expected_tat($OrderId, $type == 'EXPRESS' ? 'E' : 'S', '395003', $consignee_pincode);
 
                     if(!empty($product_categories)){
                         $user_name = $product_categories[0]->first_name.' '.$product_categories[0]->last_name;
