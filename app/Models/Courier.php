@@ -15,6 +15,14 @@ class Courier extends Model
     ];
 
     /**
+     * Model casts
+     * Ensure expected_tat is treated as a date by Eloquent
+     */
+    protected $casts = [
+        'expected_tat' => 'date',
+    ];
+
+    /**
      * Get the shippingDetail associated with the Courier
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasOne

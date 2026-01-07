@@ -124,6 +124,20 @@ class CourierOrderController extends Controller
                 ->addColumn('created_date', function ($row) {
                     return $row->created_at->format('Y-m-d h:i A');
                 })
+                ->addColumn('expected_tat', function ($row) {
+                    if (isset($row->expected_tat) && $row->expected_tat) {
+                        // $row->expected_tat is cast to date in the model
+                        try {
+                            if ($row->expected_tat instanceof \Carbon\Carbon) {
+                                return $row->expected_tat->format('Y-m-d');
+                            }
+                            return \Carbon\Carbon::parse($row->expected_tat)->format('Y-m-d');
+                        } catch (\Exception $e) {
+                            return '';
+                        }
+                    }
+                    return '';
+                })
                 ->addColumn('products', function ($row) {
                     return collect($row->products)->pluck('name_qty')->implode(', ');
                 })
@@ -1129,6 +1143,19 @@ class CourierOrderController extends Controller
                 })
                 ->addColumn('created_date', function ($row) {
                     return $row->created_at->format('Y-m-d h:i A');
+                })
+                ->addColumn('expected_tat', function ($row) {
+                    if (isset($row->expected_tat) && $row->expected_tat) {
+                        try {
+                            if ($row->expected_tat instanceof \Carbon\Carbon) {
+                                return $row->expected_tat->format('Y-m-d');
+                            }
+                            return \Carbon\Carbon::parse($row->expected_tat)->format('Y-m-d');
+                        } catch (\Exception $e) {
+                            return '';
+                        }
+                    }
+                    return '';
                 })
                 ->addColumn('products', function ($row) {
                     return collect($row->products)->pluck('name_qty')->implode(', ');

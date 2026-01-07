@@ -226,6 +226,7 @@
                             <th>{{ __('GlobalShip Tracking number') }}</th>
                             <th>{{ __('Shipment Date') }}</th>
                             <th>{{ __('Delivery Date') }}</th>
+                            <th>{{ __('Expected Delivery') }}</th>
                             <th>{{ __('Product') }}</th>
                             <th>{{ __('Payment') }}</th>
                             <th>{{ __('Shipping Charges') }}</th>
@@ -376,6 +377,17 @@
                                 return '-';
                             }else{
                                 return formatDate(row.courier_status_date,"no") + ' <span class="badge bg-info">(d)</span>';
+                            }
+                        }
+                    },
+                    {
+                        data: 'expected_tat',
+                        name: 'expected_tat',
+                        render: function(data, type, row, meta) {
+                            if (!row.expected_tat || row.expected_tat === '') {
+                                return '-';
+                            } else {
+                                return formatDate(row.expected_tat, "no") + ' <span class="badge bg-success">ED</span>';
                             }
                         }
                     },
