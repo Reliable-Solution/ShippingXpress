@@ -1977,6 +1977,13 @@ class XpressbeeController extends Controller
         $order_no = $oredrData[0]->order_id;
         $tracking_no = $oredrData[0]->awb_number;
         $vendor_order_no = $oredrData[0]->vendor_order_no;
+        $expected_tat = $oredrData[0]->expected_tat ?? null;
+
+        if (!empty($expected_tat)) {
+            $expected_tat = \Carbon\Carbon::parse($expected_tat)->format('d M Y');
+        } else {
+            $expected_tat = 'N/A';
+        }
         $img = asset('img/logo-small-dark.svg');
         $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
@@ -1988,6 +1995,7 @@ class XpressbeeController extends Controller
         <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>'.$tracking_no.'</b></div>
         '.($vendor_order_no != "" ? '<div class="info-row"><span><i class="fa fa-calendar"></i> Vendor Order No:</span> <b>'.$vendor_order_no.'</b></div>' : '').'
         <div class="info-row"><span><i class="fa fa-user"></i> Customer Name:</span> <b>'.$customer_full_name.'</b></div>
+        <div class="info-row"><span><i class="fa fa-clock"></i> Expected Delivery Date:</span> <b>'.$expected_tat.'</b></div>
         <div class="shipping-solution">
             Shipping solution by
             <img src="'.$img.'" alt="Global Ship Logo" width="25">
@@ -2972,6 +2980,13 @@ class XpressbeeController extends Controller
                 $order_no = $oredrData[0]->order_id;
                 $tracking_no = $oredrData[0]->awb_number;
                 $vendor_order_no = $oredrData[0]->vendor_order_no;
+                $expected_tat = $oredrData[0]->expected_tat ?? null;
+
+                if (!empty($expected_tat)) {
+                    $expected_tat = \Carbon\Carbon::parse($expected_tat)->format('d M Y');
+                } else {
+                    $expected_tat = 'N/A';
+                }
                 $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
                 $img = asset('img/logo-small-dark.svg');
 
@@ -2982,6 +2997,7 @@ class XpressbeeController extends Controller
                     <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>'.$tracking_no.'</b></div>
                     '.($vendor_order_no != "" ? '<div class="info-row"><span><i class="fa fa-calendar"></i> Vendor Order No:</span> <b>'.$vendor_order_no.'</b></div>' : '').'
                     <div class="info-row"><span><i class="fa fa-user"></i> Customer Name:</span> <b>'.$customer_full_name.'</b></div>
+                    <div class="info-row"><span><i class="fa fa-clock"></i> Expected Delivery Date:</span> <b>'.$expected_tat.'</b></div>
                     <div class="shipping-solution">
                         Shipping solution by
                         <img src="'.$img.'" alt="Global Ship Logo" width="25">

@@ -1305,6 +1305,14 @@ class HomeController extends Controller
                 $img = asset('img/logo-small-dark.svg');
                 $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
+                $expected_tat = $oredrData[0]->expected_tat ?? null;
+
+                if (!empty($expected_tat)) {
+                    $expected_tat = \Carbon\Carbon::parse($expected_tat)->format('d M Y');
+                } else {
+                    $expected_tat = 'N/A';
+                }
+
                 $html = '<div class="order-info-card">
                     <h3>Order Information</h3>
                     <div class="info-row"><span><i class="fa fa-box"></i> Order number:</span> <b>'.$order_no.'</b></div>
@@ -1312,6 +1320,7 @@ class HomeController extends Controller
                     <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>'.$tracking_no.'</b></div>
                     '.($vendor_order_no != "" ? '<div class="info-row"><span><i class="fa fa-calendar"></i> Vendor Order No:</span> <b>'.$vendor_order_no.'</b></div>' : '').'
                     <div class="info-row"><span><i class="fa fa-user"></i> Customer Name:</span> <b>'.$customer_full_name.'</b></div>
+                    <div class="info-row"><span><i class="fa fa-clock"></i> Expected Delivery Date:</span> <b>'.$expected_tat.'</b></div>
                     <div class="shipping-solution">
                         Shipping solution by
                         <img src="'.$img.'" alt="Global Ship Logo" width="25">
@@ -1517,6 +1526,14 @@ class HomeController extends Controller
         $img = asset('img/logo-small-dark.svg');
         $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
+        $expected_tat = $oredrData[0]->expected_tat ?? null;
+
+        if (!empty($expected_tat)) {
+            $expected_tat = \Carbon\Carbon::parse($expected_tat)->format('d M Y');
+        } else {
+            $expected_tat = 'N/A';
+        }
+
         // <div class="info-row"><span><i class="fa fa-calendar"></i> Promise Delivery Date:</span> <b>19-04-2025</b></div>
         $html = '<div class="order-info-card">
         <h3>Order Information</h3>
@@ -1525,6 +1542,7 @@ class HomeController extends Controller
         <div class="info-row"><span><i class="fa fa-barcode"></i> Tracking No:</span> <b>'.$tracking_no.'</b></div>
         '.($vendor_order_no != "" ? '<div class="info-row"><span><i class="fa fa-calendar"></i> Vendor Order No:</span> <b>'.$vendor_order_no.'</b></div>' : '').'
         <div class="info-row"><span><i class="fa fa-user"></i> Customer Name:</span> <b>'.$customer_full_name.'</b></div>
+        <div class="info-row"><span><i class="fa fa-clock"></i> Expected Delivery Date:</span> <b>'.$expected_tat.'</b></div>
         <div class="shipping-solution">
             Shipping solution by
             <img src="'.$img.'" alt="Global Ship Logo" width="25">
