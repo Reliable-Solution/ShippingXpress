@@ -15,7 +15,7 @@
   p{
     margin:0 !important
   }
-  .font-size10{    
+  .font-size10{
     font-size: 10px !important;
   }
   .label-container {
@@ -147,7 +147,7 @@
             @endif
             {{--<p style="margin: 0 !important;font-size: 12px !important;margin-left: -27% !important;">Dimensions (cm): {{ !empty($courierDetailsNew)?$courierDetailsNew[$i]->length.'*'.$courierDetailsNew[$i]->breadth.'*'.$courierDetailsNew[$i]->height:''; }}</p>--}}
           </td></center>
-        </tr>        
+        </tr>
         <tr>
           <td colspan="2">
           <table style="border: 1px solid;width: 100%;font-size: 12px;" class="p-1">
@@ -212,7 +212,7 @@
                     <tr>
                       <td colspan="2" style="border-top: 1px solid #000; padding: 5px;">
                         <div style="text-align: center; margin-top: 3px;font-size: 13px !important;">
-                          <p style="margin: 0 !important;font-weight: 700;font-size: 13px;line-height: 1;">Powered By <img src="{{ asset('img/logo-small-dark.svg') }}" alt="Global Ship Logo" style="vertical-align: bottom; height: 12px;"> Global Ship Network</p>
+                          <p style="margin: 0 !important;font-weight: 700;font-size: 13px;line-height: 1;">Powered By <img src="{{ asset('img/logo-small-dark.svg') }}" alt="Global Ship Logo" style="vertical-align: bottom; height: 12px;"> Shipping Xpress</p>
                         </div>
                       </td>
                     </tr>

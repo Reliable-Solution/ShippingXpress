@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Globle Network'),
+    'name' => env('APP_NAME', 'Shipping Xpress'),
 
     /*
     |--------------------------------------------------------------------------

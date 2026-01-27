@@ -5,8 +5,8 @@
                 <div class="menuWrapper">
                     <div class="logoMenuWrapper gap-3rem flex alignItemsCenter">
                         <div class="logo">
-                            <a href="/">
-                                <img width="1" height="1" src="img/{{$logoName}}" class="attachment-full size-full" alt="GlobalshipNetwork_logo" decoding="async" />
+                            <a href="/" style="display: None;">
+                                <img width="10" height="10" src="img/{{$logoName}}" class="attachment-full size-full" alt="GlobalshipNetwork_logo" decoding="async" />
                             </a>
                         </div>
                         <div class="mainMenu">

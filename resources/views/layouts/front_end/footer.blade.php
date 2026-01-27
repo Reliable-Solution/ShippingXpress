@@ -52,33 +52,33 @@
                                     />
                                     <noscript><img width="34" height="34" decoding="async" src="{{ asset('frontend/img/email2.png') }}" alt="" /></noscript>
                                     <a href="javascript:void(0);"
-                                    target="_blank"><span class="__cf_email__">globlenetworkcourier@gmail.com</span></a></div>
+                                    target="_blank"><span class="__cf_email__">shippingxpress@gmail.com</span></a></div>
                                 <div><img width="35" height="26" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2035%2026'%3E%3C/svg%3E" alt="" data-lazy-src="{{ asset('frontend/img/email.png') }}"
                                     />
                                     <noscript><img width="35" height="26" decoding="async" src="{{ asset('frontend/img/email.png') }}" alt="" /></noscript><a href="javascript:void(0);"
-                                    target="_blank"><span  class="__cf_email__">globlenetworkcourier@gmail.com</span></a></div>
+                                    target="_blank"><span  class="__cf_email__">shippingxpress@gmail.com</span></a></div>
                                 <div class="cmmnMail"><img width="34" height="34" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2034%2034'%3E%3C/svg%3E" alt="" data-lazy-src="{{ asset('frontend/img/email2.png') }}"
                                     />
                                     <noscript><img width="34" height="34" decoding="async" src="{{ asset('frontend/img/email2.png') }}" alt="" /></noscript><a href="javascript:void(0);"
-                                    target="_blank"><span class="__cf_email__">globlenetworkcourier@gmail.com</span></a></div>
+                                    target="_blank"><span class="__cf_email__">shippingxpress@gmail.com</span></a></div>
                                 <div class="srxMail" style="display: none;"><img width="34" height="34" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2034%2034'%3E%3C/svg%3E" alt="" data-lazy-src="{{ asset('frontend/img/email2.png') }}"
                                     />
                                     <noscript><img width="34" height="34" decoding="async" src="{{ asset('frontend/img/email2.png') }}" alt="" /></noscript><a href="javascript:void(0);"
-                                    target="_blank"><span class="__cf_email__">globlenetworkcourier@gmail.com</span></a></div>
-                                <div class="flex" style="align-items: flex-start;">
+                                    target="_blank"><span class="__cf_email__">shippingxpress@gmail.com</span></a></div>
+                                {{-- <div class="flex" style="align-items: flex-start;">
                                     <img width="42" height="42" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2042%2042'%3E%3C/svg%3E" alt="" data-lazy-src="{{ asset('frontend/img/location.png') }}"
                                     />
                                     <noscript><img width="42" height="42" decoding="async" src="{{ asset('frontend/img/location.png') }}" alt="" /></noscript>
                                     <p></p>
                                     <p><span> Registered Office Address: </span> G-15,DHRAMKRUTI MARKET,NEAR PANIBHEET,BHAGATALAW,SURAT</p>
-                                </div>
-                                <div class="flex" style="align-items: flex-start;">
+                                </div> --}}
+                                {{-- <div class="flex" style="align-items: flex-start;">
                                     <img width="42" height="42" decoding="async" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2042%2042'%3E%3C/svg%3E" alt="" data-lazy-src="{{ asset('frontend/img/location.png') }}"
                                     />
                                     <noscript><img width="42" height="42" decoding="async" src="{{ asset('frontend/img/location.png') }}" alt="" /></noscript>
                                     <p></p>
                                     <p><span>Corporate Office Address:</span> G-15,DHRAMKRUTI MARKET,NEAR PANIBHEET,BHAGATALAW,SURAT</p>
-                                </div>
+                                </div> --}}
                             </div>
                         </section>
                         {{-- <section id="block-5" class="widget widget_block">

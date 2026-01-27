@@ -3,7 +3,7 @@
     <div class="app-brand demo">
         <a href="{{ url('/') }}" class="app-brand-link">
             <span class="app-brand-logo">
-                @include('_partials.macros', ['width' => 25, 'withbg' => '#696cff'])
+                @include('_partials.macros', ['width' => 55, 'withbg' => '#696cff'])
             </span>
             <span class="app-brand-text menu-text fw-bold ms-2">{{ config('variables.name') }}</span>
         </a>

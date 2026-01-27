@@ -38,10 +38,10 @@
     <link rel="stylesheet" href="{{ asset('frontend/css/style2.css') }}?ver=1752666721" media="all" />
     <link rel="stylesheet" href="{{ asset('frontend/css/vendor.min.css') }}?ver=1.0.10" media="all" />
     <link rel="stylesheet" href="{{ asset('frontend/css/styles.min.css') }}?ver=1752666721" media="all" />
-    <link rel="icon" href="{{ asset('img/logo-small-dark.svg') }}" sizes="32x32" />
-    <link rel="icon" href="{{ asset('img/logo-small-dark.svg') }}" sizes="192x192" />
-    <link rel="apple-touch-icon" href="{{ asset('img/logo-small-dark.svg') }}" />
-    <meta name="msapplication-TileImage" content="{{ asset('img/logo-small-dark.svg') }}" />
+    <link rel="icon" href="{{ asset('img/logo-small-white.png') }}" sizes="200x500" />
+    <link rel="icon" href="{{ asset('img/logo-small-white.png') }}" sizes="192x192" />
+    <link rel="apple-touch-icon" href="{{ asset('img/logo-small-white.png') }}" />
+    <meta name="msapplication-TileImage" content="{{ asset('img/logo-small-white.png') }}" />
     <noscript>
         <style id="rocket-lazyload-nojs-css">
             .rll-youtube-player, [data-lazy-src]{display:none !important;}

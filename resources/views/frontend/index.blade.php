@@ -14,7 +14,7 @@
                                     <div class="col-12 col-md-7">
                                         <div class="contentWrapper">
                                             <h1 class="color-141413 mb-24">
-                                            Globalship Network, <br /> Your Partner for eCommerce Empowerment
+                                            Shipping Xpress Network, <br /> Your Partner for eCommerce Empowerment
                                             </h1>
                                             <p class="mb-24 text-wrap-nowrap-mob">
                                                 From shipping to scaling, we grow your eCommerce brand end-to-end.
@@ -32,10 +32,10 @@
                                 </div>
 
                                 <div class="imageWrapper">
-                                    <picture>
+                                    {{-- <picture>
                                         <source media="(min-width: 768px)" srcset="frontend/img/image_6_new.webp" id="bannerCurvedImage" />
                                         <img src="frontend/img/mweb-1.webp" alt="img" data-no-lazy="1" />
-                                    </picture>
+                                    </picture> --}}
                                     <img src="" />
                                 </div>
                             </div>
@@ -197,7 +197,7 @@
                         <h2 class="textWhite" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
                       <span class="color-E3FF65"> AI </span> Powered  <br />
                     Innovations
-                    
+
                 </h2>
                     </div>
                 </div>
@@ -264,7 +264,7 @@
                 <div class="col-12">
                     <div class="contentWrapper textCenter mobleft">
                         <h2 class="color-141413" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                                            Experience Globalship Network Products <br />
+                                            Experience Shipping Xpress Network Products <br />
                     Through Live Demos
                                         </h2>
                     </div>
@@ -606,7 +606,7 @@
                     <div class="contentWrapper">
                         <h2 class="color-141413" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
                     Which Businesses Can Benefit <br />
-                    from Globalship Network?
+                    from Shipping Xpress Network?
                 </h2>
                         <p class="m0 color-141413 hidden_mobile" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">If your business resonates with any of the below, the answer is a definite 'YES'!</p>
                     </div>
@@ -1055,10 +1055,10 @@
                     </div>
                 </div>
                 <div class="col-12 col-md-6 imageOrder">
-                    <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
+                    {{-- <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
                         <img width="1446" height="996" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201446%20996'%3E%3C/svg%3E" data-lazy-src="frontend/img/graphici_new.webp" />
                         <noscript><img width="1446" height="996" src="frontend/img/graphici_new.webp" /></noscript>
-                    </div>
+                    </div> --}}
                 </div>
             </div>
             <div class="row mt-56 mt-m-56">
@@ -1120,7 +1120,7 @@
             </div>
         </div>
     </section>
-    <section class="logoSlider3 seamlessSection section" style="overflow: hidden; background: #f4f4f6;">
+    {{-- <section class="logoSlider3 seamlessSection section" style="overflow: hidden; background: #f4f4f6;">
         <div class="container">
             <div class="row">
                 <div class="col-12">
@@ -1181,5 +1181,5 @@
                 </div>
             </div>
         </div>
-    </section>
+    </section> --}}
 @endsection

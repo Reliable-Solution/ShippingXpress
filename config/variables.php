@@ -1,7 +1,7 @@
 <?php
   // Variables
   return [
-    "creatorName" => "Global Ship",
+    "creatorName" => "Shipping Xpress",
     "logo" => "Global_Ship_PNG.png",
     "creatorUrl" => "#",
     "name" => config('app.name'),
@@ -20,7 +20,7 @@
     "delhiveryPickupLocationLive" => "GLOBAL SHIP",  //GLOBAL101 FRANCHISE
     "delhiveryPickupLocationTest" => "GLOBAL101 FRANCHISE",  //GLOBAL101 FRANCHISE
 
-    // Xpressbee API Url 
+    // Xpressbee API Url
     "XpressbeeTokenUrlTest"           => "https://ship.xpressbees.com/api/users/franchise_login",
     "XpressbeeTokenUrlLive"           => "https://ship.xpressbees.com/api/users/franchise_login",
 
@@ -80,7 +80,7 @@
     // Pincode Serviceability API URLs
     "xpressbeesPincodeServiceabilityUrlTest" => "https://ship.xpressbees.com/api/franchise/pincodes",
     "xpressbeesPincodeServiceabilityUrlLive" => "https://ship.xpressbees.com/api/franchise/pincodes",
-    
+
     "delhiveryPincodeServiceabilityUrlTest" => "https://staging-express.delhivery.com/c/api/pin-codes/json",
     "delhiveryPincodeServiceabilityUrlLive" => "https://track.delhivery.com/c/api/pin-codes/json",
   ];
