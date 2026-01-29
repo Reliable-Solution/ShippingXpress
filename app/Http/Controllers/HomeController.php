@@ -20,12 +20,12 @@ class HomeController extends Controller
   public function index()
   {
       if (Auth::check() && (Auth::user()->hasRole('Admin') || Auth::user()->type == 1)) {
-      $stratDate = isset($_GET['startDate'])?$_GET['startDate']:'';
+      $startDate = isset($_GET['startDate'])?$_GET['startDate']:'';
       $endDate = isset($_GET['endDate'])?$_GET['endDate']:'';
       $str="";
-      if($stratDate !="" && $endDate !="")
+      if($startDate !="" && $endDate !="")
       {
-        $str = "AND couriers.created_at >= '$stratDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
+          $str = "AND couriers.created_at >= '$startDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
       }
 
       $userType = Auth::user()->type;
@@ -58,7 +58,7 @@ class HomeController extends Controller
       $deliveredCount = $deliveredShipments[0]->total_record;
       $totalCount = $totalShipments[0]->total_record;
       $totalRtoCount = $totalRTO[0]->total_record;
-      
+
       $totalDelivered = $deliveredCount + $totalRtoCount;
       if($totalCount == 0 || $deliveredCount == 0)
       {
@@ -83,9 +83,197 @@ class HomeController extends Controller
       }
       $pendingCount = VendorPaymentRequest::where('status', 'pending')->count();
 
-      return view('admin.dashboard',compact('pendingCount','todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio', 'vendorTotalDue'));
+      // State-wise Performance Data
+                $dateFilter = "";
+                if($startDate !="" && $endDate !="")
+                {
+                    $dateFilter = "AND cbd.created_at >= '$startDate 00:00:00' AND cbd.created_at <= '$endDate 23:59:59'";
+                }
+      $statePerformance = DB::select("
+        SELECT
+          cbd.state,
+          COUNT(DISTINCT c.id) as manifested,
+          SUM(CASE WHEN c.courier_status = 1 THEN 1 ELSE 0 END) as picked,
+          SUM(CASE WHEN c.courier_status = 7 THEN 1 ELSE 0 END) as delivery_attempted,
+          SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) as delivered,
+          ROUND(SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) / COUNT(DISTINCT c.id) * 100, 2) as tat_percentage
+        FROM couriers c
+        JOIN courier_billing_details cbd ON c.id = cbd.courier_id
+                WHERE c.is_deleted = 0 $dateFilter $vendorData
+        GROUP BY cbd.state
+        ORDER BY manifested DESC
+      ");
+
+      // Product-wise statistics from courier_products
+      $productDateFilter = "";
+      if($startDate !="" && $endDate !="")
+      {
+        $productDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
+      }
+
+      $productStats = DB::select("SELECT cp.name as product,
+          COUNT(cp.id) as manifested,
+          SUM(CASE WHEN c.courier_status = 2 THEN 1 ELSE 0 END) as cancelled,
+          SUM(CASE WHEN c.courier_status = 0 THEN 1 ELSE 0 END) as pickup_pending,
+          SUM(CASE WHEN c.courier_status IN (3,4,5,6) THEN 1 ELSE 0 END) as in_transit,
+          SUM(CASE WHEN c.courier_status = 7 THEN 1 ELSE 0 END) as out_for_delivery,
+          SUM(CASE WHEN c.courier_status = 14 THEN 1 ELSE 0 END) as ndr,
+          SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) as delivered,
+          SUM(CASE WHEN c.courier_status IN (10,11,12) THEN 1 ELSE 0 END) as rto_in_transit
+        FROM courier_products cp
+        JOIN couriers c ON cp.courier_id = c.id
+        WHERE c.is_deleted = 0 $productDateFilter $vendorData
+        GROUP BY cp.name
+        ORDER BY manifested DESC");
+
+      // Price Distribution - by shipment amount
+      $priceDateFilter = "";
+      if($startDate !="" && $endDate !="")
+      {
+        $priceDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
+      }
+      $priceDistribution = DB::select("
+        SELECT
+          CASE
+            WHEN cp.amount <= 500 THEN 'Upto ₹500'
+            WHEN cp.amount > 500 AND cp.amount <= 1000 THEN '₹500 - ₹1000'
+            WHEN cp.amount > 1000 AND cp.amount <= 1500 THEN '₹1000 - ₹1500'
+            WHEN cp.amount > 1500 AND cp.amount <= 2000 THEN '₹1500 - ₹2000'
+            WHEN cp.amount > 2000 AND cp.amount <= 5000 THEN '₹2000 - ₹5000'
+            ELSE 'Above ₹5000'
+          END as price_slab,
+          COUNT(DISTINCT c.id) as total_shipments,
+          SUM(CASE WHEN c.payment_method = 'COD' THEN 1 ELSE 0 END) as cod_shipments,
+          SUM(CASE WHEN c.payment_method != 'COD' THEN 1 ELSE 0 END) as prepaid_shipments
+        FROM couriers c
+        JOIN courier_products cp ON cp.courier_id = c.id
+        WHERE c.is_deleted = 0 $priceDateFilter $vendorData
+        GROUP BY price_slab
+        ORDER BY CASE
+          WHEN price_slab = 'Upto ₹500' THEN 1
+          WHEN price_slab = '₹500 - ₹1000' THEN 2
+          WHEN price_slab = '₹1000 - ₹1500' THEN 3
+          WHEN price_slab = '₹1500 - ₹2000' THEN 4
+          WHEN price_slab = '₹2000 - ₹5000' THEN 5
+          ELSE 6
+        END");
+
+      // Weight Distribution - by shipment weight
+      $weightDateFilter = "";
+      if($startDate !="" && $endDate !="")
+      {
+        $weightDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
+      }
+      $weightDistribution = DB::select("
+        SELECT
+          CASE
+            WHEN CAST(c.weight AS DECIMAL(10,2)) <= 500 THEN 'Upto 500gm'
+            WHEN CAST(c.weight AS DECIMAL(10,2)) > 500 AND CAST(c.weight AS DECIMAL(10,2)) <= 1000 THEN '500gm - 1kg'
+            WHEN CAST(c.weight AS DECIMAL(10,2)) > 1000 AND CAST(c.weight AS DECIMAL(10,2)) <= 1500 THEN '1kg - 1.5kg'
+            WHEN CAST(c.weight AS DECIMAL(10,2)) > 1500 AND CAST(c.weight AS DECIMAL(10,2)) <= 2000 THEN '1.5kg - 2kg'
+            WHEN CAST(c.weight AS DECIMAL(10,2)) > 2000 AND CAST(c.weight AS DECIMAL(10,2)) <= 5000 THEN '2kg - 5kg'
+            ELSE 'Above 5kg'
+          END as weight_slab,
+          COUNT(DISTINCT c.id) as total_shipments
+        FROM couriers c
+        WHERE c.is_deleted = 0 $weightDateFilter $vendorData
+        GROUP BY weight_slab
+        ORDER BY CASE
+          WHEN weight_slab = 'Upto 500gm' THEN 1
+          WHEN weight_slab = '500gm - 1kg' THEN 2
+          WHEN weight_slab = '1kg - 1.5kg' THEN 3
+          WHEN weight_slab = '1.5kg - 2kg' THEN 4
+          WHEN weight_slab = '2kg - 5kg' THEN 5
+          ELSE 6
+        END");
+
+      // Calculate total for weight percentage
+      $totalWeightShipments = collect($weightDistribution)->sum('total_shipments');
+
+      // Daily Trends Data for Chart based on date filter with dynamic granularity
+      $dailyTrendsDateFilter = "";
+      $groupByClause = "DATE(c.created_at)";
+      $dateFormat = "M d";
+      
+      if($startDate !="" && $endDate !="")
+      {
+        $dailyTrendsDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
+        
+        // Calculate date range in days
+        $start = new \DateTime($startDate);
+        $end = new \DateTime($endDate);
+        $daysDiff = $start->diff($end)->days;
+        
+        // Dynamic grouping based on date range
+        if($daysDiff > 1460) { // More than 4 years - group by year
+          $groupByClause = "YEAR(c.created_at)";
+          $dateFormat = "Y";
+        } elseif($daysDiff > 730) { // More than 2 years - group by quarter (3 months)
+          $groupByClause = "CONCAT(YEAR(c.created_at), '-Q', QUARTER(c.created_at))";
+          $dateFormat = "M Y";
+        } elseif($daysDiff > 120) { // More than 4 months - group by month
+          $groupByClause = "DATE_FORMAT(c.created_at, '%Y-%m')";
+          $dateFormat = "M Y";
+        } elseif($daysDiff > 30) { // More than 1 month - group by week
+          $groupByClause = "YEARWEEK(c.created_at, 1)";
+          $dateFormat = "M d";
+        } else { // 1 month or less - group by 5-day intervals
+          $groupByClause = "CONCAT(YEAR(c.created_at), '-', LPAD(MONTH(c.created_at), 2, '0'), '-', LPAD(FLOOR((DAY(c.created_at)-1)/5)*5+1, 2, '0'))";
+          $dateFormat = "M d";
+        }
+      }else{
+        // Default to last 11 days if no date range selected
+        $dailyTrendsDateFilter = "AND DATE(c.created_at) >= DATE_SUB(CURDATE(), INTERVAL 10 DAY)";
+      }
+
+      $dailyTrends = DB::select("
+        SELECT
+          $groupByClause as date_group,
+          MIN(DATE(c.created_at)) as min_date,
+          COUNT(c.id) as manifested,
+          SUM(CASE WHEN c.courier_status = 1 THEN 1 ELSE 0 END) as picked,
+          SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) as delivered,
+          SUM(CASE WHEN c.courier_status = 9 THEN 1 ELSE 0 END) as returned
+        FROM couriers c
+        WHERE c.is_deleted = 0 AND c.courier_type = 'forward' $dailyTrendsDateFilter $vendorData
+        GROUP BY $groupByClause
+        ORDER BY MIN(DATE(c.created_at)) ASC
+      ");
+
+      // Format data for chart
+      $chartDates = [];
+      $chartManifested = [];
+      $chartPicked = [];
+      $chartDelivered = [];
+      $chartReturned = [];
+
+      foreach($dailyTrends as $trend) {
+        if($dateFormat == "Y") {
+          // For yearly grouping
+          $chartDates[] = date('Y', strtotime($trend->min_date));
+        } elseif(strpos($trend->date_group, '-Q') !== false) {
+          // For quarterly grouping - show first month of quarter
+          $parts = explode('-Q', $trend->date_group);
+          $year = $parts[0];
+          $quarter = $parts[1];
+          $quarterStartMonths = [1, 4, 7, 10]; // Jan, Apr, Jul, Oct
+          $monthNum = $quarterStartMonths[$quarter-1];
+          $chartDates[] = date('M Y', mktime(0, 0, 0, $monthNum, 1, $year));
+        } elseif($dateFormat == "M Y") {
+          // For monthly grouping
+          $chartDates[] = date('M Y', strtotime($trend->min_date));
+        } else {
+          $chartDates[] = date($dateFormat, strtotime($trend->min_date));
+        }
+        $chartManifested[] = (int)$trend->manifested ?? 0;
+        $chartPicked[] = (int)$trend->picked ?? 0;
+        $chartDelivered[] = (int)$trend->delivered ?? 0;
+        $chartReturned[] = (int)$trend->returned ?? 0;
+      }
+
+      return view('admin.dashboard',compact('chartDates','chartManifested','chartPicked','chartDelivered','chartReturned','priceDistribution','weightDistribution','totalWeightShipments','statePerformance','productStats','pendingCount','todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio', 'vendorTotalDue'));
     }
-    abort(403, 'You are not allowed to access this page.'); 
+    abort(403, 'You are not allowed to access this page.');
   }
 
   public function userDashboard()
@@ -137,7 +325,7 @@ class HomeController extends Controller
 
 
   public function otpverification(Request $request)
-  {      
+  {
     if(Session::get('phone_no'))
     {
       return view('frontend.index');
@@ -163,7 +351,7 @@ class HomeController extends Controller
   }
 
   public function orderPage(Request $request)
-  {      
+  {
     if(Session::get('phone_no'))
     {
       return view('frontend.orderpage');
@@ -193,8 +381,8 @@ class HomeController extends Controller
   }
 
   public function orderDataFetch(Request $request)
-  {                
-      if ($request->ajax()) {    
+  {
+      if ($request->ajax()) {
           $OrderId = DB::select("SELECT courier_id FROM `courier_billing_details` WHERE phone='".Session::get('phone_no')."'");
 
           $ids="";
@@ -205,7 +393,7 @@ class HomeController extends Controller
             else
               $ids .=$OrderId[$i]->courier_id.',';
           }
-          
+
           // $data = Courier::with(['billingDetail', 'firstProduct' ])->whereIn('id',[$ids])->latest()->get();
           $data = DB::select("SELECT * FROM couriers WHERE id IN (".$ids.")");
           for($i=0;$i<count($data);$i++)
@@ -213,7 +401,7 @@ class HomeController extends Controller
               $productName=""; $productPrice=0;
               $data[$i]->created_date = date('d-m-Y', strtotime($data[$i]->created_at));
               $courier_billing_detail_Data = DB::select("SELECT * FROM courier_billing_details WHERE courier_id =".$data[$i]->id);
-              
+
               if(!empty($courier_billing_detail_Data))
               {
                 $data[$i]->mobileNo = $courier_billing_detail_Data[0]->phone;
@@ -241,16 +429,16 @@ class HomeController extends Controller
               ->addColumn('action', function($row){
 
                       $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-  
+
                       return $btn;
               })
-              ->rawColumns(['action']) 
+              ->rawColumns(['action'])
               ->make(true);
       }
   }
 
   public function trackOrder(Request $request)
-  {                
+  {
     // return view('frontend.trackOrder');
     return view('frontend.trackOrder');
   }
@@ -265,7 +453,7 @@ class HomeController extends Controller
 //       $_GET['type']='token';
 //       $token = '';
 //       $token = $this->token_generate($_GET['type']);
-      
+
 //       $awb_number = isset($_POST['awb_number'])?$_POST['awb_number']:'';
 
 //       if($awb_number !="" && $token !="")
@@ -286,7 +474,7 @@ class HomeController extends Controller
 //             $awb_number = $oredrData[0]->awb_number;
 //             $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
 //             $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-            
+
 //             if(!empty($SettingData))
 //             {
 //                 // live Url enter here
@@ -295,7 +483,7 @@ class HomeController extends Controller
 //             }
 
 //             $curl = curl_init();
-  
+
 //             curl_setopt_array($curl, array(
 //             CURLOPT_URL => $xpressbeesTrackOrderUrl,
 //             CURLOPT_RETURNTRANSFER => true,
@@ -314,7 +502,7 @@ class HomeController extends Controller
 //                 'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
 //             ),
 //             ));
-  
+
 //             $resule = json_decode(curl_exec($curl));
 //             curl_close($curl);
 //             $arrayKey="pending pickup";
@@ -323,8 +511,8 @@ class HomeController extends Controller
 //             // if($resule->response)
 //             // {
 //             //     $str ="<h3>Tracking History</h3>";
-//             //     $str .= '<div class="timeline">';                
-                
+//             //     $str .= '<div class="timeline">';
+
 //             //     $ii = count($resule->tracking_data->$arrayKey)-1;
 //             //     // echo $ii;die;
 //             //     while($ii>=0)
@@ -393,7 +581,7 @@ class HomeController extends Controller
 //             //           $dd--;
 //             //         }
 //             //     }
-                
+
 //             //     $str .='</tbody>
 //             //     </table>';
 //             //     $reponse = array(
@@ -415,7 +603,7 @@ class HomeController extends Controller
 //             if($resule->response)
 //                 {
 //                     $str ="<h3>Tracking History</h3>";
-//                     $str .= '<div class="timeline">';                
+//                     $str .= '<div class="timeline">';
 //                     $intransit="in transit";
 //                     $outfordelivery="out for delivery";
 //                     // $ii = count($resule->tracking_data->$arrayKey)-1;
@@ -447,7 +635,7 @@ class HomeController extends Controller
 //                         }
 
 //                     }
-                    
+
 //                     if(isset($resule->tracking_data->$outfordelivery))
 //                     {
 //                         // $cc=count($resule->tracking_data->$outfordelivery)-1;
@@ -474,7 +662,7 @@ class HomeController extends Controller
 //                             $cc++;
 //                         }
 //                     }
-                    
+
 //                     if(isset($resule->tracking_data->$intransit))
 //                     {
 //                         // $jj=count($resule->tracking_data->$intransit)-1;
@@ -524,10 +712,10 @@ class HomeController extends Controller
 //                         $str .='</div></div>';
 //                         $ii++;
 //                     }
-                    
-                    
-                    
-                    
+
+
+
+
 //                     $str .='</tbody>
 //                     </table>';
 //                     $reponse = array(
@@ -577,7 +765,7 @@ class HomeController extends Controller
         $_GET['type']='token';
         $token = '';
         // $token = $this->token_generate($_GET['type']);
-        
+
         $awb_number = isset($_POST['awb_number'])?$_POST['awb_number']:'';
 
         if($awb_number !="")
@@ -605,7 +793,7 @@ class HomeController extends Controller
                     $awb_number = $oredrData[0]->awb_number;
                     $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
                     $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-                    
+
                     if(!empty($SettingData))
                     {
                         // live Url enter here
@@ -614,7 +802,7 @@ class HomeController extends Controller
                     }
 
                     $curl = curl_init();
-        
+
                     curl_setopt_array($curl, array(
                     CURLOPT_URL => $xpressbeesTrackOrderUrl,
                     CURLOPT_RETURNTRANSFER => true,
@@ -635,7 +823,7 @@ class HomeController extends Controller
                     CURLOPT_SSL_VERIFYHOST => false,
                     CURLOPT_SSL_VERIFYPEER => false,
                     ));
-        
+
                     $resule = json_decode(curl_exec($curl));
                     curl_close($curl);
                     $arrayKey="pending pickup";
@@ -719,7 +907,7 @@ class HomeController extends Controller
 //       $_GET['type']='token';
 //       $token = '';
 //       // $token = $this->token_generate($_GET['type']);
-      
+
 //       $awb_number = isset($_POST['awb_number'])?$_POST['awb_number']:'';
 
 //       if($awb_number !="")
@@ -744,7 +932,7 @@ class HomeController extends Controller
 //                   $awb_number = $oredrData[0]->awb_number;
 //                   $xpressbeesTrackOrderUrl = config('variables.xpressbeesTrackOrderUrlTest');
 //                   $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-                  
+
 //                   if(!empty($SettingData))
 //                   {
 //                       // live Url enter here
@@ -753,7 +941,7 @@ class HomeController extends Controller
 //                   }
 
 //                   $curl = curl_init();
-      
+
 //                   curl_setopt_array($curl, array(
 //                   CURLOPT_URL => $xpressbeesTrackOrderUrl,
 //                   CURLOPT_RETURNTRANSFER => true,
@@ -772,7 +960,7 @@ class HomeController extends Controller
 //                       'Cookie: ci_session=r9bkb0bajag11v6agkmrhofscp9v29f0'
 //                   ),
 //                   ));
-      
+
 //                   $resule = json_decode(curl_exec($curl));
 //                   curl_close($curl);
 //                   $arrayKey="pending pickup";
@@ -835,7 +1023,7 @@ class HomeController extends Controller
 //   }
 
   public function token_generate()
-  {     
+  {
           try
           {
                 $data=DB::select("SELECT * FROM `courier_companies` WHERE name='xpressbees'");
@@ -879,22 +1067,22 @@ class HomeController extends Controller
                   if($resule->status)
                   {
                       $type=isset($_GET['type'])?$_GET['type']:'';
-                      
+
                       if($type == 'web')
                       {
                           $newResult=array();
                           $rateFind =$this->rate_calculate($resule->data,$_GET['id']);
-                          $rateFindNew = $this->rate_calculate_delhivery_api($_GET['id']); 
-                          
+                          $rateFindNew = $this->rate_calculate_delhivery_api($_GET['id']);
+
                           $sql="SELECT *,SUM(courier_products.amount) as totalamount FROM `couriers` JOIN courier_shipping_details ON courier_shipping_details.courier_id=couriers.id JOIN courier_products on courier_products.courier_id=couriers.id WHERE couriers.order_id=".$_GET['id'];
                           $product_categories = DB::select($sql);
-                          
+
                           $shipping_charges = 0;
                           if(!empty($product_categories))
                           {
                               $shipping_charges=$product_categories[0]->shipping_charges;
                           }
-                          
+
                           if($rateFind['status'] && $rateFindNew['status'])
                           {
                               $newResult['shipping_charges']=$shipping_charges;
@@ -929,7 +1117,7 @@ class HomeController extends Controller
                           }
 
                           // echo "<pre>";print_r($rateFind);print_r($rateFindNew);die;
-                          $reponse = $newResult;                            
+                          $reponse = $newResult;
                       }
                       elseif($type == 'token')
                       {
@@ -952,7 +1140,7 @@ class HomeController extends Controller
                       $reponse = array(
                           'status' => false,
                           'data' => array(),
-                          'message' => $resule->message   
+                          'message' => $resule->message
                       );
                   }
               }
@@ -966,16 +1154,16 @@ class HomeController extends Controller
               }
               header('Content-Type: application/json; charset=utf-8');
               echo json_encode($reponse);
-              
+
           }
           catch(Exception $e){
               return back()->with('error',"Setting Data Not Inserted!");
-          }            
+          }
   }
 
   // datatable data fetch using ajax
   public function getCourierWiseDataCount(Request $request)
-  {         
+  {
       $userType = Auth::user()->type;
       $userId = Auth::id();
       $vendorData ="";
@@ -983,7 +1171,7 @@ class HomeController extends Controller
       {
         $vendorData = 'AND couriers.vendor_id ='.$userId;
       }
-      if ($request->ajax()) {       
+      if ($request->ajax()) {
           $stratDate = isset($_GET['startDate'])?$_GET['startDate']:'';
           $endDate = isset($_GET['amp;endDate'])?$_GET['amp;endDate']:'';
           $str="";
@@ -1003,16 +1191,16 @@ class HomeController extends Controller
               ->addColumn('action', function($row){
 
                       $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-  
+
                       return $btn;
               })
-              ->rawColumns(['action']) 
+              ->rawColumns(['action'])
               ->make(true);
-      }      
+      }
   }
 
   public function getCourierProductWiseDataCount(Request $request)
-  {         
+  {
       $userType = Auth::user()->type;
       $userId = Auth::id();
       $vendorData ="";
@@ -1020,7 +1208,7 @@ class HomeController extends Controller
       {
         $vendorData = 'AND couriers.vendor_id ='.$userId;
       }
-      if ($request->ajax()) {       
+      if ($request->ajax()) {
           $stratDate = isset($_GET['startDate'])?$_GET['startDate']:'';
           $endDate = isset($_GET['amp;endDate'])?$_GET['amp;endDate']:'';
           $str="";
@@ -1038,17 +1226,17 @@ class HomeController extends Controller
               ->addColumn('action', function($row){
 
                       $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-  
+
                       return $btn;
               })
-              ->rawColumns(['action']) 
+              ->rawColumns(['action'])
               ->make(true);
-      }      
+      }
   }
 
     public function delivery_track_order_ajax_old($POST)
     {
-        
+
         $awb_number = isset($POST['awb_number'])?$POST['awb_number']:'';
 
         if($awb_number !="")
@@ -1080,8 +1268,8 @@ class HomeController extends Controller
             if(!isset($resule->Error))
             {
                 $str ="<h3>Tracking History</h3>";
-                $str .= '<div class="timeline">';                
-                
+                $str .= '<div class="timeline">';
+
                 $ii = count($resule->ShipmentData[0]->Shipment->Scans)-1;
                 // echo $ii;die;
                 while($ii>=0)
@@ -1089,13 +1277,13 @@ class HomeController extends Controller
                     $str .='<div class="time-label">';
                     $str .='<span class="bg-red" style="background-color: #ffb369 !important;" style="background-color: #ffb369 !important;">'.substr(str_replace('T',' ',$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanDateTime),0,strpos(str_replace('T',' ',$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScanDateTime), ".")).'</span>';
                     $str .='</div><div><i class="fas fa fa-truck bg-blue"></i>';
-                    $str .='<div class="timeline-item">';                  
+                    $str .='<div class="timeline-item">';
                     $str .='<h3 class="timeline-header">MESSAGE : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.'</h3>';
                     $str .='<h3 class="timeline-header">MESSAGE CODE : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->StatusCode.'</h3>';
                     $str .='</div></div>';
                     $ii--;
                 }
-                
+
                 $str .='</tbody>
                 </table>';
                 $reponse = array(
@@ -1128,7 +1316,7 @@ class HomeController extends Controller
 
     public function delivery_track_order_ajax($POST)
     {
-        
+
         $awb_number = isset($POST['awb_number'])?$POST['awb_number']:'';
 
         if($awb_number !="")
@@ -1172,8 +1360,8 @@ class HomeController extends Controller
             if(!isset($resule->Error) && !empty($resule))
             {
                 $str ="<h3>Tracking History</h3>str_1";
-                $str .= '<div class="timeline">';                
-                
+                $str .= '<div class="timeline">';
+
                 $ii = count($resule->ShipmentData[0]->Shipment->Scans)-1;
                 $delivery_date = isset($resule->ShipmentData[0]->Shipment->PromisedDeliveryDate)?$resule->ShipmentData[0]->Shipment->PromisedDeliveryDate:'';
                 $delivery_date_new = str_replace('T',' ',$delivery_date);
@@ -1199,7 +1387,7 @@ class HomeController extends Controller
                     $shipmentStatus="Manifested";
                   }
 
-                  $str .='<h3 class="timeline-header">STATUS : '.$shipmentStatus.'</h3>';      
+                  $str .='<h3 class="timeline-header">STATUS : '.$shipmentStatus.'</h3>';
                   $str .='<h3 class="timeline-header">LOCATION : '.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->ScannedLocation.'('.$resule->ShipmentData[0]->Shipment->Scans[$ii]->ScanDetail->Instructions.')'.'</h3>';
                   $str .='</div></div>';
                   $ii--;
@@ -1250,7 +1438,7 @@ class HomeController extends Controller
 
     public function delivery_track_order_ajax_new($POST,$oredrData)
     {
-        
+
         $awb_number = isset($POST['awb_number'])?$POST['awb_number']:'';
 
         if($awb_number !="")
@@ -1293,8 +1481,8 @@ class HomeController extends Controller
             if(!isset($resule->Error) && !empty($resule))
             {
                 $str ="<h3>Tracking History</h3>str_1";
-                $str .= '<div class="timeline">';                
-                
+                $str .= '<div class="timeline">';
+
                 $ii = count($resule->ShipmentData[0]->Shipment->Scans)-1;
                 $delivery_date = isset($resule->ShipmentData[0]->Shipment->PromisedDeliveryDate)?$resule->ShipmentData[0]->Shipment->PromisedDeliveryDate:'';
                 $delivery_date_new = str_replace('T',' ',$delivery_date);
@@ -1626,7 +1814,7 @@ class HomeController extends Controller
                 'request_data'  => $request->except(['password', 'password_confirmation']),
             ]);
             // add log for tracking
-            
+
             return redirect()->route('dashboard')->with('success', 'Registration successful! Welcome aboard!');
         });
     }
