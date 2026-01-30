@@ -14,18 +14,20 @@
         <table class="table table-bordered mb-0">
           <thead>
             <tr>
+              <th>Sr</th>
               <th>Name</th>
-              <th>Type</th>
-              <th>COD Amount</th>
+              {{-- <th>Type</th>
+              <th>COD Amount</th> --}}
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            @forelse($rateCarts as $cart)
+            @forelse($rateCarts as $key => $cart)
               <tr>
-                <td>{{ $cart->name }}</td>
-                <td>{{ $cart->type }}</td>
-                <td>{{ number_format($cart->cod_amount ?? 0, 2) }}</td>
+                <td>{{ $key + 1 }}</td>
+               <td>{{ $cart->name }}</td>
+                {{-- <td>{{ $cart->type }}</td>
+                <td>{{ number_format($cart->cod_amount ?? 0, 2) }}</td> --}}
                 <td>
                   @if($cart->name == 'custom')
                   -
@@ -48,4 +50,4 @@
     </div>
   </div>
 </div>
-@endsection 
+@endsection

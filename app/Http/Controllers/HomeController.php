@@ -89,6 +89,12 @@ class HomeController extends Controller
                 {
                     $dateFilter = "AND cbd.created_at >= '$startDate 00:00:00' AND cbd.created_at <= '$endDate 23:59:59'";
                 }
+                
+                $vendorDataForStateQuery = "";
+                if($userType == 1)
+                {
+                   $vendorDataForStateQuery = 'AND c.vendor_id ='.$userId;
+                }
       $statePerformance = DB::select("
         SELECT
           cbd.state,
@@ -99,7 +105,7 @@ class HomeController extends Controller
           ROUND(SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) / COUNT(DISTINCT c.id) * 100, 2) as tat_percentage
         FROM couriers c
         JOIN courier_billing_details cbd ON c.id = cbd.courier_id
-                WHERE c.is_deleted = 0 $dateFilter $vendorData
+                WHERE c.is_deleted = 0 $dateFilter $vendorDataForStateQuery
         GROUP BY cbd.state
         ORDER BY manifested DESC
       ");
@@ -109,6 +115,12 @@ class HomeController extends Controller
       if($startDate !="" && $endDate !="")
       {
         $productDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
+      }
+      
+      $vendorDataForProductQuery = "";
+      if($userType == 1)
+      {
+         $vendorDataForProductQuery = 'AND c.vendor_id ='.$userId;
       }
 
       $productStats = DB::select("SELECT cp.name as product,
@@ -122,7 +134,7 @@ class HomeController extends Controller
           SUM(CASE WHEN c.courier_status IN (10,11,12) THEN 1 ELSE 0 END) as rto_in_transit
         FROM courier_products cp
         JOIN couriers c ON cp.courier_id = c.id
-        WHERE c.is_deleted = 0 $productDateFilter $vendorData
+        WHERE c.is_deleted = 0 $productDateFilter $vendorDataForProductQuery
         GROUP BY cp.name
         ORDER BY manifested DESC");
 
@@ -132,6 +144,13 @@ class HomeController extends Controller
       {
         $priceDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
       }
+      
+      $vendorDataForPriceQuery = "";
+      if($userType == 1)
+      {
+         $vendorDataForPriceQuery = 'AND c.vendor_id ='.$userId;
+      }
+      
       $priceDistribution = DB::select("
         SELECT
           CASE
@@ -147,7 +166,7 @@ class HomeController extends Controller
           SUM(CASE WHEN c.payment_method != 'COD' THEN 1 ELSE 0 END) as prepaid_shipments
         FROM couriers c
         JOIN courier_products cp ON cp.courier_id = c.id
-        WHERE c.is_deleted = 0 $priceDateFilter $vendorData
+        WHERE c.is_deleted = 0 $priceDateFilter $vendorDataForPriceQuery
         GROUP BY price_slab
         ORDER BY CASE
           WHEN price_slab = 'Upto ₹500' THEN 1
@@ -164,6 +183,13 @@ class HomeController extends Controller
       {
         $weightDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
       }
+      
+      $vendorDataForWeightQuery = "";
+      if($userType == 1)
+      {
+         $vendorDataForWeightQuery = 'AND c.vendor_id ='.$userId;
+      }
+      
       $weightDistribution = DB::select("
         SELECT
           CASE
@@ -176,7 +202,7 @@ class HomeController extends Controller
           END as weight_slab,
           COUNT(DISTINCT c.id) as total_shipments
         FROM couriers c
-        WHERE c.is_deleted = 0 $weightDateFilter $vendorData
+        WHERE c.is_deleted = 0 $weightDateFilter $vendorDataForWeightQuery
         GROUP BY weight_slab
         ORDER BY CASE
           WHEN weight_slab = 'Upto 500gm' THEN 1
@@ -225,6 +251,12 @@ class HomeController extends Controller
         // Default to last 11 days if no date range selected
         $dailyTrendsDateFilter = "AND DATE(c.created_at) >= DATE_SUB(CURDATE(), INTERVAL 10 DAY)";
       }
+      
+      $vendorDataForDailyTrends = "";
+      if($userType == 1)
+      {
+         $vendorDataForDailyTrends = 'AND c.vendor_id ='.$userId;
+      }
 
       $dailyTrends = DB::select("
         SELECT
@@ -235,7 +267,7 @@ class HomeController extends Controller
           SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) as delivered,
           SUM(CASE WHEN c.courier_status = 9 THEN 1 ELSE 0 END) as returned
         FROM couriers c
-        WHERE c.is_deleted = 0 AND c.courier_type = 'forward' $dailyTrendsDateFilter $vendorData
+        WHERE c.is_deleted = 0 AND c.courier_type = 'forward' $dailyTrendsDateFilter $vendorDataForDailyTrends
         GROUP BY $groupByClause
         ORDER BY MIN(DATE(c.created_at)) ASC
       ");

@@ -2,9 +2,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+
 use Illuminate\Http\Request;
 use App\Models\RateCart;
-use App\Models\RateCartItem;
+use App\Models\RateCartItems;
 
 class RateCartController extends Controller
 {
@@ -19,50 +20,80 @@ class RateCartController extends Controller
         return view('admin.rate_carts.create');
     }
 
-    public function store(Request $request)
-    {
-        $request->validate([
-            'name' => [
-                'required',
-                'string',
-                'max:255',
-                function ($attribute, $value, $fail) {
-                    $exists = \App\Models\RateCart::whereRaw('LOWER(name) = ?', [strtolower($value)])
-                        ->exists();
-                    if ($exists) {
-                        $fail('The ' . $attribute . ' has already been taken.');
-                    }
-                },
-            ],
-            'type' => 'required|string|max:255',
-            'cod_amount' => 'required|numeric|min:0',
-        ]);
-        $rateCart = RateCart::create([
-            'name' => $request->name,
-            'type' => $request->type,
-            'cod_amount' => $request->cod_amount,
-            'created_by' => auth()->id(),
-        ]);
-        // Save RateCartItems
-        $weights = $request->input('weights', []);
-        $surface_rates = $request->input('surface_rates', []);
-        $air_rates = $request->input('air_rates', []);
-        $cod_charges = $request->input('cod_charges', []);
-        $cod_percents = $request->input('cod_percents', []);
-        $rto_amounts = $request->input('rto_amounts', []);
-        foreach ($weights as $i => $weight) {
-            RateCartItem::create([
-                'rate_cart_id' => $rateCart->id,
-                'weight' => $weight,
-                'surface_rate' => $surface_rates[$i] ?? 0,
-                'air_rate' => $air_rates[$i] ?? 0,
-                'cod_charge' => $cod_charges[$i],
-                'cod_percent' => $cod_percents[$i],
-                'rto_amount' => $rto_amounts[$i],
-            ]);
+public function store(Request $request)
+{
+    $request->validate([
+        'name' => [
+            'required',
+            'string',
+            'max:255',
+            function ($attribute, $value, $fail) {
+                $exists = RateCart::whereRaw(
+                    'LOWER(name) = ?',
+                    [strtolower($value)]
+                )->exists();
+
+                if ($exists) {
+                    $fail('The ' . $attribute . ' has already been taken.');
+                }
+            },
+        ],
+        'status' => 'required|boolean',
+        'companies' => 'required|array',
+        'companies.*.company_name' => 'required|string|max:255',
+        'companies.*.rate_details' => 'required|array',
+    ]);
+
+    /** 1️⃣ Create Rate Cart */
+    $rateCart = RateCart::create([
+        'name'       => $request->name,
+        'status'     => $request->status,
+        // 'created_by' => auth()->id(),
+    ]);
+
+    /** 2️⃣ Store company-wise rate details */
+    foreach ($request->companies as $company) {
+
+        $normalizedRates = [];
+
+        foreach ($company['rate_details'] as $weight => $rates) {
+
+            if (is_array($rates)) {
+                $normalizedRates[$weight] = [
+                    'within_city'  => $rates['within_city'] ?? null,
+                    'within_state' => $rates['within_state'] ?? null,
+                    'metro'        => $rates['metro'] ?? null,
+                    'roi'          => $rates['roi'] ?? null,
+                    'ne_jk'        => $rates['ne_jk'] ?? null,
+                ];
+            }
+            else {
+                $normalizedRates[$weight] = [
+                    'within_city'  => $rates,
+                    'within_state' => $rates,
+                    'metro'        => $rates,
+                    'roi'          => $rates,
+                    'ne_jk'        => $rates,
+                ];
+            }
         }
-        return redirect()->route('admin.rate_carts.index')->with('success', 'Rate cart created successfully.');
+
+        // Sort weights numerically (0.5, 1, 2, 5, 10 ...)
+        $normalizedRates = collect($normalizedRates)
+            ->sortKeysUsing(fn ($a, $b) => (float)$a <=> (float)$b)
+            ->toArray();
+
+        RateCartItems::create([
+            'rate_cart_id' => $rateCart->id,
+            'company_name' => $company['company_name'],
+            'rate_details' => $normalizedRates, // JSON cast
+        ]);
     }
+
+    return redirect()
+        ->route('admin.rate_carts.index')
+        ->with('success', 'Rate cart created successfully.');
+}
 
     public function edit($id)
     {
@@ -74,36 +105,66 @@ class RateCartController extends Controller
     public function update(Request $request, $id)
     {
         $rateCart = RateCart::findOrFail($id);
+
         $request->validate([
-            'name' => 'required|string|max:255',
-            'type' => 'required|string|max:255',
-            'cod_amount' => 'required|numeric|min:0',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                function ($attribute, $value, $fail) use ($id) {
+                    $exists = RateCart::whereRaw(
+                        'LOWER(name) = ?',
+                        [strtolower($value)]
+                    )->where('id', '!=', $id)->exists();
+
+                    if ($exists) {
+                        $fail('The ' . $attribute . ' has already been taken.');
+                    }
+                },
+            ],
+            'status' => 'required|boolean',
+            'companies' => 'required|array',
+            'companies.*.company_name' => 'required|string|max:255',
+            'companies.*.rate_details' => 'required|array',
         ]);
+
+        // Update rate cart
         $rateCart->update([
             'name' => $request->name,
-            'type' => $request->type,
-            'cod_amount' => $request->cod_amount,
+            'status' => $request->status,
         ]);
+
         // Delete old items
         $rateCart->items()->delete();
-        // Save new RateCartItems
-        $weights = $request->input('weights', []);
-        $surface_rates = $request->input('surface_rates', []);
-        $air_rates = $request->input('air_rates', []);
-        $cod_charges = $request->input('cod_charges', []);
-        $cod_percents = $request->input('cod_percents', []);
-        $rto_amounts = $request->input('rto_amounts', []);
-        foreach ($weights as $i => $weight) {
-            RateCartItem::create([
+
+        // Store updated company-wise rate details
+        foreach ($request->companies as $company) {
+            $normalizedRates = [];
+
+            foreach ($company['rate_details'] as $weight => $rates) {
+                if (is_array($rates)) {
+                    $normalizedRates[$weight] = [
+                        'within_city'  => $rates['within_city'] ?? null,
+                        'within_state' => $rates['within_state'] ?? null,
+                        'metro'        => $rates['metro'] ?? null,
+                        'roi'          => $rates['roi'] ?? null,
+                        'ne_jk'        => $rates['ne_jk'] ?? null,
+                    ];
+                }
+            }
+
+            // Sort weights numerically
+            $normalizedRates = collect($normalizedRates)
+                ->sortKeysUsing(fn ($a, $b) => (float)$a <=> (float)$b)
+                ->toArray();
+
+            RateCartItems::create([
                 'rate_cart_id' => $rateCart->id,
-                'weight' => $weight,
-                'surface_rate' => $surface_rates[$i] ?? 0,
-                'air_rate' => $air_rates[$i] ?? 0,
-                'cod_charge' => $cod_charges[$i],
-                'cod_percent' => $cod_percents[$i],
-                'rto_amount' => $rto_amounts[$i],
+                'company_name' => $company['company_name'],
+                'rate_details' => $normalizedRates,
             ]);
         }
+
         return redirect()->route('admin.rate_carts.index')->with('success', 'Rate cart updated successfully.');
     }
 
@@ -113,4 +174,40 @@ class RateCartController extends Controller
         $rateCart->delete();
         return redirect()->route('admin.rate_carts.index')->with('success', 'Rate cart deleted successfully.');
     }
-} 
+
+    public function compare(Request $request)
+    {
+        $rateCarts = RateCart::where('status', 1)->get();
+        $weights = [];
+        $comparisonData = [];
+
+        if ($request->rate_cart_id) {
+            $rateCart = RateCart::findOrFail($request->rate_cart_id);
+            $items = $rateCart->items;
+
+            // Get all unique weights from all companies
+            foreach ($items as $item) {
+                if ($item->rate_details) {
+                    $weights = array_merge($weights, array_keys($item->rate_details));
+                }
+            }
+            $weights = array_unique($weights);
+            sort($weights, SORT_NUMERIC);
+
+            // If weight is selected, get comparison data
+            if ($request->weight) {
+                foreach ($items as $item) {
+                    if (isset($item->rate_details[$request->weight])) {
+                        $comparisonData[] = [
+                            'company_name' => $item->company_name,
+                            'weight' => $request->weight,
+                            'rates' => $item->rate_details[$request->weight]
+                        ];
+                    }
+                }
+            }
+        }
+
+        return view('admin.rate_carts.compare', compact('rateCarts', 'weights', 'comparisonData', 'request'));
+    }
+}

@@ -1,16 +1,24 @@
 <?php
+
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class RateCartItem extends Model
+class RateCartItems extends Model
 {
     use HasFactory;
-    protected $fillable = ['rate_cart_id', 'weight', 'surface_rate', 'air_rate', 'cod_charge', 'cod_percent', 'rto_amount'];
+
+    protected $table = 'rate_cart_item';
+
+    protected $fillable = ['rate_cart_id', 'company_name', 'rate_details'];
+
+    protected $casts = [
+        'rate_details' => 'array'
+    ];
 
     public function rateCart()
     {
         return $this->belongsTo(RateCart::class);
     }
-} 
+}
