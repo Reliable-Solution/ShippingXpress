@@ -22,7 +22,7 @@
 @endsection
 
 @section('content')
-<form action="{{ route('admin.orders.store',['ordertype' => 'Forward']) }}" method="POST" class="needs-validation" novalidate>
+<form action="{{ route('admin.orders.store') }}" method="POST" class="needs-validation" novalidate>
     @csrf
     <div class="row">
         <div class="col-lg-12 mb-4">
@@ -39,12 +39,26 @@
                             <input type="text" required="" class="form-control" name="order_id" placeholder="Courier Id" value="{{ old('order_id') ?: time() }}">
                             @include('layouts.sections.input-error', [ 'field' => 'order_id' ])
                         </div>
+                        <div class="form-group col-lg-3" style="display: none;">
+                            <label>{{ __('Courier Category') }}</label>
+                            <select id="courier_category" required="" name="courier_category" class="form-control">
+                                <option value="B2C" {{ (request('category') == 'B2C' || old('courier_category') == 'B2C') ? 'selected' : '' }}>{{ __('B2C (Business to Consumer)') }}</option>
+                                <option value="B2B" {{ (request('category') == 'B2B' || old('courier_category') == 'B2B') ? 'selected' : '' }}>{{ __('B2B (Business to Business)') }}</option>
+                            </select>
+                            @include('layouts.sections.input-error', [ 'field' => 'courier_category' ])
+                        </div>
                         <div class="form-group col-lg-3">
-                            <label>{{ __('Order Type') }}</label>
+                            <label>{{ __('Courier Type') }}</label>
+                            <select id="courier_type" required="" name="courier_type" class="form-control">
+                                <option value="">{{ __('Select Courier Type') }}</option>
+                            </select>
+                            @include('layouts.sections.input-error', [ 'field' => 'courier_type' ])
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label>{{ __('Payment Method') }}</label>
                             <select id="paymenttype" required="" name="payment_method" class="form-control">
                                 <option value="COD" {{ old('payment_method') == "COD" ? "selected" : "" }}>{{ __('Cash on Delivery') }}</option>
                                 <option value="prepaid" {{ old('payment_method') == "prepaid" ? "selected" : "" }}>{{ __('Prepaid') }}</option>
-                                <!-- <option  value="reverse">Reverse</option> -->
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
                         </div>
@@ -385,6 +399,25 @@
         if ($('#vendor_id').val()) {
             $('#vendor_id').trigger('change');
         }
+
+        // Handle courier category change
+        $('#courier_category').on('change', function() {
+            var category = $(this).val();
+            var courierTypeSelect = $('#courier_type');
+            
+            // Clear existing options
+            courierTypeSelect.empty().append('<option value="">{{ __('Select Courier Type') }}</option>');
+            
+            if (category === 'B2C') {
+                courierTypeSelect.append('<option value="forward">{{ __('Forward') }}</option>');
+                courierTypeSelect.append('<option value="reverse">{{ __('Reverse') }}</option>');
+            } else if (category === 'B2B') {
+                courierTypeSelect.append('<option value="forward">{{ __('Forward') }}</option>');
+            }
+        });
+        
+        // Trigger change on page load if category is already selected
+        $('#courier_category').trigger('change');
 
         var vendorRange = null;
         var vendorId = null;

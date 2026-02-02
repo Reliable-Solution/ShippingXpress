@@ -7,15 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 class RateCart extends Model
 {
     use HasFactory;
-    protected $fillable = ['name', 'type', 'cod_amount', 'default', 'created_by'];
+
+    protected $table = 'rate_cart';
+
+    protected $fillable = ['name', 'status'];
 
     public function items()
     {
-        return $this->hasMany(RateCartItem::class);
+        return $this->hasMany(RateCartItems::class);
     }
 
     public function vendorRateCarts()
     {
         return $this->hasMany(VendorRateCart::class);
     }
-} 
+}

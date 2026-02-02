@@ -3,144 +3,236 @@
 @section('title', 'Edit Rate Cart')
 
 @section('content')
+
+@php
+$companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC AIR'];
+@endphp
+
 <div class="row">
   <div class="col-lg-10 mx-auto">
     <div class="card">
-      <div class="card-header">
-        <h5 class="mb-0">Edit Rate Cart</h5>
-      </div>
+      <div class="card-header"><h5 class="mb-0">Edit Rate Cart</h5></div>
       <div class="card-body">
         <form action="{{ route('admin.rate_carts.update', $rateCart->id) }}" method="POST">
           @csrf
-          <div class="row">
-            <div class="col-md-4">
+
+          {{-- Rate Cart Name and Status --}}
+          <div class="row mb-4">
+            <div class="col-md-6">
               <div class="mb-3">
-                <label for="name" class="form-label">Name</label>
+                <label for="name" class="form-label">Rate Cart Name</label>
                 <input type="text" name="name" id="name" class="form-control form-control-lg" value="{{ $rateCart->name }}" required>
+                @error('name')
+                  <div class="text-danger mt-1">{{ $message }}</div>
+                @enderror
               </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
               <div class="mb-3">
-                <label for="type" class="form-label">Type</label>
-                <input type="text" name="type" id="type" class="form-control form-control-lg" value="{{ $rateCart->type }}" required>
-              </div>
-            </div>
-            <div class="col-md-4">
-              <div class="mb-3">
-                <label for="cod_amount" class="form-label">COD Amount</label>
-                <input type="number" step="0.01" name="cod_amount" id="cod_amount" class="form-control form-control-lg" value="{{ $rateCart->cod_amount ?? 0 }}" required placeholder="0.00">
+                <label for="status" class="form-label">Status</label>
+                <select name="status" id="status" class="form-control form-control-lg" required>
+                  <option value="1" {{ $rateCart->status == 1 ? 'selected' : '' }}>Active</option>
+                  <option value="0" {{ $rateCart->status == 0 ? 'selected' : '' }}>Inactive</option>
+                </select>
               </div>
             </div>
           </div>
 
-          <h6 class="mt-4 mb-3">Rate Table</h6>
-          
-          <div class="table-responsive">
-            <table class="table table-bordered" id="rate-items-table">
-                <thead class="table-light">
+          {{-- Company Rate Tables --}}
+          <h6 class="mt-4 mb-3">Rate Tables</h6>
+
+          @foreach($companies as $companyIndex => $company)
+          @php
+            $companyData = $items->where('company_name', $company)->first();
+            $rateDetails = $companyData ? $companyData->rate_details : [];
+          @endphp
+          <div class="card mb-4">
+            <div class="card-header">
+              <h6 class="mb-0">{{ $company }}</h6>
+            </div>
+
+            <div class="card-body">
+              {{-- Hidden company name for backend --}}
+              <input type="hidden" name="companies[{{ $companyIndex }}][company_name]" value="{{ $company }}">
+
+              <div class="table-responsive">
+                <table class="table table-bordered rate-table" data-company="{{ $companyIndex }}">
+                  <thead class="table-light">
                     <tr>
-                        <th style="min-width: 100px;">Weight</th>
-                        <th style="min-width: 120px;">Surface Rate</th>
-                        <th style="min-width: 120px;">Air Rate</th>
-                        <th style="min-width: 130px;">COD Charge</th>
-                        <th style="min-width: 100px;">COD %</th>
-                        <th style="min-width: 130px;">RTO Amount</th>
-                        <th style="min-width: 100px;">Action</th>
+                      <th>Weight</th>
+                      <th>Within City</th>
+                      <th>Within State</th>
+                      <th>Metro to Metro</th>
+                      <th>Rest of India</th>
+                      <th>North East & JK</th>
+                      <th>Action</th>
                     </tr>
-                </thead>
-                <tbody>
-                    @if(isset($items) && count($items))
-                        @foreach($items as $item)
-                            <tr>
-                                <td><input type="text" name="weights[]" value="{{ rtrim(rtrim($item->weight, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 80px;" required></td>
-                                <td><input type="number" step="0.01" name="surface_rates[]" value="{{ rtrim(rtrim($item->surface_rate, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 100px;" required></td>
-                                <td><input type="number" step="0.01" name="air_rates[]" value="{{ rtrim(rtrim($item->air_rate, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 100px;" required></td>
-                                <td><input type="text" name="cod_charges[]" value="{{ rtrim(rtrim($item->cod_charge, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 110px;" required></td>
-                                <td><input type="text" name="cod_percents[]" value="{{ rtrim(rtrim($item->cod_percent, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 80px;" required></td>
-                                <td><input type="text" name="rto_amounts[]" value="{{ rtrim(rtrim($item->rto_amount, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 110px;" required></td>
-                                <td>
-                                  <button type="button" class="btn btn-danger btn-sm remove-row">
-                                    <i class="bx bx-trash"></i> Remove
-                                  </button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    @else
-                        @php
-                            $default_weights = [0.5, 1, 2, 3, 5, 10, 15, 20];
-                        @endphp
-                        @foreach($default_weights as $weight)
-                            <tr>
-                                <td><input type="text" name="weights[]" value="{{ rtrim(rtrim($weight, '0'), '.') }}" class="form-control form-control-lg" style="min-width: 80px;" required></td>
-                                <td><input type="number" step="0.01" name="surface_rates[]" class="form-control form-control-lg" style="min-width: 100px;" required></td>
-                                <td><input type="number" step="0.01" name="air_rates[]" class="form-control form-control-lg" style="min-width: 100px;" required></td>
-                                <td><input type="text" name="cod_charges[]" class="form-control form-control-lg" style="min-width: 110px;" required></td>
-                                <td><input type="text" name="cod_percents[]" class="form-control form-control-lg" style="min-width: 80px;" required></td>
-                                <td><input type="text" name="rto_amounts[]" class="form-control form-control-lg" style="min-width: 110px;" required></td>
-                                <td>
-                                  <button type="button" class="btn btn-danger btn-sm remove-row">
-                                    <i class="bx bx-trash"></i> Remove
-                                  </button>
-                                </td>
-                            </tr>
-                        @endforeach
-                    @endif
-                </tbody>
-            </table>
-          </div>
-          
-          <div class="mb-4">
-            <button type="button" class="btn btn-secondary btn-sm" id="add-row">
-              <i class="bx bx-plus"></i> Add Row
-            </button>
-          </div>
+                  </thead>
+                  <tbody>
+                    @if(!empty($rateDetails))
+                      @foreach($rateDetails as $weight => $rates)
+                      <tr>
+                        <td>
+                          <input type="number" step="0.1"
+                            name="companies[{{ $companyIndex }}][rate_details][{{ $weight }}][weight]"
+                            value="{{ $weight }}"
+                            class="form-control form-control-lg weight-input"
+                            required>
+                        </td>
 
-          <div class="row">
-            <div class="col-12">
-              <div class="d-flex gap-2 justify-content-start">
-                <button type="submit" class="btn btn-primary btn-lg">
-                  <i class="bx bx-save"></i> Update Rate Cart
-                </button>
-                <a href="{{ route('admin.rate_carts.index') }}" class="btn btn-outline-secondary btn-lg">
-                  <i class="bx bx-arrow-back"></i> Cancel
-                </a>
+                        @foreach(['within_city','within_state','metro','roi','ne_jk'] as $zone)
+                          <td>
+                              <input type="text"
+                              name="companies[{{ $companyIndex }}][rate_details][{{ $weight }}][{{ $zone }}]"
+                              value="{{ $rates[$zone] ?? '' }}"
+                              class="form-control form-control-lg"
+                              placeholder="00|00"
+                              required>
+                          </td>
+                          @endforeach
+
+                          <td>
+                              <button type="button" class="btn btn-danger btn-sm remove-row">
+                              <i class="bx bx-trash"></i>
+                              </button>
+                          </td>
+                          </tr>
+                      @endforeach
+                    @else
+                      <tr>
+                        <td>
+                          <input type="number" step="0.1"
+                            name="companies[{{ $companyIndex }}][rate_details][0.5][weight]"
+                            value="0.5"
+                            class="form-control form-control-lg weight-input"
+                            required>
+                        </td>
+
+                        @foreach(['within_city','within_state','metro','roi','ne_jk'] as $zone)
+                          <td>
+                              <input type="text"
+                              name="companies[{{ $companyIndex }}][rate_details][0.5][{{ $zone }}]"
+                              class="form-control form-control-lg"
+                              placeholder="00|00"
+                              required>
+                          </td>
+                          @endforeach
+
+                          <td>
+                              <button type="button" class="btn btn-danger btn-sm remove-row">
+                              <i class="bx bx-trash"></i>
+                              </button>
+                          </td>
+                          </tr>
+                    @endif
+                  </tbody>
+                </table>
               </div>
+
+              <button type="button"
+                class="btn btn-secondary btn-sm add-row"
+                data-company="{{ $companyIndex }}">
+                <i class="bx bx-plus"></i> Add Row
+              </button>
             </div>
+          </div>
+          @endforeach
+
+          {{-- Submit buttons --}}
+          <div class="mt-3">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="bx bx-save"></i> Update Rate Cart
+            </button>
+            <a href="{{ route('admin.rate_carts.index') }}" class="btn btn-outline-secondary btn-lg">
+              <i class="bx bx-arrow-back"></i> Cancel
+            </a>
           </div>
         </form>
-        
-        <script>
-        document.getElementById('add-row').onclick = function() {
-            var table = document.getElementById('rate-items-table').getElementsByTagName('tbody')[0];
-            var row = table.insertRow();
-            var inputNames = ['weights','surface_rates','air_rates','cod_charges','cod_percents','rto_amounts'];
-            var minWidths = ['80px', '100px', '100px', '110px', '80px', '110px'];
-            var inputTypes = ['text', 'number', 'number', 'text', 'text', 'text'];
-            var stepValues = ['', '0.01', '0.01', '', '', ''];
-            
-            for (let i = 0; i < 7; i++) {
-                let cell = row.insertCell(i);
-                if (i < 6) {
-                    let stepAttr = stepValues[i] ? ' step="' + stepValues[i] + '"' : '';
-                    cell.innerHTML = '<input type="' + inputTypes[i] + '"' + stepAttr + ' name="' + inputNames[i] + '[]" class="form-control form-control-lg" style="min-width: ' + minWidths[i] + ';" required>';
-                } else {
-                    cell.innerHTML = '<button type="button" class="btn btn-danger btn-sm remove-row"><i class="bx bx-trash"></i> Remove</button>';
-                }
-            }
-        };
-        
-        document.addEventListener('click', function(e) {
-            if (e.target && e.target.classList.contains('remove-row')) {
-                e.target.closest('tr').remove();
-            }
-            // Handle click on icon inside button
-            if (e.target && e.target.closest('.remove-row')) {
-                e.target.closest('tr').remove();
-            }
-        });
-        </script>
       </div>
     </div>
   </div>
 </div>
+
 @endsection
+
+@push('scripts')
+<script>
+document.querySelectorAll('.add-row').forEach(button => {
+  button.addEventListener('click', function () {
+    const companyIndex = this.dataset.company;
+    const table = document.querySelector(`table[data-company="${companyIndex}"] tbody`);
+    const uniqueKey = 'new_' + Date.now();
+
+    let row = document.createElement('tr');
+
+    row.innerHTML = `
+      <td>
+        <input type="number" step="0.1"
+          name="companies[${companyIndex}][rate_details][${uniqueKey}][weight]"
+          class="form-control form-control-lg weight-input"
+          placeholder="0.5"
+          data-key="${uniqueKey}"
+          required>
+      </td>
+
+      ${['within_city','within_state','metro','roi','ne_jk'].map(zone => `
+        <td>
+          <input type="text"
+            name="companies[${companyIndex}][rate_details][${uniqueKey}][${zone}]"
+            class="form-control form-control-lg"
+            placeholder="20|12"
+            required>
+        </td>
+      `).join('')}
+
+      <td>
+        <button type="button" class="btn btn-danger btn-sm remove-row">
+          <i class="bx bx-trash"></i>
+        </button>
+      </td>
+    `;
+
+    table.appendChild(row);
+  });
+});
+
+document.addEventListener('input', function (e) {
+  // Handle weight input changes
+  if (e.target.classList.contains('weight-input')) {
+    const row = e.target.closest('tr');
+    const companyIndex = row.closest('table').dataset.company;
+    const weight = e.target.value || 'temp_' + Date.now();
+
+    // Update all inputs in this row including the weight input itself
+    row.querySelectorAll('input[name*="[rate_details]"]').forEach(input => {
+      const nameMatch = input.name.match(/\[([^\]]+)\]$/);
+      if (nameMatch) {
+        const fieldName = nameMatch[1];
+        input.name = `companies[${companyIndex}][rate_details][${weight}][${fieldName}]`;
+      }
+    });
+  }
+
+  // Auto-format rate inputs with | separator
+  if (e.target.matches('input[name*="rate_details"][name*="[within_city]"], input[name*="rate_details"][name*="[within_state]"], input[name*="rate_details"][name*="[metro]"], input[name*="rate_details"][name*="[roi]"], input[name*="rate_details"][name*="[ne_jk]"]')) {
+    let value = e.target.value.replace(/[^0-9]/g, ''); // Remove non-numeric characters
+
+    if (value.length >= 2) {
+      let firstPart = value.slice(0, -2);
+      let lastTwo = value.slice(-2);
+      e.target.value = firstPart + (firstPart ? '|' : '') + lastTwo;
+    } else if (value.length === 1) {
+      e.target.value = value;
+    } else {
+      e.target.value = '';
+    }
+  }
+});
+
+document.addEventListener('click', function (e) {
+  if (e.target.closest('.remove-row')) {
+    e.target.closest('tr').remove();
+  }
+});
+</script>
+@endpush

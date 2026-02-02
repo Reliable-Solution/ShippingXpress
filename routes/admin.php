@@ -134,6 +134,7 @@ Route::post('delhivery/serviceability', [PincodeServiceabilityController::class,
 Route::post('export-serviceability', [PincodeServiceabilityController::class, 'exportServiceabilityFile'])->name('export.serviceability');
 // Direct route for /rate_carts to match menu and allow access like vendorRangeShow
 Route::get('/rate_carts', [RateCartController::class, 'index'])->name('rate_carts.index');
+Route::get('/rate_carts/compare', [RateCartController::class, 'compare'])->name('rate_carts.compare');
 Route::get('/create', [RateCartController::class, 'create'])->name('rate_carts.create');
 Route::post('/store', [RateCartController::class, 'store'])->name('rate_carts.store');
 Route::get('/{id}/edit', [RateCartController::class, 'edit'])->name('rate_carts.edit');

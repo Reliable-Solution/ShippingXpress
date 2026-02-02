@@ -146,18 +146,13 @@
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end">
                                         <li>
-                                            <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Forward']) }}">
-                                                <i class="fas fa-plus me-1"></i>{{ __('Create Forward Order') }}
+                                            <a class="dropdown-item" href="{{ route('admin.orders.create', ['category' => 'B2C']) }}">
+                                                <i class="fas fa-plus me-1"></i>{{ __('Create B2C Order') }}
                                             </a>
                                         </li>
                                         <li>
-                                            <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Reverse']) }}">
-                                                <i class="fas fa-plus me-1"></i>{{ __('Create Reverse Order') }}
-                                            </a>
-                                        </li>
-                                        <li>
-                                            <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'QCReverse']) }}">
-                                                <i class="fas fa-plus me-1"></i>{{ __('Create Reverse QC Order') }}
+                                            <a class="dropdown-item" href="{{ route('admin.orders.create', ['category' => 'B2B']) }}">
+                                                <i class="fas fa-plus me-1"></i>{{ __('Create B2B Order') }}
                                             </a>
                                         </li>
                                     </ul>
@@ -186,18 +181,13 @@
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Forward']) }}">
-                                            <i class="fas fa-plus me-1"></i>{{ __('Create Forward Order') }}
+                                        <a class="dropdown-item" href="{{ route('admin.orders.create', ['category' => 'B2C']) }}">
+                                            <i class="fas fa-plus me-1"></i>{{ __('Create B2C Order') }}
                                         </a>
                                     </li>
                                     <li>
-                                        <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Reverse']) }}">
-                                            <i class="fas fa-plus me-1"></i>{{ __('Create Reverse Order') }}
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'QCReverse']) }}">
-                                            <i class="fas fa-plus me-1"></i>{{ __('Create Reverse QC Order') }}
+                                        <a class="dropdown-item" href="{{ route('admin.orders.create', ['category' => 'B2B']) }}">
+                                            <i class="fas fa-plus me-1"></i>{{ __('Create B2B Order') }}
                                         </a>
                                     </li>
                                 </ul>
