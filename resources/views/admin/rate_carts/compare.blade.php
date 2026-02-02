@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Rate Card Group";
+@endphp
+
 @section('title', 'Rate Comparison')
 
 @section('content')
@@ -13,7 +17,7 @@
         </a>
       </div>
       <div class="card-body">
-        
+
         {{-- Filter Form --}}
         <form method="GET" action="{{ route('admin.rate_carts.compare') }}" class="mb-4">
           <div class="row g-3">
@@ -28,7 +32,7 @@
                 @endforeach
               </select>
             </div>
-            
+
             <div class="col-md-4">
               <label for="weight" class="form-label">Select Weight</label>
               <select name="weight" id="weight" class="form-control form-control-lg" {{ empty($weights) ? 'disabled' : '' }}>
@@ -40,7 +44,7 @@
                 @endforeach
               </select>
             </div>
-            
+
             <div class="col-md-4 d-flex align-items-end">
               <button type="submit" class="btn btn-primary btn-lg me-2">
                 <i class="bx bx-search"></i> Compare Rates

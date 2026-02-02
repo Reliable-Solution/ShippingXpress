@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Delete Vendors";
+@endphp
+
 @section('title', __('Orders'))
 
 @section('vendor-style')
@@ -16,7 +20,7 @@
       margin-top: 0px !important;
     }
   }
-  
+
   /* Toggle Switch Styles */
   .form-check-input.booking-toggle {
     width: 16em; /* Increased width */
@@ -124,61 +128,61 @@
     .dt-buttons .btn {
       margin-top: 10px;
     }
-    
+
     /* Action buttons responsive styling */
     .btn-sm {
       font-size: 11px !important;
       padding: 4px 8px !important;
       margin-bottom: 2px !important;
     }
-    
+
     .btn-sm i {
       font-size: 10px !important;
     }
   }
-  
+
   /* Action column styling */
   .action-buttons {
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
   }
-  
+
   .action-buttons .btn {
     flex: 0 0 auto;
   }
-  
+
   /* Modal styling */
   .modal-lg {
     max-width: 900px;
   }
-  
+
   .modal-header {
     border-bottom: none;
   }
-  
+
   .modal-footer {
     border-top: none;
     background-color: #f8f9fa;
   }
-  
+
   .vendor-info {
     background: #f8f9fa;
     border-radius: 8px;
     padding: 15px;
     margin-bottom: 20px;
   }
-  
+
   .vendor-info h6 {
     color: #495057;
     margin-bottom: 10px;
   }
-  
+
   .vendor-info p {
     margin-bottom: 5px;
     color: #6c757d;
   }
-  
+
   /* Table styling in modal */
   .modal-body .table th {
     background-color: #f8f9fa;
@@ -186,12 +190,12 @@
     font-weight: 600;
     color: #495057;
   }
-  
+
   .modal-body .table td {
     vertical-align: middle;
     border-bottom: 1px solid #dee2e6;
   }
-  
+
   .modal-body .table tbody tr:hover {
     background-color: #f8f9fa;
   }

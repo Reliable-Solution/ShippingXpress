@@ -1,4 +1,8 @@
 @extends('layouts/contentNavbarLayout')
+@php
+$moduleName = 'Vendor';
+@endphp
+
 
 @section('title', __('Orders'))
 
@@ -148,7 +152,7 @@
             </div>
           </div>
         </div>
-        
+
         <div id="rateCartContent">
           <!-- Rate cart content will be loaded here -->
         </div>
@@ -187,61 +191,61 @@
     .dt-buttons .btn {
       margin-top: 10px;
     }
-    
+
     /* Action buttons responsive styling */
     .btn-sm {
       font-size: 11px !important;
       padding: 4px 8px !important;
       margin-bottom: 2px !important;
     }
-    
+
     .btn-sm i {
       font-size: 10px !important;
     }
   }
-  
+
   /* Action column styling */
   .action-buttons {
     display: flex;
     flex-wrap: wrap;
     gap: 2px;
   }
-  
+
   .action-buttons .btn {
     flex: 0 0 auto;
   }
-  
+
   /* Modal styling */
   .modal-lg {
     max-width: 900px;
   }
-  
+
   .modal-header {
     border-bottom: none;
   }
-  
+
   .modal-footer {
     border-top: none;
     background-color: #f8f9fa;
   }
-  
+
   .vendor-info {
     background: #f8f9fa;
     border-radius: 8px;
     padding: 15px;
     margin-bottom: 20px;
   }
-  
+
   .vendor-info h6 {
     color: #495057;
     margin-bottom: 10px;
   }
-  
+
   .vendor-info p {
     margin-bottom: 5px;
     color: #6c757d;
   }
-  
+
   /* Table styling in modal */
   .modal-body .table th {
     background-color: #f8f9fa;
@@ -249,12 +253,12 @@
     font-weight: 600;
     color: #495057;
   }
-  
+
   .modal-body .table td {
     vertical-align: middle;
     border-bottom: 1px solid #dee2e6;
   }
-  
+
   .modal-body .table tbody tr:hover {
     background-color: #f8f9fa;
   }
@@ -376,7 +380,7 @@
         var $toggle = $(this);
         var vendorId = $toggle.data('vendor-id');
         var isEnabled = $toggle.prop('checked');
-        
+
         $.ajax({
           url: "{{ route('admin.toggleVendorBooking') }}",
           method: 'POST',
@@ -408,7 +412,7 @@
         var $toggle = $(this);
         var vendorId = $toggle.data('vendor-id');
         var isEnabled = $toggle.prop('checked');
-        
+
         $.ajax({
           url: "{{ route('admin.toggleVendorVerification') }}",
           method: 'POST',
@@ -441,7 +445,7 @@
         var $toggle = $(this);
         var vendorId = $toggle.data('vendor-id');
         var isEnabled = $toggle.prop('checked');
-        
+
         $.ajax({
           url: "{{ route('admin.toggleVendorSendMessage') }}",
           method: 'POST',
@@ -476,13 +480,13 @@
     // Set vendor information in modal
     $('#vendorName').text(vendorName);
     $('#vendorId').text(vendorId);
-    
+
     // Show loading state
     $('#rateCartContent').html('<div class="text-center"><i class="bx bx-loader bx-spin bx-lg"></i><p class="mt-2">Loading rate cart...</p></div>');
-    
+
     // Show modal
     $('#rateCartModal').modal('show');
-    
+
     // Load rate cart data via AJAX
     $.ajax({
       url: "{{ route('admin.vendor.rateCart', ':id') }}".replace(':id', vendorId),
@@ -494,7 +498,7 @@
         $('#rateCartContent').html('<div class="alert alert-danger">Failed to load rate cart data.</div>');
       }
     });
-    
+
     // Set edit button href and click handler
     $('#editRateCartBtn').off('click').on('click', function() {
       window.location.href = "{{ route('admin.vendorEdit', ':id') }}".replace(':id', vendorId);

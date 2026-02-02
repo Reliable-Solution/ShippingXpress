@@ -1,4 +1,8 @@
 @extends('layouts/contentNavbarLayout')
+@php
+$moduleName = 'Bulk Order Import';
+@endphp
+
 
 @section('title', __('Bulk Order Import'))
 
@@ -250,4 +254,4 @@ $(document).on('submit', '#import-form', function(e) {
     });
 });
 </script>
-@endsection 
+@endsection

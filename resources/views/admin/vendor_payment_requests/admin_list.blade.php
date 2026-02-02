@@ -1,4 +1,10 @@
 @extends('layouts/contentNavbarLayout')
+
+@php
+$moduleName = "Vendor Payment Requests";
+@endphp
+
+
 @section('title', 'Vendor Payment Requests')
 
 @section('content')
@@ -25,9 +31,9 @@
                         {{ $req->vendor->name ?? '-' }}<br>
                         <small class="text-muted">{{ $req->vendor->mobile_no ?? '-' }}</small>
                     </span>
-                    <span class="badge 
-                        @if($req->status == 'pending') bg-warning 
-                        @elseif($req->status == 'approved') bg-success 
+                    <span class="badge
+                        @if($req->status == 'pending') bg-warning
+                        @elseif($req->status == 'approved') bg-success
                         @else bg-danger @endif">
                         {{ ucfirst($req->status) }}
                     </span>

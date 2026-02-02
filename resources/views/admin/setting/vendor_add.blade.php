@@ -1,5 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = 'Vendor Create';
+@endphp
+
+
 @section('title', __('Orders'))
 
 @section('vendor-style')
@@ -18,7 +23,7 @@
           <div class="head-label text-center">
             <h5 class="card-title mb-0">{{ __('Vendor Add') }}</h5>
           </div>
-      </div>      
+      </div>
 
       <div class="card-datatable table-responsive">
             <!-- add form -->
@@ -41,7 +46,7 @@
                     <div class="col-lg-12">
                         <form action="{{ route('admin.storeVendor') }}" method="POST" enctype="multipart/form-data" id="vendorForm">
                             @csrf
-                            <div class="row g-3"> 
+                            <div class="row g-3">
                                 <div class="col-md-6">
                                     <label for="your-name" class="form-label">{{ __('Name') }}</label>
                                     <input type="text" class="form-control" id="vendorName" name="vendorName" placeholder="Enter VendorName" value="{{ isset($SettingData[0]['company_name'])?$SettingData[0]['company_name']:'';}}" required>
@@ -55,7 +60,7 @@
                                     @if($errors->has('Email'))
                                         <div class="error">{{ $errors->first('Email') }}</div>
                                     @endif
-                                </div>                                                                
+                                </div>
                                 <div class="col-md-6">
                                     <label for="your-surname" class="form-label">{{ __('Mobile No.') }}</label>
                                     <input type="number" class="form-control" id="MobileNo" name="MobileNo" placeholder="Enter Mobile No." value="{{ isset($SettingData[0]['company_mobile_no'])?$SettingData[0]['company_mobile_no']:'';}}" required>
@@ -197,7 +202,7 @@
                         </form>
                     </div>
                 </div>
-            </div>                
+            </div>
       </div>
     </div>
   </div>
@@ -209,15 +214,15 @@
 function previewImage(input) {
     const preview = document.getElementById('preview');
     const imagePreview = document.getElementById('imagePreview');
-    
+
     if (input.files && input.files[0]) {
         const reader = new FileReader();
-        
+
         reader.onload = function(e) {
             preview.src = e.target.result;
             imagePreview.style.display = 'block';
         }
-        
+
         reader.readAsDataURL(input.files[0]);
     } else {
         preview.src = '#';
@@ -238,18 +243,18 @@ function previewIdProof(input) {
         }
 
         previewContainer.style.display = 'block';
-        
+
         for (let i = 0; i < input.files.length; i++) {
             const reader = new FileReader();
             const div = document.createElement('div');
             div.className = 'col-md-6 mb-2';
-            
+
             reader.onload = function(e) {
                 div.innerHTML = `
                     <img src="${e.target.result}" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
                 `;
             }
-            
+
             reader.readAsDataURL(input.files[i]);
             previewContainer.appendChild(div);
         }
@@ -280,7 +285,7 @@ function toggleCustomRateTable() {
 document.getElementById('rate_cart_id').addEventListener('change', toggleCustomRateTable);
 document.addEventListener('DOMContentLoaded', function() {
     toggleCustomRateTable();
-    
+
     // Also handle the case where the page loads with a non-custom selection
     var select = document.getElementById('rate_cart_id');
     var selectedOption = select.options[select.selectedIndex];
@@ -299,7 +304,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var inputTypes = ['text', 'number', 'number', 'text', 'text', 'text'];
         var stepValues = ['', '0.01', '0.01', '', '', ''];
         var minWidths = ['100px', '120px', '120px', '120px', '100px', '120px'];
-        
+
         for (let i = 0; i < 7; i++) {
             let cell = row.insertCell(i);
             if (i < 6) {
@@ -324,7 +329,7 @@ document.getElementById('vendorForm').addEventListener('submit', function(e) {
     var selectedOption = select.options[select.selectedIndex];
     var type = selectedOption.getAttribute('data-type');
     var customSection = document.getElementById('custom-rate-table-section');
-    
+
     if (type !== 'custom') {
         // For non-custom rate carts, disable validation on hidden inputs
         var customInputs = customSection.querySelectorAll('input[required]');
@@ -332,7 +337,7 @@ document.getElementById('vendorForm').addEventListener('submit', function(e) {
             input.required = false;
         });
     }
-    
+
     // Allow form submission
     return true;
 });

@@ -61,6 +61,12 @@
         "disabled" : false
     },
     {
+      "url": "warehouses",
+      "name": "Warehouses",
+      "icon": "menu-icon tf-icons bx bx-store",
+      "slug": "admin.warehouses.*"
+    },
+    {
       "url": "remittances",
       "name": "Remittances",
       "icon": "menu-icon tf-icons fa fa-inr",

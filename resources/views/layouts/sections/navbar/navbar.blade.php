@@ -34,19 +34,31 @@ $navbarDetached = ($navbarDetached ?? '');
       </div>
       @endif
 
-      <div class="navbar-nav-right no-print d-flex align-items-center" id="navbar-collapse">
-        <!-- Search -->
-        <form action="" method="GET" id="navbar-dropdown-form">
-          <div class="navbar-nav align-items-center">
-            <div class="nav-item d-flex align-items-center">
-              <select class="form-select border-0 shadow-none ps-0 ps-sm-2 fs-13" id="navbar-dropdown">
-                <option value="{{ auth()->user()->type == 0 ? route('admin.shipments') : route('admin.vendorShipmentShow') }}">Search</option>
-                <option value="{{ auth()->user()->type == 0 ? route('admin.shipments') : route('admin.vendorShipmentShow') }}">Shipment</option>
-                <option value="{{ route('admin.track_order') }}">Tracking</option>
-              </select>
-              <input type="text" class="form-control border-0 shadow-none d-flex align-items-center" placeholder="Search here..." aria-label="Search..." name="awbno">
-              <button type="submit" class="btn btn-icon btn-primary me-3"><i class="bx bx-search fs-4 lh-0"></i></button>
-            </div>
+      <!-- Module Name -->
+      @if(isset($moduleName))
+      <div class="navbar-nav align-items-center me-3">
+        <div class="module-badge">
+          <span class="badge bg-gradient-primary px-3 py-3 fs-6 fw-bold text-white shadow-sm">
+            <i class="bx bx-cube me-2"></i>{{ $moduleName }}
+          </span>
+        </div>
+      </div>
+      @endif
+
+      <!-- Centered Search -->
+      <div class="navbar-nav flex-grow-1 justify-content-center" id="navbar-search">
+        <form action="" method="GET" id="navbar-dropdown-form" class="search-form">
+          <div class="search-container d-flex align-items-center bg-white rounded-pill shadow-sm px-3 py-2">
+            <select class="form-select border-0 shadow-none bg-transparent me-2" id="navbar-dropdown" style="width: auto; min-width: 120px;">
+              <option value="{{ auth()->user()->type == 0 ? route('admin.shipments') : route('admin.vendorShipmentShow') }}">Search</option>
+              <option value="{{ auth()->user()->type == 0 ? route('admin.shipments') : route('admin.vendorShipmentShow') }}">Shipment</option>
+              <option value="{{ route('admin.track_order') }}">Tracking</option>
+            </select>
+            <div class="search-divider"></div>
+            <input type="text" class="form-control border-0 shadow-none bg-transparent flex-grow-1 mx-2" placeholder="Search here..." aria-label="Search..." name="awbno" style="min-width: 200px;">
+            <button type="submit" class="btn btn-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+              <i class="bx bx-search fs-5"></i>
+            </button>
           </div>
         </form>
 
@@ -58,8 +70,63 @@ $navbarDetached = ($navbarDetached ?? '');
             this.submit();
           });
         </script>
-        <!-- /Search -->
+      </div>
+      <!-- /Centered Search -->
+
+      <div class="navbar-nav-right no-print d-flex align-items-center" id="navbar-collapse">
         <ul class="navbar-nav flex-row align-items-center ms-auto">
+          <!-- Quick Actions -->
+          <li class="nav-item dropdown me-3">
+            <button class="btn btn-gradient-primary dropdown-toggle quick-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bx bx-bolt me-2"></i>
+              <span class="d-none d-md-inline">Quick Actions</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end quick-actions-menu">
+              <li>
+                <a class="dropdown-item quick-action-item" href="{{ route('admin.orders.create') }}">
+                  <div class="d-flex align-items-center">
+                    <div class="quick-action-icon bg-success">
+                      <i class="bx bx-plus"></i>
+                    </div>
+                    <div class="ms-3">
+                      <div class="fw-semibold">Add Order</div>
+                      <small class="text-muted">Create new shipment</small>
+                    </div>
+                  </div>
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item quick-action-item" href="{{ route('admin.rate_calculator') }}">
+                  <div class="d-flex align-items-center">
+                    <div class="quick-action-icon bg-info">
+                      <i class="bx bx-calculator"></i>
+                    </div>
+                    <div class="ms-3">
+                      <div class="fw-semibold">Rate Calculator</div>
+                      <small class="text-muted">Calculate shipping rates</small>
+                    </div>
+                  </div>
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item quick-action-item" href="{{ route('admin.track_order') }}">
+                  <div class="d-flex align-items-center">
+                    <div class="quick-action-icon bg-warning">
+                      <i class="bx bx-search-alt"></i>
+                    </div>
+                    <div class="ms-3">
+                      <div class="fw-semibold">Track Shipment</div>
+                      <small class="text-muted">Track order status</small>
+                    </div>
+                  </div>
+                </a>
+              </li>
+            </ul>
+          </li>
+          <!-- /Quick Actions -->
+
           <!-- User -->
           <li class="nav-item navbar-dropdown dropdown-user dropdown">
             <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">

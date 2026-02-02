@@ -50,6 +50,23 @@ class CourierOrderController extends Controller
                 $query->where('courier_status', 2);
             }
 
+            // Apply additional filters
+            if ($request->has('from_date') && !empty($request->from_date)) {
+                $query->whereDate('created_at', '>=', $request->from_date);
+            }
+            if ($request->has('to_date') && !empty($request->to_date)) {
+                $query->whereDate('created_at', '<=', $request->to_date);
+            }
+            if ($request->has('vendor_id') && !empty($request->vendor_id)) {
+                $query->where('vendor_id', $request->vendor_id);
+            }
+            if ($request->has('payment_method') && !empty($request->payment_method)) {
+                $query->where('payment_method', $request->payment_method);
+            }
+            if ($request->has('courier_category') && !empty($request->courier_category)) {
+                $query->where('courier_category', $request->courier_category);
+            }
+
             // Handle sorting
             if ($request->has('order')) {
                 $orderColumnIndex = $request->input('order.0.column');
@@ -192,7 +209,10 @@ class CourierOrderController extends Controller
         $cancelCount = Courier::where('courier_status', 2)->where('is_deleted', 0)->count();
         $allCount = Courier::where('is_deleted', 0)->count();
 
-        return view('admin.orders.index', compact('type', 'nonShipCount', 'cancelCount', 'allCount'));
+        // Get vendors for filter dropdown
+        $vendors = User::where('type', 1)->orderBy('name')->get(['id', 'name']);
+
+        return view('admin.orders.index', compact('type', 'nonShipCount', 'cancelCount', 'allCount', 'vendors'));
     }
 
     public function getNextVendorOrderNo(Request $request)

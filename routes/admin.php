@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\PincodeServiceabilityController;
 use App\Http\Controllers\Admin\RateCartController;
 use App\Http\Controllers\Admin\VendorController;
 use App\Http\Controllers\Admin\VendorPaymentRequestController;
+use App\Http\Controllers\WarehouseController;
 
 /*
 |--------------------------------------------------------------------------
@@ -104,6 +105,9 @@ Route::post('/remittances/import', [RemittanceImportController::class, 'import']
 
 // NDR shipment route
 Route::get('ndrShipments', [CourierOrderController::class,'ndrShipmentShow'])->name('ndrShipments');
+
+// Warehouse routes
+Route::resource('warehouses', WarehouseController::class);
 
 Route::get('/download-remittances', [CourierOrderController::class, 'downloadRemittances'])->name('download.remittances');
 Route::get('remittances/{id}/pdf', [CourierOrderController::class, 'downloadRemittancesPdf'])->name('download.remittances_pdf');

@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = ' NDR Shipments';
+@endphp
+
 @section('title', __('Orders'))
 
 @section('vendor-style')
@@ -553,9 +557,9 @@
     $.ajax({
       type: "GET",
       url: "{{ route('admin.pickup_shipment_selected',['orderId']) }}=" + newArray,
-      // data: { 
+      // data: {
       //     id: newArray,
-      // },     
+      // },
       dataType: "json",
       beforeSend: function() {
         $('.btn-disable').prop('disabled', true);
@@ -614,7 +618,7 @@
     });
   });
 
-  // 
+  //
   $(document).ready(function() {
     $('#choose').on('change', function() {
       const selected = $(this).val();

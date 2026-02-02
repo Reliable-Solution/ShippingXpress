@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Remittances";
+@endphp
+
 @section('title', __('Orders'))
 
 @section('vendor-style')
@@ -52,7 +56,7 @@
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header" style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; @media (max-width: 767px) { flex-direction: column; align-items: stretch; }">
         <div class="head-label text-center" style="flex: 1 0 auto; @media (max-width: 767px) { order: 1; width: 100%; }">
-          <h5 class="card-title mb-0 me-2" style="float: inline-start;">{{ __('Remittances') }}</h5>
+          <h5 class="card-title mb-0 me-2" style="float: inline-start;">{{ __(' Remittances') }}</h5>
         </div>
         @if(auth()->user()->type == 0)
         <div class="vendor-dropdown" style="flex: 1 0 auto; min-width: 150px; @media (max-width: 767px) { order: 2; width: 100%; }">

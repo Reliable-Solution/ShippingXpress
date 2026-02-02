@@ -1,5 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = 'Add Rate Cart';
+@endphp
+
+
 @section('title', 'Add Rate Cart')
 
 @section('content')

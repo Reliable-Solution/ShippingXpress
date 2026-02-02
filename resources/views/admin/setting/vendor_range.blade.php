@@ -1,4 +1,8 @@
 @extends('layouts/contentNavbarLayout')
+@php
+$moduleName = 'Vendor Range';
+@endphp
+
 
 @section('title', __('Orders'))
 
@@ -38,7 +42,7 @@
       </div>
 
       <!-- sjr add 01 apr 2023 -->
-     
+
       <!-- sjr end -->
 
       <div class="card-datatable table-responsive">
@@ -72,7 +76,7 @@ $(function() {
 
   if (dt_basic_table.length) {
     var dt_basic = dt_basic_table.DataTable({
-      ajax: "{{ route('admin.vendorRangeShow') }}",      
+      ajax: "{{ route('admin.vendorRangeShow') }}",
       deferRender: true,
       columns: [
         { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
@@ -84,12 +88,12 @@ $(function() {
         //   var url = "{{ route('admin.vendorRange','vendorId=:id') }}";
         //   url = url.replace(':id', row.id);
         //   return '<a href="'+ url +'"><button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add / View Range</button></a>';
-          
+
         // } },
-      ],      
+      ],
       displayLength: 50,
-      lengthMenu: [50, 75, 100, 250], 
-      scrollX: true,     
+      lengthMenu: [50, 75, 100, 250],
+      scrollX: true,
       // responsive: {
       //   details: {
       //     display: $.fn.dataTable.Responsive.display.modal({

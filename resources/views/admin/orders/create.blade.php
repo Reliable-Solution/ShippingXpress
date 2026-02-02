@@ -1,5 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = 'Create Order';
+@endphp
+
+
 @section('title', __('Create Order'))
 
 @section('page-style')
@@ -404,10 +409,10 @@
         $('#courier_category').on('change', function() {
             var category = $(this).val();
             var courierTypeSelect = $('#courier_type');
-            
+
             // Clear existing options
             courierTypeSelect.empty().append('<option value="">{{ __('Select Courier Type') }}</option>');
-            
+
             if (category === 'B2C') {
                 courierTypeSelect.append('<option value="forward">{{ __('Forward') }}</option>');
                 courierTypeSelect.append('<option value="reverse">{{ __('Reverse') }}</option>');
@@ -415,7 +420,7 @@
                 courierTypeSelect.append('<option value="forward">{{ __('Forward') }}</option>');
             }
         });
-        
+
         // Trigger change on page load if category is already selected
         $('#courier_category').trigger('change');
 
@@ -474,7 +479,7 @@
             var value = $(this).val();
             var $vendorRangeError = $('#vendor_range_error');
             var vendorId = $('#vendor_id').val();
-            
+
             if (!vendorId || !value) {
                 return;
             }
@@ -513,7 +518,7 @@
         $('form').on('submit', function(e) {
             var value = $('#next_vendor_order_no').val();
             var $vendorRangeError = $('#vendor_range_error');
-            
+
             if (vendorRange) {
                 var intValue = parseInt(value, 10);
                 var intStart = parseInt(vendorRange.start, 10);
@@ -656,7 +661,7 @@
         if (total_weight >= 50001)
             $("#errmsgbox").html("<b>Note:</b> Enter weight is greater then 50 kg please cross verify before order created");
 
-        var bs = totalsum.toString().split(".")[0]; ///before  
+        var bs = totalsum.toString().split(".")[0]; ///before
         var as = totalsum.toString().split(".")[1]; ///after
 
         $('#volumetric_weight').val(Math.round(weight));
