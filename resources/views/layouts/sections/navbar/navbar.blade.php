@@ -109,6 +109,22 @@ $navbarDetached = ($navbarDetached ?? '');
                   </div>
                 </a>
               </li>
+              @if(auth()->user()->type == 1)
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item quick-action-item" href="{{ route('admin.tickets.index') }}">
+                  <div class="d-flex align-items-center">
+                    <div class="quick-action-icon bg-primary">
+                      <i class="bx bx-support"></i>
+                    </div>
+                    <div class="ms-3">
+                      <div class="fw-semibold">Tickets</div>
+                      <small class="text-muted">Manage support tickets</small>
+                    </div>
+                  </div>
+                </a>
+              </li>
+              @endif
               <li><hr class="dropdown-divider"></li>
               <li>
                 <a class="dropdown-item quick-action-item" href="{{ route('admin.track_order') }}">

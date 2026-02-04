@@ -2884,9 +2884,9 @@ class CourierOrderController extends Controller
 
     public function bulkOrder()
     {
-        if (Auth::user()->type == 1) {
-            abort(403, "You don't have permission to access this page.");
-        }
+        // if (Auth::user()->type == 1) {
+        //     abort(403, "You don't have permission to access this page.");
+        // }
         return view('admin.orders.bulk-order');
     }
 
@@ -3117,9 +3117,9 @@ class CourierOrderController extends Controller
 
     public function processBulkOrderForImport(Request $request)
     {
-        if (Auth::user()->type == 1) {
-            return response()->json(['error' => "You don't have permission to access this page."], 403);
-        }
+        // if (Auth::user()->type == 1) {
+        //     return response()->json(['error' => "You don't have permission to access this page."], 403);
+        // }
 
         $validator = Validator::make($request->all(), [
             'csv_file' => 'required|mimes:csv,txt|max:2048',
@@ -3252,9 +3252,9 @@ class CourierOrderController extends Controller
 
     public function importProcessedOrders(Request $request)
     {
-        if (Auth::user()->type == 1) {
-            abort(403, "You don't have permission to access this page.");
-        }
+        // if (Auth::user()->type == 1) {
+        //     abort(403, "You don't have permission to access this page.");
+        // }
 
         $orders = $request->input('orders');
         $importedCount = 0;

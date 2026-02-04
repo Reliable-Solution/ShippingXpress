@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Requests\PickUpRequestRequest;
+use App\Models\Warehouse;
+use App\Models\PickUpRequest;
+use App\Models\User;
+use Illuminate\Http\Request;
+use DataTables;
+
+class PickUpRequestController extends Controller
+{
+    public function index(Request $request)
+    {
+        if ($request->ajax()) {
+            $query = PickUpRequest::with('user');
+
+            // Filter by user type - vendors see only their pickup requests
+            if (auth()->user()->type == 1) {
+                $query->where('user_id', auth()->user()->id);
+            }
+
+            // Apply date range filters
+            if ($request->has('from_date') && !empty($request->from_date)) {
+                $query->whereDate('created_at', '>=', $request->from_date);
+            }
+            if ($request->has('to_date') && !empty($request->to_date)) {
+                $query->whereDate('created_at', '<=', $request->to_date);
+            }
+
+            return DataTables::of($query)
+                ->addIndexColumn()
+                ->addColumn('user_name', function ($row) {
+                    return $row->user ? $row->user->name : '-';
+                })
+                ->addColumn('pickup_datetime', function ($row) {
+                    return '<div>' . date('d M Y', strtotime($row->pickup_date)) . '</div>' .
+                           '<small class="text-muted">' . date('h:i A', strtotime($row->pickup_time)) . '</small>';
+                })
+                ->addColumn('status', function ($row) {
+                    return $row->status == 'open' ?
+                        '<span class="badge bg-success">Open</span>' :
+                        '<span class="badge bg-secondary">Closed</span>';
+                })
+                ->addColumn('action', function ($row) {
+                    return '<div class="dropdown">
+                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                            <i class="bx bx-dots-vertical-rounded"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a class="dropdown-item" href="' . route('admin.pickup-requests.edit', $row->id) . '">
+                                <i class="bx bx-edit-alt me-1"></i> Edit
+                            </a>
+                            <form action="' . route('admin.pickup-requests.destroy', $row->id) . '" method="POST" class="d-inline">
+                                ' . csrf_field() . '
+                                ' . method_field('DELETE') . '
+                                <button type="submit" class="dropdown-item text-danger"
+                                        onclick="return confirm(\'Are you sure you want to delete this pickup request?\')">
+                                    <i class="bx bx-trash me-1"></i> Delete
+                                </button>
+                            </form>
+                        </div>
+                    </div>';
+                })
+                ->rawColumns(['pickup_datetime', 'status', 'action'])
+                ->make(true);
+        }
+
+        return view('admin.pickup_requests.index');
+    }
+
+    public function create()
+    {
+        $users = [];
+        $warehouses = [];
+
+        if (auth()->user()->type == 0) { // Admin
+            $users = User::where('type', 1)->get(); // Get all vendors
+        } else { // Vendor
+            $warehouses = Warehouse::where('contact_name', auth()->user()->id)->get();
+        }
+
+        return view('admin.pickup_requests.create', compact('users', 'warehouses'));
+    }
+
+    public function store(PickUpRequestRequest $request)
+    {
+        $data = $request->validated();
+
+        if (auth()->user()->type == 0) { // Admin
+            $data['user_id'] = $request->input('user_id');
+        } else { // Vendor
+            $data['user_id'] = auth()->user()->id;
+        }
+
+        PickUpRequest::create($data);
+
+        return redirect()->route('admin.pickup-requests.index')
+            ->with('success', 'Pickup request created successfully.');
+    }
+
+    public function edit($id)
+    {
+        $pickupRequest = PickUpRequest::findOrFail($id);
+
+        // Vendors can only edit their own requests
+        if (auth()->user()->type == 1 && $pickupRequest->user_id != auth()->user()->id) {
+            abort(403);
+        }
+
+        $users = [];
+        $warehouses = [];
+
+        if (auth()->user()->type == 0) { // Admin
+            $users = User::where('type', 1)->get(); // Get all vendors
+            $warehouses = Warehouse::where('contact_name', $pickupRequest->user_id)->get(); // Get warehouses for the current pickup request's user
+        } else { // Vendor
+            $warehouses = Warehouse::where('contact_name', auth()->user()->id)->get();
+        }
+
+        return view('admin.pickup_requests.edit', compact('pickupRequest', 'users', 'warehouses'));
+    }
+
+    public function update(PickUpRequestRequest $request, $id)
+    {
+        $pickupRequest = PickUpRequest::findOrFail($id);
+
+        // Vendors can only update their own requests
+        if (auth()->user()->type == 1 && $pickupRequest->user_id != auth()->user()->id) {
+            abort(403);
+        }
+
+        $data = $request->validated();
+
+        if (auth()->user()->type == 0) { // Admin
+            $data['user_id'] = $request->input('user_id');
+        }
+
+        $pickupRequest->update($data);
+
+        return redirect()->route('admin.pickup-requests.index')
+            ->with('success', 'Pickup request updated successfully.');
+    }
+
+    public function getWarehousesByUser(Request $request)
+    {
+        $userId = $request->get('user_id');
+        $warehouses = Warehouse::where('contact_name', $userId)->get(['id', 'warehouse_name', 'address', 'city', 'state']);
+        
+        return response()->json($warehouses);
+    }
+
+    public function destroy($id)
+    {
+        $pickupRequest = PickUpRequest::findOrFail($id);
+
+        // Vendors can only delete their own requests
+        if (auth()->user()->type == 1 && $pickupRequest->user_id != auth()->user()->id) {
+            abort(403);
+        }
+
+        $pickupRequest->delete();
+
+        return redirect()->route('admin.pickup-requests.index')
+            ->with('success', 'Pickup request deleted successfully.');
+    }
+}

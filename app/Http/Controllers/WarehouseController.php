@@ -13,7 +13,12 @@ class WarehouseController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = Warehouse::query();
+            $query = Warehouse::with('user');
+
+            // Filter by user type - vendors see only their warehouses
+            if (auth()->user()->type == 1) {
+                $query->where('contact_name', auth()->user()->id);
+            }
 
             // Apply date range filters
             if ($request->has('from_date') && !empty($request->from_date)) {
@@ -37,8 +42,8 @@ class WarehouseController extends Controller
                 })
                 ->addColumn('contact', function ($row) {
                     $contact = '';
-                    if ($row->contact_name) {
-                        $contact .= '<div>' . $row->contact_name . '</div>';
+                    if ($row->user) {
+                        $contact .= '<div>' . $row->user->name . '</div>';
                     }
                     if ($row->contact_number) {
                         $contact .= '<small class="text-muted">' . $row->contact_number . '</small>';

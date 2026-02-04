@@ -40,21 +40,38 @@
 
           {{-- Contact Information --}}
           <div class="row mb-4">
+            @if(auth()->user()->type == 0)
             <div class="col-md-6">
               <div class="mb-3">
-                <label for="contact_name" class="form-label">Contact Name</label>
-                <input type="text" name="contact_name" id="contact_name" class="form-control form-control-lg"
-                       value="{{ old('contact_name', $warehouse->contact_name) }}">
+                <label for="contact_name" class="form-label">Select Vendor</label>
+                <select name="contact_name" id="contact_name" class="form-control form-control-lg">
+                  <option value="">Select Vendor</option>
+                  @foreach(\App\Models\User::where('type', 1)->get() as $vendor)
+                    <option value="{{ $vendor->id }}" {{ old('contact_name', $warehouse->contact_name ?? '') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }}</option>
+                  @endforeach
+                </select>
                 @error('contact_name')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
               </div>
             </div>
+            @else
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="contact_name" class="form-label">Contact Name</label>
+                <input type="text" class="form-control form-control-lg" value="{{ auth()->user()->name }}" readonly>
+                <input type="hidden" name="contact_name" value="{{ auth()->user()->id }}">
+                @error('contact_name')
+                  <div class="text-danger mt-1">{{ $message }}</div>
+                @enderror
+              </div>
+            </div>
+            @endif
             <div class="col-md-6">
               <div class="mb-3">
                 <label for="contact_number" class="form-label">Contact Number</label>
                 <input type="text" name="contact_number" id="contact_number" class="form-control form-control-lg"
-                       value="{{ old('contact_number', $warehouse->contact_number) }}">
+                       value="{{ old('contact_number', $warehouse->contact_number ?? (auth()->user()->type == 1 ? auth()->user()->mobile_no : '')) }}" {{ auth()->user()->type == 1 ? 'readonly' : '' }}>
                 @error('contact_number')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror

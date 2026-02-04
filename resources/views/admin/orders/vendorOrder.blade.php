@@ -123,7 +123,7 @@
                           <span>{{ __('Delivery Shipment Pickup') }}</span>
                       </button>
 
-                      @if($vendorUser->booking_enable == 1)
+                          @if($vendorUser->booking_enable == 1)
                       <!-- Create Order Dropdown -->
                       <div class="dropdown">
                           <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
@@ -131,18 +131,13 @@
                           </button>
                           <ul class="dropdown-menu dropdown-menu-end">
                               <li>
-                                  <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Forward']) }}">
-                                      <i class="fas fa-plus me-1"></i>{{ __('Create Forward Order') }}
+                                  <a class="dropdown-item" href="{{ route('admin.orders.create',['category' => 'B2C']) }}">
+                                      <i class="fas fa-plus me-1"></i>{{ __('Create B2C Order') }}
                                   </a>
                               </li>
                               <li>
-                                  <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Reverse']) }}">
-                                      <i class="fas fa-plus me-1"></i>{{ __('Create Reverse Order') }}
-                                  </a>
-                              </li>
-                              <li>
-                                  <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'QCReverse']) }}">
-                                      <i class="fas fa-plus me-1"></i>{{ __('Create Reverse QC Order') }}
+                                  <a class="dropdown-item" href="{{ route('admin.orders.create',['category' => 'B2B']) }}">
+                                      <i class="fas fa-plus me-1"></i>{{ __('Create B2B Order') }}
                                   </a>
                               </li>
                           </ul>
@@ -150,10 +145,10 @@
                       @endif
 
                       <!-- Export Button -->
-                      {{-- <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center">
+                      <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center">
                           <i class="bx bx-show me-1"></i>
                           {{ __('Create Bulk Order') }}
-                      </a> --}}
+                      </a>
                   </div>
               </div>
 
@@ -172,18 +167,13 @@
                       </button>
                       <ul class="dropdown-menu dropdown-menu-end">
                           <li>
-                              <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Forward']) }}">
-                                  <i class="fas fa-plus me-1"></i>{{ __('Create Forward Order') }}
+                              <a class="dropdown-item" href="{{ route('admin.orders.create',['category' => 'B2C']) }}">
+                                  <i class="fas fa-plus me-1"></i>{{ __('Create B2C Order') }}
                               </a>
                           </li>
                           <li>
-                              <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Reverse']) }}">
-                                  <i class="fas fa-plus me-1"></i>{{ __('Create Reverse Order') }}
-                              </a>
-                          </li>
-                          <li>
-                              <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'QCReverse']) }}">
-                                  <i class="fas fa-plus me-1"></i>{{ __('Create Reverse QC Order') }}
+                              <a class="dropdown-item" href="{{ route('admin.orders.create',['category' => 'B2B']) }}">
+                                  <i class="fas fa-plus me-1"></i>{{ __('Create B2B Order') }}
                               </a>
                           </li>
                       </ul>

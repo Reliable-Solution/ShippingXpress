@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\RateCartController;
 use App\Http\Controllers\Admin\VendorController;
 use App\Http\Controllers\Admin\VendorPaymentRequestController;
 use App\Http\Controllers\WarehouseController;
+use App\Http\Controllers\TicketController;
 
 /*
 |--------------------------------------------------------------------------
@@ -108,6 +109,8 @@ Route::get('ndrShipments', [CourierOrderController::class,'ndrShipmentShow'])->n
 
 // Warehouse routes
 Route::resource('warehouses', WarehouseController::class);
+Route::get('pickup-requests/get-warehouses', [\App\Http\Controllers\PickUpRequestController::class, 'getWarehousesByUser'])->name('pickup-requests.get-warehouses');
+Route::resource('pickup-requests', \App\Http\Controllers\PickUpRequestController::class);
 
 Route::get('/download-remittances', [CourierOrderController::class, 'downloadRemittances'])->name('download.remittances');
 Route::get('remittances/{id}/pdf', [CourierOrderController::class, 'downloadRemittancesPdf'])->name('download.remittances_pdf');
@@ -179,3 +182,6 @@ Route::post('vendor-payment-requests/{id}/update', [VendorPaymentRequestControll
 Route::get('vendor-payment-requests-show', [VendorPaymentRequestController::class, 'adminList'])->name('vendorPaymentRequests.list');
 Route::post('vendor-payment-requests/{id}/approve', [VendorPaymentRequestController::class, 'adminApprove'])->name('vendorPaymentRequests.approve');
 Route::get('vendor-payment-requests-ajax', [VendorPaymentRequestController::class, 'vendorAjaxList'])->name('vendorPaymentRequests.vendorAjax');
+
+Route::resource('tickets', TicketController::class)->names('tickets');
+

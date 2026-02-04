@@ -13,6 +13,23 @@
       "slug": "admin.orders.*"
     },
     {
+      "name": "Rate",
+      "icon": "menu-icon tf-icons fa fa-money-bill",
+      "slug": ["admin.rate_carts", "admin.rate_calculator"],
+      "submenu": [
+        {
+          "url": "rate_carts/compare",
+          "name": "Rate card Group",
+          "slug": "admin.rate_carts.compare"
+        },
+        {
+          "url": "rate_calculator",
+          "name": "Rate Calculator",
+          "slug": "admin.rate_calculator"
+        }
+      ]
+    },
+    {
       "url": "vendorShipmentShow",
       "name": "Shipment",
       "icon": "menu-icon tf-icons bx bx-box",
@@ -24,6 +41,18 @@
         "icon": "menu-icon tf-icons la la-shipping-fast",
         "slug": "admin.shipments.*",
         "disabled" : false
+    },
+    {
+      "url": "warehouses",
+      "name": "Warehouses",
+      "icon": "menu-icon tf-icons bx bx-store",
+      "slug": "admin.warehouses.*"
+    },
+    {
+        "url": "pickup-requests",
+        "name": "Pickup Requests",
+        "icon": "menu-icon tf-icons bx bx-package",
+        "slug": "admin.pickupRequests.*"
     },
     {
       "url": "remittances",
@@ -54,6 +83,13 @@
       "name": "Show Rate Cart",
       "icon": "menu-icon tf-icons bx bx-cart",
       "slug": "admin.vendor.my.rate.cart"
+    },
+    {
+      "url": "tickets",
+      "name": "Tickets",
+      "icon": "menu-icon tf-icons bx bx-support",
+      "slug": "admin.tickets.*"
     }
+
   ]
 }

@@ -65,6 +65,7 @@ $moduleName = 'Warehouse';
                 <th></th>
                 <th>Company Name</th>
                 <th>Warehouse Name</th>
+                <th>Address</th>
                 <th>Contact</th>
                 <th>Location</th>
                 <th>Status</th>
@@ -102,6 +103,7 @@ $(document).ready(function() {
       { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
       { data: 'CompanyName', name: 'CompanyName' },
       { data: 'warehouse_name', name: 'warehouse_name' },
+      { data: 'address', name: 'address' },
       { data: 'contact', name: 'contact', orderable: false, searchable: false },
       { data: 'location', name: 'location', orderable: false, searchable: false },
       { data: 'status', name: 'status', orderable: false, searchable: false },
