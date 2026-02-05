@@ -393,6 +393,7 @@ class CourierOrderController extends Controller
             $courier->status = 0; // 0 = Orders, 1 = Shipments
             $courier->vendor_id = $request->vendor_id;
             $courier->vendor_order_no = $request->vendor_order_no;
+            $courier->warehouse_id = $request->warehouse_id;
             $courier->save();
 
             $courierShippingDetail = new CourierShippingDetail();
@@ -3257,6 +3258,7 @@ class CourierOrderController extends Controller
         // }
 
         $orders = $request->input('orders');
+        $warehouseId = $request->input('warehouse_id');
         $importedCount = 0;
         $errorCount = 0;
         $validationErrors = [];
@@ -3297,6 +3299,11 @@ class CourierOrderController extends Controller
             'tax_amount' => 'nullable|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
         ];
+
+        // Add warehouse_id validation if provided
+        if ($warehouseId) {
+            $rules['warehouse_id'] = 'required|exists:warehouses,id';
+        }
 
         foreach (
             $orders as $orderData
@@ -3356,6 +3363,7 @@ class CourierOrderController extends Controller
             $orderData['tax_amount'] = 0;
             $orderData['discount'] = 0;
             // $orderData['seller_name'] = $orderData['Vendor Name'] ?? '';
+            $orderData['warehouse_id'] = $warehouseId;
 
             // Vendor order number logic
             $vendor_order_no = null;
@@ -3457,6 +3465,7 @@ class CourierOrderController extends Controller
                     $courier->vendor_id = $vendor->id;
                 }
                 $courier->vendor_order_no = $vendor_order_no;
+                $courier->warehouse_id = $warehouseId;
                 $courier->save();
 
                 $billing = new CourierBillingDetail();
@@ -3580,6 +3589,48 @@ class CourierOrderController extends Controller
         ]);
 
         return redirect()->back()->with('success', 'Lost courier details added successfully.');
+    }
+
+    public function getWarehousesByVendor(Request $request)
+    {
+        $vendorName = $request->get('vendor_name');
+        $userId = $request->get('user_id');
+        
+        \Log::info('getWarehousesByVendor called', [
+            'vendor_name' => $vendorName,
+            'user_id' => $userId,
+            'all_params' => $request->all()
+        ]);
+        
+        if ($vendorName) {
+            $user = User::where('name', $vendorName)->first();
+            \Log::info('User lookup by name', [
+                'vendor_name' => $vendorName,
+                'user_found' => $user ? $user->id : 'not found'
+            ]);
+            if ($user) {
+                $warehouses = \App\Models\Warehouse::where('contact_name', $user->id)->get(['id', 'warehouse_name', 'address', 'city', 'state']);
+                \Log::info('Warehouses found', [
+                    'user_id' => $user->id,
+                    'warehouse_count' => $warehouses->count(),
+                    'warehouses' => $warehouses->toArray()
+                ]);
+                return response()->json($warehouses);
+            }
+        }
+        
+        if ($userId) {
+            $warehouses = \App\Models\Warehouse::where('contact_name', $userId)->get(['id', 'warehouse_name', 'address', 'city', 'state']);
+            \Log::info('Warehouses found by user_id', [
+                'user_id' => $userId,
+                'warehouse_count' => $warehouses->count(),
+                'warehouses' => $warehouses->toArray()
+            ]);
+            return response()->json($warehouses);
+        }
+        
+        \Log::info('No warehouses found - returning empty array');
+        return response()->json([]);
     }
 
     public function showLost($courier_id) {

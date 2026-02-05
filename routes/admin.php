@@ -27,6 +27,7 @@ Route::resource('orders', CourierOrderController::class);
 Route::post('/get-shipment-detail-by-mobile-no', [CourierOrderController::class, 'getShipmentDetailByMobileNo'])->name('getShipmentDetailByMobileNo');
 Route::post('/get-next-vendor-order-no', [CourierOrderController::class, 'getNextVendorOrderNo'])->name('getNextVendorOrderNo');
 Route::post('/verify-vendor-order-no', [CourierOrderController::class, 'verifyVendorOrderNo'])->name('verifyVendorOrderNo');
+Route::post('/get-warehouses-by-vendor', [CourierOrderController::class, 'getWarehousesByVendor'])->name('getWarehousesByVendor');
 Route::get('/vendorOrder', [CourierOrderController::class,'vendorOrder'])->name('vendorOrder');
 Route::get('/deleteOrder', [CourierOrderController::class,'deleteOrder'])->name('deleteOrder');
 Route::get('/deleteMultipleOrder', [CourierOrderController::class,'deleteMultipleOrder'])->name('deleteMultipleOrder');
@@ -109,6 +110,7 @@ Route::get('ndrShipments', [CourierOrderController::class,'ndrShipmentShow'])->n
 
 // Warehouse routes
 Route::resource('warehouses', WarehouseController::class);
+Route::get('warehouses/bulk-order', [WarehouseController::class, 'getWarehousesForBulkOrder'])->name('warehouses.bulkOrder');
 Route::get('pickup-requests/get-warehouses', [\App\Http\Controllers\PickUpRequestController::class, 'getWarehousesByUser'])->name('pickup-requests.get-warehouses');
 Route::resource('pickup-requests', \App\Http\Controllers\PickUpRequestController::class);
 

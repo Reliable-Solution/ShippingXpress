@@ -69,14 +69,22 @@ $moduleName = 'Create Order';
                         </div>
                         <div class="form-group col-lg-3">
                             <label>{{ __('Vendor Name') }}</label>
-                            <select name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
-                                @if(Auth::user()->type == 0)
-                                <option value="">Select</option>
-                                @endif
-
-                                @foreach($vendorData as $key=>$value)
-                                <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
-                                @endforeach
+                            @if(Auth::user()->type == 0)
+                                <select name="vendor_id" id="vendor_id" class="form-control js-example-basic-single">
+                                    <option value="">Select</option>
+                                    @foreach($vendorData as $key=>$value)
+                                    <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
+                                    @endforeach
+                                </select>
+                            @else
+                                <input type="text" class="form-control" value="{{ Auth::user()->name }}" readonly>
+                                <input type="hidden" name="vendor_id" id="vendor_id" value="{{ Auth::user()->id }}">
+                            @endif
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label>{{ __('Warehouse') }}</label>
+                            <select name="warehouse_id" id="warehouse_id" class="form-control">
+                                <option value="">{{ __('Select Warehouse') }}</option>
                             </select>
                         </div>
                         <div class="form-group col-lg-3">
@@ -401,7 +409,10 @@ $moduleName = 'Create Order';
 <script type="text/javascript">
     $(document).ready(function() {
         $('.js-example-basic-single').select2();
-        if ($('#vendor_id').val()) {
+        
+        // Auto-trigger vendor change if vendor is already selected
+        var vendor_id_exist = $('#vendor_id').val();
+        if(vendor_id_exist != ""){
             $('#vendor_id').trigger('change');
         }
 
@@ -432,6 +443,7 @@ $moduleName = 'Create Order';
             var $nextVendorOrderNo = $('#next_vendor_order_no');
             var $vendorRangeError = $('#vendor_range_error');
             var $vendorRangeInfo = $('#vendor_range_info');
+            var $warehouseSelect = $('#warehouse_id');
 
             // Clear previous values
             $nextVendorOrderNo.val('');
@@ -439,7 +451,11 @@ $moduleName = 'Create Order';
             $vendorRangeInfo.text('');
             vendorRange = null;
 
+            // Clear warehouse dropdown
+            $warehouseSelect.empty().append('<option value="">{{ __("Select Warehouse") }}</option>');
+
             if (vendorId) {
+                // Fetch vendor order number
                 $.ajax({
                     type: 'POST',
                     url: "{{ route('admin.getNextVendorOrderNo') }}",
@@ -461,13 +477,33 @@ $moduleName = 'Create Order';
                         $vendorRangeError.text('Error fetching vendor order number.');
                     }
                 });
+
+                // Fetch warehouses for the selected vendor
+                $.ajax({
+                    type: 'POST',
+                    url: "{{ route('admin.getWarehousesByVendor') }}",
+                    data: {
+                        'user_id': vendorId,
+                        '_token': "{{ csrf_token() }}"
+                    },
+                    success: function(warehouses) {
+                        if (warehouses.length > 0) {
+                            warehouses.forEach(function(warehouse) {
+                                var displayText = warehouse.warehouse_name + ', ' + warehouse.address + ', ' + warehouse.city + ', ' + warehouse.state;
+                                $warehouseSelect.append('<option value="' + warehouse.id + '">' + displayText + '</option>');
+                            });
+                        }
+                    },
+                    error: function() {
+                        console.log('Error fetching warehouses.');
+                    }
+                });
             }
         });
 
-        // validation check for vendor order create
+        // Auto-trigger for vendor login (type 1) and validation check
         $(document).ready(function () {
             var vendor_id_exist = $('#vendor_id').val();
-
             if(vendor_id_exist != ""){
                 $('#vendor_id').trigger('change');
             }
