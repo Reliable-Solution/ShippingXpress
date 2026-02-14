@@ -9,6 +9,8 @@ use App\Http\Controllers\Admin\PincodeServiceabilityController;
 use App\Http\Controllers\Admin\RateCartController;
 use App\Http\Controllers\Admin\VendorController;
 use App\Http\Controllers\Admin\VendorPaymentRequestController;
+use App\Http\Controllers\WarehouseController;
+use App\Http\Controllers\TicketController;
 
 /*
 |--------------------------------------------------------------------------
@@ -22,9 +24,12 @@ use App\Http\Controllers\Admin\VendorPaymentRequestController;
 */
 
 Route::resource('orders', CourierOrderController::class);
+Route::get('/reverseQcOrderCreate', [CourierOrderController::class, 'reverseQcOrderCreate'])->name('reverseQcOrderCreate');
 Route::post('/get-shipment-detail-by-mobile-no', [CourierOrderController::class, 'getShipmentDetailByMobileNo'])->name('getShipmentDetailByMobileNo');
 Route::post('/get-next-vendor-order-no', [CourierOrderController::class, 'getNextVendorOrderNo'])->name('getNextVendorOrderNo');
 Route::post('/verify-vendor-order-no', [CourierOrderController::class, 'verifyVendorOrderNo'])->name('verifyVendorOrderNo');
+Route::post('/get-warehouses-by-vendor', [CourierOrderController::class, 'getWarehousesByVendor'])->name('getWarehousesByVendor');
+Route::post('/get-city-state', [CourierOrderController::class, 'getCityState'])->name('getCityState');
 Route::get('/vendorOrder', [CourierOrderController::class,'vendorOrder'])->name('vendorOrder');
 Route::get('/deleteOrder', [CourierOrderController::class,'deleteOrder'])->name('deleteOrder');
 Route::get('/deleteMultipleOrder', [CourierOrderController::class,'deleteMultipleOrder'])->name('deleteMultipleOrder');
@@ -105,12 +110,22 @@ Route::post('/remittances/import', [RemittanceImportController::class, 'import']
 // NDR shipment route
 Route::get('ndrShipments', [CourierOrderController::class,'ndrShipmentShow'])->name('ndrShipments');
 
+// Warehouse routes
+Route::resource('warehouses', WarehouseController::class);
+Route::get('warehouses/bulk-order', [WarehouseController::class, 'getWarehousesForBulkOrder'])->name('warehouses.bulkOrder');
+Route::get('pickup-requests/get-warehouses', [\App\Http\Controllers\PickUpRequestController::class, 'getWarehousesByUser'])->name('pickup-requests.get-warehouses');
+Route::resource('pickup-requests', \App\Http\Controllers\PickUpRequestController::class);
+
 Route::get('/download-remittances', [CourierOrderController::class, 'downloadRemittances'])->name('download.remittances');
 Route::get('remittances/{id}/pdf', [CourierOrderController::class, 'downloadRemittancesPdf'])->name('download.remittances_pdf');
 
 Route::post('/toggle-vendor-booking', [SettingController::class, 'toggleVendorBooking'])->name('toggleVendorBooking');
 Route::post('/toggle-vendor-verification', [SettingController::class, 'toggleVendorVerification'])->name('toggleVendorVerification');
 Route::post('/toggle-vendor-send-message', [SettingController::class, 'toggleVendorSendMessage'])->name('toggleVendorSendMessage');
+Route::get('/pending-clients', [SettingController::class, 'pendingClients'])->name('pendingClients');
+Route::get('/kyc', [SettingController::class, 'kyc'])->name('kyc');
+Route::get('/kyc/{id}', [SettingController::class, 'getKycDetails'])->name('kyc.details');
+Route::post('/kyc/update/{id}', [SettingController::class, 'updateKyc'])->name('kyc.update');
 
 Route::post('/update-shipping-charges', [CourierOrderController::class, 'updateShippingCharges'])->name('updateShippingCharges');
 Route::post('/update-weight', [CourierOrderController::class, 'updateWeight'])->name('updateWeight');
@@ -175,3 +190,6 @@ Route::post('vendor-payment-requests/{id}/update', [VendorPaymentRequestControll
 Route::get('vendor-payment-requests-show', [VendorPaymentRequestController::class, 'adminList'])->name('vendorPaymentRequests.list');
 Route::post('vendor-payment-requests/{id}/approve', [VendorPaymentRequestController::class, 'adminApprove'])->name('vendorPaymentRequests.approve');
 Route::get('vendor-payment-requests-ajax', [VendorPaymentRequestController::class, 'vendorAjaxList'])->name('vendorPaymentRequests.vendorAjax');
+
+Route::resource('tickets', TicketController::class)->names('tickets');
+

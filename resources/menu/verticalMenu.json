@@ -7,16 +7,31 @@
       "slug": "dashboard"
     },
     {
-      "url": "vendorIndex",
-      "name": "Vendor",
-      "icon": "menu-icon tf-icons fa fa-user-circle",
-      "slug": "admin.get_setting.*"
-    },
-    {
-      "url": "vendorRangeShow",
-      "name": "Vendor Range",
-      "icon": "menu-icon tf-icons fa fa-user-circle",
-      "slug": "admin.vendorRangeShow.*"
+      "name":"Vendor",
+      "icon":"menu-icon tf-icons fa fa-user-circle",
+      "slug": "admin.vendorIndex",
+      "submenu":[
+        {
+          "url": "vendorIndex",
+          "name": "Approved Vendor",
+          "slug": "admin.get_setting.*"
+        },
+        {
+          "url": "vendorRangeShow",
+          "name": "Vendor Range",
+          "slug": "admin.vendorRangeShow.*"
+        },
+        {
+          "url":"pending-clients",
+          "name":"Pending Vendor",
+          "slug":"admin.pending_clients.*"
+        },
+        {
+          "url":"kyc",
+          "name":"KYC",
+          "slug":"admin.kyc.*"
+        }
+      ]
     },
     {
       "name": "Rate",
@@ -47,6 +62,12 @@
       "slug": "admin.orders.*"
     },
     {
+      "url": "bulk-order",
+      "name": "Bulk Orders",
+      "icon":"menu-icon tf-icons bx bx-box",
+      "slug":"admin.bulkOrder.*"
+    },
+    {
       "url": "shipments",
       "name": "Shipments",
       "icon": "menu-icon tf-icons la la-shipping-fast",
@@ -60,6 +81,19 @@
         "slug": "admin.shipments.*",
         "disabled" : false
     },
+    {
+      "url": "warehouses",
+      "name": "Warehouses",
+      "icon": "menu-icon tf-icons bx bx-store",
+      "slug": "admin.warehouses.*"
+    },
+    {
+      "url": "pickup-requests",
+      "name": "Pickup Requests",
+      "icon": "menu-icon tf-icons bx bx-package",
+      "slug": "admin.pickupRequests.*"
+    },
+
     {
       "url": "remittances",
       "name": "Remittances",
@@ -102,6 +136,12 @@
       "name": "Pincode Serviceability",
       "icon": "menu-icon tf-icons bx bx-map-pin",
       "slug": "admin.pincode.serviceability"
+    },
+    {
+      "url": "tickets",
+      "name": "Tickets",
+      "icon": "menu-icon tf-icons bx bx-support",
+      "slug": "admin.tickets.*"
     },
     {
       "url": "vendor-payment-requests-show",

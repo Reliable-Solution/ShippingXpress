@@ -114,7 +114,7 @@
       </div>
       <div class="modal-footer" style="display: -webkit-inline-box; !important">
         <div class="form-group float-left" style="margin-right:300px">
-          <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate" style="">    
+          <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shpping Rate" style="">
         </div>
         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
@@ -197,9 +197,9 @@ $(function() {
           var value = parseInt(data);
           value = value / 1000; // Convert grams to kg
           value = roundToTwo(value);
-          return value + ' Kg'; 
+          return value + ' Kg';
         } },
-        { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {     
+        { data: 'order_id', name: 'order_id', "render": function ( data, type, row, meta ) {
           // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
           var url = "{{ route('admin.orders.show', ':id') }}";
           url = url.replace(':id', row.id);
@@ -268,7 +268,7 @@ $(function() {
               return '';
           }
         } },
-      ],      
+      ],
       displayLength: 50,
       lengthMenu: [50, 75, 100, 250],
     });
@@ -282,15 +282,15 @@ $(function() {
 // show pop up
 function myAjax($OrderId)
 {
-  
+
     $('.btn-disable').prop('disabled', true);
     $.ajax({
         type: "GET",
         url: "{{ route('admin.token_generate') }}",
-        data: { 
+        data: {
             id: $OrderId,
             type:'web'
-        },     
+        },
         dataType: "json",
         beforeSend: function () {
             $('.btn-disable').prop('disabled', true);
@@ -309,7 +309,7 @@ function myAjax($OrderId)
           {
             alert(result.message);
           }
-          
+
           $('.loader-main').hide();
         },
         error: function(result) {
@@ -340,11 +340,11 @@ $("#idForm").submit(function(e) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
         alert(result.message);
-        
+
         if(result.status)
           location.reload();
       },
-      error: function(result) 
+      error: function(result)
       {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
@@ -355,14 +355,14 @@ $("#idForm").submit(function(e) {
 });
 
 //order cancel
-function cancelOrder($OrderId) 
+function cancelOrder($OrderId)
 {
     $.ajax({
         type: "GET",
         url: "{{ route('admin.cancel_order') }}",
-        data: { 
+        data: {
             id: $OrderId,
-        },     
+        },
         dataType: "json",
         beforeSend: function () {
             $('.btn-disable').prop('disabled', true);
@@ -385,14 +385,14 @@ function cancelOrder($OrderId)
 }
 
 // pickupShipment
-function pickupShipment($OrderId) 
+function pickupShipment($OrderId)
 {
     $.ajax({
         type: "GET",
         url: "{{ route('admin.pickup_shipment') }}",
-        data: { 
+        data: {
             id: $OrderId,
-        },     
+        },
         dataType: "json",
         beforeSend: function () {
             $('.btn-disable').prop('disabled', true);
@@ -420,9 +420,9 @@ function rtoShipment($OrderId)
     $.ajax({
         type: "GET",
         url: "{{ route('admin.rto_shipment') }}",
-        data: { 
+        data: {
             id: $OrderId,
-        },     
+        },
         dataType: "json",
         beforeSend: function () {
             $('.btn-disable').prop('disabled', true);
@@ -444,19 +444,19 @@ function rtoShipment($OrderId)
     });
 }
 
-$(document).on('click', '.schedule-pickup', function () 
+$(document).on('click', '.schedule-pickup', function ()
 {
     var newArray=[];
     $(".order-check-box:checked").each(function(){
         newArray.push($(this).attr('id'));
     });
-    
+
     $.ajax({
         type: "GET",
         url: "{{ route('admin.pickup_shipment_selected',['orderId']) }}="+newArray,
-        // data: { 
+        // data: {
         //     id: newArray,
-        // },     
+        // },
         dataType: "json",
         beforeSend: function () {
             $('.btn-disable').prop('disabled', true);
@@ -482,7 +482,7 @@ $(document).on('click', '.schedule-pickup', function ()
     });
 });
 
-$(document).on('click', '.cancel-order', function () 
+$(document).on('click', '.cancel-order', function ()
 {
     var newArray=[];
     $(".order-check-box:checked").each(function(){
@@ -518,9 +518,9 @@ $(document).on('click', '.cancel-order', function ()
 
 // delete courier
 // sjr add new function for delete courier 05-11-2023
-$(document).on('click', '.delete-shipment', function () 
+$(document).on('click', '.delete-shipment', function ()
 {
-  if (confirm("Are you sure?")) 
+  if (confirm("Are you sure?"))
   {
     var newArray=[];
     $(".order-check-box:checked").each(function(){
@@ -531,9 +531,9 @@ $(document).on('click', '.delete-shipment', function ()
     $.ajax({
         type: "GET",
         url: "{{ route('admin.deleteMultipleOrder') }}",
-        data: { 
+        data: {
             id: newArray,
-        },     
+        },
         dataType: "json",
         beforeSend: function () {
             $('.deleteOrder').prop('disabled', true);
@@ -550,7 +550,7 @@ $(document).on('click', '.delete-shipment', function ()
           {
             alert("Data Not Deleted,Please Try Again.");
           }
-          
+
           $('.loader-main').hide();
         },
         error: function(result) {
@@ -559,7 +559,7 @@ $(document).on('click', '.delete-shipment', function ()
             $('.loader-main').hide();
         }
     });
-  }    
+  }
 });
 // sjr end
 </script>

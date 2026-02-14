@@ -50,6 +50,23 @@ class CourierOrderController extends Controller
                 $query->where('courier_status', 2);
             }
 
+            // Apply additional filters
+            if ($request->has('from_date') && !empty($request->from_date)) {
+                $query->whereDate('created_at', '>=', $request->from_date);
+            }
+            if ($request->has('to_date') && !empty($request->to_date)) {
+                $query->whereDate('created_at', '<=', $request->to_date);
+            }
+            if ($request->has('vendor_id') && !empty($request->vendor_id)) {
+                $query->where('vendor_id', $request->vendor_id);
+            }
+            if ($request->has('payment_method') && !empty($request->payment_method)) {
+                $query->where('payment_method', $request->payment_method);
+            }
+            if ($request->has('courier_category') && !empty($request->courier_category)) {
+                $query->where('courier_category', $request->courier_category);
+            }
+
             // Handle sorting
             if ($request->has('order')) {
                 $orderColumnIndex = $request->input('order.0.column');
@@ -192,7 +209,10 @@ class CourierOrderController extends Controller
         $cancelCount = Courier::where('courier_status', 2)->where('is_deleted', 0)->count();
         $allCount = Courier::where('is_deleted', 0)->count();
 
-        return view('admin.orders.index', compact('type', 'nonShipCount', 'cancelCount', 'allCount'));
+        // Get vendors for filter dropdown
+        $vendors = User::where('type', 1)->orderBy('name')->get(['id', 'name']);
+
+        return view('admin.orders.index', compact('type', 'nonShipCount', 'cancelCount', 'allCount', 'vendors'));
     }
 
     public function getNextVendorOrderNo(Request $request)
@@ -295,11 +315,6 @@ class CourierOrderController extends Controller
 
         if($userType == 1)
         {
-            $vendorUser = Auth::user();
-            if($vendorUser->booking_enable == 0){
-                abort(403, "You don't have permission to access this page.");
-            }
-
             $vendorSql="SELECT * FROM `users` WHERE type=1 and id=".Auth::user()->id;
         }
         else
@@ -310,6 +325,25 @@ class CourierOrderController extends Controller
         $vendorData = DB::select($vendorSql);
 
         return view('admin.orders.create',compact('vendorData'));
+    }
+
+    public function reverseQcOrderCreate()
+    {
+        $userType = Auth::user()->type;
+
+        if($userType == 1)
+        {
+            $vendorSql="SELECT * FROM `users` WHERE type=1 and id=".Auth::user()->id;
+        }
+        else
+        {
+            $vendorSql="SELECT * FROM `users` WHERE type=1";
+        }
+
+        $vendorData = DB::select($vendorSql);
+        $product_categories = DB::select("SELECT * FROM `product_categories`");
+
+        return view('admin.orders.reverseQcOrderCreate',compact('vendorData','product_categories'));
     }
 
     /**
@@ -373,6 +407,7 @@ class CourierOrderController extends Controller
             $courier->status = 0; // 0 = Orders, 1 = Shipments
             $courier->vendor_id = $request->vendor_id;
             $courier->vendor_order_no = $request->vendor_order_no;
+            $courier->warehouse_id = $request->warehouse_id;
             $courier->save();
 
             $courierShippingDetail = new CourierShippingDetail();
@@ -525,7 +560,7 @@ class CourierOrderController extends Controller
             //
             $courier = new Courier();
             $courier->order_id = $request->order_id;
-            $courier->courier_category = 'B2C';
+            $courier->courier_category = $request->courier_category ?? 'B2C';
             $courier->seller_name = $request->seller_name??'';
             $courier->courier_type = isset($_GET['ordertype'])?$_GET['ordertype']:'Forward';
             $courier->payment_method = $request->payment_method;
@@ -2864,9 +2899,6 @@ class CourierOrderController extends Controller
 
     public function bulkOrder()
     {
-        if (Auth::user()->type == 1) {
-            abort(403, "You don't have permission to access this page.");
-        }
         return view('admin.orders.bulk-order');
     }
 
@@ -3097,9 +3129,6 @@ class CourierOrderController extends Controller
 
     public function processBulkOrderForImport(Request $request)
     {
-        if (Auth::user()->type == 1) {
-            return response()->json(['error' => "You don't have permission to access this page."], 403);
-        }
 
         $validator = Validator::make($request->all(), [
             'csv_file' => 'required|mimes:csv,txt|max:2048',
@@ -3232,11 +3261,9 @@ class CourierOrderController extends Controller
 
     public function importProcessedOrders(Request $request)
     {
-        if (Auth::user()->type == 1) {
-            abort(403, "You don't have permission to access this page.");
-        }
 
         $orders = $request->input('orders');
+        $warehouseId = $request->input('warehouse_id');
         $importedCount = 0;
         $errorCount = 0;
         $validationErrors = [];
@@ -3277,6 +3304,11 @@ class CourierOrderController extends Controller
             'tax_amount' => 'nullable|numeric|min:0',
             'discount' => 'nullable|numeric|min:0',
         ];
+
+        // Add warehouse_id validation if provided
+        if ($warehouseId) {
+            $rules['warehouse_id'] = 'required|exists:warehouses,id';
+        }
 
         foreach (
             $orders as $orderData
@@ -3336,6 +3368,7 @@ class CourierOrderController extends Controller
             $orderData['tax_amount'] = 0;
             $orderData['discount'] = 0;
             // $orderData['seller_name'] = $orderData['Vendor Name'] ?? '';
+            $orderData['warehouse_id'] = $warehouseId;
 
             // Vendor order number logic
             $vendor_order_no = null;
@@ -3437,6 +3470,7 @@ class CourierOrderController extends Controller
                     $courier->vendor_id = $vendor->id;
                 }
                 $courier->vendor_order_no = $vendor_order_no;
+                $courier->warehouse_id = $warehouseId;
                 $courier->save();
 
                 $billing = new CourierBillingDetail();
@@ -3562,8 +3596,57 @@ class CourierOrderController extends Controller
         return redirect()->back()->with('success', 'Lost courier details added successfully.');
     }
 
+    public function getWarehousesByVendor(Request $request)
+    {
+        $vendorName = $request->get('vendor_name');
+        $userId = $request->get('user_id');
+        
+        \Log::info('getWarehousesByVendor called', [
+            'vendor_name' => $vendorName,
+            'user_id' => $userId,
+            'all_params' => $request->all()
+        ]);
+        
+        if ($vendorName) {
+            $user = User::where('name', $vendorName)->first();
+            \Log::info('User lookup by name', [
+                'vendor_name' => $vendorName,
+                'user_found' => $user ? $user->id : 'not found'
+            ]);
+            if ($user) {
+                $warehouses = \App\Models\Warehouse::where('contact_name', $user->id)->get(['id', 'warehouse_name', 'address', 'city', 'state']);
+                \Log::info('Warehouses found', [
+                    'user_id' => $user->id,
+                    'warehouse_count' => $warehouses->count(),
+                    'warehouses' => $warehouses->toArray()
+                ]);
+                return response()->json($warehouses);
+            }
+        }
+        
+        if ($userId) {
+            $warehouses = \App\Models\Warehouse::where('contact_name', $userId)->get(['id', 'warehouse_name', 'address', 'city', 'state']);
+            \Log::info('Warehouses found by user_id', [
+                'user_id' => $userId,
+                'warehouse_count' => $warehouses->count(),
+                'warehouses' => $warehouses->toArray()
+            ]);
+            return response()->json($warehouses);
+        }
+        
+        \Log::info('No warehouses found - returning empty array');
+        return response()->json([]);
+    }
+
     public function showLost($courier_id) {
         $lostCourier = LostCourier::where('courier_id', $courier_id)->first();
         return response()->json(['lost_courier' => $lostCourier]);
+    }
+
+    public function getCityState(Request $request)
+    {
+        $pincode = $request->input('pincode');
+        $response = getCityState($pincode);
+        return response()->json($response);
     }
 }

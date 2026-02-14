@@ -30,7 +30,7 @@ class SettingController extends Controller
             // echo "<pre>";print_r($data);die;
             return view('admin.setting.index',compact('SettingData'));
         }
-        abort(403, 'You are not allowed to access this page.'); 
+        abort(403, 'You are not allowed to access this page.');
     }
 
     public function addSetting(Request $request)
@@ -41,7 +41,7 @@ class SettingController extends Controller
                 'companyName' => 'required|string|min:3|max:255',
                 'companyMobileNo' => 'numeric|digits:10',
             ]);
-            
+
             // echo "<pre>";print_r($request->all());die;
             $data = $request->input();
 
@@ -49,7 +49,7 @@ class SettingController extends Controller
 
                 $GeneralSetting = new GeneralSetting;
                 $SettingData = GeneralSetting::where('user_id','=',Auth::id())->latest()->get();
-                
+
                 if(count($SettingData)>0)
                 {
                     $GeneralSetting = GeneralSetting::find($SettingData[0]['id']);
@@ -76,15 +76,15 @@ class SettingController extends Controller
                     $logo=$image->getClientOriginalName();
                     $image->storeAs('public/img', $logo);
                     $GeneralSetting->company_logo = $logo;
-                }                
-                
+                }
+
                 $GeneralSetting->company_address = $data['companyAddress'];
                 $GeneralSetting->save();
                 return back()->with('success',"Setting Data Insert Successfully");
             }
             catch(Exception $e){
                 return back()->with('error',"Setting Data Not Inserted!");
-            }            
+            }
         }
         abort(403, 'You are not allowed to access this page.');
     }
@@ -120,34 +120,40 @@ class SettingController extends Controller
             $userId=Auth::id();
 
             if ($request->ajax()) {
-                
-                if ($request->has('filter') && !empty($request->filter)) {
-                    if ($request->filter === 'today') {
-                        $data = DB::select("SELECT * FROM `users` WHERE type=1 AND is_verify = '0' AND DATE(created_at) = CURDATE() AND deleted_at IS NULL ORDER BY id DESC");
-                    } else if ($request->filter === 'pending') {
-                        $data = DB::select("SELECT * FROM `users` WHERE type=1 AND is_verify = '0' AND deleted_at IS NULL ORDER BY id DESC");
-                    } else {
-                        $data = DB::select("SELECT * FROM `users` WHERE type=1 AND deleted_at IS NULL ORDER BY id DESC");
-                    }
-                } else {
-                    $data = DB::select("SELECT * FROM `users` WHERE type=1 AND deleted_at IS NULL ORDER BY id DESC");
+                $query = "SELECT * FROM `users` WHERE type=1 AND is_verify='1' AND deleted_at IS NULL";
+
+                // Filter by user
+                if ($request->has('user_id') && !empty($request->user_id)) {
+                    $query .= " AND id = '" . $request->user_id . "'";
                 }
+
+                // Filter by date range
+                if ($request->has('from_date') && !empty($request->from_date)) {
+                    $query .= " AND DATE(created_at) >= '" . $request->from_date . "'";
+                }
+                if ($request->has('to_date') && !empty($request->to_date)) {
+                    $query .= " AND DATE(created_at) <= '" . $request->to_date . "'";
+                }
+
+                $query .= " ORDER BY id DESC";
+                $data = DB::select($query);
 
                 return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('action', function($row){
 
                         $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-    
+
                         return $btn;
                 })
-                ->rawColumns(['action']) 
+                ->rawColumns(['action'])
                 ->make(true);
             }
-            
-            return view('admin.setting.vendor_index');
+
+            $vendors = User::where('type', 1)->where('is_verify', '1')->whereNull('deleted_at')->get();
+            return view('admin.setting.vendor_index', compact('vendors'));
         }
-        abort(403, 'You are not allowed to access this page.'); 
+        abort(403, 'You are not allowed to access this page.');
     }
 
     public function restoreVendor(Request $request)
@@ -215,7 +221,7 @@ class SettingController extends Controller
             $rateCarts = RateCart::all();
             return view('admin.setting.vendor_add', compact('rateCarts'));
         }
-        abort(403, 'You are not allowed to access this page.'); 
+        abort(403, 'You are not allowed to access this page.');
     }
 
     public function storeVendorRange(Request $request)
@@ -227,16 +233,16 @@ class SettingController extends Controller
                 'startRange' => 'required|numeric',
                 'endRange' => 'required|numeric',
             ]);
-            
+
             $data = $request->input();
             // echo "<pre>";print_r($data);die;
             try{
                 $vendorRanageData = DB::select("SELECT * FROM `vendor_ranges` WHERE (start_range <= ".$data['startRange']." AND end_range >=".$data['startRange'].") OR (start_range <= ".$data['endRange']." AND end_range >=".$data['endRange'].")");
-                
+
                 if(empty($vendorRanageData))
                 {
                     $VendorRange = new VendorRange;
-                
+
                     $VendorRange->user_id = $data['vendorId'];
                     $VendorRange->start_range = $data['startRange'];
                     $VendorRange->end_range = $data['endRange'];
@@ -248,13 +254,13 @@ class SettingController extends Controller
                 else
                 {
                     return back()->with('error',"Range Already Assign to Other Vendor.");
-                }                
+                }
             }
             catch(Exception $e){
                 return back()->with('error',"Setting Data Not Inserted!");
-            }            
+            }
         }
-        
+
         abort(403, 'You are not allowed to access this page.');
     }
 
@@ -267,29 +273,37 @@ class SettingController extends Controller
                 'vendorName' => 'required|string|min:3|max:255',
                 'MobileNo' => 'numeric|digits:10',
                 'Email' => "required|unique:users|email",
+                'password' => 'required|string|min:6',
                 'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-                'account_holder_name' => 'nullable|string',
-                'account_number' => 'nullable|string',
-                'ifsc_code' => 'nullable|string',
-                'bank_name' => 'nullable|string',
-                'branch_name' => 'nullable|string',
-                'account_type' => 'nullable|in:Savings,Current',
-                'id_proof' => 'nullable|array|max:2',
-                'id_proof.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048'
+                'company' => 'nullable|string',
+                'gender' => 'nullable|in:male,female,other',
+                'address' => 'nullable|string',
+                'zip_code' => 'nullable|string',
+                'city' => 'nullable|string',
+                'state' => 'nullable|string',
+                'country' => 'nullable|string'
             ]);
-            
+
             try {
                 DB::beginTransaction();
-                
+
                 // Create user
                 $user = new User;
                 $user->name = $request->vendorName;
                 $user->email = $request->Email;
-                $user->password = Hash::make('12345678');
+                $user->password = Hash::make($request->password);
+                $user->plain_password = $request->password;
                 $user->type = 1;
                 $user->is_verify = '1';
                 $user->mobile_no = $request->MobileNo;
                 $user->cod_amount = $request->cod_amount ?? 0;
+                $user->company = $request->company;
+                $user->gender = $request->gender;
+                $user->address = $request->address;
+                $user->zip_code = $request->zip_code;
+                $user->city = $request->city;
+                $user->state = $request->state;
+                $user->country = $request->country;
 
                 // Handle profile image upload
                 if ($request->hasFile('profile_photo_path')) {
@@ -302,28 +316,6 @@ class SettingController extends Controller
                 if($user->save()) {
                     // Assign vendor role
                     DB::insert("INSERT INTO `model_has_roles`(role_id,model_id) VALUES(1,{$user->id})");
-
-                    // Create vendor details
-                    $vendorDetail = new VendorDetail;
-                    $vendorDetail->user_id = $user->id;
-                    $vendorDetail->account_holder_name = $request->account_holder_name;
-                    $vendorDetail->account_number = $request->account_number;
-                    $vendorDetail->ifsc_code = $request->ifsc_code;
-                    $vendorDetail->bank_name = $request->bank_name;
-                    $vendorDetail->branch_name = $request->branch_name;
-                    $vendorDetail->account_type = $request->account_type;
-
-                    // Handle ID proof images
-                    $idProofImages = [];
-                    if ($request->hasFile('id_proof')) {
-                        foreach ($request->file('id_proof') as $image) {
-                            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
-                            $image->move(public_path('vendor/id_proof'), $imageName);
-                            $idProofImages[] = 'vendor/id_proof/' . $imageName;
-                        }
-                    }
-                    $vendorDetail->id_proof_images = $idProofImages;
-                    $vendorDetail->save();
 
                     // add log for tracking
                     \Log::info('New vendor created', [
@@ -348,7 +340,7 @@ class SettingController extends Controller
                     //     'recipient' => $request->Email,
                     //     'subject' => 'Vendor Login Detail'
                     // );
-        
+
                     // $view_data = array(
                     //     'name' => $request->vendorName,
                     //     'url' => $baseUrl,
@@ -357,7 +349,7 @@ class SettingController extends Controller
                     //     'email_signature' => 'Globle Network',
                     //     'company_name' => 'Globle Network',
                     // );
-           
+
                     // Mail::send('admin.setting.login_mail', $view_data, function($message) use ($email_data) {
                     //     $message->to( $email_data['recipient'] )
                     //             ->subject( $email_data['subject'] );
@@ -366,7 +358,7 @@ class SettingController extends Controller
                     $rateCartId = $request->input('rate_cart_id');
                     $rateCart = RateCart::find($rateCartId);
                     $isCustom = $rateCart && $rateCart->type === 'custom';
-                    
+
                     if ($isCustom) {
                         // Save custom rate items directly to vendor_rate_carts table
                         $weights = $request->input('weights', []);
@@ -375,7 +367,7 @@ class SettingController extends Controller
                         $cod_charges = $request->input('cod_charges', []);
                         $cod_percents = $request->input('cod_percents', []);
                         $rto_amounts = $request->input('rto_amounts', []);
-                        
+
                         foreach ($weights as $i => $weight) {
                             if (!empty($weight) && !empty($surface_rates[$i])) {
                                 VendorRateCart::create([
@@ -389,14 +381,14 @@ class SettingController extends Controller
                                 ]);
                             }
                         }
-                        
+
                         // Create assignment record for custom rate cart
                         VendorRateCartAssignment::create([
                             'vendor_id' => $vendor->id,
                             'rate_cart_id' => $rateCartId,
                             'is_custom' => true
                         ]);
-                        
+
                         return redirect()->route('admin.vendorIndex')->with('success', 'Vendor added successfully with custom rate cart');
                     } else {
                         // Create assignment record for non-custom rate cart
@@ -405,7 +397,7 @@ class SettingController extends Controller
                             'rate_cart_id' => $rateCartId,
                             'is_custom' => false
                         ]);
-                        
+
                         return redirect()->route('admin.vendorIndex')->with('success', 'Vendor added successfully with rate cart: ' . $rateCart->name);
                     }
                 }
@@ -417,7 +409,7 @@ class SettingController extends Controller
                 return back()->with('error', 'Something went wrong while creating vendor');
             }
         }
-        
+
         abort(403, 'You are not allowed to access this page.');
     }
 
@@ -429,7 +421,7 @@ class SettingController extends Controller
 
             return view('admin.setting.vendor_range_add',compact('vendorRanageData'));
         }
-        abort(403, 'You are not allowed to access this page.'); 
+        abort(403, 'You are not allowed to access this page.');
     }
 
     public function vendorRangeShow(Request $request)
@@ -444,16 +436,16 @@ class SettingController extends Controller
                 ->addColumn('action', function($row){
 
                         $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-    
+
                         return $btn;
                 })
-                ->rawColumns(['action']) 
+                ->rawColumns(['action'])
                 ->make(true);
             }
-            
+
             return view('admin.setting.vendor_range');
         }
-        abort(403, 'You are not allowed to access this page.'); 
+        abort(403, 'You are not allowed to access this page.');
     }
 
     public function loginAsVendor($id)
@@ -466,23 +458,23 @@ class SettingController extends Controller
                 'admin_email' => Auth::user()->email,
                 'admin_type' => Auth::user()->type
             ]);
-            
+
             // Get the vendor user
             $vendor = User::where('id', $id)->where('type', 1)->first();
-            
+
             if (!$vendor) {
                 return back()->with('error', 'Vendor not found');
             }
-            
+
             // Logout current admin session
             Auth::logout();
-            
+
             // Login as vendor
             Auth::login($vendor);
-            
+
             // Store vendor session flag
             session(['vendor_session' => true]);
-            
+
             return redirect()->route('dashboard');
         }
         abort(403, 'You are not allowed to access this page.');
@@ -494,20 +486,20 @@ class SettingController extends Controller
             // Get admin info from session
             $adminId = session('admin_user_id');
             $admin = User::where('id', $adminId)->where('type', 0)->first();
-            
+
             if (!$admin) {
                 return back()->with('error', 'Admin not found');
             }
-            
+
             // Logout current vendor session
             Auth::logout();
-            
+
             // Login as admin
             Auth::login($admin);
-            
+
             // Clear vendor session and admin backup
             session()->forget(['vendor_session', 'admin_user_id', 'admin_name', 'admin_email', 'admin_type']);
-            
+
             return redirect()->route('dashboard');
         }
         abort(403, 'You are not allowed to access this page.');
@@ -534,16 +526,16 @@ class SettingController extends Controller
                 'vendorName' => 'required|string|min:3|max:255',
                 'MobileNo' => 'numeric|digits:10',
                 'Email' => "required|email|unique:users,email,".$id,
+                'password' => 'nullable|string|min:6',
                 'profile_photo_path' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-                'account_holder_name' => 'nullable|string',
-                'account_number' => 'nullable|string',
-                'ifsc_code' => 'nullable|string',
-                'bank_name' => 'nullable|string',
-                'branch_name' => 'nullable|string',
-                'account_type' => 'nullable|in:Savings,Current',
-                'id_proof' => 'nullable|array|max:2',
-                'id_proof.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
-                'rate_cart_id' => 'required|exists:rate_carts,id',
+                'company' => 'nullable|string',
+                'gender' => 'nullable|in:male,female,other',
+                'address' => 'nullable|string',
+                'zip_code' => 'nullable|string',
+                'city' => 'nullable|string',
+                'state' => 'nullable|string',
+                'country' => 'nullable|string',
+                'rate_cart_id' => 'required|exists:rate_cart,id',
                 'weights' => 'nullable|array',
                 'surface_rates' => 'nullable|array',
                 'air_rates' => 'nullable|array',
@@ -551,10 +543,10 @@ class SettingController extends Controller
                 'cod_percents' => 'nullable|array',
                 'rto_amounts' => 'nullable|array'
             ]);
-            
+
             try {
                 DB::beginTransaction();
-                
+
                 $vendor = User::with('vendorDetails')->where('id', $id)->where('type', 1)->first();
                 if (!$vendor) {
                     return redirect()->route('admin.vendorIndex')->with('error', 'Vendor not found');
@@ -565,6 +557,18 @@ class SettingController extends Controller
                 $vendor->email = $request->Email;
                 $vendor->mobile_no = $request->MobileNo;
                 $vendor->cod_amount = $request->cod_amount ?? 0;
+                $vendor->company = $request->company;
+                $vendor->gender = $request->gender;
+                $vendor->address = $request->address;
+                $vendor->zip_code = $request->zip_code;
+                $vendor->city = $request->city;
+                $vendor->state = $request->state;
+                $vendor->country = $request->country;
+
+                // Update password if provided
+                if ($request->filled('password')) {
+                    $vendor->password = Hash::make($request->password);
+                }
 
                 // Handle profile image upload
                 if ($request->hasFile('profile_photo_path')) {
@@ -572,7 +576,7 @@ class SettingController extends Controller
                     if ($vendor->profile_photo_path && file_exists(public_path($vendor->profile_photo_path))) {
                         unlink(public_path($vendor->profile_photo_path));
                     }
-                    
+
                     $image = $request->file('profile_photo_path');
                     $imageName = time() . '.' . $image->getClientOriginalExtension();
                     $image->move(public_path('vendor/profile'), $imageName);
@@ -580,42 +584,11 @@ class SettingController extends Controller
                 }
 
                 if($vendor->save()) {
-                    // Update or create vendor details
-                    $vendorDetail = $vendor->vendorDetails ?? new VendorDetail();
-                    $vendorDetail->user_id = $vendor->id;
-                    $vendorDetail->account_holder_name = $request->account_holder_name;
-                    $vendorDetail->account_number = $request->account_number;
-                    $vendorDetail->ifsc_code = $request->ifsc_code;
-                    $vendorDetail->bank_name = $request->bank_name;
-                    $vendorDetail->branch_name = $request->branch_name;
-                    $vendorDetail->account_type = $request->account_type;
-
-                    // Handle ID proof images
-                    if ($request->hasFile('id_proof')) {
-                        // Delete old images if they exist
-                        if ($vendorDetail->id_proof_images) {
-                            foreach ($vendorDetail->id_proof_images as $oldImage) {
-                                if (file_exists(public_path($oldImage))) {
-                                    unlink(public_path($oldImage));
-                                }
-                            }
-                        }
-
-                        $idProofImages = [];
-                        foreach ($request->file('id_proof') as $image) {
-                            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
-                            $image->move(public_path('vendor/id_proof'), $imageName);
-                            $idProofImages[] = 'vendor/id_proof/' . $imageName;
-                        }
-                        $vendorDetail->id_proof_images = $idProofImages;
-                    }
-
-                    $vendorDetail->save();
 
                     $rateCartId = $request->input('rate_cart_id');
                     $rateCart = RateCart::find($rateCartId);
                     $isCustom = $rateCart && $rateCart->type === 'custom';
-                    
+
                     // Debug: Log the received data
                     \Log::info('Vendor Update - Rate Cart Data:', [
                         'rate_cart_id' => $rateCartId,
@@ -628,12 +601,12 @@ class SettingController extends Controller
                         'cod_percents' => $request->input('cod_percents'),
                         'rto_amounts' => $request->input('rto_amounts')
                     ]);
-                    
+
                     if ($isCustom) {
                         // Delete existing vendor rate cart entries and assignments
                         VendorRateCart::where('vendor_id', $vendor->id)->delete();
                         VendorRateCartAssignment::where('vendor_id', $vendor->id)->delete();
-                        
+
                         // Get rate data from form
                         $weights = $request->input('weights', []);
                         $surface_rates = $request->input('surface_rates', []);
@@ -641,7 +614,7 @@ class SettingController extends Controller
                         $cod_charges = $request->input('cod_charges', []);
                         $cod_percents = $request->input('cod_percents', []);
                         $rto_amounts = $request->input('rto_amounts', []);
-                        
+
                         // Create new vendor rate cart entries
                         foreach ($weights as $i => $weight) {
                             if (!empty($weight) && !empty($surface_rates[$i])) {
@@ -657,7 +630,7 @@ class SettingController extends Controller
                                 \Log::info('Vendor rate cart item created:', ['vendor_id' => $vendor->id, 'weight' => $weight, 'surface_rate' => $surface_rates[$i]]);
                             }
                         }
-                        
+
                         // Create assignment record for custom rate cart
                         VendorRateCartAssignment::updateOrCreate(
                             ['vendor_id' => $vendor->id],
@@ -666,13 +639,13 @@ class SettingController extends Controller
                                 'is_custom' => true
                             ]
                         );
-                        
+
                         DB::commit();
                         return redirect()->route('admin.vendorIndex')->with('success', 'Vendor updated successfully with custom rate cart');
                     } else {
                         // For non-custom rate carts, delete existing custom entries and create assignment
                         VendorRateCart::where('vendor_id', $vendor->id)->delete();
-                        
+
                         // Create or update assignment record
                         VendorRateCartAssignment::updateOrCreate(
                             ['vendor_id' => $vendor->id],
@@ -681,9 +654,9 @@ class SettingController extends Controller
                                 'is_custom' => false
                             ]
                         );
-                        
+
                         \Log::info('Vendor rate cart assignment created:', ['vendor_id' => $vendor->id, 'rate_cart_id' => $rateCartId]);
-                        
+
                         DB::commit();
                         return redirect()->route('admin.vendorIndex')->with('success', 'Vendor updated successfully with rate cart: ' . $rateCart->name);
                     }
@@ -728,10 +701,10 @@ class SettingController extends Controller
             ], [], [
                 'vendorName' => 'name'
             ]);
-            
+
             try {
                 DB::beginTransaction();
-                
+
                 $vendor = User::where('id', $id)->first();
 
                 if (!$vendor) {
@@ -767,7 +740,7 @@ class SettingController extends Controller
                     if ($vendor->profile_photo_path && file_exists(public_path($vendor->profile_photo_path))) {
                         unlink(public_path($vendor->profile_photo_path));
                     }
-                    
+
                     $image = $request->file('profile_photo_path');
                     $imageName = time() . '.' . $image->getClientOriginalExtension();
                     $image->move(public_path('vendor/profile'), $imageName);
@@ -847,5 +820,222 @@ class SettingController extends Controller
                 'message' => 'Failed to update Send message status'
             ], 500);
         }
+    }
+
+    public function pendingClients(Request $request)
+    {
+        if (Auth::check() && Auth::user()->type == 0) {
+            if ($request->ajax()) {
+                $query = "SELECT * FROM `users` WHERE type=1 AND is_verify='0' AND deleted_at IS NULL";
+
+                // Filter by user
+                if ($request->has('user_id') && !empty($request->user_id)) {
+                    $query .= " AND id = '" . $request->user_id . "'";
+                }
+
+                // Filter by date range
+                if ($request->has('from_date') && !empty($request->from_date)) {
+                    $query .= " AND DATE(created_at) >= '" . $request->from_date . "'";
+                }
+                if ($request->has('to_date') && !empty($request->to_date)) {
+                    $query .= " AND DATE(created_at) <= '" . $request->to_date . "'";
+                }
+
+                $query .= " ORDER BY id DESC";
+                $data = DB::select($query);
+
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->addColumn('action', function($row){
+                        $editBtn = '<a href="'.route('admin.vendorEdit', $row->id).'" class="btn btn-sm btn-primary me-1"><i class="bx bx-edit"></i> Edit</a>';
+                        $deleteBtn = '<a href="javascript:void(0)" class="btn btn-sm btn-danger delete-vendor" data-id="'.$row->id.'"><i class="bx bx-trash"></i> Delete</a>';
+                        return $editBtn . $deleteBtn;
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
+            }
+
+            $vendors = User::where('type', 1)->where('is_verify', '0')->whereNull('deleted_at')->get();
+            return view('admin.setting.pending_clients', compact('vendors'));
+        }
+        abort(403, 'You are not allowed to access this page.');
+    }
+
+    public function kyc(Request $request)
+    {
+        if (Auth::check() && Auth::user()->type == 0) {
+            if ($request->ajax()) {
+                $data = DB::select("SELECT users.*, vendor_details.account_holder_name, vendor_details.account_number, vendor_details.ifsc_code, vendor_details.bank_name FROM `users` LEFT JOIN vendor_details ON users.id = vendor_details.user_id WHERE users.type=1 AND users.deleted_at IS NULL ORDER BY users.id DESC");
+
+                return DataTables::of($data)
+                    ->addIndexColumn()
+                    ->addColumn('action', function($row){
+                        return '<a href="javascript:void(0)" class="btn btn-primary btn-sm edit-kyc" data-id="'.$row->id.'">Edit KYC</a>';
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
+            }
+
+            return view('admin.setting.kyc');
+        }
+        abort(403, 'You are not allowed to access this page.');
+    }
+
+    public function getKycDetails($id)
+    {
+        if (Auth::check() && Auth::user()->type == 0) {
+            $vendor = User::with('vendorDetails')->where('id', $id)->where('type', 1)->first();
+
+            if (!$vendor) {
+                return response()->json(['success' => false, 'message' => 'Vendor not found']);
+            }
+
+            $details = $vendor->vendorDetails;
+
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'pancard_no' => $details->pancard_no ?? '',
+                    'pancard_img' => $details->pancard_img ?? '',
+                    'Aadhar_no' => $details->Aadhar_no ?? '',
+                    'Aadhar_front_img' => $details->Aadhar_front_img ?? '',
+                    'Aadhar_back_img' => $details->Aadhar_back_img ?? '',
+                    'gst_no' => $details->gst_no ?? '',
+                    'gst_img' => $details->gst_img ?? '',
+                    'account_holder_name' => $details->account_holder_name ?? '',
+                    'account_number' => $details->account_number ?? '',
+                    'ifsc_code' => $details->ifsc_code ?? '',
+                    'bank_name' => $details->bank_name ?? '',
+                    'branch_name' => $details->branch_name ?? '',
+                    'account_type' => $details->account_type ?? '',
+                    'bank_verify' => $details->bank_verify ?? '0',
+                    'pancard_verify' => $details->pancard_verify ?? '0',
+                    'Aadhar_verify' => $details->Aadhar_verify ?? '0',
+                    'gst_verify' => $details->gst_verify ?? '0',
+                    'id_proof_images' => $details->id_proof_images ?? []
+                ]
+            ]);
+        }
+        abort(403, 'You are not allowed to access this page.');
+    }
+
+    public function updateKyc(Request $request, $id)
+    {
+        if (Auth::check() && Auth::user()->type == 0) {
+            $request->validate([
+                'account_holder_name' => 'nullable|string',
+                'account_number' => 'nullable|string',
+                'ifsc_code' => 'nullable|string',
+                'bank_name' => 'nullable|string',
+                'branch_name' => 'nullable|string',
+                'account_type' => 'nullable|in:Savings,Current',
+                'id_proof' => 'nullable|array|max:2',
+                'id_proof.*' => 'image|mimes:jpeg,png,jpg,gif|max:2048',
+                'pancard_no' => 'nullable|string',
+                'pancard_img' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'Aadhar_no' => 'nullable|string',
+                'Aadhar_front_img' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'Aadhar_back_img' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
+                'gst_no' => 'nullable|string',
+                'gst_img' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+            ]);
+
+            try {
+                DB::beginTransaction();
+
+                $vendor = User::where('id', $id)->where('type', 1)->first();
+                if (!$vendor) {
+                    return response()->json(['success' => false, 'message' => 'Vendor not found']);
+                }
+
+                $vendorDetail = $vendor->vendorDetails ?? new VendorDetail();
+                $vendorDetail->user_id = $vendor->id;
+
+                // Bank Details
+                $vendorDetail->account_holder_name = $request->account_holder_name;
+                $vendorDetail->account_number = $request->account_number;
+                $vendorDetail->ifsc_code = $request->ifsc_code;
+                $vendorDetail->bank_name = $request->bank_name;
+                $vendorDetail->branch_name = $request->branch_name;
+                $vendorDetail->account_type = $request->account_type;
+                $vendorDetail->bank_verify = $request->bank_verify ?? '0';
+
+                // Bank Passbook Images
+                if ($request->hasFile('id_proof')) {
+                    if ($vendorDetail->id_proof_images) {
+                        foreach ($vendorDetail->id_proof_images as $oldImage) {
+                            if (file_exists(public_path($oldImage))) {
+                                unlink(public_path($oldImage));
+                            }
+                        }
+                    }
+
+                    $idProofImages = [];
+                    foreach ($request->file('id_proof') as $image) {
+                        $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+                        $image->move(public_path('vendor/id_proof'), $imageName);
+                        $idProofImages[] = 'vendor/id_proof/' . $imageName;
+                    }
+                    $vendorDetail->id_proof_images = $idProofImages;
+                }
+
+                // PAN Card
+                $vendorDetail->pancard_no = $request->pancard_no;
+                $vendorDetail->pancard_verify = $request->pancard_verify ?? '0';
+                if ($request->hasFile('pancard_img')) {
+                    if ($vendorDetail->pancard_img && file_exists(public_path($vendorDetail->pancard_img))) {
+                        unlink(public_path($vendorDetail->pancard_img));
+                    }
+                    $image = $request->file('pancard_img');
+                    $imageName = time() . '_pancard.' . $image->getClientOriginalExtension();
+                    $image->move(public_path('vendor/id_proof'), $imageName);
+                    $vendorDetail->pancard_img = 'vendor/id_proof/' . $imageName;
+                }
+
+                // Aadhaar Card
+                $vendorDetail->Aadhar_no = $request->Aadhar_no;
+                $vendorDetail->Aadhar_verify = $request->Aadhar_verify ?? '0';
+                if ($request->hasFile('Aadhar_front_img')) {
+                    if ($vendorDetail->Aadhar_front_img && file_exists(public_path($vendorDetail->Aadhar_front_img))) {
+                        unlink(public_path($vendorDetail->Aadhar_front_img));
+                    }
+                    $image = $request->file('Aadhar_front_img');
+                    $imageName = time() . '_adhar_front.' . $image->getClientOriginalExtension();
+                    $image->move(public_path('vendor/id_proof'), $imageName);
+                    $vendorDetail->Aadhar_front_img = 'vendor/id_proof/' . $imageName;
+                }
+                if ($request->hasFile('Aadhar_back_img')) {
+                    if ($vendorDetail->Aadhar_back_img && file_exists(public_path($vendorDetail->Aadhar_back_img))) {
+                        unlink(public_path($vendorDetail->Aadhar_back_img));
+                    }
+                    $image = $request->file('Aadhar_back_img');
+                    $imageName = time() . '_adhar_back.' . $image->getClientOriginalExtension();
+                    $image->move(public_path('vendor/id_proof'), $imageName);
+                    $vendorDetail->Aadhar_back_img = 'vendor/id_proof/' . $imageName;
+                }
+
+                // GST
+                $vendorDetail->gst_no = $request->gst_no;
+                $vendorDetail->gst_verify = $request->gst_verify ?? '0';
+                if ($request->hasFile('gst_img')) {
+                    if ($vendorDetail->gst_img && file_exists(public_path($vendorDetail->gst_img))) {
+                        unlink(public_path($vendorDetail->gst_img));
+                    }
+                    $image = $request->file('gst_img');
+                    $imageName = time() . '_gst.' . $image->getClientOriginalExtension();
+                    $image->move(public_path('vendor/id_proof'), $imageName);
+                    $vendorDetail->gst_img = 'vendor/id_proof/' . $imageName;
+                }
+
+                $vendorDetail->save();
+                DB::commit();
+
+                return response()->json(['success' => true, 'message' => 'KYC updated successfully']);
+            } catch(Exception $e) {
+                DB::rollBack();
+                return response()->json(['success' => false, 'message' => 'Failed to update KYC']);
+            }
+        }
+        abort(403, 'You are not allowed to access this page.');
     }
 }

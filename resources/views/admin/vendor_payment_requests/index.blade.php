@@ -1,4 +1,9 @@
 @extends('layouts/contentNavbarLayout')
+
+@php
+$moduleName = "Vendor Payment Requests";
+@endphp
+
 @section('title', 'Vendor Payment Requests')
 
 @section('content')

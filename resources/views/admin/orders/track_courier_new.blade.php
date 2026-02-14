@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName= "Track Courier";
+@endphp
+
 @section('title', __('Orders'))
 
 @section('vendor-style')

@@ -37,6 +37,14 @@ class User extends Authenticatable
         'cod_amount',
         'mobile_no',
         'type',
+        'gender',
+        'address',
+        'zip_code',
+        'city',
+        'state',
+        'country',
+        'company',
+        'role',
     ];
 
     /**

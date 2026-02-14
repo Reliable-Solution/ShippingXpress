@@ -1,4 +1,8 @@
 @extends('layouts/contentNavbarLayout')
+@php
+$moduleName = 'Bulk Order Import';
+@endphp
+
 
 @section('title', __('Bulk Order Import'))
 
@@ -95,6 +99,17 @@
                             <div class="card-body">
                                 <form id="import-form" action="{{ route('admin.bulkOrder.import') }}" method="POST">
                                     @csrf
+
+                                    <!-- Warehouse Selection -->
+                                    <div class="row mb-3">
+                                        <div class="col-md-6">
+                                            <label for="warehouse_id" class="form-label">{{ __('Select Warehouse') }} *</label>
+                                            <select name="warehouse_id" id="warehouse_id" class="form-control" required>
+                                                <option value="">{{ __('Select Warehouse') }}</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
                                     <div class="table-responsive">
                                         <table class="table table-bordered" id="preview-table">
                                             <thead></thead>
@@ -175,6 +190,9 @@ Dropzone.options.csvUpload = {
             });
             //$('#import-button').prop('disabled', hasErrors);
             $('#import-button').prop('disabled', false);
+
+            // Load warehouses based on user type
+            loadWarehouses();
         });
 
         this.on("error", function(file, message) {
@@ -183,6 +201,62 @@ Dropzone.options.csvUpload = {
         });
     }
 };
+
+// Function to load warehouses
+function loadWarehouses() {
+    var warehouseSelect = $('#warehouse_id');
+    warehouseSelect.empty().append('<option value="">Loading...</option>');
+
+    @if(Auth::user()->type == 0)
+        // Admin - load all warehouses with vendor names
+        $.ajax({
+            url: '/warehouses',
+            type: 'GET',
+            success: function(response) {
+                warehouseSelect.empty().append('<option value="">Select Warehouse</option>');
+                if (response.data && response.data.length > 0) {
+                    response.data.forEach(function(warehouse) {
+                        var displayText = warehouse.warehouse_name + ', ' + warehouse.address + ', ' + warehouse.city + ', ' + warehouse.state;
+                        if (warehouse.vendor_name) {
+                            displayText += ' (' + warehouse.vendor_name + ')';
+                        }
+                        warehouseSelect.append('<option value="' + warehouse.id + '">' + displayText + '</option>');
+                    });
+                }
+            },
+            error: function() {
+                warehouseSelect.empty().append('<option value="">Error loading warehouses</option>');
+            }
+        });
+    @else
+        // Vendor - load only their warehouses
+        console.log('Loading warehouses for vendor, user_id:', {{ Auth::user()->id }});
+        $.ajax({
+            url: '/get-warehouses-by-vendor',
+            type: 'POST',
+            data: {
+                user_id: {{ Auth::user()->id }},
+                _token: '{{ csrf_token() }}'
+            },
+            success: function(warehouses) {
+                console.log('Warehouses response:', warehouses);
+                warehouseSelect.empty().append('<option value="">Select Warehouse</option>');
+                if (warehouses.length > 0) {
+                    warehouses.forEach(function(warehouse) {
+                        var displayText = warehouse.warehouse_name + ', ' + warehouse.address + ', ' + warehouse.city + ', ' + warehouse.state;
+                        warehouseSelect.append('<option value="' + warehouse.id + '">' + displayText + '</option>');
+                    });
+                } else {
+                    console.log('No warehouses found for user');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error loading warehouses:', xhr.responseText, status, error);
+                warehouseSelect.empty().append('<option value="">Error loading warehouses</option>');
+            }
+        });
+    @endif
+}
 
 // AJAX submit for import form
 $(document).on('submit', '#import-form', function(e) {
@@ -250,4 +324,4 @@ $(document).on('submit', '#import-form', function(e) {
     });
 });
 </script>
-@endsection 
+@endsection

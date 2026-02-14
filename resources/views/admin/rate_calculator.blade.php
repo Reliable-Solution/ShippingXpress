@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Rate Calculator"
+@endphp
+
 @section('title', __('Rate Calculator'))
 
 @section('page-style')
@@ -13,10 +17,10 @@
             <div class="card shadow-sm">
                 <div class="card-body">
                     <h4 class="mb-4 text-center fw-bold">Rate Calculator</h4>
-                    
+
                     <!-- Alert for displaying messages -->
                     <div id="alert-container"></div>
-                    
+
                     <form id="rateCalculatorForm">
                         @csrf
                         <div class="row mb-3">
@@ -89,7 +93,7 @@
                             </div>
                         </div>
                     </form>
-                    
+
                     <!-- Results Section -->
                     <div id="results-container" class="mt-4" style="display: none;">
                         <div class="card border-success">
@@ -148,17 +152,17 @@ $(document).ready(function() {
     // Handle form submission
     $('#rateCalculatorForm').submit(function(e) {
         e.preventDefault();
-        
+
         // Clear previous errors
         clearErrors();
         clearResults();
-        
+
         // Show loading state
         $('#calculateBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Calculating...');
-        
+
         // Get form data
         var formData = $(this).serialize();
-        
+
         // Make AJAX request
         $.ajax({
             url: '{{ route("admin.rate_calculate") }}',

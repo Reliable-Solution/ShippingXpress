@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Settings";
+@endphp
+
 @section('title', __('Orders'))
 
 @section('vendor-style')
@@ -17,8 +21,8 @@
       <div class="card-header border-bottom dataTables_custom_header">
           <div class="head-label text-center">
             <h5 class="card-title mb-0">{{ __('General Setting') }}</h5>
-          </div>          
-      </div>      
+          </div>
+      </div>
 
       <div class="card-datatable table-responsive">
             <!-- add form -->
@@ -39,10 +43,10 @@
             <div class="container my-5">
                 <div class="row justify-content-center">
                     <div class="col-lg-9">
-                        <!-- <h1 class="mb-3">Contact Us</h1> -->                        
+                        <!-- <h1 class="mb-3">Contact Us</h1> -->
                         <form action="{{ route('admin.add_Setting') }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                            <div class="row g-3"> 
+                            <div class="row g-3">
                                 <div class="col-md-6">
                                     <label for="your-name" class="form-label">{{ __('Company Name') }}</label>
                                     <input type="text" class="form-control" id="companyName" name="companyName" placeholder="Enter Company Name" value="{{ isset($SettingData[0]['company_name'])?$SettingData[0]['company_name']:'';}}" required>
@@ -60,7 +64,7 @@
                                 <div class="col-md-6">
                                     <label for="your-email" class="form-label">{{ __('Email') }}</label>
                                     <input type="email" class="form-control" id="companyEmail" name="companyEmail" placeholder="Enter Email" value="{{ isset($SettingData[0]['company_email'])?$SettingData[0]['company_email']:'';}}">
-                                </div>                                                                
+                                </div>
                                 <div class="col-md-6">
                                     <label for="your-subject" class="form-label">{{ __('Gst No.') }}</label>
                                     <input type="text" class="form-control" id="companyGstNo" name="companyGstNo" placeholder="Enter GST No." value="{{ isset($SettingData[0]['company_gst_no'])?$SettingData[0]['company_gst_no']:'';}}">
@@ -71,8 +75,8 @@
                                 </div>
                                 <div class="col-md-6">
                                     @php
-                                        $imageName="";    
-                                        $imageName=isset($SettingData[0]['company_logo'])?$SettingData[0]['company_logo']:''; 
+                                        $imageName="";
+                                        $imageName=isset($SettingData[0]['company_logo'])?$SettingData[0]['company_logo']:'';
                                     @endphp
                                     <img src="{{ asset('storage/img/'.$imageName);}}" width="100" height="100" id="companyLogoPreview">
                                 </div>
@@ -99,7 +103,7 @@
                         </form>
                     </div>
                 </div>
-            </div>                
+            </div>
             <!-- end form -->
       </div>
     </div>

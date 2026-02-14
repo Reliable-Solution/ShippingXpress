@@ -65,6 +65,7 @@ public function store(Request $request)
                     'metro'        => $rates['metro'] ?? null,
                     'roi'          => $rates['roi'] ?? null,
                     'ne_jk'        => $rates['ne_jk'] ?? null,
+                    'cod_charges'  => $rates['cod_charges'] ?? null,
                 ];
             }
             else {
@@ -74,6 +75,7 @@ public function store(Request $request)
                     'metro'        => $rates,
                     'roi'          => $rates,
                     'ne_jk'        => $rates,
+                    'cod_charges'  => $rates,
                 ];
             }
         }
@@ -149,6 +151,7 @@ public function store(Request $request)
                         'metro'        => $rates['metro'] ?? null,
                         'roi'          => $rates['roi'] ?? null,
                         'ne_jk'        => $rates['ne_jk'] ?? null,
+                        'cod_charges'  => $rates['cod_charges'] ?? null,
                     ];
                 }
             }

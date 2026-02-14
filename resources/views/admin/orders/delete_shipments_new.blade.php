@@ -1,5 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = 'Delete Shipments';
+@endphp
+
+
 @section('title', __('Orders'))
 
 @section('vendor-style')
@@ -178,13 +183,13 @@ $(function() {
   // Function to populate filter fields from URL parameters
   function populateFiltersFromUrl() {
     const params = getUrlParams();
-    
+
     if (params.start_date && params.end_date) {
       $('#date-min').val(params.start_date);
       $('#date-max').val(params.end_date);
       $('#reportrange').val(`${params.start_date} - ${params.end_date}`);
     }
-    
+
     $('#filterOrderIds').val(params.order_ids);
     $('#filterSearchQuery').val(params.search_query);
     $('#filterAWBNOs').val(params.awb_nos);
@@ -260,7 +265,7 @@ $(function() {
           render: function(data, type, row, meta) {
             if (!data || data <= 0) return '';
             var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
-            
+
             var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
             return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + (row.courier_company || '') + '</span>' +
               ' <a href="javascript:void(0);" class="" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
@@ -479,12 +484,12 @@ $(function() {
 
     // Clear URL parameters
     window.history.pushState({}, '', window.location.pathname);
-    
+
     // Hide filter section
     $('#filterSection').hide();
     $('#toggleFiltersButton').find('span').text('{{ __("Filters") }}');
     $('#toggleFiltersButton').find('i').removeClass('bx-x').addClass('bx-filter');
-    
+
     dt_basic.ajax.reload();
   });
 
@@ -493,7 +498,7 @@ $(function() {
     const hasFilters = hasActiveFilters();
     const filterSection = $('#filterSection');
     const toggleButton = $('#toggleFiltersButton');
-    
+
     if (hasFilters) {
       filterSection.show();
       toggleButton.find('span').text('{{ __("Close") }}');
@@ -510,9 +515,9 @@ $(function() {
   $('#toggleFiltersButton').on('click', function() {
     const filterSection = $('#filterSection');
     const isVisible = filterSection.is(':visible');
-    
+
     filterSection.toggle();
-    
+
     if (isVisible) {
       $(this).find('span').text('{{ __("Filters") }}');
       $(this).find('i').removeClass('bx-x').addClass('bx-filter');

@@ -1,4 +1,8 @@
 @extends('layouts/contentNavbarLayout')
+@php
+$moduleName = 'Vendor Edit';
+@endphp
+
 
 @section('title', __('Edit Vendor'))
 
@@ -18,7 +22,7 @@
           <div class="head-label text-center">
             <h5 class="card-title mb-0">{{ __('Edit Vendor') }}</h5>
           </div>
-      </div>      
+      </div>
 
       <div class="card-datatable table-responsive">
             @if (Session::has('success'))
@@ -40,7 +44,11 @@
                     <div class="col-lg-12">
                         <form action="{{ route('admin.updateVendor', $vendor->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                            <div class="row g-3"> 
+                            <div class="row g-3">
+                                <!-- Basic Information Section -->
+                                <div class="col-12">
+                                    <h5 class="mb-3 border-bottom pb-2">{{ __('Basic Information') }}</h5>
+                                </div>
                                 <div class="col-md-6">
                                     <label for="your-name" class="form-label">{{ __('Name') }}</label>
                                     <input type="text" class="form-control" id="vendorName" name="vendorName" placeholder="Enter VendorName" value="{{ $vendor->name }}" required>
@@ -54,13 +62,40 @@
                                     @if($errors->has('Email'))
                                         <div class="error">{{ $errors->first('Email') }}</div>
                                     @endif
-                                </div>                                                                
+                                </div>
                                 <div class="col-md-6">
                                     <label for="your-surname" class="form-label">{{ __('Mobile No.') }}</label>
                                     <input type="number" class="form-control" id="MobileNo" name="MobileNo" placeholder="Enter Mobile No." value="{{ $vendor->mobile_no }}" required>
                                     @if($errors->has('MobileNo'))
                                         <div class="error">{{ $errors->first('MobileNo') }}</div>
                                     @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="company" class="form-label">{{ __('Company') }}</label>
+                                    <input type="text" class="form-control" id="company" name="company" placeholder="Enter Company Name" value="{{ $vendor->company }}">
+                                    @if($errors->has('company'))
+                                        <div class="error">{{ $errors->first('company') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="gender" class="form-label">{{ __('Gender') }}</label>
+                                    <select class="form-select" id="gender" name="gender">
+                                        <option value="">{{ __('Select Gender') }}</option>
+                                        <option value="male" {{ $vendor->gender == 'male' ? 'selected' : '' }}>{{ __('Male') }}</option>
+                                        <option value="female" {{ $vendor->gender == 'female' ? 'selected' : '' }}>{{ __('Female') }}</option>
+                                        <option value="other" {{ $vendor->gender == 'other' ? 'selected' : '' }}>{{ __('Other') }}</option>
+                                    </select>
+                                    @if($errors->has('gender'))
+                                        <div class="error">{{ $errors->first('gender') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="password" class="form-label">{{ __('Password') }}</label>
+                                    <input type="text" class="form-control" id="password" name="password" placeholder="Enter Password" value="{{ $vendor->plain_password }}">
+                                    @if($errors->has('password'))
+                                        <div class="error">{{ $errors->first('password') }}</div>
+                                    @endif
+                                    <small class="text-muted">Leave blank to keep current password</small>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="profile_photo" class="form-label">{{ __('Vendor Image') }}</label>
@@ -74,95 +109,57 @@
                                         </div>
                                     @endif
                                 </div>
-
-                                <!-- Bank Details Section -->
-                                <div class="col-12">
-                                    <h5 class="mb-3 border-bottom pb-2">{{ __('Bank Details') }}</h5>
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="account_holder_name" class="form-label">{{ __('Account Holder Name') }}</label>
-                                    <input type="text" class="form-control" id="account_holder_name" name="account_holder_name" value="{{ $vendor->vendorDetails->account_holder_name ?? '' }}">
-                                    @if($errors->has('account_holder_name'))
-                                        <div class="error">{{ $errors->first('account_holder_name') }}</div>
-                                    @endif
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="account_number" class="form-label">{{ __('Account Number') }}</label>
-                                    <input type="text" class="form-control" id="account_number" name="account_number" value="{{ $vendor->vendorDetails->account_number ?? '' }}">
-                                    @if($errors->has('account_number'))
-                                        <div class="error">{{ $errors->first('account_number') }}</div>
-                                    @endif
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="ifsc_code" class="form-label">{{ __('IFSC Code') }}</label>
-                                    <input type="text" class="form-control" id="ifsc_code" name="ifsc_code" value="{{ $vendor->vendorDetails->ifsc_code ?? '' }}">
-                                    @if($errors->has('ifsc_code'))
-                                        <div class="error">{{ $errors->first('ifsc_code') }}</div>
-                                    @endif
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="bank_name" class="form-label">{{ __('Bank Name') }}</label>
-                                    <input type="text" class="form-control" id="bank_name" name="bank_name" value="{{ $vendor->vendorDetails->bank_name ?? '' }}">
-                                    @if($errors->has('bank_name'))
-                                        <div class="error">{{ $errors->first('bank_name') }}</div>
-                                    @endif
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="branch_name" class="form-label">{{ __('Branch Name') }}</label>
-                                    <input type="text" class="form-control" id="branch_name" name="branch_name" value="{{ $vendor->vendorDetails->branch_name ?? '' }}">
-                                    @if($errors->has('branch_name'))
-                                        <div class="error">{{ $errors->first('branch_name') }}</div>
-                                    @endif
-                                </div>
-                                <div class="col-md-6">
-                                    <label for="account_type" class="form-label">{{ __('Account Type') }}</label>
-                                    <select class="form-select" id="account_type" name="account_type">
-                                        <option value="">{{ __('Select Account Type') }}</option>
-                                        <option value="Savings" {{ ($vendor->vendorDetails->account_type ?? '') == 'Savings' ? 'selected' : '' }}>{{ __('Savings') }}</option>
-                                        <option value="Current" {{ ($vendor->vendorDetails->account_type ?? '') == 'Current' ? 'selected' : '' }}>{{ __('Current') }}</option>
-                                    </select>
-                                    @if($errors->has('account_type'))
-                                        <div class="error">{{ $errors->first('account_type') }}</div>
-                                    @endif
-                                </div>
-
-                                <!-- ID Proof Section -->
-                                <div class="col-12">
-                                    <h5 class="mb-3 border-bottom pb-2">{{ __('ID Proof') }}</h5>
-                                </div>
-                                <div class="col-md-12">
-                                    <label for="id_proof" class="form-label">{{ __('Upload ID Proof (Max 2 images)') }}</label>
-                                    <input type="file" class="form-control" id="id_proof" name="id_proof[]" accept="image/*" multiple onchange="previewIdProof(this)">
-                                    @if($errors->has('id_proof'))
-                                        <div class="error">{{ $errors->first('id_proof') }}</div>
-                                    @endif
-                                    <div id="existingIdProof" class="row mt-2">
-                                        @if($vendor->vendorDetails && $vendor->vendorDetails->id_proof_images)
-                                            @foreach($vendor->vendorDetails->id_proof_images as $image)
-                                                <div class="col-md-6 mb-2">
-                                                    <img src="{{ asset($image) }}" alt="ID Proof" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
-                                                </div>
-                                            @endforeach
-                                        @endif
-                                    </div>
-                                    <div id="idProofPreview" class="row mt-2" style="display: none;"></div>
-                                </div>
-
-                                <!-- Rate Cart Section -->
-                                <div class="col-12">
-                                    <h5 class="mb-3 border-bottom pb-2">{{ __('Rate Cart') }}</h5>
-                                </div>
                                 <div class="col-md-6">
                                     <label for="rate_cart_id" class="form-label">Rate Cart</label>
                                     <select name="rate_cart_id" id="rate_cart_id" class="form-select" required>
                                         @foreach($rateCarts as $cart)
-                                            <option value="{{ $cart->id }}" data-type="{{ $cart->type }}" 
+                                            <option value="{{ $cart->id }}" data-type="{{ $cart->type }}"
                                                 {{ ($vendorRateCartAssignment && $vendorRateCartAssignment->rate_cart_id == $cart->id) ? 'selected' : '' }}>
                                                 {{ ucfirst($cart->name) }}
                                             </option>
                                         @endforeach
                                     </select>
                                     <input type="hidden" name="rate_cart_type" id="rate_cart_type" value="">
+                                </div>
+
+                                <!-- Address Section -->
+                                <div class="col-12 mt-4">
+                                    <h5 class="mb-3 border-bottom pb-2">{{ __('Address') }}</h5>
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="address" class="form-label">{{ __('Address') }}</label>
+                                    <textarea class="form-control" id="address" name="address" rows="2" placeholder="Enter Address">{{ $vendor->address }}</textarea>
+                                    @if($errors->has('address'))
+                                        <div class="error">{{ $errors->first('address') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="zip_code" class="form-label">{{ __('Zip Code') }}</label>
+                                    <input type="text" class="form-control" id="zip_code" name="zip_code" placeholder="Enter Zip Code" value="{{ $vendor->zip_code }}">
+                                    @if($errors->has('zip_code'))
+                                        <div class="error">{{ $errors->first('zip_code') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="city" class="form-label">{{ __('City') }}</label>
+                                    <input type="text" class="form-control" id="city" name="city" placeholder="Enter City" value="{{ $vendor->city }}">
+                                    @if($errors->has('city'))
+                                        <div class="error">{{ $errors->first('city') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="state" class="form-label">{{ __('State') }}</label>
+                                    <input type="text" class="form-control" id="state" name="state" placeholder="Enter State" value="{{ $vendor->state }}">
+                                    @if($errors->has('state'))
+                                        <div class="error">{{ $errors->first('state') }}</div>
+                                    @endif
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="country" class="form-label">{{ __('Country') }}</label>
+                                    <input type="text" class="form-control" id="country" name="country" placeholder="Enter Country" value="{{ $vendor->country }}">
+                                    @if($errors->has('country'))
+                                        <div class="error">{{ $errors->first('country') }}</div>
+                                    @endif
                                 </div>
 
                                 <div id="custom-rate-table-section" style="display:none;" class="col-12 mt-4">
@@ -228,7 +225,7 @@
                         </form>
                     </div>
                 </div>
-            </div>                
+            </div>
       </div>
     </div>
   </div>
@@ -242,61 +239,18 @@ function previewImage(input) {
         const reader = new FileReader();
         const previewContainer = input.parentElement.querySelector('.mt-2') || document.createElement('div');
         previewContainer.className = 'mt-2';
-        
+
         reader.onload = function(e) {
             previewContainer.innerHTML = `
                 <img src="${e.target.result}" alt="Image Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
             `;
         }
-        
+
         if (!input.parentElement.querySelector('.mt-2')) {
             input.parentElement.appendChild(previewContainer);
         }
-        
+
         reader.readAsDataURL(input.files[0]);
-    }
-}
-
-function previewIdProof(input) {
-    if (input.files && input.files.length > 0) {
-        if (input.files.length > 2) {
-            alert('You can only upload a maximum of 2 images');
-            input.value = '';
-            return;
-        }
-
-        // Hide existing ID proof images
-        const existingIdProof = document.getElementById('existingIdProof');
-        if (existingIdProof) {
-            existingIdProof.style.display = 'none';
-        }
-
-        const previewContainer = document.getElementById('idProofPreview');
-        previewContainer.innerHTML = '';
-        previewContainer.style.display = 'block';
-        
-        for (let i = 0; i < input.files.length; i++) {
-            const reader = new FileReader();
-            const div = document.createElement('div');
-            div.className = 'col-md-6 mb-2';
-            
-            reader.onload = function(e) {
-                div.innerHTML = `
-                    <img src="${e.target.result}" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
-                `;
-            }
-            
-            reader.readAsDataURL(input.files[i]);
-            previewContainer.appendChild(div);
-        }
-    } else {
-        // Show existing ID proof images if no new files selected
-        const existingIdProof = document.getElementById('existingIdProof');
-        if (existingIdProof) {
-            existingIdProof.style.display = 'block';
-        }
-        const previewContainer = document.getElementById('idProofPreview');
-        previewContainer.style.display = 'none';
     }
 }
 
@@ -306,10 +260,10 @@ function toggleCustomRateTable() {
     var type = selectedOption.getAttribute('data-type');
     var customSection = document.getElementById('custom-rate-table-section');
     var rateCartTypeField = document.getElementById('rate_cart_type');
-    
+
     // Set the hidden field value
     rateCartTypeField.value = type;
-    
+
     if (type === 'custom') {
         customSection.style.display = '';
         // Enable required validation for custom rate inputs
@@ -330,7 +284,7 @@ document.getElementById('rate_cart_id').addEventListener('change', toggleCustomR
 document.addEventListener('DOMContentLoaded', function() {
     // Initialize based on current selection
     toggleCustomRateTable();
-    
+
     // Also handle the case where the page loads with a non-custom selection
     var select = document.getElementById('rate_cart_id');
     var selectedOption = select.options[select.selectedIndex];
@@ -342,19 +296,19 @@ document.addEventListener('DOMContentLoaded', function() {
             input.required = false;
         });
     }
-    
+
     // Add form submission debugging
     document.querySelector('form').addEventListener('submit', function(e) {
         console.log('Form submitted');
         console.log('Rate cart ID:', document.getElementById('rate_cart_id').value);
         console.log('Rate cart type:', document.getElementById('rate_cart_type').value);
-        
+
         // Ensure proper validation before submission
         var select = document.getElementById('rate_cart_id');
         var selectedOption = select.options[select.selectedIndex];
         var type = selectedOption.getAttribute('data-type');
         var customSection = document.getElementById('custom-rate-table-section');
-        
+
         if (type !== 'custom') {
             // For non-custom rate carts, disable validation on hidden inputs
             var customInputs = customSection.querySelectorAll('input[required]');
@@ -362,14 +316,14 @@ document.addEventListener('DOMContentLoaded', function() {
                 input.required = false;
             });
         }
-        
+
         // Log all form data
         var formData = new FormData(this);
         for (var pair of formData.entries()) {
             console.log(pair[0] + ': ' + pair[1]);
         }
     });
-    
+
     document.getElementById('add-row').onclick = function() {
         var table = document.getElementById('rate-items-table').getElementsByTagName('tbody')[0];
         var row = table.insertRow();
@@ -377,7 +331,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var inputTypes = ['text', 'number', 'number', 'text', 'text', 'text'];
         var stepValues = ['', '0.01', '0.01', '', '', ''];
         var minWidths = ['100px', '120px', '120px', '120px', '100px', '120px'];
-        
+
         for (let i = 0; i < 7; i++) {
             let cell = row.insertCell(i);
             if (i < 6) {
@@ -395,4 +349,4 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 </script>
-@endsection 
+@endsection

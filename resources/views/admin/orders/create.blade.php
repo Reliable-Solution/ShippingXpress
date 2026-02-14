@@ -1,5 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = 'Create Order';
+@endphp
+
+
 @section('title', __('Create Order'))
 
 @section('page-style')
@@ -64,14 +69,22 @@
                         </div>
                         <div class="form-group col-lg-3">
                             <label>{{ __('Vendor Name') }}</label>
-                            <select name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
-                                @if(Auth::user()->type == 0)
-                                <option value="">Select</option>
-                                @endif
-
-                                @foreach($vendorData as $key=>$value)
-                                <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
-                                @endforeach
+                            @if(Auth::user()->type == 0)
+                                <select name="vendor_id" id="vendor_id" class="form-control js-example-basic-single">
+                                    <option value="">Select</option>
+                                    @foreach($vendorData as $key=>$value)
+                                    <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
+                                    @endforeach
+                                </select>
+                            @else
+                                <input type="text" class="form-control" value="{{ Auth::user()->name }}" readonly>
+                                <input type="hidden" name="vendor_id" id="vendor_id" value="{{ Auth::user()->id }}">
+                            @endif
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label>{{ __('Warehouse') }}</label>
+                            <select name="warehouse_id" id="warehouse_id" class="form-control">
+                                <option value="">{{ __('Select Warehouse') }}</option>
                             </select>
                         </div>
                         <div class="form-group col-lg-3">
@@ -396,7 +409,10 @@
 <script type="text/javascript">
     $(document).ready(function() {
         $('.js-example-basic-single').select2();
-        if ($('#vendor_id').val()) {
+        
+        // Auto-trigger vendor change if vendor is already selected
+        var vendor_id_exist = $('#vendor_id').val();
+        if(vendor_id_exist != ""){
             $('#vendor_id').trigger('change');
         }
 
@@ -404,10 +420,10 @@
         $('#courier_category').on('change', function() {
             var category = $(this).val();
             var courierTypeSelect = $('#courier_type');
-            
+
             // Clear existing options
             courierTypeSelect.empty().append('<option value="">{{ __('Select Courier Type') }}</option>');
-            
+
             if (category === 'B2C') {
                 courierTypeSelect.append('<option value="forward">{{ __('Forward') }}</option>');
                 courierTypeSelect.append('<option value="reverse">{{ __('Reverse') }}</option>');
@@ -415,7 +431,17 @@
                 courierTypeSelect.append('<option value="forward">{{ __('Forward') }}</option>');
             }
         });
-        
+
+        // Handle courier type change - redirect to reverse order page if reverse is selected
+        $('#courier_type').on('change', function() {
+            var courierType = $(this).val();
+            var category = $('#courier_category').val();
+            
+            if (category === 'B2C' && courierType === 'reverse') {
+                window.location.href = "{{ route('admin.reverseQcOrderCreate') }}";
+            }
+        });
+
         // Trigger change on page load if category is already selected
         $('#courier_category').trigger('change');
 
@@ -427,6 +453,7 @@
             var $nextVendorOrderNo = $('#next_vendor_order_no');
             var $vendorRangeError = $('#vendor_range_error');
             var $vendorRangeInfo = $('#vendor_range_info');
+            var $warehouseSelect = $('#warehouse_id');
 
             // Clear previous values
             $nextVendorOrderNo.val('');
@@ -434,7 +461,11 @@
             $vendorRangeInfo.text('');
             vendorRange = null;
 
+            // Clear warehouse dropdown
+            $warehouseSelect.empty().append('<option value="">{{ __("Select Warehouse") }}</option>');
+
             if (vendorId) {
+                // Fetch vendor order number
                 $.ajax({
                     type: 'POST',
                     url: "{{ route('admin.getNextVendorOrderNo') }}",
@@ -456,13 +487,33 @@
                         $vendorRangeError.text('Error fetching vendor order number.');
                     }
                 });
+
+                // Fetch warehouses for the selected vendor
+                $.ajax({
+                    type: 'POST',
+                    url: "{{ route('admin.getWarehousesByVendor') }}",
+                    data: {
+                        'user_id': vendorId,
+                        '_token': "{{ csrf_token() }}"
+                    },
+                    success: function(warehouses) {
+                        if (warehouses.length > 0) {
+                            warehouses.forEach(function(warehouse) {
+                                var displayText = warehouse.warehouse_name + ', ' + warehouse.address + ', ' + warehouse.city + ', ' + warehouse.state;
+                                $warehouseSelect.append('<option value="' + warehouse.id + '">' + displayText + '</option>');
+                            });
+                        }
+                    },
+                    error: function() {
+                        console.log('Error fetching warehouses.');
+                    }
+                });
             }
         });
 
-        // validation check for vendor order create
+        // Auto-trigger for vendor login (type 1) and validation check
         $(document).ready(function () {
             var vendor_id_exist = $('#vendor_id').val();
-
             if(vendor_id_exist != ""){
                 $('#vendor_id').trigger('change');
             }
@@ -474,7 +525,7 @@
             var value = $(this).val();
             var $vendorRangeError = $('#vendor_range_error');
             var vendorId = $('#vendor_id').val();
-            
+
             if (!vendorId || !value) {
                 return;
             }
@@ -513,7 +564,7 @@
         $('form').on('submit', function(e) {
             var value = $('#next_vendor_order_no').val();
             var $vendorRangeError = $('#vendor_range_error');
-            
+
             if (vendorRange) {
                 var intValue = parseInt(value, 10);
                 var intStart = parseInt(vendorRange.start, 10);
@@ -656,7 +707,7 @@
         if (total_weight >= 50001)
             $("#errmsgbox").html("<b>Note:</b> Enter weight is greater then 50 kg please cross verify before order created");
 
-        var bs = totalsum.toString().split(".")[0]; ///before  
+        var bs = totalsum.toString().split(".")[0]; ///before
         var as = totalsum.toString().split(".")[1]; ///after
 
         $('#volumetric_weight').val(Math.round(weight));

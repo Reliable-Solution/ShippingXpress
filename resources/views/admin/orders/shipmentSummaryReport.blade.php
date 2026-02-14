@@ -1,5 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Report";
+@endphp
+
+
 @section('title', __('Orders'))
 
 @section('vendor-style')

@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Rate Card Group";
+@endphp
+
 @section('title', 'Rate Comparison')
 
 @section('content')
@@ -9,18 +13,18 @@
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Rate Comparison</h5>
         <a href="{{ route('admin.rate_carts.index') }}" class="btn btn-outline-secondary">
-          <i class="bx bx-arrow-back"></i> Back to Rate Carts
+          <i class="bx bx-arrow-back"></i> Back to Rate Card
         </a>
       </div>
       <div class="card-body">
-        
+
         {{-- Filter Form --}}
         <form method="GET" action="{{ route('admin.rate_carts.compare') }}" class="mb-4">
           <div class="row g-3">
             <div class="col-md-4">
-              <label for="rate_cart_id" class="form-label">Select Rate Cart</label>
+              <label for="rate_cart_id" class="form-label">Select Rate Card</label>
               <select name="rate_cart_id" id="rate_cart_id" class="form-control form-control-lg" required>
-                <option value="">Choose Rate Cart...</option>
+                <option value="">Choose Rate Card...</option>
                 @foreach($rateCarts as $rateCart)
                   <option value="{{ $rateCart->id }}" {{ $request->rate_cart_id == $rateCart->id ? 'selected' : '' }}>
                     {{ $rateCart->name }}
@@ -28,7 +32,7 @@
                 @endforeach
               </select>
             </div>
-            
+
             <div class="col-md-4">
               <label for="weight" class="form-label">Select Weight</label>
               <select name="weight" id="weight" class="form-control form-control-lg" {{ empty($weights) ? 'disabled' : '' }}>
@@ -40,7 +44,7 @@
                 @endforeach
               </select>
             </div>
-            
+
             <div class="col-md-4 d-flex align-items-end">
               <button type="submit" class="btn btn-primary btn-lg me-2">
                 <i class="bx bx-search"></i> Compare Rates
@@ -75,6 +79,7 @@
                           <th class="text-center">Metro to Metro</th>
                           <th class="text-center">Rest of India</th>
                           <th class="text-center">North East & JK</th>
+                          <th class="text-center">Cod Charges </th>
                         </tr>
                       </thead>
                       <tbody>
@@ -96,6 +101,10 @@
                             <td class="text-center">
                               <span class="badge bg-secondary">{{ $data['rates']['ne_jk'] ?? 'N/A' }}</span>
                             </td>
+                            <td class="text-center">
+                              <span class="badge bg-secondary">{{ $data['rates']['cod_charges'] ?? 'N/A' }}</span>
+                            </td>
+
                           </tr>
                         @endforeach
                       </tbody>

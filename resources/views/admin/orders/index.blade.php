@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = 'Orders';
+@endphp
+
 @section('title', __('Orders'))
 
 @section('vendor-style')
@@ -128,16 +132,16 @@
                             <h5 class="card-title mb-0">{{ __('Orders') }}</h5>
                             <div class="d-flex flex-wrap gap-2">
                                 <!-- Delivery Button -->
-                                <button class="btn btn-primary d-flex align-items-center" onclick="deliveryPickupShipmentOrder()">
+                                {{-- <button class="btn btn-primary d-flex align-items-center" onclick="deliveryPickupShipmentOrder()">
                                     <i class="bx bx-plus me-1"></i>
                                     <span>{{ __('Delivery Shipment Pickup') }}</span>
-                                </button>
+                                </button> --}}
 
                                 <!-- Export Button -->
-                                <button class="btn btn-primary d-flex align-items-center">
+                                {{-- <button class="btn btn-primary d-flex align-items-center">
                                     <i class="bx bx-show me-1"></i>
                                     {{ __('Export') }}
-                                </button>
+                                </button> --}}
 
                                 <!-- Create Order Dropdown -->
                                 <div class="dropdown">
@@ -159,10 +163,10 @@
                                 </div>
 
                                 <!-- Export Button -->
-                                <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center">
+                                {{-- <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center">
                                     <i class="bx bx-show me-1"></i>
                                     {{ __('Create Bulk Order') }}
-                                </a>
+                                </a> --}}
                             </div>
                         </div>
 
@@ -203,6 +207,59 @@
                         <a href="{{ route('admin.orders.index') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}} all-order">All Orders ({{$allCount}})</a>
                         <a href="{{ route('admin.orders.index',['type' => 'not-ship']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='not-ship'?'btn-dark':'btn-outline-dark'}} all-order">Not Shipped ({{$nonShipCount}})</a>
                         <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}} all-order">Cancelled ({{$cancelCount}})</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="card-header border-bottom">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-2 col-sm-6">
+                        <label for="from_date" class="form-label fw-semibold">From Date</label>
+                        <input type="date" class="form-control" id="from_date" name="from_date"
+                               value="{{ request('from_date') }}" max="{{ date('Y-m-d') }}">
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <label for="to_date" class="form-label fw-semibold">To Date</label>
+                        <input type="date" class="form-control" id="to_date" name="to_date"
+                               value="{{ request('to_date') }}" max="{{ date('Y-m-d') }}">
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <label for="vendor_id" class="form-label fw-semibold">Vendor</label>
+                        <select class="form-select" id="vendor_id" name="vendor_id">
+                            <option value="">All Vendors</option>
+                            @foreach($vendors ?? [] as $vendor)
+                                <option value="{{ $vendor->id }}" {{ request('vendor_id') == $vendor->id ? 'selected' : '' }}>
+                                    {{ $vendor->name }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <label for="payment_method" class="form-label fw-semibold">Payment Method</label>
+                        <select class="form-select" id="payment_method" name="payment_method">
+                            <option value="">All Methods</option>
+                            <option value="COD" {{ request('payment_method') == 'COD' ? 'selected' : '' }}>COD</option>
+                            <option value="Prepaid" {{ request('payment_method') == 'Prepaid' ? 'selected' : '' }}>Prepaid</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <label for="courier_category" class="form-label fw-semibold">Courier Category</label>
+                        <select class="form-select" id="courier_category" name="courier_category">
+                            <option value="">All Categories</option>
+                            <option value="B2B" {{ request('courier_category') == 'B2B' ? 'selected' : '' }}>B2B</option>
+                            <option value="B2C" {{ request('courier_category') == 'B2C' ? 'selected' : '' }}>B2C</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <div class="d-flex gap-2 mt-4">
+                            <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
+                                <i class="bx bx-search me-1"></i>Apply Filters
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="clear_filters">
+                                <i class="bx bx-x me-1"></i>Clear Filters
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -320,9 +377,9 @@
     var dt_basic;
     $(function() {
     'use strict';
-    
+
     var dt_basic_table = $('.datatables-basic');
-    
+
         if (dt_basic_table.length) {
             dt_basic = dt_basic_table.DataTable({
                 processing: true,
@@ -855,6 +912,51 @@
         span.show();
         }
     });
+    // Filter functionality
+    $('#apply_filters').on('click', function() {
+        var fromDate = $('#from_date').val();
+        var toDate = $('#to_date').val();
+        var vendorId = $('#vendor_id').val();
+        var paymentMethod = $('#payment_method').val();
+        var courierCategory = $('#courier_category').val();
+
+        // Build query parameters
+        var params = {};
+        if (fromDate) params.from_date = fromDate;
+        if (toDate) params.to_date = toDate;
+        if (vendorId) params.vendor_id = vendorId;
+        if (paymentMethod) params.payment_method = paymentMethod;
+        if (courierCategory) params.courier_category = courierCategory;
+
+        // Add current type if exists
+        var currentType = "{{ $type }}";
+        if (currentType) params.type = currentType;
+
+        // Reload DataTable with filters
+        dt_basic.ajax.url("{{ route('admin.orders.index') }}?" + $.param(params)).load();
+    });
+
+    $('#clear_filters').on('click', function() {
+        $('#from_date').val('');
+        $('#to_date').val('');
+        $('#vendor_id').val('');
+        $('#payment_method').val('');
+        $('#courier_category').val('');
+
+        // Reload DataTable without filters
+        var params = {};
+        var currentType = "{{ $type }}";
+        if (currentType) params.type = currentType;
+
+        dt_basic.ajax.url("{{ route('admin.orders.index') }}?" + $.param(params)).load();
+    });
+
+    // Auto-apply filters when date/vendor/payment method/courier category changes (optional)
+    $('#from_date, #to_date, #vendor_id, #payment_method, #courier_category').on('change', function() {
+        // Uncomment below line if you want auto-apply on change
+        // $('#apply_filters').click();
+    });
+
     // update shipping charges and weight
 </script>
 @endsection

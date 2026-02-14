@@ -1,5 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = 'Orders';
+@endphp
+
+
 @section('title', __('Orders'))
 
 @section('vendor-style')
@@ -118,12 +123,12 @@
                   <h5 class="card-title mb-0">{{ __('Vendor Orders') }}</h5>
                   <div class="d-flex flex-wrap gap-2">
                       <!-- Delivery Button -->
-                      <button class="btn btn-primary d-flex align-items-center" onclick="deliveryPickupShipmentOrder()">
+                      {{-- <button class="btn btn-primary d-flex align-items-center" onclick="deliveryPickupShipmentOrder()">
                           <i class="bx bx-plus me-1"></i>
                           <span>{{ __('Delivery Shipment Pickup') }}</span>
-                      </button>
+                      </button> --}}
 
-                      @if($vendorUser->booking_enable == 1)
+                      {{-- @if($vendorUser->booking_enable == 1) --}}
                       <!-- Create Order Dropdown -->
                       <div class="dropdown">
                           <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
@@ -131,39 +136,35 @@
                           </button>
                           <ul class="dropdown-menu dropdown-menu-end">
                               <li>
-                                  <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Forward']) }}">
-                                      <i class="fas fa-plus me-1"></i>{{ __('Create Forward Order') }}
+                                  <a class="dropdown-item" href="{{ route('admin.orders.create',['category' => 'B2C']) }}">
+                                      <i class="fas fa-plus me-1"></i>{{ __('Create B2C Order') }}
                                   </a>
                               </li>
                               <li>
-                                  <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Reverse']) }}">
-                                      <i class="fas fa-plus me-1"></i>{{ __('Create Reverse Order') }}
-                                  </a>
-                              </li>
-                              <li>
-                                  <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'QCReverse']) }}">
-                                      <i class="fas fa-plus me-1"></i>{{ __('Create Reverse QC Order') }}
+                                  <a class="dropdown-item" href="{{ route('admin.orders.create',['category' => 'B2B']) }}">
+                                      <i class="fas fa-plus me-1"></i>{{ __('Create B2B Order') }}
                                   </a>
                               </li>
                           </ul>
                       </div>
-                      @endif
 
-                      <!-- Export Button -->
+                      <!-- Bulk Order Button -->
                       {{-- <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center">
                           <i class="bx bx-show me-1"></i>
                           {{ __('Create Bulk Order') }}
                       </a> --}}
+                      {{-- @endif --}}
                   </div>
               </div>
 
               <!-- Export and Create Order in Mobile View -->
               <div class="col-12 d-md-none d-flex justify-content-between align-items-center mt-2">
-                  <!-- Export Button -->
-                  <button class="btn btn-primary d-flex align-items-center me-2 me-sm-0">
+                  @if($vendorUser->booking_enable == 1)
+                  <!-- Bulk Order Button -->
+                  <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center me-2">
                       <i class="bx bx-show me-1"></i>
-                      {{ __('Export') }}
-                  </button>
+                      {{ __('Bulk Order') }}
+                  </a>
 
                   <!-- Create Order Dropdown -->
                   <div class="dropdown">
@@ -172,22 +173,18 @@
                       </button>
                       <ul class="dropdown-menu dropdown-menu-end">
                           <li>
-                              <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Forward']) }}">
-                                  <i class="fas fa-plus me-1"></i>{{ __('Create Forward Order') }}
+                              <a class="dropdown-item" href="{{ route('admin.orders.create',['category' => 'B2C']) }}">
+                                  <i class="fas fa-plus me-1"></i>{{ __('Create B2C Order') }}
                               </a>
                           </li>
                           <li>
-                              <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'Reverse']) }}">
-                                  <i class="fas fa-plus me-1"></i>{{ __('Create Reverse Order') }}
-                              </a>
-                          </li>
-                          <li>
-                              <a class="dropdown-item" href="{{ route('admin.orders.create',['ordertype' => 'QCReverse']) }}">
-                                  <i class="fas fa-plus me-1"></i>{{ __('Create Reverse QC Order') }}
+                              <a class="dropdown-item" href="{{ route('admin.orders.create',['category' => 'B2B']) }}">
+                                  <i class="fas fa-plus me-1"></i>{{ __('Create B2B Order') }}
                               </a>
                           </li>
                       </ul>
                   </div>
+                  @endif
               </div>
           </div>
         </div>
@@ -204,6 +201,46 @@
         </div>
       </div>
       <!-- sjr end -->
+
+      <!-- Filter Section -->
+      <div class="card-header border-bottom">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-3 col-sm-6">
+            <label for="from_date" class="form-label fw-semibold">From Date</label>
+            <input type="date" class="form-control" id="from_date" name="from_date" max="{{ date('Y-m-d') }}">
+          </div>
+          <div class="col-md-3 col-sm-6">
+            <label for="to_date" class="form-label fw-semibold">To Date</label>
+            <input type="date" class="form-control" id="to_date" name="to_date" max="{{ date('Y-m-d') }}">
+          </div>
+          <div class="col-md-2 col-sm-6">
+            <label for="payment_method" class="form-label fw-semibold">Payment Method</label>
+            <select class="form-select" id="payment_method" name="payment_method">
+              <option value="">All Methods</option>
+              <option value="COD">COD</option>
+              <option value="Prepaid">Prepaid</option>
+            </select>
+          </div>
+          <div class="col-md-2 col-sm-6">
+            <label for="courier_category" class="form-label fw-semibold">Courier Category</label>
+            <select class="form-select" id="courier_category" name="courier_category">
+              <option value="">All Categories</option>
+              <option value="B2B">B2B</option>
+              <option value="B2C">B2C</option>
+            </select>
+          </div>
+          <div class="col-md-2 col-sm-6">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
+                <i class="bx bx-search me-1"></i>Apply
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="clear_filters">
+                <i class="bx bx-x me-1"></i>Clear
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div class="card-datatable table-responsive">
           <table class="datatables-basic table border-top">
