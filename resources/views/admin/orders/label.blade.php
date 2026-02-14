@@ -212,7 +212,7 @@
                     <tr>
                       <td colspan="2" style="border-top: 1px solid #000; padding: 5px;">
                         <div style="text-align: center; margin-top: 3px;font-size: 13px !important;">
-                          <p style="margin: 0 !important;font-weight: 700;font-size: 13px;line-height: 1;">Powered By <img src="{{ asset('img/logo-small-dark.svg') }}" alt="Global Ship Logo" style="vertical-align: bottom; height: 12px;"> Shipping Xpress</p>
+                          <p style="margin: 0 !important;font-weight: 700;font-size: 13px;line-height: 1;">Powered By <img src="{{ asset('img/logo-dark.png') }}" alt="Global Ship Logo" style="vertical-align: bottom; height: 12px;"> Shipping Xpress</p>
                         </div>
                       </td>
                     </tr>

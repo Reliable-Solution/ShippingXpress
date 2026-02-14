@@ -38,10 +38,10 @@
     <link rel="stylesheet" href="{{ asset('frontend/css/style2.css') }}?ver=1752666721" media="all" />
     <link rel="stylesheet" href="{{ asset('frontend/css/vendor.min.css') }}?ver=1.0.10" media="all" />
     <link rel="stylesheet" href="{{ asset('frontend/css/styles.min.css') }}?ver=1752666721" media="all" />
-    <link rel="icon" href="{{ asset('img/logo-small-white.png') }}" sizes="200x500" />
-    <link rel="icon" href="{{ asset('img/logo-small-white.png') }}" sizes="192x192" />
-    <link rel="apple-touch-icon" href="{{ asset('img/logo-small-white.png') }}" />
-    <meta name="msapplication-TileImage" content="{{ asset('img/logo-small-white.png') }}" />
+    <link rel="icon" href="{{ asset('img/logo-white.png') }}" sizes="200x500" />
+    <link rel="icon" href="{{ asset('img/logo-white.png') }}" sizes="192x192" />
+    <link rel="apple-touch-icon" href="{{ asset('img/logo-white.png') }}" />
+    <meta name="msapplication-TileImage" content="{{ asset('img/logo-white.png') }}" />
     <noscript>
         <style id="rocket-lazyload-nojs-css">
             .rll-youtube-player, [data-lazy-src]{display:none !important;}
@@ -89,7 +89,7 @@
                     firstMenuItem.className = "";
                     productMenu.appendChild(firstMenuItem);
                 }
-        
+
                 document.querySelector("a#prodMenu li#menu-item-7 > a").addEventListener("click", function () {
                     document.querySelector("a#prodMenu li#menu-item-7").classList.toggle("active");
                     document.body.classList.toggle("no-scroll");
@@ -98,7 +98,7 @@
                     document.querySelector("header.site-header .menuWrapper a.MobileNavController").classList.remove("open");
                     document.querySelector(".site-header").classList.remove("firstMenuSlide");
                 });
-        
+
                 document.querySelector(".site-header:not(.subMenu) .MobileNavController").addEventListener("click", function (e) {
                     e.preventDefault();
                     document.querySelector("a#prodMenu li#menu-item-7").classList.remove("active");
