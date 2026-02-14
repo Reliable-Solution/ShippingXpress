@@ -1984,7 +1984,7 @@ class XpressbeeController extends Controller
         } else {
             $expected_tat = 'N/A';
         }
-        $img = asset('img/logo-small-dark.svg');
+        $img = asset('img/logo-dark.svg');
         $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
         // <div class="info-row"><span><i class="fa fa-calendar"></i> Promise Delivery Date:</span> <b>19-04-2025</b></div>
@@ -2988,7 +2988,7 @@ class XpressbeeController extends Controller
                     $expected_tat = 'N/A';
                 }
                 $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
-                $img = asset('img/logo-small-dark.svg');
+                $img = asset('img/logo-dark.svg');
 
                 $html = '<div class="order-info-card">
                     <h3>Order Information</h3>
@@ -3073,7 +3073,7 @@ class XpressbeeController extends Controller
                         $order_no = $oredrData[0]->order_id;
                         $tracking_no = $oredrData[0]->awb_number;
                         $vendor_order_no = $oredrData[0]->vendor_order_no;
-                        $img = asset('img/logo-small-dark.svg');
+                        $img = asset('img/logo-dark.svg');
                         $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
                         $html = '<div class="order-info-card">

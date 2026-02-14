@@ -14,7 +14,7 @@
   <!-- Canonical SEO -->
   <link rel="canonical" href="">
   <!-- Favicon -->
-  <link rel="icon" type="image/x-icon" href="{{ asset('img/logo-small-white.png') }}" />
+  <link rel="icon" type="image/x-icon" href="{{ asset('img/logo-white.png') }}" />
 
   <!-- Include Styles -->
   @include('layouts/sections/styles')

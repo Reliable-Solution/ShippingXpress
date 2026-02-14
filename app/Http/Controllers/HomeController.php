@@ -1522,7 +1522,7 @@ class HomeController extends Controller
                 $order_no = $oredrData[0]->order_id;
                 $tracking_no = $oredrData[0]->awb_number;
                 $vendor_order_no = $oredrData[0]->vendor_order_no;
-                $img = asset('img/logo-small-dark.svg');
+                $img = asset('img/logo-dark.svg');
                 $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
                 $expected_tat = $oredrData[0]->expected_tat ?? null;
@@ -1616,7 +1616,7 @@ class HomeController extends Controller
                         $order_no = $oredrData[0]->order_id;
                         $tracking_no = $oredrData[0]->awb_number;
                         $vendor_order_no = $oredrData[0]->vendor_order_no;
-                        $img = asset('img/logo-small-dark.svg');
+                        $img = asset('img/logo-dark.svg');
                         $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
                         $html = '<div class="order-info-card">
@@ -1743,7 +1743,7 @@ class HomeController extends Controller
         $order_no = $oredrData[0]->order_id;
         $tracking_no = $oredrData[0]->awb_number;
         $vendor_order_no = $oredrData[0]->vendor_order_no;
-        $img = asset('img/logo-small-dark.svg');
+        $img = asset('img/logo-dark.svg');
         $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
         $expected_tat = $oredrData[0]->expected_tat ?? null;
