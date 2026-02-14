@@ -22,9 +22,9 @@
 
     <div class="row mb-3">
       <div class="col-md-3">
-        <label class="form-label">Vendor</label>
+        <label class="form-label">Client</label>
         <select id="user_filter" class="form-select">
-          <option value="">All Vendors</option>
+          <option value="">All Client</option>
           @foreach($vendors as $vendor)
             <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
           @endforeach

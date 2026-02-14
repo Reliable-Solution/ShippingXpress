@@ -7,23 +7,18 @@
       "slug": "dashboard"
     },
     {
-      "name":"Vendor",
+      "name":"Client Management",
       "icon":"menu-icon tf-icons fa fa-user-circle",
       "slug": "admin.vendorIndex",
       "submenu":[
         {
           "url": "vendorIndex",
-          "name": "Approved Vendor",
+          "name": "Approved Client",
           "slug": "admin.get_setting.*"
         },
         {
-          "url": "vendorRangeShow",
-          "name": "Vendor Range",
-          "slug": "admin.vendorRangeShow.*"
-        },
-        {
           "url":"pending-clients",
-          "name":"Pending Vendor",
+          "name":"Pending Client",
           "slug":"admin.pending_clients.*"
         },
         {
@@ -68,13 +63,6 @@
       "slug":"admin.bulkOrder.*"
     },
     {
-      "url": "shipments",
-      "name": "Shipments",
-      "icon": "menu-icon tf-icons la la-shipping-fast",
-      "slug": "admin.shipments.*",
-      "disabled" : false
-    },
-    {
         "url": "ndrShipments?type=actionRequired",
         "name": "NDR Shipments",
         "icon": "menu-icon tf-icons la la-shipping-fast",
@@ -95,59 +83,10 @@
     },
 
     {
-      "url": "remittances",
-      "name": "Remittances",
-      "icon": "menu-icon tf-icons fa fa-inr",
-      "slug": "admin.remittances.*",
-      "disabled" : false
-    },
-    {
-      "url": "setting",
-      "name": "Setting",
-      "icon": "menu-icon tf-icons bx bx-cog",
-      "slug": "admin.get_setting.*"
-    },
-    {
-      "url": "track_order",
-      "name": "Track Order",
-      "icon": "menu-icon tf-icons bx bx-cog",
-      "slug": "admin.track_order.*"
-    },
-    {
-      "url": "shipmentSummaryReport?type=shipmentsummaryreport",
-      "name": "Report",
-      "icon": "menu-icon tf-icons bx bx-cog",
-      "slug": "admin.shipmentSummaryReport.*"
-    },
-    {
-      "url": "delete_order",
-      "name": "Delete Shipments",
-      "icon": "menu-icon tf-icons bx bx-trash",
-      "slug": "admin.delete_order"
-    },
-    {
-      "url": "deleteVendorListing",
-      "name": "Delete Vendors",
-      "icon": "menu-icon tf-icons bx bx-trash",
-      "slug": "admin.deleteVendorListing"
-    },
-    {
-      "url": "pincode-serviceability",
-      "name": "Pincode Serviceability",
-      "icon": "menu-icon tf-icons bx bx-map-pin",
-      "slug": "admin.pincode.serviceability"
-    },
-    {
       "url": "tickets",
       "name": "Tickets",
       "icon": "menu-icon tf-icons bx bx-support",
       "slug": "admin.tickets.*"
-    },
-    {
-      "url": "vendor-payment-requests-show",
-      "name": "Vendor Payment Requests",
-      "icon": "menu-icon tf-icons fa fa-credit-card",
-      "slug": "admin.vendorPaymentRequests.list"
     }
   ]
 }

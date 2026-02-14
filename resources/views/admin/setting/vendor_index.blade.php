@@ -1,10 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 @php
-$moduleName = 'Vendor';
+$moduleName = 'Client Management';
 @endphp
 
 
-@section('title', __('Orders'))
+@section('title', __('Client Management'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
@@ -85,7 +85,7 @@ $moduleName = 'Vendor';
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header">
         <div class="head-label text-center">
-          <h5 class="card-title mb-0">{{ __('Vendors') }}</h5>
+          <h5 class="card-title mb-0">{{ __('Client') }}</h5>
         </div>
         <div class="dt-action-buttons text-end">
           <div class="dt-buttons btn-group flex-wrap">
@@ -98,7 +98,7 @@ $moduleName = 'Vendor';
             @endif
             <a href="{{ route('admin.vendorAdd')}}">
               <button class="btn btn-secondary create-new btn-primary btn-add-vendor" tabindex="0" aria-controls="DataTables_Table_0" type="button">
-                <span><i class="bx bx-plus me-1"></i> <span class="d-lg-inline-block">Add New Vendor</span></span>
+                <span><i class="bx bx-plus me-1"></i> <span class="d-lg-inline-block">Add New Client</span></span>
               </button>
             </a>
           </div>
@@ -109,9 +109,9 @@ $moduleName = 'Vendor';
       <div class="card-body">
         <div class="row mb-3">
           <div class="col-md-3">
-            <label class="form-label">Vendor</label>
+            <label class="form-label">Client</label>
             <select id="user_filter" class="form-select">
-              <option value="">All Vendors</option>
+              <option value="">All Client</option>
               @foreach($vendors as $vendor)
                 <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
               @endforeach
@@ -144,9 +144,9 @@ $moduleName = 'Vendor';
               <th>{{ __('Name') }}</th>
               <th>{{ __('Email') }}</th>
               <th>{{ __('Mobile No') }}</th>
-              <th>{{ __('Booking Enable') }}</th>
+              {{-- <th>{{ __('Booking Enable') }}</th> --}}
               <th>{{ __('Is Verified') }}</th>
-                <th>{{ __('Send WhatsApp Message') }}</th>
+                {{-- <th>{{ __('Send WhatsApp Message') }}</th> --}}
               <th>{{ __('Created At') }}</th>
               <th>{{ __('Action') }}</th>
             </tr>
@@ -169,7 +169,7 @@ $moduleName = 'Vendor';
       </div>
       <div class="modal-body">
         <div class="vendor-info mb-3">
-          <h6><i class="bx bx-user me-2"></i>Vendor Information</h6>
+          <h6><i class="bx bx-user me-2"></i>Client Information</h6>
           <div class="row">
             <div class="col-md-6">
               <p><strong>Name:</strong> <span id="vendorName"></span></p>
@@ -334,18 +334,18 @@ $moduleName = 'Vendor';
             data: 'mobile_no',
             name: 'mobile_no'
           },
-          {
-            data: 'booking_enable',
-            name: 'booking_enable',
-            render: function(data, type, row) {
-              return '<div class="form-check form-switch">' +
-                     '<input class="form-check-input custom-toggle booking-toggle" type="checkbox" ' +
-                     (data == 1 ? 'checked' : '') +
-                     ' data-vendor-id="' + row.id + '" ' +
-                     '>' +
-                     '</div>';
-            }
-          },
+        //   {
+        //     data: 'booking_enable',
+        //     name: 'booking_enable',
+        //     render: function(data, type, row) {
+        //       return '<div class="form-check form-switch">' +
+        //              '<input class="form-check-input custom-toggle booking-toggle" type="checkbox" ' +
+        //              (data == 1 ? 'checked' : '') +
+        //              ' data-vendor-id="' + row.id + '" ' +
+        //              '>' +
+        //              '</div>';
+        //     }
+        //   },
           {
             data: 'is_verify',
             name: 'is_verify',
@@ -358,18 +358,18 @@ $moduleName = 'Vendor';
                      '</div>';
             }
           },
-          {
-            data: 'send_whatsapp_message_enable',
-            name: 'send_whatsapp_message_enable',
-            render: function(data, type, row) {
-              return '<div class="form-check form-switch">' +
-                     '<input class="form-check-input custom-toggle send-message-toggle" type="checkbox" ' +
-                     (data == 1 ? 'checked' : '') +
-                     ' data-vendor-id="' + row.id + '" ' +
-                     '>' +
-                     '</div>';
-            }
-          },
+        //   {
+        //     data: 'send_whatsapp_message_enable',
+        //     name: 'send_whatsapp_message_enable',
+        //     render: function(data, type, row) {
+        //       return '<div class="form-check form-switch">' +
+        //              '<input class="form-check-input custom-toggle send-message-toggle" type="checkbox" ' +
+        //              (data == 1 ? 'checked' : '') +
+        //              ' data-vendor-id="' + row.id + '" ' +
+        //              '>' +
+        //              '</div>';
+        //     }
+        //   },
           {
             data: 'created_at',
             name: 'created_at'
@@ -388,9 +388,9 @@ $moduleName = 'Vendor';
               rateCartUrl = rateCartUrl.replace(':id', row.id);
                 return '<div class="action-buttons">' +
                    '<a href="' + editUrl + '"><button type="button" class="me-2 mb-1 btn btn-outline-primary btn-sm">Edit</button></a>' +
-                   '<a href="' + url + '"><button type="button" class="me-2 mb-1 btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add Range</button></a>' +
-                   '<button type="button" class="btn btn-outline-success btn-sm me-2 mb-1" onclick="showRateCartModal(' + row.id + ', \'' + row.name + '\')"><i class="bx bx-cart me-1"></i>Rate Cart</button>' +
-                   '<a href="' + loginUrl + '"><button type="button" class="me-2 mb-1 btn btn-outline-info btn-sm">Login as Vendor</button></a>' +
+                //    '<a href="' + url + '"><button type="button" class="me-2 mb-1 btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add Range</button></a>' +
+                //    '<button type="button" class="btn btn-outline-success btn-sm me-2 mb-1" onclick="showRateCartModal(' + row.id + ', \'' + row.name + '\')"><i class="bx bx-cart me-1"></i>Rate Cart</button>' +
+                   '<a href="' + loginUrl + '"><button type="button" class="me-2 mb-1 btn btn-outline-info btn-sm">Login as Client</button></a>' +
                    '<a href="javascript:void(0)" class="me-2 mb-1 deleteOrder" onclick="deleteOrder(' + row.id + ')" style="color: red !important;"><button type="button" class="btn btn-outline-danger btn-sm"><i class="fa fa-trash" aria-hidden="true"></i></button></a>' +
                    '</div>';
             }

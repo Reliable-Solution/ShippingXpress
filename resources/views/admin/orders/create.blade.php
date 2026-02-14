@@ -68,7 +68,7 @@ $moduleName = 'Create Order';
                             @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
                         </div>
                         <div class="form-group col-lg-3">
-                            <label>{{ __('Vendor Name') }}</label>
+                            <label>{{ __('Client Name') }}</label>
                             @if(Auth::user()->type == 0)
                                 <select name="vendor_id" id="vendor_id" class="form-control js-example-basic-single">
                                     <option value="">Select</option>
@@ -81,18 +81,18 @@ $moduleName = 'Create Order';
                                 <input type="hidden" name="vendor_id" id="vendor_id" value="{{ Auth::user()->id }}">
                             @endif
                         </div>
-                        <div class="form-group col-lg-3">
+                        <div class="form-group col-lg-3">r
                             <label>{{ __('Warehouse') }}</label>
                             <select name="warehouse_id" id="warehouse_id" class="form-control">
                                 <option value="">{{ __('Select Warehouse') }}</option>
                             </select>
                         </div>
-                        <div class="form-group col-lg-3">
-                            <label>{{ __('Next Vendor Order No') }}</label>
+                        {{-- <div class="form-group col-lg-3">
+                            <label>{{ __('Next Client Order No') }}</label>
                             <input type="text" id="next_vendor_order_no" name="vendor_order_no" class="form-control" value="">
                             <span class="text-danger" id="vendor_range_error" style="font-weight: bold;"></span>
                             <small class="form-text text-muted" id="vendor_range_info"></small>
-                        </div>
+                        </div> --}}
                         <div class="form-group col-lg-3">
                             <label>{{ __('Seller Name') }}</label>
                             <input type="text" id="seller_name" name="seller_name" class="form-control" value="">

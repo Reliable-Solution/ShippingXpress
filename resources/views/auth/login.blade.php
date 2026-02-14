@@ -17,8 +17,8 @@
                 <!-- Logo -->
                 <div class="app-brand justify-content-center">
                     <a href="{{ url('/') }}" class="app-brand-link gap-2">
-                    <span class="app-brand-logo demo">@include('_partials.macros',["width"=>25,"withbg"=>'#696cff'])</span>
-                    <span class="app-brand-text demo text-body fw-bolder">{{ucwords(config('variables.name'))}}</span>
+                    <span class="app-brand-logo demo">@include('_partials.macros',["width"=>150,"withbg"=>'#696cff'])</span>
+                    {{-- <span class="app-brand-text demo text-body fw-bolder">{{ucwords(config('variables.name'))}}</span> --}}
                     </a>
                 </div>
                 <!-- /Logo -->

@@ -1,7 +1,7 @@
 @extends('layouts/contentNavbarLayout')
 
 @php
-$moduleName = 'Vendor Create';
+$moduleName = 'Client Management';
 @endphp
 
 
@@ -21,7 +21,7 @@ $moduleName = 'Vendor Create';
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header">
           <div class="head-label text-center">
-            <h5 class="card-title mb-0">{{ __('Vendor Add') }}</h5>
+            <h5 class="card-title mb-0">{{ __('Client Add') }}</h5>
           </div>
       </div>
 
@@ -53,7 +53,7 @@ $moduleName = 'Vendor Create';
                                 </div>
                                 <div class="col-md-6">
                                     <label for="your-name" class="form-label">{{ __('Name') }}</label>
-                                    <input type="text" class="form-control" id="vendorName" name="vendorName" placeholder="Enter VendorName" value="{{ isset($SettingData[0]['company_name'])?$SettingData[0]['company_name']:'';}}" required>
+                                    <input type="text" class="form-control" id="vendorName" name="vendorName" placeholder="Enter ClientName" value="{{ isset($SettingData[0]['company_name'])?$SettingData[0]['company_name']:'';}}" required>
                                     @if($errors->has('vendorName'))
                                         <div class="error">{{ $errors->first('vendorName') }}</div>
                                     @endif
@@ -99,7 +99,7 @@ $moduleName = 'Vendor Create';
                                     @endif
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="profile_photo" class="form-label">{{ __('Vendor Image') }}</label>
+                                    <label for="profile_photo" class="form-label">{{ __('Client Image') }}</label>
                                     <input type="file" class="form-control" id="profile_photo" name="profile_photo_path" accept="image/*" onchange="previewImage(this)">
                                     @if($errors->has('profile_photo_path'))
                                         <div class="error">{{ $errors->first('profile_photo_path') }}</div>

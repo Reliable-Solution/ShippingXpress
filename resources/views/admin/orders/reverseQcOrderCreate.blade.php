@@ -1,5 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = 'Create Reverse QC Order';
+@endphp
+
+
 @section('title', __('Create Order'))
 
 @section('page-style')
@@ -255,7 +260,7 @@
                             @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
                         </div>
                         <div class="form-group col-sm-6">
-                            <label>{{ __('Vendor Id') }}</label>
+                            <label>{{ __('Client Name') }}</label>
                             <select name="vendor_id" id="vendor_id" class="form-control  js-example-basic-single">
                                 @if(Auth::user()->type == 0)
                                 <option value="">Select</option>
@@ -266,12 +271,12 @@
                                 @endforeach
                             </select>
                         </div>
-                        <div class="form-group col-sm-6">
+                        {{-- <div class="form-group col-sm-6">
                             <label>{{ __('Next Vendor Order No') }}</label>
                             <input type="text" id="next_vendor_order_no" name="vendor_order_no" class="form-control" value="">
                             <span class="text-danger" id="vendor_range_error" style="font-weight: bold;"></span>
                             <small class="form-text text-muted" id="vendor_range_info"></small>
-                        </div>
+                        </div> --}}
                         <div class="form-group col-lg-6">
                             <label>{{ __('Seller Name') }}</label>
                             <input type="text" id="seller_name" name="seller_name" class="form-control" value="">

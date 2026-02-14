@@ -50,7 +50,7 @@ $moduleName = 'Ticket';
             @if(auth()->user()->type == 1)
             <div class="col-md-6">
               <div class="mb-3">
-                <label for="user_name" class="form-label">Vendor Name</label>
+                <label for="user_name" class="form-label">Client Name</label>
                 <input type="text" id="user_name" class="form-control form-control-lg"
                        value="{{ auth()->user()->name }}" readonly>
               </div>

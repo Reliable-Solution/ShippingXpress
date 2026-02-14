@@ -476,7 +476,6 @@ class CourierOrderController extends Controller
             'payment_method' => 'required|in:COD,prepaid,reverse',
             'shipping_name' => 'required|string|max:254',
             'seller_name' => 'nullable|string|min:3',
-            // 'shipping_lname' => 'nullable|string|max:254',
             'shipping_company_name' => 'nullable|string|max:254',
             'shipping_address_1' => 'required',
             'shipping_address_2' => 'nullable',
@@ -484,18 +483,18 @@ class CourierOrderController extends Controller
             'shipping_city' => 'required|string|max:254',
             'shipping_state' => 'required|string|max:254',
             'shipping_phone' => 'required|string|max:254',
-            'order_category_id' => 'required',
+            'order_category_id' => 'nullable',
             'weight' => 'required|numeric|min:0',
             'length' => 'required|numeric|min:0',
             'breadth' => 'required|numeric|min:0',
             'height' => 'required|numeric|min:0',
             'volumetric_weight' => 'required|numeric|min:0',
             'vol_weight' => 'required|numeric|min:0',
-            'product_usage' => 'required|string|min:0',
-            'brandname' => 'required|string|min:0',
-            'productsize' => 'required|string|min:0',
-            'productcolor' => 'required',
-            'product_img_1' => 'required',
+            'product_usage' => 'nullable|string|min:0',
+            'brandname' => 'nullable|string|min:0',
+            'productsize' => 'nullable|string|min:0',
+            'productcolor' => 'nullable',
+            'product_img_1' => 'nullable',
          ]);
         }
         else
@@ -2790,7 +2789,7 @@ class CourierOrderController extends Controller
         // ];
 
         // Read the logo file and encode it as a data URI
-        $logoPath = public_path('img/logo-small-dark.svg');
+        $logoPath = public_path('img/logo-dark.png');
         $logoData = file_get_contents($logoPath);
         $logoBase64 = base64_encode($logoData);
         $logoMime = 'image/svg+xml'; // Or 'image/png', 'image/jpeg', etc.
@@ -3600,13 +3599,13 @@ class CourierOrderController extends Controller
     {
         $vendorName = $request->get('vendor_name');
         $userId = $request->get('user_id');
-        
+
         \Log::info('getWarehousesByVendor called', [
             'vendor_name' => $vendorName,
             'user_id' => $userId,
             'all_params' => $request->all()
         ]);
-        
+
         if ($vendorName) {
             $user = User::where('name', $vendorName)->first();
             \Log::info('User lookup by name', [
@@ -3623,7 +3622,7 @@ class CourierOrderController extends Controller
                 return response()->json($warehouses);
             }
         }
-        
+
         if ($userId) {
             $warehouses = \App\Models\Warehouse::where('contact_name', $userId)->get(['id', 'warehouse_name', 'address', 'city', 'state']);
             \Log::info('Warehouses found by user_id', [
@@ -3633,7 +3632,7 @@ class CourierOrderController extends Controller
             ]);
             return response()->json($warehouses);
         }
-        
+
         \Log::info('No warehouses found - returning empty array');
         return response()->json([]);
     }
