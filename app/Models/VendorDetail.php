@@ -17,7 +17,18 @@ class VendorDetail extends Model
         'bank_name',
         'branch_name',
         'account_type',
-        'id_proof_images'
+        'id_proof_images',
+        'bank_verify',
+        'pancard_no',
+        'pancard_img',
+        'pancard_verify',
+        'Aadhar_no',
+        'Aadhar_front_img',
+        'Aadhar_back_img',
+        'Aadhar_verify',
+        'gst_no',
+        'gst_img',
+        'gst_verify',
     ];
 
     protected $casts = [

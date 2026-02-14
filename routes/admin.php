@@ -24,10 +24,12 @@ use App\Http\Controllers\TicketController;
 */
 
 Route::resource('orders', CourierOrderController::class);
+Route::get('/reverseQcOrderCreate', [CourierOrderController::class, 'reverseQcOrderCreate'])->name('reverseQcOrderCreate');
 Route::post('/get-shipment-detail-by-mobile-no', [CourierOrderController::class, 'getShipmentDetailByMobileNo'])->name('getShipmentDetailByMobileNo');
 Route::post('/get-next-vendor-order-no', [CourierOrderController::class, 'getNextVendorOrderNo'])->name('getNextVendorOrderNo');
 Route::post('/verify-vendor-order-no', [CourierOrderController::class, 'verifyVendorOrderNo'])->name('verifyVendorOrderNo');
 Route::post('/get-warehouses-by-vendor', [CourierOrderController::class, 'getWarehousesByVendor'])->name('getWarehousesByVendor');
+Route::post('/get-city-state', [CourierOrderController::class, 'getCityState'])->name('getCityState');
 Route::get('/vendorOrder', [CourierOrderController::class,'vendorOrder'])->name('vendorOrder');
 Route::get('/deleteOrder', [CourierOrderController::class,'deleteOrder'])->name('deleteOrder');
 Route::get('/deleteMultipleOrder', [CourierOrderController::class,'deleteMultipleOrder'])->name('deleteMultipleOrder');
@@ -120,6 +122,10 @@ Route::get('remittances/{id}/pdf', [CourierOrderController::class, 'downloadRemi
 Route::post('/toggle-vendor-booking', [SettingController::class, 'toggleVendorBooking'])->name('toggleVendorBooking');
 Route::post('/toggle-vendor-verification', [SettingController::class, 'toggleVendorVerification'])->name('toggleVendorVerification');
 Route::post('/toggle-vendor-send-message', [SettingController::class, 'toggleVendorSendMessage'])->name('toggleVendorSendMessage');
+Route::get('/pending-clients', [SettingController::class, 'pendingClients'])->name('pendingClients');
+Route::get('/kyc', [SettingController::class, 'kyc'])->name('kyc');
+Route::get('/kyc/{id}', [SettingController::class, 'getKycDetails'])->name('kyc.details');
+Route::post('/kyc/update/{id}', [SettingController::class, 'updateKyc'])->name('kyc.update');
 
 Route::post('/update-shipping-charges', [CourierOrderController::class, 'updateShippingCharges'])->name('updateShippingCharges');
 Route::post('/update-weight', [CourierOrderController::class, 'updateWeight'])->name('updateWeight');

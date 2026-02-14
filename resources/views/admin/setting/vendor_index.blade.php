@@ -106,7 +106,34 @@ $moduleName = 'Vendor';
       </div>
 
       <!-- sjr add 01 apr 2023 -->
-
+      <div class="card-body">
+        <div class="row mb-3">
+          <div class="col-md-3">
+            <label class="form-label">Vendor</label>
+            <select id="user_filter" class="form-select">
+              <option value="">All Vendors</option>
+              @foreach($vendors as $vendor)
+                <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">From Date</label>
+            <input type="date" id="from_date" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">To Date</label>
+            <input type="date" id="to_date" class="form-control">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">&nbsp;</label>
+            <div>
+              <button type="button" id="filter_btn" class="btn btn-primary">Filter</button>
+              <button type="button" id="clear_filter" class="btn btn-secondary">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
       <!-- sjr end -->
 
       <div class="card-datatable table-responsive">
@@ -283,10 +310,9 @@ $moduleName = 'Vendor';
         ajax: {
           url: "{{ route('admin.vendorIndex') }}",
           data: function (d) {
-            let urlParams = new URLSearchParams(window.location.search);
-            if (urlParams.has('filter')) {
-              d.filter = urlParams.get('filter');
-            }
+            d.user_id = $('#user_filter').val();
+            d.from_date = $('#from_date').val();
+            d.to_date = $('#to_date').val();
           }
         },
         deferRender: true,
@@ -538,5 +564,16 @@ $moduleName = 'Vendor';
             });
         }
     }
+
+  $('#filter_btn').on('click', function() {
+    dt_basic.ajax.reload();
+  });
+
+  $('#clear_filter').on('click', function() {
+    $('#user_filter').val('');
+    $('#from_date').val('');
+    $('#to_date').val('');
+    dt_basic.ajax.reload();
+  });
 </script>
 @endsection

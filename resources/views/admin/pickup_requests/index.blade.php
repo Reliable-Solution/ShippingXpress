@@ -35,6 +35,13 @@ $moduleName = 'Pickup Request';
         <!-- Date Range Filter Section -->
         <div class="card-header border-bottom">
           <div class="row g-3 align-items-end">
+            <div class="col-md-2 col-sm-6">
+              <label for="date_field" class="form-label fw-semibold">Date Field</label>
+              <select class="form-select" id="date_field" name="date_field">
+                <option value="created_at" selected>Created Date</option>
+                <option value="pickup_date">Pickup Date</option>
+              </select>
+            </div>
             <div class="col-md-3 col-sm-6">
               <label for="from_date" class="form-label fw-semibold">From Date</label>
               <input type="date" class="form-control" id="from_date" name="from_date"
@@ -64,7 +71,7 @@ $moduleName = 'Pickup Request';
               <tr>
                 <th></th>
                 @if(auth()->user()->type == 0)
-                <th>User</th>
+                <th>Vendor</th>
                 @endif
                 <th>Shipping Company</th>
                 <th>Warehouse Location</th>
@@ -92,11 +99,11 @@ $(document).ready(function() {
   var columns = [
     { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false }
   ];
-  
+
   @if(auth()->user()->type == 0)
   columns.push({ data: 'user_name', name: 'user_name' });
   @endif
-  
+
   columns.push(
     { data: 'shipping_company', name: 'shipping_company' },
     { data: 'warehouse_location', name: 'warehouse_location' },
@@ -112,6 +119,7 @@ $(document).ready(function() {
     ajax: {
       url: "{{ route('admin.pickup-requests.index') }}",
       data: function(d) {
+        d.date_field = $('#date_field').val();
         d.from_date = $('#from_date').val();
         d.to_date = $('#to_date').val();
       }
@@ -139,6 +147,7 @@ $('#apply_filters').on('click', function() {
 });
 
 $('#clear_filters').on('click', function() {
+  $('#date_field').val('created_at');
   $('#from_date').val('');
   $('#to_date').val('');
   dt_basic.ajax.reload();

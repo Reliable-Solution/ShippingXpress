@@ -315,11 +315,6 @@ class CourierOrderController extends Controller
 
         if($userType == 1)
         {
-            $vendorUser = Auth::user();
-            if($vendorUser->booking_enable == 0){
-                abort(403, "You don't have permission to access this page.");
-            }
-
             $vendorSql="SELECT * FROM `users` WHERE type=1 and id=".Auth::user()->id;
         }
         else
@@ -330,6 +325,25 @@ class CourierOrderController extends Controller
         $vendorData = DB::select($vendorSql);
 
         return view('admin.orders.create',compact('vendorData'));
+    }
+
+    public function reverseQcOrderCreate()
+    {
+        $userType = Auth::user()->type;
+
+        if($userType == 1)
+        {
+            $vendorSql="SELECT * FROM `users` WHERE type=1 and id=".Auth::user()->id;
+        }
+        else
+        {
+            $vendorSql="SELECT * FROM `users` WHERE type=1";
+        }
+
+        $vendorData = DB::select($vendorSql);
+        $product_categories = DB::select("SELECT * FROM `product_categories`");
+
+        return view('admin.orders.reverseQcOrderCreate',compact('vendorData','product_categories'));
     }
 
     /**
@@ -546,7 +560,7 @@ class CourierOrderController extends Controller
             //
             $courier = new Courier();
             $courier->order_id = $request->order_id;
-            $courier->courier_category = 'B2C';
+            $courier->courier_category = $request->courier_category ?? 'B2C';
             $courier->seller_name = $request->seller_name??'';
             $courier->courier_type = isset($_GET['ordertype'])?$_GET['ordertype']:'Forward';
             $courier->payment_method = $request->payment_method;
@@ -2885,9 +2899,6 @@ class CourierOrderController extends Controller
 
     public function bulkOrder()
     {
-        // if (Auth::user()->type == 1) {
-        //     abort(403, "You don't have permission to access this page.");
-        // }
         return view('admin.orders.bulk-order');
     }
 
@@ -3118,9 +3129,6 @@ class CourierOrderController extends Controller
 
     public function processBulkOrderForImport(Request $request)
     {
-        // if (Auth::user()->type == 1) {
-        //     return response()->json(['error' => "You don't have permission to access this page."], 403);
-        // }
 
         $validator = Validator::make($request->all(), [
             'csv_file' => 'required|mimes:csv,txt|max:2048',
@@ -3253,9 +3261,6 @@ class CourierOrderController extends Controller
 
     public function importProcessedOrders(Request $request)
     {
-        // if (Auth::user()->type == 1) {
-        //     abort(403, "You don't have permission to access this page.");
-        // }
 
         $orders = $request->input('orders');
         $warehouseId = $request->input('warehouse_id');
@@ -3636,5 +3641,12 @@ class CourierOrderController extends Controller
     public function showLost($courier_id) {
         $lostCourier = LostCourier::where('courier_id', $courier_id)->first();
         return response()->json(['lost_courier' => $lostCourier]);
+    }
+
+    public function getCityState(Request $request)
+    {
+        $pincode = $request->input('pincode');
+        $response = getCityState($pincode);
+        return response()->json($response);
     }
 }

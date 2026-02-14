@@ -1,0 +1,223 @@
+@extends('layouts/contentNavbarLayout')
+
+@section('title', 'Pending Clients')
+
+@section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
+@endsection
+
+@section('content')
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">Pending Clients</h5>
+  </div>
+  <div class="card-body">
+    @if(session('success'))
+      <div class="alert alert-success alert-dismissible" role="alert">
+        {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    @endif
+
+    <div class="row mb-3">
+      <div class="col-md-3">
+        <label class="form-label">Vendor</label>
+        <select id="user_filter" class="form-select">
+          <option value="">All Vendors</option>
+          @foreach($vendors as $vendor)
+            <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">From Date</label>
+        <input type="date" id="from_date" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">To Date</label>
+        <input type="date" id="to_date" class="form-control">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">&nbsp;</label>
+        <div>
+          <button type="button" id="filter_btn" class="btn btn-primary">Filter</button>
+          <button type="button" id="clear_filter" class="btn btn-secondary">Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="table-responsive">
+      <table class="datatables-basic table table-bordered">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Mobile</th>
+            <th>Is Verified</th>
+            <th>Registered Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+@endsection
+
+@section('page-script')
+<script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<style>
+  .form-check-input.custom-toggle {
+    width: 16em;
+    height: 8em;
+    margin-top: 0.25em;
+    vertical-align: middle;
+    background-color: #dc3545;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e");
+    background-position: left center;
+    background-size: 65%;
+    background-repeat: no-repeat;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    appearance: none;
+    transition: background-position .15s ease-in-out, background-color .15s ease-in-out;
+    border-radius: 8em;
+    cursor: pointer;
+  }
+  .form-check-input.custom-toggle:checked {
+    background-color: #198754;
+    border-color: #198754;
+    background-position: right center;
+  }
+</style>
+<script>
+$(document).ready(function() {
+  toastr.options = {
+    "closeButton": true,
+    "progressBar": true,
+    "positionClass": "toast-top-right",
+    "timeOut": "3000"
+  };
+
+  var table = $('.datatables-basic').DataTable({
+    processing: true,
+    serverSide: true,
+    ajax: {
+      url: "{{ route('admin.pendingClients') }}",
+      data: function(d) {
+        d.user_id = $('#user_filter').val();
+        d.from_date = $('#from_date').val();
+        d.to_date = $('#to_date').val();
+      }
+    },
+    columns: [
+      { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+      { data: 'name', name: 'name' },
+      { data: 'email', name: 'email' },
+      { data: 'mobile_no', name: 'mobile_no' },
+      { 
+        data: 'is_verify', 
+        name: 'is_verify',
+        render: function(data, type, row) {
+          return '<div class="form-check form-switch">' +
+                 '<input class="form-check-input custom-toggle verify-toggle" type="checkbox" ' +
+                 (data == 1 ? 'checked' : '') + ' data-id="' + row.id + '" data-status="' + data + '">' +
+                 '</div>';
+        }
+      },
+      {
+        data: 'created_at',
+        name: 'created_at',
+        render: function(data) {
+          return new Date(data).toLocaleDateString();
+        }
+      },
+      { data: 'action', name: 'action', orderable: false, searchable: false }
+    ],
+    responsive: true,
+    dom: '<"card-header border-bottom p-1"<"head-label"><"dt-action-buttons text-end"B>><"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+    displayLength: 10,
+    lengthMenu: [10, 25, 50, 75, 100],
+    buttons: [],
+    language: {
+      paginate: {
+        previous: '&nbsp;',
+        next: '&nbsp;'
+      }
+    }
+  });
+
+  $(document).on('change', '.verify-toggle', function() {
+    var checkbox = $(this);
+    var vendorId = checkbox.data('id');
+    var currentStatus = checkbox.data('status');
+    var newStatus = checkbox.is(':checked') ? 1 : 0;
+
+    $.ajax({
+      url: "{{ route('admin.toggleVendorVerification') }}",
+      type: 'POST',
+      data: {
+        _token: '{{ csrf_token() }}',
+        vendor_id: vendorId,
+        is_verify: newStatus
+      },
+      success: function(response) {
+        if(response.success) {
+          toastr.success(response.message);
+          checkbox.data('status', newStatus);
+          table.ajax.reload(null, false);
+        } else {
+          toastr.error('Failed to update verification status');
+          checkbox.prop('checked', currentStatus == 1);
+        }
+      },
+      error: function() {
+        toastr.error('Error updating verification status');
+        checkbox.prop('checked', currentStatus == 1);
+      }
+    });
+  });
+
+  $(document).on('click', '.delete-vendor', function() {
+    var vendorId = $(this).data('id');
+    
+    if(confirm('Are you sure you want to delete this vendor?')) {
+      $.ajax({
+        url: "{{ route('admin.deleteVendor') }}",
+        type: 'GET',
+        data: {
+          id: vendorId
+        },
+        success: function(response) {
+          if(response == 1) {
+            toastr.success('Vendor deleted successfully');
+            table.ajax.reload(null, false);
+          } else {
+            toastr.error('Failed to delete vendor');
+          }
+        },
+        error: function() {
+          toastr.error('Error deleting vendor');
+        }
+      });
+    }
+  });
+
+  $('#filter_btn').on('click', function() {
+    table.ajax.reload();
+  });
+
+  $('#clear_filter').on('click', function() {
+    $('#user_filter').val('');
+    $('#from_date').val('');
+    $('#to_date').val('');
+    table.ajax.reload();
+  });
+});
+</script>
+@endsection

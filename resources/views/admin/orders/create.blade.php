@@ -432,6 +432,16 @@ $moduleName = 'Create Order';
             }
         });
 
+        // Handle courier type change - redirect to reverse order page if reverse is selected
+        $('#courier_type').on('change', function() {
+            var courierType = $(this).val();
+            var category = $('#courier_category').val();
+            
+            if (category === 'B2C' && courierType === 'reverse') {
+                window.location.href = "{{ route('admin.reverseQcOrderCreate') }}";
+            }
+        });
+
         // Trigger change on page load if category is already selected
         $('#courier_category').trigger('change');
 

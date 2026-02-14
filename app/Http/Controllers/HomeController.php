@@ -89,7 +89,7 @@ class HomeController extends Controller
                 {
                     $dateFilter = "AND cbd.created_at >= '$startDate 00:00:00' AND cbd.created_at <= '$endDate 23:59:59'";
                 }
-                
+
                 $vendorDataForStateQuery = "";
                 if($userType == 1)
                 {
@@ -116,7 +116,7 @@ class HomeController extends Controller
       {
         $productDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
       }
-      
+
       $vendorDataForProductQuery = "";
       if($userType == 1)
       {
@@ -144,13 +144,13 @@ class HomeController extends Controller
       {
         $priceDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
       }
-      
+
       $vendorDataForPriceQuery = "";
       if($userType == 1)
       {
          $vendorDataForPriceQuery = 'AND c.vendor_id ='.$userId;
       }
-      
+
       $priceDistribution = DB::select("
         SELECT
           CASE
@@ -183,13 +183,13 @@ class HomeController extends Controller
       {
         $weightDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
       }
-      
+
       $vendorDataForWeightQuery = "";
       if($userType == 1)
       {
          $vendorDataForWeightQuery = 'AND c.vendor_id ='.$userId;
       }
-      
+
       $weightDistribution = DB::select("
         SELECT
           CASE
@@ -220,16 +220,16 @@ class HomeController extends Controller
       $dailyTrendsDateFilter = "";
       $groupByClause = "DATE(c.created_at)";
       $dateFormat = "M d";
-      
+
       if($startDate !="" && $endDate !="")
       {
         $dailyTrendsDateFilter = "AND c.created_at >= '$startDate 00:00:00' AND c.created_at <= '$endDate 23:59:59'";
-        
+
         // Calculate date range in days
         $start = new \DateTime($startDate);
         $end = new \DateTime($endDate);
         $daysDiff = $start->diff($end)->days;
-        
+
         // Dynamic grouping based on date range
         if($daysDiff > 1460) { // More than 4 years - group by year
           $groupByClause = "YEAR(c.created_at)";
@@ -251,7 +251,7 @@ class HomeController extends Controller
         // Default to last 11 days if no date range selected
         $dailyTrendsDateFilter = "AND DATE(c.created_at) >= DATE_SUB(CURDATE(), INTERVAL 10 DAY)";
       }
-      
+
       $vendorDataForDailyTrends = "";
       if($userType == 1)
       {
@@ -1820,6 +1820,13 @@ class HomeController extends Controller
                 'min:8',
                 'confirmed',
             ],
+            'gender' => ['nullable', 'in:male,female,other'],
+            'address' => ['nullable', 'string', 'max:500'],
+            'zip_code' => ['nullable', 'string', 'max:10'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'state' => ['nullable', 'string', 'max:100'],
+            'country' => ['nullable', 'string', 'max:100'],
+            'company' => ['nullable', 'string', 'max:100'],
         ]);
 
         return DB::transaction(function () use ($validated, $request) {
@@ -1829,6 +1836,13 @@ class HomeController extends Controller
                 'mobile_no' => $validated['mobile_no'],
                 'password' => Hash::make($validated['password']),
                 'type' => "1",
+                'gender' => $validated['gender'] ?? null,
+                'address' => $validated['address'] ?? null,
+                'zip_code' => $validated['zip_code'] ?? null,
+                'city' => $validated['city'] ?? null,
+                'state' => $validated['state'] ?? null,
+                'country' => $validated['country'] ?? null,
+                'company' => $validated['company'] ?? null,
             ]);
             VendorDetail::create([
                 'user_id' => $user->id

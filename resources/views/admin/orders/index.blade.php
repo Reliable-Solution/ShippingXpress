@@ -132,16 +132,16 @@ $moduleName = 'Orders';
                             <h5 class="card-title mb-0">{{ __('Orders') }}</h5>
                             <div class="d-flex flex-wrap gap-2">
                                 <!-- Delivery Button -->
-                                <button class="btn btn-primary d-flex align-items-center" onclick="deliveryPickupShipmentOrder()">
+                                {{-- <button class="btn btn-primary d-flex align-items-center" onclick="deliveryPickupShipmentOrder()">
                                     <i class="bx bx-plus me-1"></i>
                                     <span>{{ __('Delivery Shipment Pickup') }}</span>
-                                </button>
+                                </button> --}}
 
                                 <!-- Export Button -->
-                                <button class="btn btn-primary d-flex align-items-center">
+                                {{-- <button class="btn btn-primary d-flex align-items-center">
                                     <i class="bx bx-show me-1"></i>
                                     {{ __('Export') }}
-                                </button>
+                                </button> --}}
 
                                 <!-- Create Order Dropdown -->
                                 <div class="dropdown">
@@ -163,10 +163,10 @@ $moduleName = 'Orders';
                                 </div>
 
                                 <!-- Export Button -->
-                                <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center">
+                                {{-- <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center">
                                     <i class="bx bx-show me-1"></i>
                                     {{ __('Create Bulk Order') }}
-                                </a>
+                                </a> --}}
                             </div>
                         </div>
 

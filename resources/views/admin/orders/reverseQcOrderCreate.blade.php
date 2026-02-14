@@ -223,6 +223,8 @@
 @section('content')
 <form action="{{ route('admin.storeNew',['ordertype' => 'QCReverse']) }}" method="POST" class="needs-validation" novalidate enctype="multipart/form-data">
     @csrf
+    <input type="hidden" name="courier_category" value="B2C">
+    <input type="hidden" name="qccheck" value="1">
     <div class="row">
         <div class="col-lg-12 mb-4">
             <div class="card">

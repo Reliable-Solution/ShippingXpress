@@ -21,12 +21,23 @@ class PickUpRequestController extends Controller
                 $query->where('user_id', auth()->user()->id);
             }
 
-            // Apply date range filters
+            // Get date field selection (default to created_at)
+            $dateField = $request->get('date_field', 'created_at');
+
+            // Apply date range filters based on selected field
             if ($request->has('from_date') && !empty($request->from_date)) {
-                $query->whereDate('created_at', '>=', $request->from_date);
+                if ($dateField === 'pickup_date') {
+                    $query->whereDate('pickup_date', '>=', $request->from_date);
+                } else {
+                    $query->whereDate('created_at', '>=', $request->from_date);
+                }
             }
             if ($request->has('to_date') && !empty($request->to_date)) {
-                $query->whereDate('created_at', '<=', $request->to_date);
+                if ($dateField === 'pickup_date') {
+                    $query->whereDate('pickup_date', '<=', $request->to_date);
+                } else {
+                    $query->whereDate('created_at', '<=', $request->to_date);
+                }
             }
 
             return DataTables::of($query)

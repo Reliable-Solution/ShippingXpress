@@ -1,7 +1,7 @@
 @extends('layouts/contentNavbarLayout')
 
 @php
-$moduleName = 'Add Rate Cart';
+$moduleName = 'Add Rate Card';
 @endphp
 
 
@@ -16,7 +16,7 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC 
 <div class="row">
   <div class="col-lg-10 mx-auto">
     <div class="card">
-      <div class="card-header"><h5 class="mb-0">Add New Rate Cart</h5></div>
+      <div class="card-header"><h5 class="mb-0">Add New Rate Card</h5></div>
       <div class="card-body">
         <form action="{{ route('admin.rate_carts.store') }}" method="POST">
           @csrf
@@ -25,7 +25,7 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC 
           <div class="row mb-4">
             <div class="col-md-6">
               <div class="mb-3">
-                <label for="name" class="form-label">Rate Cart Name</label>
+                <label for="name" class="form-label">Rate Card Name</label>
                 <input type="text" name="name" id="name" class="form-control form-control-lg" required>
                 @error('name')
                   <div class="text-danger mt-1">{{ $message }}</div>
@@ -66,6 +66,7 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC 
                       <th>Metro to Metro</th>
                       <th>Rest of India</th>
                       <th>North East & JK</th>
+                      <th>COD Charges</th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -79,11 +80,11 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC 
                           required>
                       </td>
 
-                      @foreach(['within_city','within_state','metro','roi','ne_jk'] as $zone)
+                      @foreach(['within_city','within_state','metro','roi','ne_jk','cod_charges'] as $zone)
                         <td>
                             <input type="text"
                             name="companies[{{ $companyIndex }}][rate_details][0.5][{{ $zone }}]"
-                            class="form-control form-control-lg"
+                            class="form-control form-control-md"
                             placeholder="00|00"
                             required>
                         </td>
@@ -111,7 +112,7 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC 
           {{-- Submit buttons --}}
           <div class="mt-3">
             <button type="submit" class="btn btn-primary btn-lg">
-              <i class="bx bx-save"></i> Save Rate Cart
+              <i class="bx bx-save"></i> Save Rate Card
             </button>
             <a href="{{ route('admin.rate_carts.index') }}" class="btn btn-outline-secondary btn-lg">
               <i class="bx bx-arrow-back"></i> Cancel
@@ -139,17 +140,17 @@ document.querySelectorAll('.add-row').forEach(button => {
       <td>
         <input type="number" step="0.1"
           name="companies[${companyIndex}][rate_details][${uniqueKey}][weight]"
-          class="form-control form-control-lg weight-input"
+          class="form-control form-control-md weight-input"
           placeholder="0.5"
           data-key="${uniqueKey}"
           required>
       </td>
 
-      ${['within_city','within_state','metro','roi','ne_jk'].map(zone => `
+      ${['within_city','within_state','metro','roi','ne_jk','cod_charges'].map(zone => `
         <td>
           <input type="text"
             name="companies[${companyIndex}][rate_details][${uniqueKey}][${zone}]"
-            class="form-control form-control-lg"
+            class="form-control form-control-md"
             placeholder="20|12"
             required>
         </td>
@@ -184,7 +185,7 @@ document.addEventListener('input', function (e) {
   }
 
   // Auto-format rate inputs with | separator
-  if (e.target.matches('input[name*="rate_details"][name*="[within_city]"], input[name*="rate_details"][name*="[within_state]"], input[name*="rate_details"][name*="[metro]"], input[name*="rate_details"][name*="[roi]"], input[name*="rate_details"][name*="[ne_jk]"]')) {
+  if (e.target.matches('input[name*="rate_details"][name*="[within_city]"], input[name*="rate_details"][name*="[within_state]"], input[name*="rate_details"][name*="[metro]"], input[name*="rate_details"][name*="[roi]"], input[name*="rate_details"][name*="[ne_jk]"], input[name*="rate_details"][name*="[cod_charges]"]')) {
     let value = e.target.value.replace(/[^0-9]/g, ''); // Remove non-numeric characters
 
     if (value.length >= 2) {
