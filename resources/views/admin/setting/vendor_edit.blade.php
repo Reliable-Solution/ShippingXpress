@@ -1,10 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 @php
-$moduleName = 'Vendor Edit';
+$moduleName = 'Client Manegement';
 @endphp
 
 
-@section('title', __('Edit Vendor'))
+@section('title', __('Edit Client'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
@@ -20,7 +20,7 @@ $moduleName = 'Vendor Edit';
     <div class="card">
       <div class="card-header border-bottom dataTables_custom_header">
           <div class="head-label text-center">
-            <h5 class="card-title mb-0">{{ __('Edit Vendor') }}</h5>
+            <h5 class="card-title mb-0">{{ __('Edit Client') }}</h5>
           </div>
       </div>
 
@@ -98,7 +98,7 @@ $moduleName = 'Vendor Edit';
                                     <small class="text-muted">Leave blank to keep current password</small>
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="profile_photo" class="form-label">{{ __('Vendor Image') }}</label>
+                                    <label for="profile_photo" class="form-label">{{ __('Client Image') }}</label>
                                     <input type="file" class="form-control" id="profile_photo" name="profile_photo_path" accept="image/*" onchange="previewImage(this)">
                                     @if($errors->has('profile_photo_path'))
                                         <div class="error">{{ $errors->first('profile_photo_path') }}</div>

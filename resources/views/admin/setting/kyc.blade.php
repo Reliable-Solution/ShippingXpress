@@ -1,5 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = 'Client Management';
+@endphp
+
+
 @section('title', 'KYC Management')
 
 @section('vendor-style')

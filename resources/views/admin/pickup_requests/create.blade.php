@@ -18,9 +18,9 @@
           <div class="row mb-4">
             <div class="col-md-6">
               <div class="mb-3">
-                <label for="user_id" class="form-label">Select User *</label>
+                <label for="user_id" class="form-label">Select Client *</label>
                 <select name="user_id" id="user_id" class="form-control form-control-lg" required>
-                  <option value="">Select User</option>
+                  <option value="">Select Client</option>
                   @foreach($users as $user)
                     <option value="{{ $user->id }}" {{ old('user_id') == $user->id ? 'selected' : '' }}>{{ $user->name }}</option>
                   @endforeach
