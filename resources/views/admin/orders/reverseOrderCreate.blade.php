@@ -513,7 +513,6 @@
         // validation check for vendor order create
         $(document).ready(function () {
             var vendor_id_exist = $('#vendor_id').val();
-
             if(vendor_id_exist != ""){
                 $('#vendor_id').trigger('change');
             }
@@ -525,7 +524,7 @@
             var value = $(this).val();
             var $vendorRangeError = $('#vendor_range_error');
             var vendorId = $('#vendor_id').val();
-            
+
             if (!vendorId || !value) {
                 return;
             }
@@ -564,7 +563,7 @@
         $('form').on('submit', function(e) {
             var value = $('#next_vendor_order_no').val();
             var $vendorRangeError = $('#vendor_range_error');
-            
+
             if (vendorRange) {
                 if (value < vendorRange.start || value > vendorRange.end) {
                     e.preventDefault();
@@ -705,7 +704,7 @@
         if (total_weight >= 50001)
             $("#errmsgbox").html("<b>Note:</b> Enter weight is greater then 50 kg please cross verify before order created");
 
-        var bs = totalsum.toString().split(".")[0]; ///before  
+        var bs = totalsum.toString().split(".")[0]; ///before
         var as = totalsum.toString().split(".")[1]; ///after
 
         $('#volumetric_weight').val(Math.round(weight));

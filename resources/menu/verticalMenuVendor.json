@@ -55,6 +55,12 @@
         "slug": "admin.pickupRequests.*"
     },
     {
+          "url":"vendor/kyc",
+          "icon":"menu-icon tf-icons fa fa-user-circle",
+          "name":"KYC",
+          "slug":"admin.vendor.kyc"
+    },
+    {
       "url": "tickets",
       "name": "Tickets",
       "icon": "menu-icon tf-icons bx bx-support",

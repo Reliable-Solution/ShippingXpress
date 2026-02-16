@@ -863,9 +863,34 @@ class SettingController extends Controller
 
     public function kyc(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        // if (Auth::check() && Auth::user()->type == 0) {
             if ($request->ajax()) {
-                $data = DB::select("SELECT users.*, vendor_details.account_holder_name, vendor_details.account_number, vendor_details.ifsc_code, vendor_details.bank_name FROM `users` LEFT JOIN vendor_details ON users.id = vendor_details.user_id WHERE users.type=1 AND users.deleted_at IS NULL ORDER BY users.id DESC");
+                $query = "SELECT users.*, vendor_details.pancard_verify, vendor_details.Aadhar_verify, vendor_details.gst_verify, vendor_details.bank_verify FROM `users` LEFT JOIN vendor_details ON users.id = vendor_details.user_id WHERE users.type=1 AND users.deleted_at IS NULL";
+
+                // Client filter
+                if ($request->has('client_id') && !empty($request->client_id)) {
+                    $query .= " AND users.id = '" . $request->client_id . "'";
+                }
+
+                // KYC Status filter
+                if ($request->has('kyc_status') && !empty($request->kyc_status)) {
+                    if ($request->kyc_status == 'pending') {
+                        $query .= " AND (vendor_details.pancard_verify = '0' OR vendor_details.Aadhar_verify = '0' OR vendor_details.gst_verify = '0' OR vendor_details.bank_verify = '0' OR vendor_details.pancard_verify IS NULL OR vendor_details.Aadhar_verify IS NULL OR vendor_details.gst_verify IS NULL OR vendor_details.bank_verify IS NULL)";
+                    } elseif ($request->kyc_status == 'approved') {
+                        $query .= " AND vendor_details.pancard_verify = '1' AND vendor_details.Aadhar_verify = '1' AND vendor_details.gst_verify = '1' AND vendor_details.bank_verify = '1'";
+                    }
+                }
+
+                // Date range filter
+                if ($request->has('date_range') && !empty($request->date_range)) {
+                    $dates = explode(' - ', $request->date_range);
+                    if (count($dates) == 2) {
+                        $query .= " AND DATE(users.created_at) >= '" . $dates[0] . "' AND DATE(users.created_at) <= '" . $dates[1] . "'";
+                    }
+                }
+
+                $query .= " ORDER BY users.id DESC";
+                $data = DB::select($query);
 
                 return DataTables::of($data)
                     ->addIndexColumn()
@@ -876,9 +901,10 @@ class SettingController extends Controller
                     ->make(true);
             }
 
-            return view('admin.setting.kyc');
-        }
-        abort(403, 'You are not allowed to access this page.');
+            $vendors = User::where('type', 1)->whereNull('deleted_at')->get();
+            return view('admin.setting.kyc', compact('vendors'));
+
+        // abort(403, 'You are not allowed to access this page.');
     }
 
     public function getKycDetails($id)
@@ -1037,5 +1063,115 @@ class SettingController extends Controller
             }
         }
         abort(403, 'You are not allowed to access this page.');
+    }
+
+
+
+    // Vendor KYC Functions
+    public function vendorKyc()
+    {
+        if (Auth::check() && Auth::user()->type == 1) {
+            return view('admin.setting.vendor_kyc');
+        }
+        abort(403, 'You are not allowed to access this page.');
+    }
+
+    public function vendorKycDetails()
+    {
+        $userId = Auth::id();
+        $vendorDetail = VendorDetail::where('user_id', $userId)->first();
+
+        if ($vendorDetail) {
+            return response()->json([
+                'success' => true,
+                'data' => [
+                    'pancard_no' => $vendorDetail->pancard_no,
+                    'pancard_img' => $vendorDetail->pancard_img,
+                    'pancard_verify' => $vendorDetail->pancard_verify,
+                    'Aadhar_no' => $vendorDetail->Aadhar_no,
+                    'Aadhar_front_img' => $vendorDetail->Aadhar_front_img,
+                    'Aadhar_back_img' => $vendorDetail->Aadhar_back_img,
+                    'Aadhar_verify' => $vendorDetail->Aadhar_verify,
+                    'gst_no' => $vendorDetail->gst_no,
+                    'gst_img' => $vendorDetail->gst_img,
+                    'gst_verify' => $vendorDetail->gst_verify,
+                    'account_holder_name' => $vendorDetail->account_holder_name,
+                    'account_number' => $vendorDetail->account_number,
+                    'ifsc_code' => $vendorDetail->ifsc_code,
+                    'bank_name' => $vendorDetail->bank_name,
+                    'branch_name' => $vendorDetail->branch_name,
+                    'account_type' => $vendorDetail->account_type,
+                    'bank_verify' => $vendorDetail->bank_verify,
+                    'id_proof_images' => $vendorDetail->id_proof_images ?? []
+                ]
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'No KYC data found']);
+    }
+
+    public function vendorKycUpdate(Request $request)
+    {
+        $userId = Auth::id();
+        $vendorDetail = VendorDetail::where('user_id', $userId)->first();
+
+        if (!$vendorDetail) {
+            $vendorDetail = new VendorDetail();
+            $vendorDetail->user_id = $userId;
+        }
+
+        // Update fields
+        $vendorDetail->pancard_no = $request->pancard_no;
+        $vendorDetail->Aadhar_no = $request->Aadhar_no;
+        $vendorDetail->gst_no = $request->gst_no;
+        $vendorDetail->account_holder_name = $request->account_holder_name;
+        $vendorDetail->account_number = $request->account_number;
+        $vendorDetail->ifsc_code = $request->ifsc_code;
+        $vendorDetail->bank_name = $request->bank_name;
+        $vendorDetail->branch_name = $request->branch_name;
+        $vendorDetail->account_type = $request->account_type;
+
+        // Handle file uploads
+        if ($request->hasFile('pancard_img')) {
+            $image = $request->file('pancard_img');
+            $imageName = 'pancard_' . time() . '.' . $image->getClientOriginalExtension();
+            $image->move(public_path('vendor/id_proof'), $imageName);
+            $vendorDetail->pancard_img = 'vendor/id_proof/' . $imageName;
+        }
+
+        if ($request->hasFile('Aadhar_front_img')) {
+            $image = $request->file('Aadhar_front_img');
+            $imageName = 'aadhar_front_' . time() . '.' . $image->getClientOriginalExtension();
+            $image->move(public_path('vendor/id_proof'), $imageName);
+            $vendorDetail->Aadhar_front_img = 'vendor/id_proof/' . $imageName;
+        }
+
+        if ($request->hasFile('Aadhar_back_img')) {
+            $image = $request->file('Aadhar_back_img');
+            $imageName = 'aadhar_back_' . time() . '.' . $image->getClientOriginalExtension();
+            $image->move(public_path('vendor/id_proof'), $imageName);
+            $vendorDetail->Aadhar_back_img = 'vendor/id_proof/' . $imageName;
+        }
+
+        if ($request->hasFile('gst_img')) {
+            $image = $request->file('gst_img');
+            $imageName = 'gst_' . time() . '.' . $image->getClientOriginalExtension();
+            $image->move(public_path('vendor/id_proof'), $imageName);
+            $vendorDetail->gst_img = 'vendor/id_proof/' . $imageName;
+        }
+
+        if ($request->hasFile('id_proof')) {
+            $idProofImages = [];
+            foreach ($request->file('id_proof') as $image) {
+                $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+                $image->move(public_path('vendor/id_proof'), $imageName);
+                $idProofImages[] = 'vendor/id_proof/' . $imageName;
+            }
+            $vendorDetail->id_proof_images = $idProofImages;
+        }
+
+        $vendorDetail->save();
+
+        return response()->json(['success' => true, 'message' => 'KYC details updated successfully']);
     }
 }

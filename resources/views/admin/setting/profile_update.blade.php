@@ -18,7 +18,7 @@
           <div class="head-label text-center">
             <h5 class="card-title mb-0">{{ __('Profile Update') }}</h5>
           </div>
-      </div>      
+      </div>
 
       <div class="card-datatable table-responsive">
             @if (Session::has('success'))
@@ -40,7 +40,7 @@
                     <div class="col-lg-9">
                         <form action="{{ route('admin.updateProfile', $vendor->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
-                            <div class="row g-3"> 
+                            <div class="row g-3">
                                 <div class="col-md-6">
                                     <label for="your-name" class="form-label">{{ __('Name') }}</label>
                                     <input type="text" class="form-control" id="vendorName" name="vendorName" placeholder="Enter Your Name" value="{{ $vendor->name }}" required>
@@ -54,7 +54,7 @@
                                     @if($errors->has('Email'))
                                         <div class="error">{{ $errors->first('Email') }}</div>
                                     @endif
-                                </div>                                                                
+                                </div>
                                 <div class="col-md-6">
                                     <label for="your-surname" class="form-label">{{ __('Mobile No.') }}</label>
                                     <input type="number" class="form-control" id="MobileNo" name="MobileNo" placeholder="Enter Mobile No." value="{{ $vendor->mobile_no }}" required>
@@ -81,7 +81,7 @@
                                         </div>
                                     @endif
                                 </div>
-                                <div class="col-md-6">
+                                {{-- <div class="col-md-6">
                                     <label for="id_proof" class="form-label">{{ __('Upload ID Proof (Max 2 images)') }}</label>
                                     <input type="file" class="form-control" id="id_proof" name="id_proof[]" accept="image/*" multiple onchange="previewIdProof(this)">
                                     @if($errors->has('id_proof'))
@@ -97,7 +97,7 @@
                                         @endif
                                     </div>
                                     <div id="idProofPreview" class="row mt-2" style="display: none;"></div>
-                                </div>
+                                </div> --}}
 
                                 <div class="col-12 text-center">
                                     <div class="d-flex justify-content-center gap-2">
@@ -109,7 +109,7 @@
                         </form>
                     </div>
                 </div>
-            </div>                
+            </div>
       </div>
     </div>
   </div>
@@ -123,17 +123,17 @@ function previewImage(input) {
         const reader = new FileReader();
         const previewContainer = input.parentElement.querySelector('.mt-2') || document.createElement('div');
         previewContainer.className = 'mt-2';
-        
+
         reader.onload = function(e) {
             previewContainer.innerHTML = `
                 <img src="${e.target.result}" alt="Image Preview" class="img-thumbnail" style="max-width: 200px; max-height: 200px;">
             `;
         }
-        
+
         if (!input.parentElement.querySelector('.mt-2')) {
             input.parentElement.appendChild(previewContainer);
         }
-        
+
         reader.readAsDataURL(input.files[0]);
     }
 }
@@ -144,4 +144,4 @@ document.querySelector('form').addEventListener('submit', function(e) {
     this.submit();
 });
 </script>
-@endsection 
+@endsection

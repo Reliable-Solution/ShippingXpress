@@ -1014,25 +1014,19 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 @endif
 
 <!-- KYC Warning Message -->
-@if(Auth::user()->type == 1 && Auth::user()->is_verify == '0')
-<div class="alert kyc-warning alert-dismissible mb-4" role="alert">
+{{-- @if(Auth::user()->type == 1 && Auth::user()->is_verify == '0')
+<div class="alert alert-warning alert-dismissible mb-4" role="alert">
     <div class="d-flex align-items-center">
         <div class="alert-icon me-3">
-            <i class="fas fa-exclamation-triangle text-white"></i>
+            <i class="fas fa-exclamation-triangle"></i>
         </div>
         <div class="flex-grow-1">
-            <h5 class="text-white mb-1">
-                <i class="fas fa-info-circle me-2"></i>KYC Verification Pending
-            </h5>
-            <p class="text-white mb-0">
-                Your KYC verification is pending. Please complete your KYC process to access all features.
-                <strong><a href="{{ config('app.url') }}/profileUpdate">Click here</a> to complete your verification.</strong>
-            </p>
+            <strong>You don't have approval to access this module.</strong>
         </div>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 </div>
-@endif
+@endif --}}
 <!-- Date Range Selection Box -->
 <div class="mb-1 m-4 py-3 bg-white rounded-lg shadow-sm border-b border-gray-200">
     <div class="px-4">
