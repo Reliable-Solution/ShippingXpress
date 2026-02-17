@@ -909,7 +909,7 @@ class SettingController extends Controller
 
     public function getKycDetails($id)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && (Auth::user()->type == 0 || Auth::user()->type == 2)) {
             $vendor = User::with('vendorDetails')->where('id', $id)->where('type', 1)->first();
 
             if (!$vendor) {
@@ -947,7 +947,7 @@ class SettingController extends Controller
 
     public function updateKyc(Request $request, $id)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && (Auth::user()->type == 0 || Auth::user()->type == 2)) {
             $request->validate([
                 'account_holder_name' => 'nullable|string',
                 'account_number' => 'nullable|string',

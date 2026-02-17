@@ -66,5 +66,6 @@ class Kernel extends HttpKernel
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
         'admin' => \App\Http\Middleware\Admin::class,
         'vendor.verified' => \App\Http\Middleware\CheckVendorVerification::class,
+        'permission' => \App\Http\Middleware\CheckPermission::class,
     ];
 }

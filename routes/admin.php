@@ -9,8 +9,11 @@ use App\Http\Controllers\Admin\PincodeServiceabilityController;
 use App\Http\Controllers\Admin\RateCartController;
 use App\Http\Controllers\Admin\VendorController;
 use App\Http\Controllers\Admin\VendorPaymentRequestController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\TicketController;
+use App\Models\Staff;
 
 /*
 |--------------------------------------------------------------------------
@@ -92,70 +95,74 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('vendor-payment-requests/{id}/update', [VendorPaymentRequestController::class, 'update'])->name('vendorPaymentRequests.update');
     Route::get('vendor-payment-requests-ajax', [VendorPaymentRequestController::class, 'vendorAjaxList'])->name('vendorPaymentRequests.vendorAjax');
     Route::resource('tickets', TicketController::class)->names('tickets');
+
+    // Admin-only routes (no vendor verification needed)
+    Route::get('/setting', [SettingController::class,'index'])->name('get_setting');
+    Route::POST('/add_setting', [SettingController::class,'addSetting'])->name('add_Setting');
+
+    // vendor route
+    Route::GET('/vendorIndex', [SettingController::class,'vendorIndex'])->name('vendorIndex');
+    Route::get('/deleteVendor', [SettingController::class,'deleteVendor'])->name('deleteVendor');
+    Route::get('deleteVendorListing', [SettingController::class,'deleteVendorListing'])->name('deleteVendorListing');
+    Route::post('restore-vendor', [SettingController::class, 'restoreVendor'])->name('restoreVendor');
+    Route::GET('/vendorAdd', [SettingController::class,'vendorAdd'])->name('vendorAdd');
+    Route::POST('/storeVendor', [SettingController::class,'storeVendor'])->name('storeVendor');
+    Route::GET('/vendorEdit/{id}', [SettingController::class,'vendorEdit'])->name('vendorEdit');
+    Route::match(['POST', 'PUT', 'PATCH'], '/updateVendor/{id}', [SettingController::class,'updateVendor'])->name('updateVendor');
+    Route::POST('/storeVendorRange', [SettingController::class,'storeVendorRange'])->name('storeVendorRange');
+    Route::GET('/vendorRange', [SettingController::class,'vendorRange'])->name('vendorRange');
+    Route::GET('/vendorRangeShow', [SettingController::class,'vendorRangeShow'])->name('vendorRangeShow');
+    Route::GET('/loginAsVendor/{id}', [SettingController::class,'loginAsVendor'])->name('loginAsVendor');
+    Route::GET('/switchBackToAdmin', [SettingController::class,'switchBackToAdmin'])->name('switchBackToAdmin');
+
+    // Profile update route (accessible by both admin and vendor)
+    Route::GET('/profileUpdate', [SettingController::class,'profileUpdate'])->name('profileUpdate');
+    Route::POST('/updateProfile/{id}', [SettingController::class,'updateProfile'])->name('updateProfile');
+
+    // Vendor KYC Routes (accessible by vendor without verification)
+    Route::get('/vendor/kyc', [SettingController::class, 'vendorKyc'])->name('vendor.kyc');
+    Route::get('/vendor/kyc/details', [SettingController::class, 'vendorKycDetails'])->name('vendor.kyc.details');
+    Route::post('/vendor/kyc/update', [SettingController::class, 'vendorKycUpdate'])->name('vendor.kyc.update');
+
+    // Xpressbee API route
+    Route::get('/token_generate', [XpressbeeController::class,'token_generate'])->name('token_generate');
+
+    Route::get('/order_status_update_cron', [XpressbeeController::class,'order_status_update_cron'])->name('order_status_update_cron');
+
+    // report route start
+    Route::get('/admin/orders/blank-page', [CourierOrderController::class, 'showBlankPage'])->name('orders.showBlankPage');
+    Route::get('/admin/orders/download-shipment-summary', [CourierOrderController::class, 'downloadShipmentSummary'])->name('orders.downloadShipmentSummary');
+
+    Route::post('/toggle-vendor-booking', [SettingController::class, 'toggleVendorBooking'])->name('toggleVendorBooking');
+    Route::post('/toggle-vendor-verification', [SettingController::class, 'toggleVendorVerification'])->name('toggleVendorVerification');
+    Route::post('/toggle-vendor-send-message', [SettingController::class, 'toggleVendorSendMessage'])->name('toggleVendorSendMessage');
+    Route::get('/pending-clients', [SettingController::class, 'pendingClients'])->name('pendingClients');
+    Route::get('/kyc', [SettingController::class, 'kyc'])->name('kyc');
+    Route::get('/kyc/{id}', [SettingController::class, 'getKycDetails'])->name('kyc.details');
+    Route::post('/kyc/update/{id}', [SettingController::class, 'updateKyc'])->name('kyc.update');
+
+    // Admin remittance routes
+    Route::POST('/addRemittances', [CourierOrderController::class,'addRemittances'])->name('addRemittances');
+    Route::get('/remittances/import', [RemittanceImportController::class, 'show'])->name('remittances.import.show');
+    Route::post('/remittances/import', [RemittanceImportController::class, 'import'])->name('remittances.import');
+
+    // Admin vendor payment routes
+    Route::get('vendor-payment-requests-show', [VendorPaymentRequestController::class, 'adminList'])->name('vendorPaymentRequests.list');
+    Route::post('vendor-payment-requests/{id}/approve', [VendorPaymentRequestController::class, 'adminApprove'])->name('vendorPaymentRequests.approve');
+
+    // Rate cart admin routes
+    Route::get('/rate_carts', [RateCartController::class, 'index'])->name('rate_carts.index');
+    Route::get('/rate_carts/compare', [RateCartController::class, 'compare'])->name('rate_carts.compare');
+    Route::get('/create', [RateCartController::class, 'create'])->name('rate_carts.create');
+    Route::post('/store', [RateCartController::class, 'store'])->name('rate_carts.store');
+    Route::get('/{id}/edit', [RateCartController::class, 'edit'])->name('rate_carts.edit');
+    Route::post('/{id}/update', [RateCartController::class, 'update'])->name('rate_carts.update');
+    Route::delete('/{id}', [RateCartController::class, 'destroy'])->name('rate_carts.destroy');
+    Route::post('/vendor/{vendor}/assign-rate-cart', [VendorController::class, 'assignRateCart'])->name('vendor.assignRateCart');
+    Route::get('/vendor/{id}/rate-cart', [VendorController::class, 'showRateCart'])->name('vendor.rateCart');
+
+    Route::resource('roles', RoleController::class)->names('roles');
+    Route::resource('staff', StaffController::class)->names('staff');
+
 });
-
-// Admin-only routes (no vendor verification needed)
-Route::get('/setting', [SettingController::class,'index'])->name('get_setting');
-Route::POST('/add_setting', [SettingController::class,'addSetting'])->name('add_Setting');
-
-// vendor route
-Route::GET('/vendorIndex', [SettingController::class,'vendorIndex'])->name('vendorIndex');
-Route::get('/deleteVendor', [SettingController::class,'deleteVendor'])->name('deleteVendor');
-Route::get('deleteVendorListing', [SettingController::class,'deleteVendorListing'])->name('deleteVendorListing');
-Route::post('restore-vendor', [SettingController::class, 'restoreVendor'])->name('restoreVendor');
-Route::GET('/vendorAdd', [SettingController::class,'vendorAdd'])->name('vendorAdd');
-Route::POST('/storeVendor', [SettingController::class,'storeVendor'])->name('storeVendor');
-Route::GET('/vendorEdit/{id}', [SettingController::class,'vendorEdit'])->name('vendorEdit');
-Route::match(['POST', 'PUT', 'PATCH'], '/updateVendor/{id}', [SettingController::class,'updateVendor'])->name('updateVendor');
-Route::POST('/storeVendorRange', [SettingController::class,'storeVendorRange'])->name('storeVendorRange');
-Route::GET('/vendorRange', [SettingController::class,'vendorRange'])->name('vendorRange');
-Route::GET('/vendorRangeShow', [SettingController::class,'vendorRangeShow'])->name('vendorRangeShow');
-Route::GET('/loginAsVendor/{id}', [SettingController::class,'loginAsVendor'])->name('loginAsVendor');
-Route::GET('/switchBackToAdmin', [SettingController::class,'switchBackToAdmin'])->name('switchBackToAdmin');
-
-// Profile update route (accessible by both admin and vendor)
-Route::GET('/profileUpdate', [SettingController::class,'profileUpdate'])->name('profileUpdate');
-Route::POST('/updateProfile/{id}', [SettingController::class,'updateProfile'])->name('updateProfile');
-
-// Vendor KYC Routes (accessible by vendor without verification)
-Route::get('/vendor/kyc', [SettingController::class, 'vendorKyc'])->name('vendor.kyc');
-Route::get('/vendor/kyc/details', [SettingController::class, 'vendorKycDetails'])->name('vendor.kyc.details');
-Route::post('/vendor/kyc/update', [SettingController::class, 'vendorKycUpdate'])->name('vendor.kyc.update');
-
-// Xpressbee API route
-Route::get('/token_generate', [XpressbeeController::class,'token_generate'])->name('token_generate');
-
-Route::get('/order_status_update_cron', [XpressbeeController::class,'order_status_update_cron'])->name('order_status_update_cron');
-
-// report route start
-Route::get('/admin/orders/blank-page', [CourierOrderController::class, 'showBlankPage'])->name('orders.showBlankPage');
-Route::get('/admin/orders/download-shipment-summary', [CourierOrderController::class, 'downloadShipmentSummary'])->name('orders.downloadShipmentSummary');
-
-Route::post('/toggle-vendor-booking', [SettingController::class, 'toggleVendorBooking'])->name('toggleVendorBooking');
-Route::post('/toggle-vendor-verification', [SettingController::class, 'toggleVendorVerification'])->name('toggleVendorVerification');
-Route::post('/toggle-vendor-send-message', [SettingController::class, 'toggleVendorSendMessage'])->name('toggleVendorSendMessage');
-Route::get('/pending-clients', [SettingController::class, 'pendingClients'])->name('pendingClients');
-Route::get('/kyc', [SettingController::class, 'kyc'])->name('kyc');
-Route::get('/kyc/{id}', [SettingController::class, 'getKycDetails'])->name('kyc.details');
-Route::post('/kyc/update/{id}', [SettingController::class, 'updateKyc'])->name('kyc.update');
-
-// Admin remittance routes
-Route::POST('/addRemittances', [CourierOrderController::class,'addRemittances'])->name('addRemittances');
-Route::get('/remittances/import', [RemittanceImportController::class, 'show'])->name('remittances.import.show');
-Route::post('/remittances/import', [RemittanceImportController::class, 'import'])->name('remittances.import');
-
-// Admin vendor payment routes
-Route::get('vendor-payment-requests-show', [VendorPaymentRequestController::class, 'adminList'])->name('vendorPaymentRequests.list');
-Route::post('vendor-payment-requests/{id}/approve', [VendorPaymentRequestController::class, 'adminApprove'])->name('vendorPaymentRequests.approve');
-
-// Rate cart admin routes
-Route::get('/rate_carts', [RateCartController::class, 'index'])->name('rate_carts.index');
-Route::get('/rate_carts/compare', [RateCartController::class, 'compare'])->name('rate_carts.compare');
-Route::get('/create', [RateCartController::class, 'create'])->name('rate_carts.create');
-Route::post('/store', [RateCartController::class, 'store'])->name('rate_carts.store');
-Route::get('/{id}/edit', [RateCartController::class, 'edit'])->name('rate_carts.edit');
-Route::post('/{id}/update', [RateCartController::class, 'update'])->name('rate_carts.update');
-Route::delete('/{id}', [RateCartController::class, 'destroy'])->name('rate_carts.destroy');
-Route::post('/vendor/{vendor}/assign-rate-cart', [VendorController::class, 'assignRateCart'])->name('vendor.assignRateCart');
-Route::get('/vendor/{id}/rate-cart', [VendorController::class, 'showRateCart'])->name('vendor.rateCart');
 
