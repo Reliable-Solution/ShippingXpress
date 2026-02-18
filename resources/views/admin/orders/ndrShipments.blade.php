@@ -59,9 +59,9 @@ $moduleName = ' NDR Shipments';
             <span class="dt-down-arrow"></span>
             </button>
           </div> --}}
-          <button class="btn btn-primary me-2 fetch-ndr-btn mt-2">
+          {{-- <button class="btn btn-primary me-2 fetch-ndr-btn mt-2">
             <i class="bx bx-refresh me-1"></i>{{ __('Fetch NDR') }}
-          </button>
+          </button> --}}
         </div>
       </div>
     </div>

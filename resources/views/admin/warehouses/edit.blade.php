@@ -40,7 +40,7 @@
 
           {{-- Contact Information --}}
           <div class="row mb-4">
-            @if(auth()->user()->type == 0)
+            @if(auth()->user()->type == 0 || auth()->user()->type == 2)
             <div class="col-md-6">
               <div class="mb-3">
                 <label for="contact_name" class="form-label">Select Vendor</label>
