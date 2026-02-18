@@ -81,7 +81,7 @@ $moduleName = 'Create Order';
                                 <input type="hidden" name="vendor_id" id="vendor_id" value="{{ Auth::user()->id }}">
                             @endif
                         </div>
-                        <div class="form-group col-lg-3">r
+                        <div class="form-group col-lg-3">
                             <label>{{ __('Warehouse') }}</label>
                             <select name="warehouse_id" id="warehouse_id" class="form-control">
                                 <option value="">{{ __('Select Warehouse') }}</option>
@@ -409,7 +409,7 @@ $moduleName = 'Create Order';
 <script type="text/javascript">
     $(document).ready(function() {
         $('.js-example-basic-single').select2();
-        
+
         // Auto-trigger vendor change if vendor is already selected
         var vendor_id_exist = $('#vendor_id').val();
         if(vendor_id_exist != ""){
@@ -436,7 +436,7 @@ $moduleName = 'Create Order';
         $('#courier_type').on('change', function() {
             var courierType = $(this).val();
             var category = $('#courier_category').val();
-            
+
             if (category === 'B2C' && courierType === 'reverse') {
                 window.location.href = "{{ route('admin.reverseQcOrderCreate') }}";
             }

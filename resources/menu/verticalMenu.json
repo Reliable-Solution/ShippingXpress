@@ -87,6 +87,23 @@
       "name": "Tickets",
       "icon": "menu-icon tf-icons bx bx-support",
       "slug": "admin.tickets.*"
+    },
+    {
+      "name": "Staff Management",
+      "icon": "menu-icon tf-icons bx bx-user-circle",
+      "slug": "admin.staff",
+      "submenu": [
+        {
+          "url": "roles",
+          "name": "Roles",
+          "slug": "admin.roles.*"
+        },
+        {
+          "url": "staff",
+          "name": "Staff",
+          "slug": "admin.staff.*"
+        }
+      ]
     }
   ]
 }

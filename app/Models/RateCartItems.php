@@ -11,7 +11,7 @@ class RateCartItems extends Model
 
     protected $table = 'rate_cart_item';
 
-    protected $fillable = ['rate_cart_id', 'company_name', 'rate_details'];
+    protected $fillable = ['rate_cart_id', 'company_name', 'rate_details', 'cod_disabled', 'rto_disabled'];
 
     protected $casts = [
         'rate_details' => 'array'

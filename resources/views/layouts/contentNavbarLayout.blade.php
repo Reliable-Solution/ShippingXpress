@@ -23,7 +23,7 @@ $container = ($container ?? 'container-xxl');
 <div class="layout-wrapper layout-content-navbar {{ $isMenu ? '' : 'layout-without-menu' }}">
   <div class="layout-container">
 
-    @if($isMenu && Auth::user()->type ==0)
+    @if($isMenu && Auth::user()->type ==0 || Auth::user()->type ==2)
     @include('layouts/sections/menu/verticalMenu')
     @elseif($isMenu && Auth::user()->type ==1)
     @include('layouts/sections/menu/verticalMenuVendor')

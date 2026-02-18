@@ -44,7 +44,8 @@ class User extends Authenticatable
         'state',
         'country',
         'company',
-        'role',
+        'role_id',
+        'status',
     ];
 
     /**
@@ -115,6 +116,30 @@ class User extends Authenticatable
     public function isVendor()
     {
         return $this->type == 1;
+    }
+
+    public function isStaff()
+    {
+        return $this->type == 2;
+    }
+
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    public function hasPermission($module, $action)
+    {
+        if ($this->isAdmin()) {
+            return true;
+        }
+
+        if (!$this->role_id || !$this->role) {
+            return false;
+        }
+
+        $permissions = $this->role->permissions[$module] ?? [];
+        return isset($permissions['all']) && $permissions['all'] || isset($permissions[$action]) && $permissions[$action];
     }
 
     public function vendorDetails()

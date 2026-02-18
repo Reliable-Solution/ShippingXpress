@@ -404,9 +404,7 @@ $moduleName = 'Orders';
                         data: 'vendor_order_no',
                         name: 'vendor_order_no',
                         render: function(data, type, row, meta) {
-                            if (!data || data <= 0) return '';
-                            var url = "{{ route('admin.track_order', ['awbno' => '__AWBNO__']) }}".replace('__AWBNO__', encodeURIComponent(data));
-                            return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>';
+                            return row.vendor && row.vendor.name ? row.vendor.name : '-';
                         }
                     },
                     {

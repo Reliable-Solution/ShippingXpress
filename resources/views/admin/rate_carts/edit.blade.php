@@ -13,7 +13,7 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC 
 @endphp
 
 <div class="row">
-  <div class="col-lg-10 mx-auto">
+  <div class="col-12">
     <div class="card">
       <div class="card-header"><h5 class="mb-0">Edit Rate Cart</h5></div>
       <div class="card-body">
@@ -69,6 +69,9 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC 
                       <th>Metro to Metro</th>
                       <th>Rest of India</th>
                       <th>North East & JK</th>
+                      <th>COD Charges</th>
+                      <th>COD Disabled</th>
+                      <th>RTO Disabled</th>
                       <th>Action</th>
                     </tr>
                   </thead>
@@ -96,6 +99,17 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC 
                           @endforeach
 
                           <td>
+                            <div class="form-check form-switch">
+                              <input class="form-check-input" type="checkbox" name="companies[{{ $companyIndex }}][rate_details][{{ $weight }}][cod_disabled]" value="1" {{ isset($companyData->cod_disabled) && $companyData->cod_disabled ? 'checked' : '' }}>
+                            </div>
+                          </td>
+                          <td>
+                            <div class="form-check form-switch">
+                              <input class="form-check-input" type="checkbox" name="companies[{{ $companyIndex }}][rate_details][{{ $weight }}][rto_disabled]" value="1" {{ isset($companyData->rto_disabled) && $companyData->rto_disabled ? 'checked' : '' }}>
+                            </div>
+                          </td>
+
+                          <td>
                               <button type="button" class="btn btn-danger btn-sm remove-row">
                               <i class="bx bx-trash"></i>
                               </button>
@@ -121,6 +135,17 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC 
                               required>
                           </td>
                           @endforeach
+
+                          <td>
+                            <div class="form-check form-switch">
+                              <input class="form-check-input" type="checkbox" name="companies[{{ $companyIndex }}][rate_details][0.5][cod_disabled]" value="1">
+                            </div>
+                          </td>
+                          <td>
+                            <div class="form-check form-switch">
+                              <input class="form-check-input" type="checkbox" name="companies[{{ $companyIndex }}][rate_details][0.5][rto_disabled]" value="1">
+                            </div>
+                          </td>
 
                           <td>
                               <button type="button" class="btn btn-danger btn-sm remove-row">
@@ -188,6 +213,17 @@ document.querySelectorAll('.add-row').forEach(button => {
             required>
         </td>
       `).join('')}
+
+      <td>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" name="companies[${companyIndex}][rate_details][${uniqueKey}][cod_disabled]" value="1">
+        </div>
+      </td>
+      <td>
+        <div class="form-check form-switch">
+          <input class="form-check-input" type="checkbox" name="companies[${companyIndex}][rate_details][${uniqueKey}][rto_disabled]" value="1">
+        </div>
+      </td>
 
       <td>
         <button type="button" class="btn btn-danger btn-sm remove-row">

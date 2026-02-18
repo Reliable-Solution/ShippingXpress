@@ -10,6 +10,7 @@ $moduleName = 'Client Management';
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 @endsection
 
 @section('content')
@@ -25,6 +26,35 @@ $moduleName = 'Client Management';
       </div>
     @endif
 
+    <!-- Filters -->
+    <div class="row mb-3">
+      <div class="col-md-3">
+        <label class="form-label">Client</label>
+        <select class="form-control" id="clientFilter">
+          <option value="">All Clients</option>
+          @foreach($vendors as $vendor)
+            <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+          @endforeach
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">KYC Status</label>
+        <select class="form-control" id="kycStatusFilter">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="approved">Approved</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Date Range</label>
+        <input type="text" class="form-control" id="dateRange" />
+      </div>
+      <div class="col-md-2">
+        <label class="form-label">&nbsp;</label>
+        <button type="button" class="btn btn-primary w-100" id="applyFilters">Apply Filters</button>
+      </div>
+    </div>
+
     <div class="table-responsive">
       <table class="datatables-kyc table table-bordered">
         <thead>
@@ -33,10 +63,10 @@ $moduleName = 'Client Management';
             <th>Name</th>
             <th>Email</th>
             <th>Mobile</th>
-            <th>Account Holder</th>
-            <th>Account Number</th>
-            <th>IFSC Code</th>
-            <th>Bank Name</th>
+            <th>PAN Verify</th>
+            <th>Aadhaar Verify</th>
+            <th>GST Verify</th>
+            <th>Bank Verify</th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -61,11 +91,9 @@ $moduleName = 'Client Management';
         <div class="modal-body">
 
           <!-- PAN Card Section -->
-          <div class="card mb-3">
-            <div class="card-header bg-primary text-white">
-              <h6 class="mb-0"><i class="bx bx-id-card me-2"></i>PAN Card Details</h6>
-            </div>
-            <div class="card-body">
+          <div class="mb-4">
+            <h6 class="mb-3 pb-2 border-bottom"><i class="bx bx-id-card me-2"></i>PAN Card Details</h6>
+            <div>
               <div class="row">
                 <div class="col-md-4 mb-3">
                   <label class="form-label">PAN Card Number</label>
@@ -88,11 +116,9 @@ $moduleName = 'Client Management';
           </div>
 
           <!-- Aadhaar Card Section -->
-          <div class="card mb-3">
-            <div class="card-header bg-success text-white">
-              <h6 class="mb-0"><i class="bx bx-id-card me-2"></i>Aadhaar Card Details</h6>
-            </div>
-            <div class="card-body">
+          <div class="mb-4">
+            <h6 class="mb-3 pb-2 border-bottom"><i class="bx bx-id-card me-2"></i>Aadhaar Card Details</h6>
+            <div>
               <div class="row">
                 <div class="col-md-3 mb-3">
                   <label class="form-label">Aadhaar Number</label>
@@ -120,11 +146,9 @@ $moduleName = 'Client Management';
           </div>
 
           <!-- GST Section -->
-          <div class="card mb-3">
-            <div class="card-header bg-warning text-dark">
-              <h6 class="mb-0"><i class="bx bx-file me-2"></i>GST Details</h6>
-            </div>
-            <div class="card-body">
+          <div class="mb-4">
+            <h6 class="mb-3 pb-2 border-bottom"><i class="bx bx-file me-2"></i>GST Details</h6>
+            <div>
               <div class="row">
                 <div class="col-md-4 mb-3">
                   <label class="form-label">GST Number</label>
@@ -147,11 +171,9 @@ $moduleName = 'Client Management';
           </div>
 
           <!-- Bank Details Section -->
-          <div class="card mb-3">
-            <div class="card-header bg-info text-white">
-              <h6 class="mb-0"><i class="bx bx-bank me-2"></i>Bank Details</h6>
-            </div>
-            <div class="card-body">
+          <div class="mb-4">
+            <h6 class="mb-3 pb-2 border-bottom"><i class="bx bx-file me-2"></i>Bank Details</h6>
+            <div>
               <div class="row">
                 <div class="col-md-6 mb-3">
                   <label class="form-label">Account Holder Name</label>
@@ -211,26 +233,97 @@ $moduleName = 'Client Management';
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script>
 $(document).ready(function() {
+  // Initialize date range picker
+  $('#dateRange').daterangepicker({
+    autoUpdateInput: false,
+    locale: {
+      cancelLabel: 'Clear',
+      format: 'YYYY-MM-DD'
+    }
+  });
+
+  $('#dateRange').on('apply.daterangepicker', function(ev, picker) {
+    $(this).val(picker.startDate.format('YYYY-MM-DD') + ' - ' + picker.endDate.format('YYYY-MM-DD'));
+  });
+
+  $('#dateRange').on('cancel.daterangepicker', function(ev, picker) {
+    $(this).val('');
+  });
+
   var table = $('.datatables-kyc').DataTable({
     processing: true,
     serverSide: true,
-    ajax: "{{ route('admin.kyc') }}",
+    ajax: {
+      url: "{{ route('admin.kyc') }}",
+      type: 'GET',
+      data: function(d) {
+        var clientId = $('#clientFilter').val();
+        var kycStatus = $('#kycStatusFilter').val();
+        var dateRange = $('#dateRange').val();
+
+        if (clientId && clientId !== '') {
+          d.client_id = clientId;
+        }
+        if (kycStatus && kycStatus !== '') {
+          d.kyc_status = kycStatus;
+        }
+        if (dateRange && dateRange !== '') {
+          d.date_range = dateRange;
+        }
+      }
+    },
     columns: [
-      { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
-      { data: 'name', name: 'name' },
-      { data: 'email', name: 'email' },
-      { data: 'mobile_no', name: 'mobile_no' },
-      { data: 'account_holder_name', name: 'account_holder_name', defaultContent: '-' },
-      { data: 'account_number', name: 'account_number', defaultContent: '-' },
-      { data: 'ifsc_code', name: 'ifsc_code', defaultContent: '-' },
-      { data: 'bank_name', name: 'bank_name', defaultContent: '-' },
-      { data: 'action', name: 'action', orderable: false, searchable: false }
+      { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, width: '5%' },
+      { data: 'name', name: 'name', width: '10%' },
+      { data: 'email', name: 'email', width: '10%' },
+      { data: 'mobile_no', name: 'mobile_no', width: '10%' },
+      {
+        data: 'pancard_verify',
+        name: 'pancard_verify',
+        width: '10%',
+        render: function(data) {
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-danger">Not Verified</span>';
+        }
+      },
+      {
+        data: 'Aadhar_verify',
+        name: 'Aadhar_verify',
+        width: '10%',
+        render: function(data) {
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-danger">Not Verified</span>';
+        }
+      },
+      {
+        data: 'gst_verify',
+        name: 'gst_verify',
+        width: '10%',
+        render: function(data) {
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-danger">Not Verified</span>';
+        }
+      },
+      {
+        data: 'bank_verify',
+        name: 'bank_verify',
+        width: '10%',
+        render: function(data) {
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-danger">Not Verified</span>';
+        }
+      },
+      { data: 'action', name: 'action', orderable: false, searchable: false, width: '15%' }
     ],
-    responsive: true,
+    responsive: false,
+    scrollX: true,
     displayLength: 10,
     lengthMenu: [10, 25, 50, 75, 100]
+  });
+
+  // Apply filters
+  $('#applyFilters').on('click', function() {
+    table.ajax.reload();
   });
 
   // Edit KYC

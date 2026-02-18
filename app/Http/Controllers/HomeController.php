@@ -19,7 +19,7 @@ class HomeController extends Controller
 {
   public function index()
   {
-      if (Auth::check() && (Auth::user()->hasRole('Admin') || Auth::user()->type == 1)) {
+      if (Auth::check() && (Auth::user()->hasRole('Admin') || Auth::user()->type == 1 || Auth::user()->type == 2)) {
       $startDate = isset($_GET['startDate'])?$_GET['startDate']:'';
       $endDate = isset($_GET['endDate'])?$_GET['endDate']:'';
       $str="";

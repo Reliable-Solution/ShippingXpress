@@ -89,6 +89,8 @@ public function store(Request $request)
             'rate_cart_id' => $rateCart->id,
             'company_name' => $company['company_name'],
             'rate_details' => $normalizedRates, // JSON cast
+            'cod_disabled' => isset($company['rate_details'][array_key_first($company['rate_details'])]['cod_disabled']) ? 1 : 0,
+            'rto_disabled' => isset($company['rate_details'][array_key_first($company['rate_details'])]['rto_disabled']) ? 1 : 0,
         ]);
     }
 
@@ -165,6 +167,8 @@ public function store(Request $request)
                 'rate_cart_id' => $rateCart->id,
                 'company_name' => $company['company_name'],
                 'rate_details' => $normalizedRates,
+                'cod_disabled' => isset($company['rate_details'][array_key_first($company['rate_details'])]['cod_disabled']) ? 1 : 0,
+                'rto_disabled' => isset($company['rate_details'][array_key_first($company['rate_details'])]['rto_disabled']) ? 1 : 0,
             ]);
         }
 
