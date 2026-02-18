@@ -24,7 +24,7 @@ class SettingController extends Controller
 {
     public function index()
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             $userId=Auth::id();
             $SettingData = GeneralSetting::where('user_id','=',$userId)->latest()->get();
             // echo "<pre>";print_r($data);die;
@@ -35,7 +35,7 @@ class SettingController extends Controller
 
     public function addSetting(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             $request->validate([
                 'companyLogo' => 'image|mimes:png,jpg,jpeg',
                 'companyName' => 'required|string|min:3|max:255',
@@ -116,7 +116,7 @@ class SettingController extends Controller
 
     public function vendorIndex(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             $userId=Auth::id();
 
             if ($request->ajax()) {
@@ -179,7 +179,7 @@ class SettingController extends Controller
 
     public function deleteVendorListing(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
 
             if ($request->ajax()) {
                 $query = User::onlyTrashed()->where('type', 1);
@@ -217,7 +217,7 @@ class SettingController extends Controller
 
     public function vendorAdd()
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2 ) {
             $rateCarts = RateCart::all();
             return view('admin.setting.vendor_add', compact('rateCarts'));
         }
@@ -226,7 +226,7 @@ class SettingController extends Controller
 
     public function storeVendorRange(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             $baseUrl = url('/').'/login';
 
             $request->validate([
@@ -266,7 +266,7 @@ class SettingController extends Controller
 
     public function storeVendor(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             $baseUrl = url('/').'/login';
 
             $request->validate([
@@ -416,7 +416,7 @@ class SettingController extends Controller
 
     public function vendorRange()
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             $vendorRanageData = DB::select("SELECT * FROM `vendor_ranges` WHERE user_id=".$_GET['vendorId']);
 
             return view('admin.setting.vendor_range_add',compact('vendorRanageData'));
@@ -426,7 +426,7 @@ class SettingController extends Controller
 
     public function vendorRangeShow(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             $userId=Auth::id();
 
             if ($request->ajax()) {
@@ -507,7 +507,7 @@ class SettingController extends Controller
 
     public function vendorEdit($id)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             $vendor = User::findOrFail($id);
             $rateCarts = RateCart::all();
             $vendorRateCarts = VendorRateCart::where('vendor_id', $vendor->id)->get();
@@ -519,7 +519,7 @@ class SettingController extends Controller
 
     public function updateVendor(Request $request, $id)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             // Debug: Log all request data
             \Log::info('Vendor Update Request Data:', $request->all());
             $request->validate([
@@ -824,7 +824,7 @@ class SettingController extends Controller
 
     public function pendingClients(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             if ($request->ajax()) {
                 $query = "SELECT * FROM `users` WHERE type=1 AND is_verify='0' AND deleted_at IS NULL";
 

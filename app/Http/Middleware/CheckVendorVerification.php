@@ -138,19 +138,40 @@ class CheckVendorVerification
 
     private function getActionFromRoute($routeName)
     {
-        // Extract action from route name
-        if (str_contains($routeName, '.index') || str_contains($routeName, '.show')) {
-            return 'view';
-        }
-        if (str_contains($routeName, '.create') || str_contains($routeName, '.store')) {
+        // Remove admin. prefix for checking
+        $route = str_replace('admin.', '', $routeName);
+
+        // Check for specific action patterns in route name
+        // Create actions
+        if (str_contains($route, 'Add') || str_contains($route, 'add') || 
+            str_contains($route, 'store') || str_contains($route, 'Store') ||
+            str_contains($route, '.create') || str_contains($route, '.store')) {
             return 'create';
         }
-        if (str_contains($routeName, '.edit') || str_contains($routeName, '.update')) {
+
+        // Edit actions
+        if (str_contains($route, 'Edit') || str_contains($route, 'edit') || 
+            str_contains($route, 'update') || str_contains($route, 'Update') ||
+            str_contains($route, '.edit') || str_contains($route, '.update') ||
+            str_contains($route, 'toggle')) {
             return 'edit';
         }
-        if (str_contains($routeName, '.destroy') || str_contains($routeName, '.delete')) {
+
+        // Delete actions
+        if (str_contains($route, 'delete') || str_contains($route, 'Delete') ||
+            str_contains($route, 'destroy') || str_contains($route, '.destroy')) {
             return 'delete';
         }
-        return 'view'; // Default to view
+
+        // View actions (index, show, listing, etc.)
+        if (str_contains($route, 'Index') || str_contains($route, 'index') ||
+            str_contains($route, 'Show') || str_contains($route, 'show') ||
+            str_contains($route, 'Listing') || str_contains($route, 'listing') ||
+            str_contains($route, '.index') || str_contains($route, '.show')) {
+            return 'view';
+        }
+
+        // Default to view for safety
+        return 'view';
     }
 }

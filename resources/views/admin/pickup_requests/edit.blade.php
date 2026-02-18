@@ -15,7 +15,7 @@
           @method('PUT')
 
           {{-- User Selection for Admin --}}
-          @if(auth()->user()->type == 0)
+          @if(auth()->user()->type == 0 || auth()->user()->type == 2)
           <div class="row mb-4">
             <div class="col-md-6">
               <div class="mb-3">

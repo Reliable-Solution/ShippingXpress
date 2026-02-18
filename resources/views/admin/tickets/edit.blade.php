@@ -29,7 +29,7 @@ $moduleName = 'Ticket';
                 @enderror
               </div>
             </div>
-            @if(auth()->user()->type == 0)
+            @if(auth()->user()->type == 0 || auth()->user()->type == 2)
             <div class="col-md-6">
               <div class="mb-3">
                 <label for="status" class="form-label">Status *</label>
@@ -93,7 +93,7 @@ $moduleName = 'Ticket';
             <div class="col-12">
               <div class="mb-3">
                 <label for="description" class="form-label">Description</label>
-                <textarea name="description" id="description" class="form-control" rows="4" 
+                <textarea name="description" id="description" class="form-control" rows="4"
                           placeholder="Enter ticket description">{{ old('description', $ticket->description) }}</textarea>
                 @error('description')
                   <div class="text-danger mt-1">{{ $message }}</div>

@@ -207,7 +207,7 @@ function loadWarehouses() {
     var warehouseSelect = $('#warehouse_id');
     warehouseSelect.empty().append('<option value="">Loading...</option>');
 
-    @if(Auth::user()->type == 0)
+    @if(Auth::user()->type == 0 || Auth::user()->type == 2)
         // Admin - load all warehouses with vendor names
         $.ajax({
             url: '/warehouses',

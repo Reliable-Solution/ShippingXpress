@@ -86,7 +86,7 @@ class PickUpRequestController extends Controller
         $users = [];
         $warehouses = [];
 
-        if (auth()->user()->type == 0) { // Admin
+        if (auth()->user()->type == 0 || auth()->user()->type == 2) { // Admin
             $users = User::where('type', 1)->get(); // Get all vendors
         } else { // Vendor
             $warehouses = Warehouse::where('contact_name', auth()->user()->id)->get();
@@ -99,7 +99,7 @@ class PickUpRequestController extends Controller
     {
         $data = $request->validated();
 
-        if (auth()->user()->type == 0) { // Admin
+        if (auth()->user()->type == 0 || auth()->user()->type == 2) { // Admin
             $data['user_id'] = $request->input('user_id');
         } else { // Vendor
             $data['user_id'] = auth()->user()->id;
@@ -123,7 +123,7 @@ class PickUpRequestController extends Controller
         $users = [];
         $warehouses = [];
 
-        if (auth()->user()->type == 0) { // Admin
+        if (auth()->user()->type == 0 || auth()->user()->type == 2) { // Admin
             $users = User::where('type', 1)->get(); // Get all vendors
             $warehouses = Warehouse::where('contact_name', $pickupRequest->user_id)->get(); // Get warehouses for the current pickup request's user
         } else { // Vendor
@@ -144,7 +144,7 @@ class PickUpRequestController extends Controller
 
         $data = $request->validated();
 
-        if (auth()->user()->type == 0) { // Admin
+        if (auth()->user()->type == 0 || auth()->user()->type == 2) { // Admin
             $data['user_id'] = $request->input('user_id');
         }
 
@@ -158,7 +158,7 @@ class PickUpRequestController extends Controller
     {
         $userId = $request->get('user_id');
         $warehouses = Warehouse::where('contact_name', $userId)->get(['id', 'warehouse_name', 'address', 'city', 'state']);
-        
+
         return response()->json($warehouses);
     }
 
