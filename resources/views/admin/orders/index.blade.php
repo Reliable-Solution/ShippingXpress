@@ -83,6 +83,20 @@ $moduleName = 'Orders';
         table.dataTable {
             margin-bottom: 0 !important;
         }
+
+        /* Horizontal Scroll Styling */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .dataTables_wrapper .dataTables_scroll {
+            overflow-x: auto;
+        }
+
+        .dataTables_wrapper .dataTables_scrollBody {
+            overflow-x: auto !important;
+        }
     }
 
     /* ✅ For tablet & desktop, keep default table style */
@@ -201,7 +215,7 @@ $moduleName = 'Orders';
                 </div>
             </div>
 
-            <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
+            {{-- <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
                 <div class="head-label text-center" style="overflow-x: auto; padding-left: 1rem; padding-right: 1rem; max-width: 100%;">
                     <div class="btn-group" role="group" style="white-space: nowrap;">
                         <a href="{{ route('admin.orders.index') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}} all-order">All Orders ({{$allCount}})</a>
@@ -210,7 +224,7 @@ $moduleName = 'Orders';
                     </div>
                 </div>
             </div>
-
+ --}}
             <!-- Filter Section -->
             <div class="card-header border-bottom">
                 <div class="row g-3 align-items-end">
@@ -264,28 +278,30 @@ $moduleName = 'Orders';
                 </div>
             </div>
 
-            <div class="card-datatable table-responsive">
-                <table class="datatables-basic table border-top">
-                    <thead>
-                        <tr>
-                            <th></th>
-                            <th>{{ __('Order') }}</th>
-                            <th>{{ __('GlobalShip Tracking number') }}</th>
-                            <th>{{ __('Shipment Date') }}</th>
-                            <th>{{ __('Delivery Date') }}</th>
-                            <th>{{ __('Expected Delivery') }}</th>
-                            <th>{{ __('Product') }}</th>
-                            <th>{{ __('Payment') }}</th>
-                            <th>{{ __('Shipping Charges') }}</th>
-                            <th>{{ __('Method') }}</th>
-                            <th>{{ __('Customer') }}</th>
-                            <th>{{ __('Phone') }}</th>
-                            <th>{{ __('Weight') }}</th>
-                            <th>{{ __('Label') }}</th>
-                            <th>{{ __('Action') }}</th>
-                        </tr>
-                    </thead>
-                </table>
+            <div class="card-datatable">
+                <div class="table-responsive" style="overflow-x: auto;">
+                    <table class="datatables-basic table border-top" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>{{ __('Order') }}</th>
+                                <th>{{ __('GlobalShip Tracking number') }}</th>
+                                <th>{{ __('Shipment Date') }}</th>
+                                <th>{{ __('Delivery Date') }}</th>
+                                <th>{{ __('Expected Delivery') }}</th>
+                                <th>{{ __('Product') }}</th>
+                                <th>{{ __('Payment') }}</th>
+                                <th>{{ __('Shipping Charges') }}</th>
+                                <th>{{ __('Method') }}</th>
+                                <th>{{ __('Customer') }}</th>
+                                <th>{{ __('Phone') }}</th>
+                                <th>{{ __('Weight') }}</th>
+                                <th>{{ __('Label') }}</th>
+                                <th>{{ __('Action') }}</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -439,7 +455,7 @@ $moduleName = 'Orders';
                     {
                         data: 'products',
                         name: 'products',
-                        orderable: true, // Enable sorting
+                        orderable: true,
                         searchable: true
                     },
                     {
@@ -538,6 +554,8 @@ $moduleName = 'Orders';
                 displayLength: 10,
                 lengthMenu: [10, 50, 75, 100, 250],
                 deferRender: true,
+                scrollX: true,
+                responsive: false,
                 language: {
                     processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
                 }

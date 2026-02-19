@@ -242,27 +242,29 @@ $moduleName = 'Orders';
         </div>
       </div>
 
-      <div class="card-datatable table-responsive">
-          <table class="datatables-basic table border-top">
-              <thead>
-                  <tr>
-                      <th></th>
-                      <th>{{ __('Order') }}</th>
-                      <th>{{ __('GlobalShip Tracking number') }}</th>
-                      <th>{{ __('Shipment Date') }}</th>
-                      <th>{{ __('Delivery Date') }}</th>
-                      <th>{{ __('Product') }}</th>
-                      <th>{{ __('Payment') }}</th>
-                      <th>{{ __('Shipping Charges') }}</th>
-                      <th>{{ __('Method') }}</th>
-                      <th>{{ __('Customer') }}</th>
-                      <th>{{ __('Phone') }}</th>
-                      <th>{{ __('Weight') }}</th>
-                      <th>{{ __('Label') }}</th>
-                      <th>{{ __('Action') }}</th>
-                  </tr>
-              </thead>
-          </table>
+      <div class="card-datatable">
+          <div class="table-responsive" style="overflow-x: auto;">
+              <table class="datatables-basic table border-top" style="width: 100%;">
+                  <thead>
+                      <tr>
+                          <th></th>
+                          <th>{{ __('Order') }}</th>
+                          <th>{{ __('GlobalShip Tracking number') }}</th>
+                          <th>{{ __('Shipment Date') }}</th>
+                          <th>{{ __('Delivery Date') }}</th>
+                          <th>{{ __('Product') }}</th>
+                          <th>{{ __('Payment') }}</th>
+                          <th>{{ __('Shipping Charges') }}</th>
+                          <th>{{ __('Method') }}</th>
+                          <th>{{ __('Customer') }}</th>
+                          <th>{{ __('Phone') }}</th>
+                          <th>{{ __('Weight') }}</th>
+                          <th>{{ __('Label') }}</th>
+                          <th>{{ __('Action') }}</th>
+                      </tr>
+                  </thead>
+              </table>
+          </div>
       </div>
     </div>
   </div>
@@ -498,30 +500,11 @@ $moduleName = 'Orders';
             }
           },
           {
-            data: 'order_id',
-            name: 'order_id',
-            "render": function(data, type, row, meta) {
-              // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
-              var url = "{{ route('admin.orders.show', ':id') }}";
-              url = url.replace(':id', row.id);
-
-              var deleteOption = '&nbsp;&nbsp;<a href="javascript:void" class="deleteOrder" onclick="deleteOrder(' + row.id + ')" style="color: red !important;"><i class="fa fa-trash" aria-hidden="true"></i></a>';
-
-              if (row.courier_status == 0) {
-                return '<button type="button" onclick="myAjax(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Ship</button>' + deleteOption;
-              } else if (row.courier_status == 1 && row.courier_company == 'xpressbee') {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' + data + '">pickup Shipment</button>' + deleteOption;
-              } else if (row.courier_status == 1 && row.courier_company == 'delhivery') {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' + data + ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' + data + '">Cancel</button>' + deleteOption;
-              } else if (row.courier_status == 2) {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>' + deleteOption;
-              } else if (row.courier_status == 3) {
-                return '<a href="' + url + '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>' + deleteOption;
-              } else {
-                return deleteOption;
-              }
-            }
-          },
+            data: 'action',
+            name: 'action',
+            orderable: false,
+            searchable: false
+          }
         ],
         responsive: {
             details: {
@@ -549,6 +532,8 @@ $moduleName = 'Orders';
         displayLength: 10,
         lengthMenu: [10, 50, 75, 100, 250],
         deferRender: true,
+        scrollX: true,
+        responsive: false,
         language: {
             processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
         }

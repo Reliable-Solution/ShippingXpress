@@ -93,4 +93,9 @@ class Courier extends Model
     {
         return $this->hasOne(LostCourier::class, 'courier_id');
     }
+
+    public function qcQuestion()
+    {
+        return $this->hasOne(courier_qc_question::class, 'courier_id');
+    }
 }

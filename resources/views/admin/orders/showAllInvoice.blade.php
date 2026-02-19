@@ -60,10 +60,10 @@
                                 <p class="mb-0" style="float: right;">Invoice Date : {{ \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $courier[$i]->created_at)->format('M d, Y') }}</p>
                             </div>
                         </div>
-                        
+
                         <div class="invoice p-3 mb-3">
-                            <hr>                            
-                            <div class="row invoice-info">            
+                            <hr>
+                            <div class="row invoice-info">
                                 <div class="col-sm-6 invoice-col">
                                 <strong>{{ __('Shipping & Billing Details') }} :</strong>
                                     <address>
@@ -177,7 +177,7 @@
                                                     <th><strong>Grand Total:</strong></th>
                                                     <td>{{ $orderTotalAmount+$courier[$i]->shipping_charges+$courier[$i]->tax_amount }} {{ env('CURRENCY', 'Rs.') }}</td>
                                                 </tr>
-                                            <tr>                                            
+                                            <tr>
                                             </tbody>
                                         </table>
                                     </div>
