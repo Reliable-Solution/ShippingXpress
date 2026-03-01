@@ -40,7 +40,7 @@ $moduleName = 'Client Management';
       <div class="col-md-3">
         <label class="form-label">KYC Status</label>
         <select class="form-control" id="kycStatusFilter">
-          <option value="">All Status</option>
+          <option value="">All Status</option>i
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
         </select>
@@ -286,7 +286,7 @@ $(document).ready(function() {
         name: 'pancard_verify',
         width: '10%',
         render: function(data) {
-          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-danger">Not Verified</span>';
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge1 bg-warning">NOT VERIFIED</span>';
         }
       },
       {
@@ -294,7 +294,7 @@ $(document).ready(function() {
         name: 'Aadhar_verify',
         width: '10%',
         render: function(data) {
-          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-danger">Not Verified</span>';
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge1 bg-warning">NOT VERIFIED</span>';
         }
       },
       {
@@ -302,7 +302,7 @@ $(document).ready(function() {
         name: 'gst_verify',
         width: '10%',
         render: function(data) {
-          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-danger">Not Verified</span>';
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge1 bg-warning">NOT VERIFIED</span>';
         }
       },
       {
@@ -310,7 +310,7 @@ $(document).ready(function() {
         name: 'bank_verify',
         width: '10%',
         render: function(data) {
-          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-danger">Not Verified</span>';
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge1 bg-warning">NOT VERIFIED</span>';
         }
       },
       { data: 'action', name: 'action', orderable: false, searchable: false, width: '15%' }

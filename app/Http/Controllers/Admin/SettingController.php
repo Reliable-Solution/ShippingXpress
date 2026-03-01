@@ -120,23 +120,26 @@ class SettingController extends Controller
             $userId=Auth::id();
 
             if ($request->ajax()) {
-                $query = "SELECT * FROM `users` WHERE type=1 AND is_verify='1' AND deleted_at IS NULL";
+                // Use Eloquent instead of raw SQL to ensure only required columns are selected
+                $query = User::select('id', 'name', 'email', 'mobile_no', 'is_verify', 'created_at')
+                    ->where('type', 1)
+                    ->where('is_verify', '1')
+                    ->whereNull('deleted_at');
 
                 // Filter by user
                 if ($request->has('user_id') && !empty($request->user_id)) {
-                    $query .= " AND id = '" . $request->user_id . "'";
+                    $query->where('id', $request->user_id);
                 }
 
                 // Filter by date range
                 if ($request->has('from_date') && !empty($request->from_date)) {
-                    $query .= " AND DATE(created_at) >= '" . $request->from_date . "'";
+                    $query->whereDate('created_at', '>=', $request->from_date);
                 }
                 if ($request->has('to_date') && !empty($request->to_date)) {
-                    $query .= " AND DATE(created_at) <= '" . $request->to_date . "'";
+                    $query->whereDate('created_at', '<=', $request->to_date);
                 }
 
-                $query .= " ORDER BY id DESC";
-                $data = DB::select($query);
+                $data = $query->orderBy('id', 'DESC')->get();
 
                 return DataTables::of($data)
                 ->addIndexColumn()
@@ -847,9 +850,9 @@ class SettingController extends Controller
                 return DataTables::of($data)
                     ->addIndexColumn()
                     ->addColumn('action', function($row){
-                        $editBtn = '<a href="'.route('admin.vendorEdit', $row->id).'" class="btn btn-sm btn-primary me-1"><i class="bx bx-edit"></i> Edit</a>';
-                        $deleteBtn = '<a href="javascript:void(0)" class="btn btn-sm btn-danger delete-vendor" data-id="'.$row->id.'"><i class="bx bx-trash"></i> Delete</a>';
-                        return $editBtn . $deleteBtn;
+                        $editBtn = '<a href="'.route('admin.vendorEdit', $row->id).'" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit"></i></a>';
+                        $deleteBtn = '<a href="javascript:void(0)" class="btn-action btn-delete delete-vendor" data-id="'.$row->id.'" title="Delete"><i class="bx bx-trash"></i></a>';
+                        return '<div class="action-buttons">' . $editBtn . $deleteBtn . '</div>';
                     })
                     ->rawColumns(['action'])
                     ->make(true);

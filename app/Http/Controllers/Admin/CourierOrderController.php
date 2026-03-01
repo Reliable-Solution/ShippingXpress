@@ -129,7 +129,7 @@ class CourierOrderController extends Controller
                 })
                 ->addColumn('order_id', function ($row) {
                     $url = route('admin.orders.show', $row->id);
-                    return '<a href="' . $url . '">' . $row->order_id . '</a>';
+                    return $row->order_id ?? 0 ;
                 })
                 ->addColumn('vendor_order_no', function ($row) {
                     if ($row->vendor_order_no && $row->vendor_order_no > 0) {
@@ -182,22 +182,59 @@ class CourierOrderController extends Controller
                     return '';
                 })
                 ->addColumn('action', function ($row) {
+
                     $viewUrl = route('admin.orders.show', $row->id);
                     $editUrl = route('admin.orders.edit', $row->id);
-                    $actions = '<a href="' . $viewUrl . '" class="btn-icon" title="View"><i class="bx bx-show"></i></a>';
-                    $actions .= '<a href="' . $editUrl . '" class=" btn-icon" title="Edit"><i class="bx bx-edit"></i></a>';
-                    $actions .= '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class=" btn-icon" title="Delete"><i class="bx bx-trash text-danger"></i></a>';
 
+                    $actions = '
+                    <div class="dropdown">
+                        <button class="btn btn-sm btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bx bx-dots-vertical-rounded"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="'.$viewUrl.'">
+                                    <i class="bx bx-show me-1"></i> View
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" href="'.$editUrl.'">
+                                    <i class="bx bx-edit me-1"></i> Edit
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteOrder('.$row->id.')">
+                                    <i class="bx bx-trash me-1"></i> Delete
+                                </a>
+                            </li>';
+
+                    // Ship Button
                     if ($row->courier_status == 0) {
-                        $actions .= '<button type="button" onclick="myAjax(' . $row->order_id . ')" class="btn btn-outline-primary btn-sm" data-order-id="' . $row->order_id . '">Ship</button>';
-                    } elseif ($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
-                        $actions .= '<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-danger btn-sm">Cancel</button>';
-                    } elseif ($row->courier_status == 1 && $row->courier_company == 'delhivery') {
-                        $actions .= '<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-danger btn-sm">Cancel</button>';
+                        $actions .= '
+                            <li>
+                                <a class="dropdown-item text-primary" href="javascript:void(0)" onclick="myAjax('.$row->id.')">
+                                    Update Weight
+                                </a>
+                            </li>';
                     }
+
+                    // Cancel Button
+                    if ($row->courier_status == 1 && in_array($row->courier_company, ['xpressbee','delhivery'])) {
+                        $actions .= '
+                            <li>
+                                <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="cancelOrder('.$row->id.')">
+                                    Cancel
+                                </a>
+                            </li>';
+                    }
+
+                    $actions .= '
+                        </ul>
+                    </div>';
+
                     return $actions;
                 })
-                ->rawColumns(['order_id', 'vendor_order_no', 'label', 'action'])
+            ->rawColumns(['order_id', 'vendor_order_no', 'label', 'action'])
                 ->make(true);
         }
 
@@ -683,8 +720,13 @@ class CourierOrderController extends Controller
     public function show(string $id)
     {
         $courier = Courier::findOrFail($id);
-        $settingData = DB::select("SELECT * FROM `general_settings` order by id DESC LIMIT 1");
 
+        // If AJAX request, return JSON
+        if (request()->ajax()) {
+            return response()->json($courier);
+        }
+
+        $settingData = DB::select("SELECT * FROM `general_settings` order by id DESC LIMIT 1");
         return view('admin.orders.show', compact('courier','settingData'));
     }
 
@@ -1878,8 +1920,43 @@ class CourierOrderController extends Controller
                 ->addColumn('created_date', function ($row) {
                     return $row->created_at->format('Y-m-d h:i A');
                 })
-                ->addColumn('action', function($row){ $viewUrl = route('admin.orders.show', $row->id); $editUrl = route('admin.orders.edit', $row->id); $btn = '<a href="' . $viewUrl . '" class="btn btn-sm btn-icon" title="View"><i class="bx bx-show"></i></a>'; $btn .= '<a href="' . $editUrl . '" class="btn btn-sm btn-icon" title="Edit"><i class="bx bx-edit"></i></a>'; $btn .= '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class="btn btn-sm btn-icon text-danger" title="Delete"><i class="bx bx-trash"></i></a>'; if($row->courier_status == 0) { $btn .= '<button type="button" onclick="myAjax(' . $row->id . ')" class="btn btn-sm btn-primary" data-order-id="' . $row->id . '">Ship</button>'; } return $btn; })
-                ->rawColumns(['action'])
+            ->addColumn('action', function($row){
+
+                $viewUrl = route('admin.orders.show', $row->id);
+                $editUrl = route('admin.orders.edit', $row->id);
+
+                $btn = '
+                <div class="dropdown">
+                    <button type="button" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
+                        <i class="bx bx-dots-vertical-rounded"></i>
+                    </button>
+                    <div class="dropdown-menu">
+                        <a class="dropdown-item" href="'.$viewUrl.'">
+                            <i class="bx bx-show me-1"></i> View
+                        </a>
+
+                        <a class="dropdown-item" href="'.$editUrl.'">
+                            <i class="bx bx-edit me-1"></i> Edit
+                        </a>
+
+                        <a class="dropdown-item text-danger" href="javascript:void(0);" onclick="deleteOrder('.$row->id.')">
+                            <i class="bx bx-trash me-1"></i> Delete
+                        </a>';
+
+                if($row->courier_status == 0) {
+                    $btn .= '
+                        <a class="dropdown-item text-primary" href="javascript:void(0);" onclick="myAjax('.$row->id.')">
+                            <i class="bx bx-send me-1"></i> Ship
+                        </a>';
+                }
+
+                $btn .= '
+                    </div>
+                </div>';
+
+                return $btn;
+        })
+        ->rawColumns(['action'])
                 ->make(true);
         }
         $type=isset($_GET['type'])?$_GET['type']:'all';
@@ -3626,7 +3703,57 @@ class CourierOrderController extends Controller
         $response = getCityState($pincode);
         return response()->json($response);
     }
+
+    public function updateShipmentDetails(Request $request)
+    {
+        $request->validate([
+            'courier_id' => 'required|exists:couriers,id',
+            'warehouse_id' => 'required|exists:warehouses,id',
+            'weight' => 'required|numeric|min:0',
+            'length' => 'required|numeric|min:0',
+            'breadth' => 'required|numeric|min:0',
+            'height' => 'required|numeric|min:0',
+        ]);
+
+        $courier = Courier::find($request->courier_id);
+        $courier->warehouse_id = $request->warehouse_id;
+        $courier->weight = (ceil($request->weight * 2) / 2) * 1000; // Convert to grams
+        $courier->length = $request->length;
+        $courier->breadth = $request->breadth;
+        $courier->height = $request->height;
+
+        // Calculate volumetric weight
+        $sum = $request->length * $request->breadth * $request->height;
+        $totalsum = $sum / 5000;
+        $courier->volumetric_weight = round($totalsum * 1000);
+        $courier->vol_weight = $totalsum > 1 ? number_format($totalsum, 2, '.', '') : round($totalsum * 1000);
+
+        $courier->save();
+
+        return response()->json([
+            'status' => true,
+            'message' => __('Shipment details updated successfully.'),
+        ]);
+    }
+        public function bulkUpdateCourierCompany(Request $request)
+    {
+        $request->validate([
+            'order_ids' => 'required|array',
+            'order_ids.*' => 'exists:couriers,id',
+            'courier_company' => 'required|string',
+        ]);
+
+        Courier::whereIn('id', $request->order_ids)
+            ->update(['courier_company' => $request->courier_company]);
+
+        return response()->json([
+            'status' => true,
+            'message' => __('Courier company updated for :count orders', ['count' => count($request->order_ids)]),
+        ]);
+    }
+
 }
+
 
 
 

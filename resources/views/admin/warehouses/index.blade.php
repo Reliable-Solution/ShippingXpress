@@ -12,6 +12,7 @@ $moduleName = 'Warehouse';
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
 @endsection
 
 @section('content')
@@ -59,8 +60,8 @@ $moduleName = 'Warehouse';
         </div>
 
         <div class="table-responsive">
-          <table class="datatables-basic table table-bordered table-hover">
-            <thead class="table-light">
+          <table class="datatables-basic admin-table table table-bordered table-hover border-top">
+            <thead class="table-header">
               <tr>
                 <th></th>
                 <th>Company Name</th>
@@ -111,14 +112,14 @@ $(document).ready(function() {
       { data: 'action', name: 'action', orderable: false, searchable: false }
     ],
     responsive: true,
-    dom: '<"card-header border-bottom p-1"<"head-label"><"dt-action-buttons text-end"B>><"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
     displayLength: 10,
     lengthMenu: [10, 25, 50, 75, 100],
     buttons: [],
     language: {
       paginate: {
-        previous: '&nbsp;',
-        next: '&nbsp;'
+        previous: 'previous',
+        next: 'next'
       }
     }
   });

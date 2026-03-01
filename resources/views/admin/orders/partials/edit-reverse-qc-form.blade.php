@@ -1,12 +1,3 @@
-@extends('layouts/contentNavbarLayout')
-
-@php
-$moduleName = 'Edit order';
-@endphp
-
-@section('title', 'Edit Order')
-
-@section('content')
 
 
 <form action="{{ route('admin.orders.update', $courier->id) }}\" method="POST" enctype="multipart/form-data">

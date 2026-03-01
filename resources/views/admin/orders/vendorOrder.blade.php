@@ -242,16 +242,15 @@ $moduleName = 'Orders';
         </div>
       </div>
 
-      <div class="card-datatable">
+        <div class="card-datatable">
           <div class="table-responsive" style="overflow-x: auto;">
-              <table class="datatables-basic table border-top" style="width: 100%;">
-                  <thead>
-                      <tr>
-                          <th></th>
+            <table class="datatables-basic table table-bordered admin-table border-top" style="width: 100%;">
+              <thead class="table-header">
+                <tr>
+                          <th>{{__('SR') }}</th>
                           <th>{{ __('Order') }}</th>
-                          <th>{{ __('GlobalShip Tracking number') }}</th>
-                          <th>{{ __('Shipment Date') }}</th>
-                          <th>{{ __('Delivery Date') }}</th>
+                          {{-- <th>{{ __('Shipment Date') }}</th>
+                          <th>{{ __('Delivery Date') }}</th> --}}
                           <th>{{ __('Product') }}</th>
                           <th>{{ __('Payment') }}</th>
                           <th>{{ __('Shipping Charges') }}</th>
@@ -259,7 +258,7 @@ $moduleName = 'Orders';
                           <th>{{ __('Customer') }}</th>
                           <th>{{ __('Phone') }}</th>
                           <th>{{ __('Weight') }}</th>
-                          <th>{{ __('Label') }}</th>
+                          {{-- <th>{{ __('Label') }}</th> --}}
                           <th>{{ __('Action') }}</th>
                       </tr>
                   </thead>
@@ -270,7 +269,7 @@ $moduleName = 'Orders';
   </div>
 </div>
 
-<!-- model -->
+{{-- <!-- model -->
 <div class="modal fade shipmentmodel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
     <div class="modal-content">
@@ -301,7 +300,7 @@ $moduleName = 'Orders';
     </div>
   </div>
 </div>
-<!-- model end -->
+<!-- model end --> --}}
 
 <!-- delivery pickup request model start-->
 <div class="modal fade pickupshipmentmodel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
@@ -368,6 +367,7 @@ $moduleName = 'Orders';
 
     if (dt_basic_table.length) {
       dt_basic = dt_basic_table.DataTable({
+        dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
         processing: true,
         serverSide: true,
         ajax: "{{ route('admin.vendorOrder',['type' => $type]) }}",
@@ -384,36 +384,36 @@ $moduleName = 'Orders';
             "render": function(data, type, row, meta) {
               var url = "{{ route('admin.orders.show', ':id') }}";
               url = url.replace(':id', row.id);
-              return '<a href="' + url + '">' + data + '</a>';
+              return data;
             }
           },
-          {
-              data: 'vendor_order_no',
-              name: 'vendor_order_no',
-              render: function(data, type, row, meta) {
-                  if (!data || data <= 0) return '';
-                  var url = "{{ route('admin.track_order', ['awbno' => '__AWBNO__']) }}".replace('__AWBNO__', encodeURIComponent(data));
-                  return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>';
-              }
-          },
-          {
-              data: 'created_date',
-              name: 'created_at',
-              render: function(data, type, row, meta) {
-                return formatDate(row.created_date);
-              }
-          },
-          {
-              data: 'courier_status_date',
-              name: 'courier_status_date',
-              render: function(data, type, row, meta) {
-                  if (!row.courier_status_date || row.courier_status_date === '') {
-                      return '-';
-                  }else{
-                      return formatDate(row.courier_status_date,"no") + ' <span class="badge bg-info">(d)</span>';
-                  }
-              }
-          },
+        //   {
+        //       data: 'vendor_order_no',
+        //       name: 'vendor_order_no',
+        //       render: function(data, type, row, meta) {
+        //           if (!data || data <= 0) return '';
+        //           var url = "{{ route('admin.track_order', ['awbno' => '__AWBNO__']) }}".replace('__AWBNO__', encodeURIComponent(data));
+        //           return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="text-muted small">' + (row.vendor && row.vendor.name ? row.vendor.name : '') + '</span>';
+        //       }
+        //   },
+        //   {
+        //       data: 'created_date',
+        //       name: 'created_at',
+        //       render: function(data, type, row, meta) {
+        //         return formatDate(row.created_date);
+        //       }
+        //   },
+        //   {
+        //       data: 'courier_status_date',
+        //       name: 'courier_status_date',
+        //       render: function(data, type, row, meta) {
+        //           if (!row.courier_status_date || row.courier_status_date === '') {
+        //               return '-';
+        //           }else{
+        //               return formatDate(row.courier_status_date,"no") + ' <span class="badge bg-info">(d)</span>';
+        //           }
+        //       }
+        //   },
           {
               data: 'products',
               name: 'products',
@@ -445,9 +445,9 @@ $moduleName = 'Orders';
               name: 'payment_method',
               render: function(data, type, row) {
                   if (row.transport_mode == 'SURFACE') {
-                      return data + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
+                      return data + ' <br><i class="fa fa-truck" style="color: #ec1842;" aria-hidden="true"></i>';
                   } else if (row.transport_mode == 'EXPRESS') {
-                      return data + ' <br><i class="fa fa-plane" style="color: #696cff;" aria-hidden="true"></i>';
+                      return data + ' <br><i class="fa fa-plane" style="color: #ec1842;" aria-hidden="true"></i>';
                   } else {
                       return data;
                   }
@@ -460,7 +460,7 @@ $moduleName = 'Orders';
                   var displayName = data ? data : '—';
                   // Static details shown on hover (browser native tooltip)
                   var tooltip = 'Name: '+displayName+'\nMobile: '+row.billing_detail.phone+'\nAddress: '+row.billing_detail.address_1+'\n '+row.billing_detail.city+', '+row.billing_detail.state+', '+row.billing_detail.pin_code;
-                  return '<span title="' + tooltip + '" style="cursor: help; text-decoration: underline; color: #007bff;">' + displayName + '</span>';
+                  return '<span title="' + tooltip + '" style="cursor: help; text-decoration: none; color: #000000;">' + displayName + '</span>';
               }
           },
           {
@@ -468,7 +468,7 @@ $moduleName = 'Orders';
               name: 'billingDetail.phone',
               render: function(data, type, row, meta) {
                   if (!data) return '';
-                  return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
+                  return '<a href="tel:' + data + '" style="color: #000000; text-decoration: none;">' + data + '</a>';
               }
           },
           {
@@ -482,23 +482,23 @@ $moduleName = 'Orders';
                   return data;
               }
           },
-          {
-            data: 'order_id',
-            name: 'order_id',
-            "render": function(data, type, row, meta) {
-              var url = row.label;
-              var NewUrl = "{{ route('admin.labelPrint', 'orderId=:id') }}";
-              NewUrl = NewUrl.replace(':id', row.id);
-              // url = url.replace(':id', row.id);
-              if (row.courier_status >= 1 && row.courier_company == 'xpressbee') {
-                return '<a href="' + url + '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
-              } else if (row.courier_status >= 1 && row.courier_company == 'delhivery') {
-                return '<a href="' + NewUrl + '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
-              } else {
-                return '';
-              }
-            }
-          },
+        //   {
+        //     data: 'order_id',
+        //     name: 'order_id',
+        //     "render": function(data, type, row, meta) {
+        //       var url = row.label;
+        //       var NewUrl = "{{ route('admin.labelPrint', 'orderId=:id') }}";
+        //       NewUrl = NewUrl.replace(':id', row.id);
+        //       // url = url.replace(':id', row.id);
+        //       if (row.courier_status >= 1 && row.courier_company == 'xpressbee') {
+        //         return '<a href="' + url + '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
+        //       } else if (row.courier_status >= 1 && row.courier_company == 'delhivery') {
+        //         return '<a href="' + NewUrl + '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
+        //       } else {
+        //         return '';
+        //       }
+        //     }
+        //   },
           {
             data: 'action',
             name: 'action',
@@ -562,39 +562,48 @@ $moduleName = 'Orders';
   // ajax call for courier api call
 
   // show pop up
-  function myAjax($OrderId) {
-
+  function myAjax(orderId) {
     $('.btn-disable').prop('disabled', true);
     $.ajax({
-      type: "GET",
-      url: "{{ route('admin.token_generate') }}",
-      data: {
-        id: $OrderId,
-        type: 'web'
-      },
-      dataType: "json",
-      beforeSend: function() {
-        $('.btn-disable').prop('disabled', true);
-        $('.loader-main').show();
-      },
-      success: function(result) {
-        $('.btn-disable').prop('disabled', false);
-        if (result.status) {
-          $('.shipmentmodel').modal('toggle');
-          $('.array-append').empty();
-          $('.array-append').append(result.data.html);
-          $('#shippingrate').val(result.shipping_charges);
-        } else {
-          alert(result.message);
-        }
+        type: "GET",
+        url: "{{ route('admin.orders.show', ':id') }}".replace(':id', orderId),
+        dataType: "json",
+        beforeSend: function() {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+            $('.btn-disable').prop('disabled', false);
+            $('.loader-main').hide();
 
-        $('.loader-main').hide();
-      },
-      error: function(result) {
-        $('.btn-disable').prop('disabled', false);
-        alert('error');
-        $('.loader-main').hide();
-      }
+            $('#courier_id').val(result.id);
+            $('#weight').val(result.weight / 1000);
+            $('#length').val(result.length);
+            $('#breadth').val(result.breadth);
+            $('#height').val(result.height);
+
+            if (result.vendor_id) {
+                $.ajax({
+                    url: "{{ route('admin.getWarehousesByVendor') }}",
+                    type: 'GET',
+                    data: { user_id: result.vendor_id },
+                    success: function(warehouses) {
+                        $('#warehouse_id').empty().append('<option value="">Select Warehouse</option>');
+                        warehouses.forEach(function(warehouse) {
+                            var selected = warehouse.id == result.warehouse_id ? 'selected' : '';
+                            $('#warehouse_id').append('<option value="' + warehouse.id + '" ' + selected + '>' + warehouse.warehouse_name + '</option>');
+                        });
+                    }
+                });
+            }
+
+            $('.shipmentmodel').modal('show');
+        },
+        error: function(result) {
+            $('.btn-disable').prop('disabled', false);
+            $('.loader-main').hide();
+            alert('Error occurred');
+        }
     });
   }
 
@@ -636,34 +645,35 @@ $moduleName = 'Orders';
 
   // order create
   $("#idForm").submit(function(e) {
-
-    e.preventDefault(); // avoid to execute the actual submit of the form.
+    e.preventDefault();
     $('.btn-disable').prop('disabled', true);
     var form = $(this);
 
     $.ajax({
-      type: "POST",
-      url: "{{ route('admin.shipment_create') }}",
-      data: form.serialize(),
-      beforeSend: function() {
-        $('.btn-disable').prop('disabled', true);
-        $('.loader-main').show();
-      },
-      success: function(result) {
-        $('.loader-main').hide();
-        $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
-      },
-      error: function(result) {
-        $('.loader-main').hide();
-        $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-      }
+        type: "POST",
+        url: "{{ route('admin.orders.updateShipmentDetails') }}",
+        data: form.serialize(),
+        beforeSend: function() {
+            $('.btn-disable').prop('disabled', true);
+            $('.loader-main').show();
+        },
+        success: function(result) {
+            $('.loader-main').hide();
+            $('.btn-disable').prop('disabled', false);
+            if (result.status) {
+                alert(result.message);
+                $('.shipmentmodel').modal('hide');
+                location.reload();
+            } else {
+                alert(result.message);
+            }
+        },
+        error: function(result) {
+            $('.loader-main').hide();
+            $('.btn-disable').prop('disabled', false);
+            alert('Error occurred');
+        }
     });
-
   });
 
   //order cancel
@@ -783,3 +793,51 @@ $moduleName = 'Orders';
   });
 </script>
 @endsection
+
+<!-- Shipment Modal -->
+<div class="modal fade shipmentmodel bd-example-modal-lg" tabindex="-1" role="dialog" style="display: none;">
+    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ship Your Package Now</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <form id="idForm" method="POST">
+                @csrf
+                <input type="hidden" name="courier_id" id="courier_id">
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="warehouse_id" class="form-label">Warehouse</label>
+                            <select name="warehouse_id" id="warehouse_id" class="form-control" required>
+                                <option value="">Select Warehouse</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="weight" class="form-label">Weight (KG)</label>
+                            <input type="number" name="weight" id="weight" class="form-control" step="0.01" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="length" class="form-label">Length (CM)</label>
+                            <input type="number" name="length" id="length" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="breadth" class="form-label">Breadth (CM)</label>
+                            <input type="number" name="breadth" id="breadth" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="height" class="form-label">Height (CM)</label>
+                            <input type="number" name="height" id="height" class="form-control" required>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary btn-disable">Update Order</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

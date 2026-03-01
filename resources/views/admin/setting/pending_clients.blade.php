@@ -1,10 +1,15 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Client Management"
+@endphp
+
 @section('title', 'Pending Clients')
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
 @endsection
 
 @section('content')
@@ -120,8 +125,8 @@ $(document).ready(function() {
       { data: 'name', name: 'name' },
       { data: 'email', name: 'email' },
       { data: 'mobile_no', name: 'mobile_no' },
-      { 
-        data: 'is_verify', 
+      {
+        data: 'is_verify',
         name: 'is_verify',
         render: function(data, type, row) {
           return '<div class="form-check form-switch">' +
@@ -146,8 +151,8 @@ $(document).ready(function() {
     buttons: [],
     language: {
       paginate: {
-        previous: '&nbsp;',
-        next: '&nbsp;'
+        previous: 'previous',
+        next: 'next',
       }
     }
   });
@@ -185,7 +190,7 @@ $(document).ready(function() {
 
   $(document).on('click', '.delete-vendor', function() {
     var vendorId = $(this).data('id');
-    
+
     if(confirm('Are you sure you want to delete this vendor?')) {
       $.ajax({
         url: "{{ route('admin.deleteVendor') }}",

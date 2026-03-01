@@ -4,6 +4,7 @@
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
 @endsection
 
 @section('content')
@@ -51,8 +52,8 @@
         </div>
 
         <div class="table-responsive">
-          <table class="table table-bordered table-hover" id="staffTable">
-            <thead class="table-light">
+          <table class="admin-table table table-bordered table-hover border-top" id="staffTable">
+            <thead class="table-header">
               <tr>
                 <th>SR No</th>
                 <th>Name</th>
@@ -73,30 +74,32 @@
                 <td>{{ $member->email }}</td>
                 <td>
                   @if($member->role)
-                    <span class="badge bg-primary">{{ $member->role->name }}</span>
+                    <span class="status-badge badge-primary">{{ $member->role->name }}</span>
                   @else
-                    <span class="badge bg-secondary">No Role</span>
+                    <span class="status-badge badge-info">No Role</span>
                   @endif
                 </td>
                 <td>
                   @if($member->status == 1)
-                    <span class="badge bg-success">Active</span>
+                    <span class="status-badge badge-success">Active</span>
                   @else
-                    <span class="badge bg-danger">Inactive</span>
+                    <span class="status-badge badge-danger">Inactive</span>
                   @endif
                 </td>
                 <td>{{ $member->created_at->format('d M Y') }}</td>
                 <td>
-                  <a href="{{ route('admin.staff.edit', $member->id) }}" class="btn btn-sm btn-icon btn-primary">
-                    <i class="bx bx-edit"></i>
-                  </a>
-                  <form action="{{ route('admin.staff.destroy', $member->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this staff member?');">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn btn-sm btn-icon btn-danger">
-                      <i class="bx bx-trash"></i>
-                    </button>
-                  </form>
+                  <div class="action-buttons">
+                    <a href="{{ route('admin.staff.edit', $member->id) }}" class="btn-action btn-edit" title="Edit">
+                      <i class="bx bx-edit"></i>
+                    </a>
+                    <form action="{{ route('admin.staff.destroy', $member->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this staff member?');">
+                      @csrf
+                      @method('DELETE')
+                      <button type="submit" class="btn-action btn-delete" title="Delete">
+                        <i class="bx bx-trash"></i>
+                      </button>
+                    </form>
+                  </div>
                 </td>
               </tr>
               @endforeach
@@ -115,7 +118,7 @@
 $(document).ready(function() {
   $('#staffTable').DataTable({
     responsive: true,
-    dom: '<"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
     displayLength: 10,
     lengthMenu: [10, 25, 50, 75, 100],
   });

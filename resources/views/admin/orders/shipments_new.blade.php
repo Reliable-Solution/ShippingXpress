@@ -1559,7 +1559,7 @@ $(function() {
                             @if(request()->get('type') == 'lost')
                                 if (!row.lost_courier) {
                                     str_test = `<a href="javascript:void(0);" onclick="showRemittancesModelAll(this)" class="edit-order" data-order-id="${row.id}" title="Edit Order">
-                                        <i class="fa fa-pencil-alt" style="cursor:pointer;margin-left:5px;color:#696cff;"></i>
+                                        <i class="fa fa-pencil-alt" style="cursor:pointer;margin-left:5px;color:#ec1842;"></i>
                                     </a>`;
                                 }
                             @endif
@@ -1725,9 +1725,9 @@ $(function() {
                                 }
                             }
                             if (row.transport_mode == 'SURFACE') {
-                                html += ' <div class="text-muted small"><i class="fa fa-truck" style="color: #696cff;"></i> Surface</div>';
+                                html += ' <div class="text-muted small"><i class="fa fa-truck" style="color: #ec1842;"></i> Surface</div>';
                             } else if (row.transport_mode == 'EXPRESS') {
-                                html += ' <div class="text-muted small"><i class="fa fa-plane" style="color: #696cff;"></i> Express</div>';
+                                html += ' <div class="text-muted small"><i class="fa fa-plane" style="color: #ec1842;"></i> Express</div>';
                             }
 
                             if (type === 'display') {
@@ -1834,7 +1834,7 @@ $(function() {
                             var str_test = '';
                             if (row.lost_courier && row.courier_status == 15) {
                                 str_test = `<a href="javascript:void(0);" onclick="showRemittancesModelShow(this)" class="edit-order mt-2 d-inline-block" data-order-id="${row.id}" title="View Details">
-                                  <i class="fa fa-info-circle" style="cursor:pointer;color:#696cff;"></i> View Details
+                                  <i class="fa fa-info-circle" style="cursor:pointer;color:#ec1842;"></i> View Details
                               </a>`;
                             }
 

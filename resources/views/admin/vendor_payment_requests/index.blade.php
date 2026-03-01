@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+@endsection
+
 @php
 $moduleName = "Vendor Payment Requests";
 @endphp
@@ -25,8 +29,8 @@ $moduleName = "Vendor Payment Requests";
 <div class="card">
     <div class="card-header">My Requests</div>
     <div class="card-body">
-        <table id="requestsTable" class="table table-bordered table-striped">
-            <thead>
+        <table id="requestsTable" class="admin-table table table-bordered table-striped">
+            <thead class="table-header">
                 <tr>
                     <th>Amount</th>
                     <th>Status</th>

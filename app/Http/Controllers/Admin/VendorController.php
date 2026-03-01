@@ -44,12 +44,12 @@ class VendorController extends Controller
         $vendor = User::findOrFail($id);
         $vendorRateCarts = VendorRateCart::where('vendor_id', $id)->get();
         $vendorRateCartAssignment = VendorRateCartAssignment::where('vendor_id', $id)->first();
-        
+
         // Check if it's an AJAX request (for modal)
         if (request()->ajax()) {
             return view('admin.setting.vendor_rate_cart_modal', compact('vendor', 'vendorRateCarts', 'vendorRateCartAssignment'));
         }
-        
+
         // Return full page view for direct access
         return view('admin.setting.vendor_rate_cart', compact('vendor', 'vendorRateCarts', 'vendorRateCartAssignment'));
     }
@@ -61,16 +61,16 @@ class VendorController extends Controller
     {
         $userType = auth()->user()->type;
         $userId = auth()->id();
-        
+
         // Check if user is a vendor
         if ($userType != 1) {
             return redirect()->back()->with('error', 'Access denied. Only vendors can view their rate cart.');
         }
-        
+
         $vendor = auth()->user();
         $vendorRateCarts = VendorRateCart::where('vendor_id', $userId)->get();
         $vendorRateCartAssignment = VendorRateCartAssignment::where('vendor_id', $userId)->first();
-        
+
         return view('admin.setting.vendor_my_rate_cart', compact('vendor', 'vendorRateCarts', 'vendorRateCartAssignment'));
     }
-} 
+}

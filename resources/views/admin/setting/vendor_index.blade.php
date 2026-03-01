@@ -1,10 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 @php
-$moduleName = 'Client Management';
+$moduleName = 'Client Management  ';
 @endphp
 
 
-@section('title', __('Client Management'))
+@section('title', __('Client Management himanshu    '))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
@@ -13,6 +13,8 @@ $moduleName = 'Client Management';
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+
 <style>
   /* Small screen button */
   @media (max-width: 360px) {
@@ -137,20 +139,20 @@ $moduleName = 'Client Management';
       <!-- sjr end -->
 
       <div class="card-datatable table-responsive">
-        <table class="datatables-basic table border-top">
-          <thead>
+        <table class="datatables-basic admin-table table table-bordered border-top">
+          <thead class="table-header">
             <tr>
-              <th></th>
+              <th>{{ __('SR NO') }}</th>
               <th>{{ __('Name') }}</th>
-              <th>{{ __('Email') }}</th>
               <th>{{ __('Mobile No') }}</th>
-              {{-- <th>{{ __('Booking Enable') }}</th> --}}
+              <th>{{ __('Email') }}</th>
               <th>{{ __('Is Verified') }}</th>
-                {{-- <th>{{ __('Send WhatsApp Message') }}</th> --}}
               <th>{{ __('Created At') }}</th>
               <th>{{ __('Action') }}</th>
             </tr>
           </thead>
+          <tbody>
+          </tbody>
         </table>
       </div>
     </div>
@@ -327,25 +329,13 @@ $moduleName = 'Client Management';
             name: 'name'
           },
           {
-            data: 'email',
-            name: 'email'
-          },
-          {
             data: 'mobile_no',
             name: 'mobile_no'
           },
-        //   {
-        //     data: 'booking_enable',
-        //     name: 'booking_enable',
-        //     render: function(data, type, row) {
-        //       return '<div class="form-check form-switch">' +
-        //              '<input class="form-check-input custom-toggle booking-toggle" type="checkbox" ' +
-        //              (data == 1 ? 'checked' : '') +
-        //              ' data-vendor-id="' + row.id + '" ' +
-        //              '>' +
-        //              '</div>';
-        //     }
-        //   },
+          {
+            data: 'email',
+            name: 'email'
+          },
           {
             data: 'is_verify',
             name: 'is_verify',
@@ -358,18 +348,6 @@ $moduleName = 'Client Management';
                      '</div>';
             }
           },
-        //   {
-        //     data: 'send_whatsapp_message_enable',
-        //     name: 'send_whatsapp_message_enable',
-        //     render: function(data, type, row) {
-        //       return '<div class="form-check form-switch">' +
-        //              '<input class="form-check-input custom-toggle send-message-toggle" type="checkbox" ' +
-        //              (data == 1 ? 'checked' : '') +
-        //              ' data-vendor-id="' + row.id + '" ' +
-        //              '>' +
-        //              '</div>';
-        //     }
-        //   },
           {
             data: 'created_at',
             name: 'created_at'
@@ -377,27 +355,24 @@ $moduleName = 'Client Management';
           {
             data: 'id',
             name: 'id',
+            orderable: false,
+            searchable: false,
             "render": function(data, type, row, meta) {
-              var url = "{{ route('admin.vendorRange','vendorId=:id') }}";
-              url = url.replace(':id', row.id);
               var loginUrl = "{{ route('admin.loginAsVendor', ':id') }}";
               loginUrl = loginUrl.replace(':id', row.id);
               var editUrl = "{{ route('admin.vendorEdit', ':id') }}";
               editUrl = editUrl.replace(':id', row.id);
-              var rateCartUrl = "{{ route('admin.vendor.rateCart', ':id') }}";
-              rateCartUrl = rateCartUrl.replace(':id', row.id);
                 return '<div class="action-buttons">' +
-                   '<a href="' + editUrl + '"><button type="button" class="me-2 mb-1 btn btn-outline-primary btn-sm">Edit</button></a>' +
-                //    '<a href="' + url + '"><button type="button" class="me-2 mb-1 btn btn-outline-primary shipnowbtn btn-sm btn-disable">Add Range</button></a>' +
-                //    '<button type="button" class="btn btn-outline-success btn-sm me-2 mb-1" onclick="showRateCartModal(' + row.id + ', \'' + row.name + '\')"><i class="bx bx-cart me-1"></i>Rate Cart</button>' +
-                   '<a href="' + loginUrl + '"><button type="button" class="me-2 mb-1 btn btn-outline-info btn-sm">Login as Client</button></a>' +
-                   '<a href="javascript:void(0)" class="me-2 mb-1 deleteOrder" onclick="deleteOrder(' + row.id + ')" style="color: red !important;"><button type="button" class="btn btn-outline-danger btn-sm"><i class="fa fa-trash" aria-hidden="true"></i></button></a>' +
+                   '<a href="' + editUrl + '" type="button" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit-alt "></i></a>' +
+                   '<a href="javascript:void(0)" onclick="deleteOrder(' + row.id + ')" type="button" class="btn-action btn-delete" title="Delete"><i class="bx bx-trash-alt"></i></a>' +
+                   '<a href="' + loginUrl + '"><button type="button" class="me-2 btn btn-outline-info btn-sm">Login as Client</button></a>' +
                    '</div>';
             }
           },
         ],
         displayLength: 50,
         lengthMenu: [50, 75, 100, 250],
+        dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
         scrollX: true
       });
 

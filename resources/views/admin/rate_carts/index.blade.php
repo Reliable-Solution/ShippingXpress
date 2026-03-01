@@ -13,6 +13,7 @@ $moduleName = 'Rate Card';
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
 @endsection
 
 @section('content')
@@ -24,8 +25,8 @@ $moduleName = 'Rate Card';
         <a href="{{ route('admin.rate_carts.create') }}" class="btn btn-primary">Add New Rate Card</a>
       </div>
       <div class="table-responsive">
-        <table class="datatables-basic table table-bordered mb-0">
-          <thead>
+        <table class="datatables-basic admin-table table table-bordered border-top mb-0">
+          <thead class="table-header">
             <tr>
               <th>Sr</th>
               <th>Name</th>
@@ -45,12 +46,18 @@ $moduleName = 'Rate Card';
                   @if($cart->name == 'custom')
                   -
                   @else
-                    <a href="{{ route('admin.rate_carts.edit', $cart->id) }}" class="btn btn-sm btn-info">Edit</a>
-                    <form action="{{ route('admin.rate_carts.destroy', $cart->id) }}" method="POST" style="display:inline-block;">
-                      @csrf
-                      @method('DELETE')
-                      <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
-                    </form>
+                    <div class="action-buttons">
+                      <a href="{{ route('admin.rate_carts.edit', $cart->id) }}" class="btn-action btn-edit" title="Edit">
+                        <i class="bx bx-edit"></i>
+                      </a>
+                      <form action="{{ route('admin.rate_carts.destroy', $cart->id) }}" method="POST" style="display:inline-block;">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-action btn-delete" title="Delete" onclick="return confirm('Are you sure?')">
+                          <i class="bx bx-trash"></i>
+                        </button>
+                      </form>
+                    </div>
                   @endif
                 </td>
               </tr>
@@ -71,14 +78,14 @@ $moduleName = 'Rate Card';
 $(document).ready(function() {
   $('.datatables-basic').DataTable({
     responsive: true,
-    dom: '<"card-header border-bottom p-1"<"head-label"><"dt-action-buttons text-end"B>><"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
     displayLength: 10,
     lengthMenu: [10, 25, 50, 75, 100],
     buttons: [],
     language: {
       paginate: {
-        previous: '&nbsp;',
-        next: '&nbsp;'
+        previous: 'previous',
+        next: 'next'
       }
     }
   });

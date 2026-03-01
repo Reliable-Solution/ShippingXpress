@@ -6,7 +6,7 @@ $navbarDetached = ($navbarDetached ?? '');
 
 <!-- Navbar -->
 @if(isset($navbarDetached) && $navbarDetached == 'navbar-detached')
-<nav class="layout-navbar p-2 no-print {{$containerNav}} navbar navbar-expand-xl {{$navbarDetached}} align-items-center bg-navbar-theme" id="layout-navbar">
+<nav class="layout-navbar bg-black p-2 no-print {{$containerNav}} navbar navbar-expand-xl {{$navbarDetached}} align-items-center bg-navbar-theme" id="layout-navbar">
   @endif
   @if(isset($navbarDetached) && $navbarDetached == '')
   <nav class="layout-navbar no-print navbar navbar-expand-xl align-items-center bg-navbar-theme" id="layout-navbar">
@@ -18,7 +18,7 @@ $navbarDetached = ($navbarDetached ?? '');
       <div class="navbar-brand no-print app-brand demo d-none d-xl-flex py-0 me-4">
         <a href="{{url('/')}}" class="app-brand-link gap-2">
           <span class="app-brand-logo demo">
-            @include('_partials.macros',["width"=>25,"withbg"=>'#696cff'])
+            @include('_partials.macros',["width"=>25,"withbg"=>'#ec1842'])
           </span>
           <span class="app-brand-text demo menu-text fw-bolder">{{config('variables.name')}}</span>
         </a>
@@ -38,7 +38,7 @@ $navbarDetached = ($navbarDetached ?? '');
       @if(isset($moduleName))
       <div class="navbar-nav align-items-center me-3">
         <div class="module-badge">
-          <span class="badge bg-gradient-primary px-3 py-3 fs-6 fw-bold text-white shadow-sm">
+          <span class="badge bg-primary px-3 py-3 fs-6 fw-bold text-white shadow-sm">
             <i class="bx bx-cube me-2"></i>{{ $moduleName }}
           </span>
         </div>
@@ -46,7 +46,7 @@ $navbarDetached = ($navbarDetached ?? '');
       @endif
 
       <!-- Centered Search -->
-      <div class="navbar-nav flex-grow-1 justify-content-center" id="navbar-search">
+      <div class="navbar-nav flex-grow-1 justify-content-left" id="navbar-search">
         <form action="" method="GET" id="navbar-dropdown-form" class="search-form">
           <div class="search-container d-flex align-items-center bg-white rounded-pill shadow-sm px-3 py-2">
             <select class="form-select border-0 shadow-none bg-transparent me-2" id="navbar-dropdown" style="width: auto; min-width: 120px;">
@@ -56,7 +56,7 @@ $navbarDetached = ($navbarDetached ?? '');
             </select>
             <div class="search-divider"></div>
             <input type="text" class="form-control border-0 shadow-none bg-transparent flex-grow-1 mx-2" placeholder="Search here..." aria-label="Search..." name="awbno" style="min-width: 200px;">
-            <button type="submit" class="btn btn-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+            <button type="submit" class="btn btn-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 35px;">
               <i class="bx bx-search fs-5"></i>
             </button>
           </div>
@@ -77,7 +77,7 @@ $navbarDetached = ($navbarDetached ?? '');
         <ul class="navbar-nav flex-row align-items-center ms-auto">
           <!-- Quick Actions -->
           <li class="nav-item dropdown me-3">
-            <button class="btn btn-gradient-primary dropdown-toggle quick-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <button class="btn btn-primary dropdown-toggle quick-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
               <i class="bx bx-bolt me-2"></i>
               <span class="d-none d-md-inline">Quick Actions</span>
             </button>

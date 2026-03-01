@@ -51,30 +51,31 @@ class PickUpRequestController extends Controller
                 })
                 ->addColumn('status', function ($row) {
                     return $row->status == 'open' ?
-                        '<span class="badge bg-success">Open</span>' :
-                        '<span class="badge bg-secondary">Closed</span>';
+                        '<span class="badge1 bg-warning">Open</span>' :
+                        '<span class="badge bg-success">Closed</span>';
                 })
-                ->addColumn('action', function ($row) {
-                    return '<div class="dropdown">
-                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                            <i class="bx bx-dots-vertical-rounded"></i>
-                        </button>
-                        <div class="dropdown-menu">
-                            <a class="dropdown-item" href="' . route('admin.pickup-requests.edit', $row->id) . '">
-                                <i class="bx bx-edit-alt me-1"></i> Edit
-                            </a>
-                            <form action="' . route('admin.pickup-requests.destroy', $row->id) . '" method="POST" class="d-inline">
-                                ' . csrf_field() . '
-                                ' . method_field('DELETE') . '
-                                <button type="submit" class="dropdown-item text-danger"
-                                        onclick="return confirm(\'Are you sure you want to delete this pickup request?\')">
-                                    <i class="bx bx-trash me-1"></i> Delete
-                                </button>
-                            </form>
-                        </div>
-                    </div>';
-                })
-                ->rawColumns(['pickup_datetime', 'status', 'action'])
+        ->addColumn('action', function ($row) {
+
+            return '
+                <a href="' . route('admin.pickup-requests.edit', $row->id) . '"
+                class="btn-action btn-edit" title="Edit">
+                    <i class="bx bx-edit-alt"></i>
+                </a>
+
+                <form action="' . route('admin.pickup-requests.destroy', $row->id) . '"
+                    method="POST"
+                    style="display:inline-block;">
+                    ' . csrf_field() . '
+                    ' . method_field('DELETE') . '
+                    <button type="submit"
+                            class="btn-action btn-delete" title="Delete"
+                            onclick="return confirm(\'Are you sure you want to delete this pickup request?\')">
+                        <i class="bx bx-trash "></i>
+                    </button>
+                </form>
+            ';
+        })
+       ->rawColumns(['pickup_datetime', 'status', 'action'])
                 ->make(true);
         }
 
