@@ -37,12 +37,12 @@
                 <label for="to_date" class="form-label fw-semibold">To Date</label>
                 <input type="date" class="form-control" id="to_date" name="to_date" value="{{ request('to_date') }}" max="{{ date('Y-m-d') }}">
               </div>
-              <div class="col-md-3 col-sm-6">
-                <div class="d-flex gap-2 mt-1">
-                  <button type="submit" class="btn btn-primary btn-sm">
+              <div class="col-md-2 col-sm-4">
+                <div class="d-flex gap-2 mt-1 align-items-center flex-nowrap">
+                  <button type="submit" class="btn btn-primary btn-sm flex-shrink-0" id="apply_filters">
                     <i class="bx bx-search me-1"></i>Apply Filters
                   </button>
-                  <a href="{{ route('admin.staff.index') }}" class="btn btn-outline-secondary btn-sm">
+                  <a href="{{ route('admin.staff.index') }}" class="btn btn-outline-secondary btn-sm flex-shrink-0" id="clear_filters">
                     <i class="bx bx-x me-1"></i>Clear Filters
                   </a>
                 </div>

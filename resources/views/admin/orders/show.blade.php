@@ -1,4 +1,7 @@
 @extends('layouts/contentNavbarLayout')
+@php
+$moduleName = ' View Orders';
+@endphp
 
 @section('title', __('View Order'))
 

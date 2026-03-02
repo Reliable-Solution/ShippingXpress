@@ -320,8 +320,8 @@
 
 /* Checkbox Styling */
 .admin-table input[type="checkbox"] {
-    width: 50px;
-    height: 30px;
+    width: 30px;
+    height: 15px;
     cursor: pointer;
     accent-color: #ffffff;
     transition: all 0.3s ease;
