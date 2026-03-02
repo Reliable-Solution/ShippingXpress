@@ -20,7 +20,7 @@
     .datatables-basic thead {
         display: none !important;
     }
-    
+
     .datatables-basic tbody tr {
         display: block;
         margin-bottom: 1rem;
@@ -32,12 +32,12 @@
         position: relative;
         overflow: hidden;
     }
-    
+
     /* Remove the purple header background */
     .datatables-basic tbody tr::before {
         display: none;
     }
-    
+
     /* Checkbox positioning - moved to top left of card */
     .datatables-basic tbody td:first-child {
         position: absolute;
@@ -50,7 +50,7 @@
         z-index: 10;
         background: transparent !important;
     }
-    
+
     .datatables-basic tbody td:first-child input[type="checkbox"] {
         width: 20px;
         height: 20px;
@@ -58,11 +58,11 @@
         border: 2px solid #d1d5db;
         border-radius: 4px;
     }
-    
+
     .datatables-basic tbody td:first-child::before {
         display: none;
     }
-    
+
     /* Order number styling - first visible field */
     .datatables-basic tbody td:nth-child(2) {
         display: block !important;
@@ -75,7 +75,7 @@
         background: #f9fafb !important;
         margin-top: 0;
     }
-    
+
     .datatables-basic tbody td:nth-child(2)::before {
         content: 'ORDER';
         display: block;
@@ -86,7 +86,7 @@
         letter-spacing: 0.5px;
         margin-bottom: 4px;
     }
-    
+
     /* All other fields */
     .datatables-basic tbody td:not(:first-child):not(:nth-child(2)) {
         display: block !important;
@@ -97,19 +97,19 @@
         background: transparent !important;
         margin-top: 0;
     }
-    
+
     /* AWB field styling */
     .datatables-basic tbody td:nth-child(3) {
         background: white !important;
         padding: 14px 16px !important;
     }
-    
+
     .datatables-basic tbody td:last-child {
         border-bottom: none;
         background: #fafbfc !important;
         padding: 16px !important;
     }
-    
+
     /* Field labels */
     .datatables-basic tbody td::before {
         content: attr(data-label);
@@ -121,14 +121,14 @@
         display: block;
         margin-bottom: 6px;
     }
-    
+
     /* Field values styling */
     .datatables-basic tbody td > * {
         font-size: 0.9rem;
         color: #1f2937;
         font-weight: 500;
     }
-    
+
     /* AWB and Tracking links */
     .datatables-basic tbody td a[href*="track_order"],
     .datatables-basic tbody td a[href*="labelPrintMobile"] {
@@ -140,12 +140,12 @@
         gap: 6px;
         padding: 4px 0;
     }
-    
+
     .datatables-basic tbody td a[href*="track_order"]:hover,
     .datatables-basic tbody td a[href*="labelPrintMobile"]:hover {
         color: #1d4ed8;
     }
-    
+
     /* Badges styling */
     .datatables-basic tbody td .badge {
         font-size: 0.7rem;
@@ -155,27 +155,27 @@
         margin-top: 6px;
         display: inline-block;
     }
-    
+
     .datatables-basic tbody td .badge.bg-danger {
         background: #fee2e2 !important;
         color: #dc2626 !important;
     }
-    
+
     .datatables-basic tbody td .badge.bg-info {
         background: #dbeafe !important;
         color: #2563eb !important;
     }
-    
+
     .datatables-basic tbody td .badge.bg-success {
         background: #d1fae5 !important;
         color: #059669 !important;
     }
-    
+
     .datatables-basic tbody td .badge.bg-warning {
         background: #fef3c7 !important;
         color: #d97706 !important;
     }
-    
+
     /* Copy label link */
     .datatables-basic tbody td a.copy-action,
     .datatables-basic tbody td a[onclick*="clipboard"] {
@@ -188,19 +188,19 @@
         margin-top: 8px;
         padding: 4px 0;
     }
-    
+
     .datatables-basic tbody td a.copy-action:hover,
     .datatables-basic tbody td a[onclick*="clipboard"]:hover {
         color: #2563eb;
     }
-    
+
     /* Payment amount styling */
     .datatables-basic tbody td[data-label="Payment"] > div {
         color: #059669 !important;
         font-weight: 700 !important;
         font-size: 1.1rem !important;
     }
-    
+
     /* Status buttons */
     .datatables-basic tbody td[data-label="Status"] .btn {
         width: 100%;
@@ -215,56 +215,56 @@
         justify-content: center;
         gap: 8px;
     }
-    
+
     .datatables-basic tbody td[data-label="Status"] .btn-outline-success {
         background: #d1fae5;
         border-color: #059669;
         color: #059669;
     }
-    
+
     .datatables-basic tbody td[data-label="Status"] .btn-outline-warning {
         background: #fef3c7;
         border-color: #d97706;
         color: #d97706;
     }
-    
+
     .datatables-basic tbody td[data-label="Status"] .btn-outline-danger {
         background: #fee2e2;
         border-color: #dc2626;
         color: #dc2626;
     }
-    
+
     .datatables-basic tbody td[data-label="Status"] .btn-outline-info {
         background: #dbeafe;
         border-color: #2563eb;
         color: #2563eb;
     }
-    
+
     .datatables-basic tbody td[data-label="Status"] .btn-outline-primary {
         background: #e0e7ff;
         border-color: #6366f1;
         color: #6366f1;
     }
-    
+
     .datatables-basic tbody td[data-label="Status"] .btn-outline-secondary {
         background: #f3f4f6;
         border-color: #6b7280;
         color: #6b7280;
     }
-    
+
     .datatables-basic tbody td[data-label="Status"] .btn-outline-dark {
         background: #f3f4f6;
         border-color: #374151;
         color: #374151;
     }
-    
+
     /* Editable fields styling */
     .editable-field {
         display: flex;
         align-items: center;
         gap: 8px;
     }
-    
+
     .shipping-charges-value,
     .weight-value {
         cursor: pointer;
@@ -275,12 +275,12 @@
         transition: background 0.2s;
         font-weight: 600;
     }
-    
+
     .shipping-charges-value:hover,
     .weight-value:hover {
         background: #e5e7eb;
     }
-    
+
     .shipping-charges-input,
     .weight-input {
         max-width: 100%;
@@ -289,7 +289,7 @@
         border-radius: 6px;
         font-size: 0.9rem;
     }
-    
+
     /* Phone link styling */
     .datatables-basic tbody td[data-label="Phone"] a[href^="tel:"] {
         color: #2563eb;
@@ -300,29 +300,29 @@
         font-weight: 600;
         padding: 6px 0;
     }
-    
+
     .datatables-basic tbody td[data-label="Phone"] a[href^="tel:"] i {
         font-size: 0.9rem;
     }
-    
+
     /* Transport mode icons */
     .datatables-basic tbody td[data-label="Method"] i.fa-plane,
     .datatables-basic tbody td[data-label="Method"] i.fa-truck {
         color: #667eea;
         margin-right: 4px;
     }
-    
+
     .datatables-basic tbody td[data-label="Method"] .text-muted {
         color: #6b7280 !important;
         font-size: 0.85rem;
     }
-    
+
     /* Product name wrapping */
     .datatables-basic tbody td[data-label="Product"] > div {
         word-wrap: break-word;
         line-height: 1.5;
     }
-    
+
     /* View Details link for lost items */
     .datatables-basic tbody td a.edit-order {
         display: inline-flex;
@@ -335,33 +335,33 @@
         padding: 6px 0;
         font-size: 0.85rem;
     }
-    
+
     .datatables-basic tbody td a.edit-order:hover {
         color: #5a67d8;
     }
-    
+
     /* Adjust table responsive container */
     .card-datatable.table-responsive {
         overflow-x: visible;
         padding: 8px;
     }
-    
+
     /* Fix filter section for mobile */
     .card-body#filterSection .row.g-3 {
         margin-bottom: 0;
     }
-    
+
     .card-body#filterSection .col-md-3 {
         margin-bottom: 1rem;
         padding: 0 0.5rem;
     }
-    
+
     /* Adjust header buttons for mobile */
     .card-header .btn-group {
         flex-wrap: wrap;
         gap: 0.5rem;
     }
-    
+
     .card-header .btn-group .btn {
         flex: 1;
         min-width: 140px;
@@ -377,27 +377,27 @@
         margin-bottom: 0.875rem;
         border-radius: 10px;
     }
-    
+
     .datatables-basic tbody td:not(:first-child):not(:nth-child(2)) {
         padding: 12px 14px !important;
         font-size: 0.875rem;
     }
-    
+
     .datatables-basic tbody td::before {
         font-size: 0.7rem;
     }
-    
+
     .datatables-basic tbody td:first-child {
         left: 14px;
         top: 11px;
     }
-    
+
     .datatables-basic tbody td:nth-child(2) {
         left: 45px;
         top: 12px;
         font-size: 0.95rem;
     }
-    
+
     .datatables-basic tbody td:nth-child(3) {
         margin-top: 48px;
     }
@@ -426,7 +426,7 @@
         gap: 8px;
         width: 100%;
     }
-    
+
     .status-filter-grid .btn {
         width: 100%;
         text-align: center;
@@ -448,7 +448,7 @@
         grid-template-columns: repeat(2, 1fr);
         gap: 6px;
     }
-    
+
     .status-filter-grid .btn {
         font-size: 0.75rem;
         padding: 0.375rem 0.25rem;
@@ -462,7 +462,7 @@
         grid-template-columns: repeat(3, 1fr);
         gap: 8px;
     }
-    
+
     .status-filter-grid .btn {
         font-size: 0.8125rem;
         padding: 0.5rem 0.375rem;
@@ -517,7 +517,7 @@
     .datatables-basic thead {
         display: none !important;
     }
-    
+
     .datatables-basic tbody tr {
         display: flex;
         flex-wrap: wrap;
@@ -530,7 +530,7 @@
         position: relative;
         overflow: hidden;
     }
-    
+
     /* Checkbox positioning - top left corner */
     .datatables-basic tbody td:first-child {
         position: absolute;
@@ -543,7 +543,7 @@
         z-index: 10;
         background: transparent !important;
     }
-    
+
     .datatables-basic tbody td:first-child input[type="checkbox"] {
         width: 18px;
         height: 18px;
@@ -551,11 +551,11 @@
         border: 2px solid #d1d5db;
         border-radius: 4px;
     }
-    
+
     .datatables-basic tbody td:first-child::before {
         display: none;
     }
-    
+
     /* Order ID - Full width header */
     .datatables-basic tbody td:nth-child(2) {
         width: 100%;
@@ -569,11 +569,11 @@
         margin: 0;
         box-sizing: border-box;
     }
-    
+
     .datatables-basic tbody td:nth-child(2)::before {
         display: none;
     }
-    
+
     /* All other fields - 2 columns layout (50% width each) */
     .datatables-basic tbody td:nth-child(n+3):not(:last-child) {
         width: 50%;
@@ -588,12 +588,12 @@
         flex-direction: column;
         justify-content: flex-start;
     }
-    
+
     /* Remove right border on even items (right column) */
     .datatables-basic tbody td:nth-child(even):not(:nth-child(2)):not(:last-child) {
         border-right: none;
     }
-    
+
     /* AWB Number */
     .datatables-basic tbody td:nth-child(3)::before {
         content: '🔖 AWB';
@@ -605,7 +605,7 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* GlobalShip Tracking */
     .datatables-basic tbody td:nth-child(4)::before {
         content: '📍 TRACKING';
@@ -617,7 +617,7 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* Date */
     .datatables-basic tbody td:nth-child(5)::before {
         content: '📅 Shipment Date';
@@ -639,12 +639,12 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* Payment - COD Amount */
     .datatables-basic tbody td:nth-child(7) {
         background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%) !important;
     }
-    
+
     .datatables-basic tbody td:nth-child(7)::before {
         content: '💰 COD AMOUNT';
         display: block;
@@ -655,7 +655,7 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* Shipping Charges / Weight */
     .datatables-basic tbody td:nth-child(8)::before {
         /* content: '⚖️ WEIGHT'; */
@@ -668,7 +668,7 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* Method / Courier */
     .datatables-basic tbody td:nth-child(9)::before {
         content: '🚚 COURIER';
@@ -680,7 +680,7 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* Customer / Receiver */
     .datatables-basic tbody td:nth-child(10)::before {
         content: '👤 RECEIVER';
@@ -692,7 +692,7 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* Phone / Mobile */
     .datatables-basic tbody td:nth-child(11)::before {
         content: '📱 MOBILE';
@@ -704,12 +704,12 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* Net Amount */
     .datatables-basic tbody td:nth-child(12) {
         background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%) !important;
     }
-    
+
     .datatables-basic tbody td:nth-child(12)::before {
         /* content: '💸 NET AMOUNT'; */
         content: '⚖️ WEIGHT';
@@ -721,7 +721,7 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* Product Description */
     .datatables-basic tbody td:nth-child(13)::before {
         content: '📝 PRODUCT';
@@ -733,7 +733,7 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* Status - Full width at bottom */
     .datatables-basic tbody td:last-child {
         width: 100%;
@@ -745,7 +745,7 @@
         display: flex;
         flex-direction: column;
     }
-    
+
     .datatables-basic tbody td:last-child::before {
         content: '🚦 STATUS';
         display: block;
@@ -756,7 +756,7 @@
         text-transform: uppercase;
         letter-spacing: 0.3px;
     }
-    
+
     /* Field values styling */
     .datatables-basic tbody td > * {
         font-size: 0.8rem;
@@ -764,7 +764,7 @@
         font-weight: 500;
         line-height: 1.3;
     }
-    
+
     /* Specific styling for value display */
     .datatables-basic tbody td > div,
     .datatables-basic tbody td > span:not(.badge) {
@@ -772,7 +772,7 @@
         color: #1f2937;
         font-weight: 600;
     }
-    
+
     /* COD Amount - Green bold */
     .datatables-basic tbody td:nth-child(7) > div,
     .datatables-basic tbody td:nth-child(7) > span:not(.badge) {
@@ -780,7 +780,7 @@
         font-weight: 700;
         font-size: 0.95rem;
     }
-    
+
     /* Net Amount - Blue bold */
     .datatables-basic tbody td:nth-child(12) > div,
     .datatables-basic tbody td:nth-child(12) > span:not(.badge) {
@@ -788,7 +788,7 @@
         font-weight: 700;
         font-size: 0.85rem;
     }
-    
+
     /* Links styling */
     .datatables-basic tbody td a[href*="track_order"],
     .datatables-basic tbody td a[href*="labelPrintMobile"] {
@@ -799,12 +799,12 @@
         font-size: 0.8rem;
         line-height: 1.3;
     }
-    
+
     .datatables-basic tbody td a[href*="track_order"]:hover,
     .datatables-basic tbody td a[href*="labelPrintMobile"]:hover {
         text-decoration: underline;
     }
-    
+
     /* Badges styling */
     .datatables-basic tbody td .badge {
         font-size: 0.6rem;
@@ -815,27 +815,27 @@
         display: inline-block;
         line-height: 1.2;
     }
-    
+
     .datatables-basic tbody td .badge.bg-danger {
         background: #fee2e2 !important;
         color: #dc2626 !important;
     }
-    
+
     .datatables-basic tbody td .badge.bg-info {
         background: #dbeafe !important;
         color: #2563eb !important;
     }
-    
+
     .datatables-basic tbody td .badge.bg-success {
         background: #d1fae5 !important;
         color: #059669 !important;
     }
-    
+
     .datatables-basic tbody td .badge.bg-warning {
         background: #fef3c7 !important;
         color: #d97706 !important;
     }
-    
+
     /* Status buttons */
     .datatables-basic tbody td:last-child .btn {
         width: 100%;
@@ -847,7 +847,7 @@
         margin: 0;
         text-align: center;
     }
-    
+
     /* Copy label link */
     .datatables-basic tbody td a[onclick*="clipboard"] {
         color: #6b7280;
@@ -857,16 +857,16 @@
         margin-top: 3px;
         line-height: 1.2;
     }
-    
+
     .datatables-basic tbody td a[onclick*="clipboard"]:hover {
         color: #2563eb;
     }
-    
+
     /* Editable fields */
     .editable-field {
         display: inline-block;
     }
-    
+
     .shipping-charges-value,
     .weight-value {
         cursor: pointer;
@@ -877,12 +877,12 @@
         font-weight: 600;
         font-size: 0.8rem;
     }
-    
+
     .shipping-charges-value:hover,
     .weight-value:hover {
         background: #e5e7eb;
     }
-    
+
     .shipping-charges-input,
     .weight-input {
         max-width: 100%;
@@ -891,7 +891,7 @@
         border-radius: 4px;
         font-size: 0.8rem;
     }
-    
+
     /* Phone links with icons */
     .datatables-basic tbody td:nth-child(10) a[href^="tel:"] {
         color: #2563eb;
@@ -900,14 +900,14 @@
         font-size: 0.8rem;
         display: inline-block;
     }
-    
+
     /* Text wrapping for long content */
     .datatables-basic tbody td {
         word-wrap: break-word;
         word-break: break-word;
         overflow-wrap: break-word;
     }
-    
+
     /* Transport mode icons */
     .datatables-basic tbody td i.fa-plane,
     .datatables-basic tbody td i.fa-truck {
@@ -915,19 +915,19 @@
         margin-right: 3px;
         font-size: 0.75rem;
     }
-    
+
     /* Text muted styling */
     .datatables-basic tbody td .text-muted {
         color: #6b7280 !important;
         font-size: 0.75rem;
     }
-    
+
     /* Adjust table responsive container */
     .card-datatable.table-responsive {
         overflow-x: visible;
         padding: 6px;
     }
-    
+
     /* Card hover effect */
     .datatables-basic tbody tr:hover {
         transform: translateY(-1px);
@@ -959,7 +959,7 @@
         gap: 6px;
         width: 100%;
     }
-    
+
     .status-filter-grid .btn {
         width: 100%;
         text-align: center;
@@ -973,19 +973,19 @@
         word-break: break-word;
         line-height: 1.2;
     }
-    
+
     /* Filter section improvements */
     .card-body#filterSection .col-md-3 {
         margin-bottom: 0.75rem;
         padding: 0 0.5rem;
     }
-    
+
     /* Header buttons for mobile */
     .card-header .btn-group {
         flex-wrap: wrap;
         gap: 0.4rem;
     }
-    
+
     .card-header .btn-group .btn {
         flex: 1;
         min-width: 130px;
@@ -1001,26 +1001,26 @@
         margin-bottom: 10px;
         border-radius: 8px;
     }
-    
+
     .datatables-basic tbody td:nth-child(n+3):not(:last-child) {
         padding: 8px !important;
         min-height: 65px;
     }
-    
+
     .datatables-basic tbody td::before {
         font-size: 0.6rem !important;
         margin-bottom: 3px;
     }
-    
+
     .datatables-basic tbody td > * {
         font-size: 0.75rem !important;
     }
-    
+
     .status-filter-grid {
         grid-template-columns: repeat(2, 1fr);
         gap: 5px;
     }
-    
+
     .status-filter-grid .btn {
         font-size: 0.7rem;
         padding: 0.4rem 0.2rem;
@@ -1418,30 +1418,30 @@
               }
           },
           {
-              data: 'awb_number', 
-              name: 'awb_number', 
-              searchable: true, 
+              data: 'awb_number',
+              name: 'awb_number',
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                   if (!data || data <= 0) return '';
                   var url = "{{ route('admin.track_order', 'awbno=:id') }}".replace(':id', data);
                   var labelPrintUrl = "{{ route('labelPrintMobile', 'awbno=:id') }}".replace(':id', data);
-                  
+
                   var content = '<a href="' + url + '" target="_blank" style="font-weight:600;">' + data + '</a>' +
                               '<div><span class="badge bg-danger">' + (row.courier_company || '') + '</span></div>' +
                               '<a href="javascript:void(0);" class="mt-1 d-inline-block" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
                               '<i class="fa fa-copy" style="cursor:pointer;"></i> Copy Label</a>';
-                  
+
                   if (type === 'display') {
                       return content;
                   }
                   return data;
               }
           },
-          { 
-              data: 'vendor_order_no', 
-              name: 'vendor_order_no', 
-              searchable: true, 
+          {
+              data: 'vendor_order_no',
+              name: 'vendor_order_no',
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                   if (!data || data <= 0) return '';
@@ -1454,7 +1454,7 @@
                               sellerNameView +
                               '<a href="javascript:void(0);" class="mt-1 d-inline-block" onclick="navigator.clipboard.writeText(\'' + labelPrintUrl + '\')" title="Copy Label Link">' +
                               '<i class="fa fa-copy" style="cursor:pointer;"></i> Copy Label</a>';
-                  
+
                   if (type === 'display') {
                       return content;
                   }
@@ -1464,7 +1464,7 @@
           {
               data: 'created_date',
               name: 'created_at',
-              searchable: true, 
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                 var dateDisplay = '';
@@ -1479,7 +1479,7 @@
           {
               data: 'courier_status_date',
               name: 'courier_status_date',
-              searchable: true, 
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                 var dateDisplay = '';
@@ -1495,10 +1495,10 @@
                   return dateDisplay;
               }
           },
-          // { 
-          //     data: 'created_date', 
-          //     name: 'created_at', 
-          //     searchable: true, 
+          // {
+          //     data: 'created_date',
+          //     name: 'created_at',
+          //     searchable: true,
           //     sortable: true,
           //     render: function(data, type, row, meta) {
           //         var dateDisplay = '';
@@ -1507,17 +1507,17 @@
           //         } else {
           //             dateDisplay = formatDate(row.courier_status_date) + ' <span class="badge bg-info">(d)</span>';
           //         }
-                  
+
           //         if (type === 'display') {
           //             return `<div style="font-weight:500;">${dateDisplay}</div>`;
           //         }
           //         return dateDisplay;
           //     }
           // },
-          { 
-              data: 'grand_total', 
-              name: 'grand_total', 
-              searchable: true, 
+          {
+              data: 'grand_total',
+              name: 'grand_total',
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                   if (type === 'display') {
@@ -1526,10 +1526,10 @@
                   return data;
               }
           },
-          { 
-              data: 'shipping_charges', 
-              name: 'shipping_charges', 
-              searchable: true, 
+          {
+              data: 'shipping_charges',
+              name: 'shipping_charges',
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                   if (type === 'display') {
@@ -1541,10 +1541,10 @@
                   return data;
               }
           },
-          { 
-              data: 'payment_method', 
-              name: 'payment_method', 
-              searchable: true, 
+          {
+              data: 'payment_method',
+              name: 'payment_method',
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                   let html = '<div style="font-weight:500;">' + (data || '') + '</div>';
@@ -1556,21 +1556,21 @@
                       }
                   }
                   if (row.transport_mode == 'SURFACE') {
-                      html += ' <div class="text-muted small"><i class="fa fa-truck" style="color: #696cff;"></i> Surface</div>';
+                      html += ' <div class="text-muted small"><i class="fa fa-truck" style="color: #ec1842;"></i> Surface</div>';
                   } else if (row.transport_mode == 'EXPRESS') {
-                      html += ' <div class="text-muted small"><i class="fa fa-plane" style="color: #696cff;"></i> Express</div>';
+                      html += ' <div class="text-muted small"><i class="fa fa-plane" style="color: #ec1842;"></i> Express</div>';
                   }
-                  
+
                   if (type === 'display') {
                       return html;
                   }
                   return data;
               }
           },
-          { 
-              data: 'billing_detail.first_name', 
-              name: 'billing_detail.first_name', 
-              searchable: true, 
+          {
+              data: 'billing_detail.first_name',
+              name: 'billing_detail.first_name',
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                   var tooltip = 'Name: '+data+'\nMobile: '+row.billing_detail.phone+'\nAddress: '+row.billing_detail.address_1+'\n '+row.billing_detail.city+', '+row.billing_detail.state+', '+row.billing_detail.pin_code;
@@ -1580,27 +1580,27 @@
                   return '<span title="' + tooltip + '" style="cursor: help; text-decoration: underline; color: #007bff;">' + data + '</span>';
               }
           },
-          { 
-              data: 'billing_detail.phone', 
-              name: 'billing_detail.phone', 
-              searchable: true, 
+          {
+              data: 'billing_detail.phone',
+              name: 'billing_detail.phone',
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                   if (!data) return '';
                   var phoneLink = `<a href="tel:${data}" style="color: #007bff; text-decoration: none; font-weight:500;">
                                   <i class="fa fa-phone"></i> ${data}
                               </a>`;
-                  
+
                   if (type === 'display') {
                       return phoneLink;
                   }
                   return data;
               }
           },
-          { 
-              data: 'weight', 
-              name: 'weight', 
-              searchable: true, 
+          {
+              data: 'weight',
+              name: 'weight',
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                   if (type === 'display') {
@@ -1612,10 +1612,10 @@
                   return data;
               }
           },
-          { 
-              data: 'products', 
-              name: 'products', 
-              searchable: true, 
+          {
+              data: 'products',
+              name: 'products',
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                   if (type === 'display') {
@@ -1624,10 +1624,10 @@
                   return data;
               }
           },
-          { 
-              data: 'Status', 
-              name: 'courier_status', 
-              searchable: true, 
+          {
+              data: 'Status',
+              name: 'courier_status',
+              searchable: true,
               sortable: true,
               render: function(data, type, row, meta) {
                   var statuses = {
@@ -1657,18 +1657,18 @@
                       13: (row.next_remittance == 2 || row.remittances_status == 'Completed')
                           ? '<button type="button" class="btn btn-outline-danger btn-sm w-100">RTO Delivered</button>'
                           : '<button type="button" class="btn btn-outline-warning btn-sm w-100">RTO Delivered</button>',
-                      15: (row.lost_courier) 
-                          ? '<button type="button" class="btn btn-outline-success btn-sm w-100">Lost</button>' 
+                      15: (row.lost_courier)
+                          ? '<button type="button" class="btn btn-outline-success btn-sm w-100">Lost</button>'
                           : '<button type="button" class="btn btn-outline-danger btn-sm w-100">Lost</button>'
                   };
                   var statusButton = statuses[row.courier_status] || '<button type="button" class="btn btn-outline-secondary btn-sm w-100">Unknown</button>';
                   var str_test = '';
                   // if (row.lost_courier && row.courier_status == 15) {
                   //     str_test = `<a href="javascript:void(0);" onclick="showRemittancesModelShow(this)" class="edit-order mt-2 d-inline-block" data-order-id="${row.id}" title="View Details">
-                  //       <i class="fa fa-info-circle" style="cursor:pointer;color:#696cff;"></i> View Details
+                  //       <i class="fa fa-info-circle" style="cursor:pointer;color:#ec1842;"></i> View Details
                   //   </a>`;
                   // }
-                  
+
                   if (type === 'display') {
                       return `<div>${statusButton}${str_test}</div>`;
                   }
@@ -1714,15 +1714,15 @@
         if (window.innerWidth <= 768) {
             $('.datatables-basic').addClass('mobile-view');
             $('.card-datatable.table-responsive').css('overflow-x', 'visible');
-            
+
             // Add mobile-specific classes
             $('.datatables-basic tbody tr').addClass('mobile-card');
             $('.datatables-basic tbody td').addClass('mobile-field');
-            
+
         } else {
             $('.datatables-basic').removeClass('mobile-view');
             $('.card-datatable.table-responsive').css('overflow-x', 'auto');
-            
+
             // Remove mobile classes
             $('.datatables-basic tbody tr').removeClass('mobile-card');
             $('.datatables-basic tbody td').removeClass('mobile-field');
@@ -1733,7 +1733,7 @@
     $(document).ready(function() {
         adjustTableForMobile();
         $(window).resize(adjustTableForMobile);
-        
+
         // Re-adjust when DataTable redraws
         if (dt_basic) {
             dt_basic.on('draw', function() {
@@ -1963,9 +1963,9 @@
       $.ajax({
         type: "GET",
         url: "{{ route('admin.pickup_shipment_selected',['orderId']) }}=" + newArray,
-        // data: { 
+        // data: {
         //     id: newArray,
-        // },     
+        // },
         dataType: "json",
         beforeSend: function() {
           $('.btn-disable').prop('disabled', true);

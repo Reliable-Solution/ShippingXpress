@@ -14,7 +14,7 @@ class TicketController extends Controller
     {
         if ($request->ajax()) {
             $query = Ticket::with('user');
-            
+
             // Filter tickets based on user type
             if (auth()->user()->type == 1) {
                 // Vendors see only their own tickets
@@ -33,13 +33,17 @@ class TicketController extends Controller
             return DataTables::of($query)
                 ->addIndexColumn()
                 ->addColumn('status', function ($row) {
+
                     $statusClasses = [
                         'open' => 'bg-warning',
                         'resolved' => 'bg-success',
-                        'closed' => 'bg-secondary'
                     ];
+
                     $statusClass = $statusClasses[$row->status] ?? 'bg-light text-dark';
-                    return '<span class="badge ' . $statusClass . '">' . ucfirst($row->status) . '</span>';
+
+                    // Extra class condition
+                    $badgeClass = ($row->status == 'resolved') ? 'badge' : 'badge1';
+                    return '<span class="' . $badgeClass . ' ' . $statusClass . '">' . ucfirst($row->status) . '</span>';
                 })
                 ->addColumn('contact', function ($row) {
                     $userName = $row->user ? $row->user->name : 'N/A';
@@ -47,30 +51,34 @@ class TicketController extends Controller
                            '<small class="text-muted">' . $row->contact_phone . '</small>';
                 })
                 ->addColumn('description', function ($row) {
-                    return $row->description ? 
-                        '<span title="' . htmlspecialchars($row->description) . '">' . 
-                        Str::limit($row->description, 50) . '</span>' : 
+                    return $row->description ?
+                        '<span title="' . htmlspecialchars($row->description) . '">' .
+                        Str::limit($row->description, 50) . '</span>' :
                         '<span class="text-muted">No description</span>';
                 })
                 ->addColumn('action', function ($row) {
-                    return '<div class="dropdown">
-                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                            <i class="bx bx-dots-vertical-rounded"></i>
-                        </button>
-                        <div class="dropdown-menu">
-                            <a class="dropdown-item" href="' . route('admin.tickets.edit', $row->id) . '">
-                                <i class="bx bx-edit-alt me-1"></i> Edit
-                            </a>
-                            <form action="' . route('admin.tickets.destroy', $row->id) . '" method="POST" class="d-inline">
-                                ' . csrf_field() . '
-                                ' . method_field('DELETE') . '
-                                <button type="submit" class="dropdown-item text-danger"
-                                        onclick="return confirm(\'Are you sure you want to delete this ticket?\')">
-                                    <i class="bx bx-trash me-1"></i> Delete
-                                </button>
-                            </form>
+
+                    return '
+                        <div class="action-buttons">
+
+                        <a href="' . route('admin.tickets.edit', $row->id) . '"
+                        class="btn-action btn-edit" title="Edit">
+                            <i class="bx bx-edit-alt"></i>
+                        </a>
+
+                        <form action="' . route('admin.tickets.destroy', $row->id) . '"
+                            method="POST"
+                            style="display:inline-block;">
+                            ' . csrf_field() . '
+                            ' . method_field('DELETE') . '
+                            <button type="submit"
+                                    class="btn-action btn-delete" title="Delete"
+                                    onclick="return confirm(\'Are you sure you want to delete this ticket?\')">
+                                <i class="bx bx-trash"></i>
+                            </button>
+                        </form>
                         </div>
-                    </div>';
+                    ';
                 })
                 ->rawColumns(['status', 'contact', 'description', 'action'])
                 ->make(true);
@@ -87,13 +95,13 @@ class TicketController extends Controller
     public function store(TicketRequest $request)
     {
         $data = $request->validated();
-        
+
         // Auto-assign user_id for vendors
         if (auth()->user()->type == 1) {
             $data['user_id'] = auth()->id();
             $data['status'] = 'open'; // Default status for vendor tickets
         }
-        
+
         Ticket::create($data);
 
         return redirect()->route('admin.tickets.index')

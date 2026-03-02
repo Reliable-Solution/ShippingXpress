@@ -93,8 +93,8 @@ $moduleName = ' NDR Shipments';
     <!-- sjr end -->
 
     <div class="table-scroll-wrapper">
-      <table class="datatables-basic table border-top">
-        <thead>
+      <table class="datatables-basic table table-bordered admin-table border-top">
+        <thead class="table-header">
           <tr>
             <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th>
             <!-- <th></th> -->
@@ -253,6 +253,7 @@ $moduleName = ' NDR Shipments';
 
     if (dt_basic_table.length) {
       dt_basic = dt_basic_table.DataTable({
+        dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
         processing: true,
         serverSide: true,
         ajax: {

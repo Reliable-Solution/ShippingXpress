@@ -1,4 +1,7 @@
 @extends('layouts/contentNavbarLayout')
+@php
+$moduleName = 'Dashboard';
+@endphp
 
 @section('title', __('Dashboard'))
 

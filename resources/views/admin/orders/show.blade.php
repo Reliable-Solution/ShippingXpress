@@ -44,7 +44,7 @@
                         <button class="btn btn-success shipnowbtn disabled"><i class="fas fa-package-variant-closed"></i> {{ __('Ready For Pickup') }}</button>
                         @endif
                         <!-- <button class="btn btn-primary shipnowbtn disabled" data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('Ship') }}</button> -->
-                        
+
                         <a href="{{ route('admin.orders.edit',['order' => $courier->id]) }}" class="btn btn-dark"> <i class="fas fa-pencil me-1"></i> {{ __('Edit') }}</a>
                         @if($courier->courier_status == 1)
                         <button class="btn btn-danger cancel_order" onclick='cancelOrder({{ $courier->order_id }})' data-order-id="{{ $courier->id }}"> <i class="fas fa-cancel me-1"></i> {{ __('Cancel Order') }}</button>
@@ -60,227 +60,180 @@
                     @endif
                 </div>
             </div>
-            <!-- <div class="card-body" id="section-to-print">
-                <div class="row mb-4">
-                    <div class="col-md-6">
-                        <h4 class="font-primary">{{ __('Order') }}</h4>
-                        <div class="">
-                            <strong>{{ __('Order No') }}:</strong>
-                            <span>{{ $courier->order_id }}</span>
-                        </div>
-
-                        <div class="">
-                            <strong>{{ __('Date') }}:</strong>
-                            <span>{{ \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $courier->created_at)->format('M d, Y H:i A') }}</span>
-                        </div>
-                        <div class="">
-                            <strong>{{ __('Payment Type') }}:</strong>
-                            <span>{{ $courier->payment_method }}</span>
-                        </div>
-                        <div>
-                            <strong>{{ __('Order Status') }}:</strong>
-                            <span>New</span><br>
-                        </div>
-
-
-                        <div class="main-order-weight-div">
-                            <hr style="margin-top: 10px;margin-bottom: 10px;border: 0;border-top: 1px solid rgb(0 0 0 / 17%);">
-                            <h5 style="font-size: 16px;">{{ __('Weight Details') }}</h5>
-                            <div class="">
-                                <strong>{{ __('Weight') }}:</strong>
-                                <span>{{ gramToKg($courier->weight) . ' Kg' }}</span>
+            <!-- Order Details in Sections -->
+            <div class="card-body" id="section-to-print">
+                <!-- Order Details Section -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><strong>Order Details</strong></h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>Order No:</strong>
+                                <p>{{ $courier->order_id }}</p>
                             </div>
-                            <div class="">
-                                <strong>{{ __('Dimension') }}:</strong>
-                                @if($courier->length == 0 && $courier->breadth == 0 && $courier->height == 0)
-                                <span>Null</span>
-                                @else
-                                <span>{{ $courier->length . '*' . $courier->breadth . '*' . $courier->height }}</span>
-                                <span><small>(L*B*H) (in CM)</small></span>
-                                @endif
+                            <div class="col-md-3">
+                                <strong>Order Date:</strong>
+                                <p>{{ \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $courier->created_at)->format('M d, Y H:i A') }}</p>
                             </div>
-                            <div>
-                                <strong>{{ __('Volumetric Weight') }}:</strong>
-                                <span>{{ gramToKg($courier->volumetric_weight) . ' Kg' }}</span>
+                            <div class="col-md-3">
+                                <strong>Payment Method:</strong>
+                                <p>{{ $courier->payment_method }}</p>
+                            </div>
+                            <div class="col-md-3">
+                                <strong>AWB Number:</strong>
+                                <p>{{ $courier->awb_number ?? 'N/A' }}</p>
                             </div>
                         </div>
                     </div>
+                </div>
 
-                    <div class="col-md-6">
-                        <h5>{{ __('Shipping & Billing Details') }}</h5>
-                        <address class="mt-0" id="oldinfo">
-                            {{ $courier->shippingDetail->first_name . ' ' . $courier->shippingDetail->last_name ?? '' }} <br>
-                            @if(($courier->shippingDetail->address_2 ?? '') == '')
-                            {{ $courier->shippingDetail->address_1 ?? '' }}<br>
-                            @else
-                            {{ __('Address 1') }}: {{ $courier->shippingDetail->address_1 ?? '' }}<br>
-                            {{ __('Address 2') }}: {{ $courier->shippingDetail->address_2 ?? '' }}<br>
+                <!-- Shipping Details Section -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><strong>Shipping Details</strong></h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Name:</strong>
+                                <p>{{ $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? '') }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Phone:</strong>
+                                <p>{{ $courier->shippingDetail->phone ?? '' }}</p>
+                            </div>
+                            <div class="col-md-12">
+                                <strong>Address:</strong>
+                                <p>
+                                    {{ $courier->shippingDetail->address_1 ?? '' }}
+                                    @if($courier->shippingDetail->address_2 ?? '')
+                                    <br>{{ $courier->shippingDetail->address_2 }}
+                                    @endif
+                                    <br>{{ $courier->shippingDetail->city ?? '' }}, {{ $courier->shippingDetail->state ?? '' }} - {{ $courier->shippingDetail->pin_code ?? '' }}
+                                    <br>{{ $courier->country ?: 'India' }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Billing Details Section -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><strong>Billing Details</strong></h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <strong>Name:</strong>
+                                <p>{{ $courier->billingDetail->first_name ?? '' }} {{ $courier->billingDetail->last_name ?? '' }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Phone:</strong>
+                                <p>{{ $courier->billingDetail->phone ?? '' }}</p>
+                            </div>
+                            <div class="col-md-12">
+                                <strong>Address:</strong>
+                                <p>
+                                    {{ $courier->billingDetail->address_1 ?? '' }}
+                                    @if($courier->billingDetail->address_2 ?? '')
+                                    <br>{{ $courier->billingDetail->address_2 }}
+                                    @endif
+                                    <br>{{ $courier->billingDetail->city ?? '' }}, {{ $courier->billingDetail->state ?? '' }} - {{ $courier->billingDetail->pin_code ?? '' }}
+                                </p>
+                            </div>
+                            @if($courier->billingDetail->gst_number ?? '')
+                            <div class="col-md-6">
+                                <strong>GST Number:</strong>
+                                <p>{{ $courier->billingDetail->gst_number }}</p>
+                            </div>
                             @endif
-                            {{ $courier->shippingDetail->city ?? '' }}, {{ $courier->shippingDetail->state ?? '' }} {{ $courier->shippingDetail->pin_code ?? '' }}<br>
-                            {{ $courier->country ?: 'India' }}<br>
-                            {{ $courier->shippingDetail->phone ?? '' }}<br>
-                        </address>
-                    </div>
-
-                </div>
-                <div class="table-responsive">
-                    <table class="table m-t-50">
-                        <thead>
-                            <tr>
-                                <th class="text-center">{{ __('Product') }}</th>
-                                <th class="text-end">{{ __('Product SKU') }}</th>
-                                <th class="text-center">{{ __('Quantity') }}</th>
-                                <th class="text-center">{{ __('Item Price') }}</th>
-                                <th class="text-end">{{ __('Product Total') }}</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach($courier->products ?? [] as $key => $product)
-                            <tr>
-                                <td class="text-center" id="oldproductname">
-                                    <p class="text-black m-0">{{ $product->name }}</p>
-                                </td>
-                                <td class="text-end"></td>
-                                <td class="text-center" id="oldproductqty">{{ $product->qty }}</td>
-                                <td class="text-center">{{ $product->amount }}</td>
-                                <td class="text-end">{{ $product->total }}</td>
-                            </tr>
-                            @endforeach
-                            <tr class="bg-light">
-                                <td colspan="3" class="text-end">{{ __('Shipping Charge') }}</td>
-                                <td colspan="3" class="text-end">{{ $courier->shipping_charges }} {{ env('CURRENCY', 'Rs.') }}</td>
-                            </tr>
-                            <tr class="bg-light">
-                                <td colspan="3" class="text-end">{{ __('Grand Total') }}</td>
-                                <td colspan="3" class="text-end">{{ $courier->grand_total+$courier->shipping_charges }} {{ env('CURRENCY', 'Rs.') }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div> -->
-
-            <!-- new bill format -->
-            <div class="container-fluid" id="section-to-print">
-                <div class="row">
-                    <div class="col-12">
-                        <div class="callout callout-info">
-                            <center><h5><strong>TAX INVOICE</strong></h5></center>
-                            <div class="col-12">
-                                <p class="mb-0" style="float: right;">Invoice Number : {{ $courier->order_id }}</p><br>
-                                <p class="mb-0" style="float: right;">Invoice Date : {{ \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $courier->created_at)->format('M d, Y') }}</p>
-                            </div>
-                        </div>
-                        
-                        <div class="invoice p-3 mb-3">
-                        <hr>                            
-                            <div class="row invoice-info">
-                                <div class="col-sm-6 invoice-col">
-                                <strong>{{ __('Shipping & Billing Details') }} :</strong>
-                                    <address>
-                                        {{ $courier->shippingDetail->first_name . ' ' . $courier->shippingDetail->last_name ?? '' }}<br>
-                                        @if(($courier->shippingDetail->address_2 ?? '') == '')
-                                        {{ $courier->shippingDetail->address_1 ?? '' }}<br>
-                                        @else
-                                        {{ __('Address 1') }}: {{ $courier->shippingDetail->address_1 ?? '' }}<br>
-                                        {{ __('Address 2') }}: {{ $courier->shippingDetail->address_2 ?? '' }}<br>
-                                        @endif
-                                        {{ $courier->shippingDetail->city ?? '' }}, {{ $courier->shippingDetail->state ?? '' }} {{ $courier->shippingDetail->pin_code ?? '' }}<br>
-                                        Phone: {{ $courier->shippingDetail->phone ?? '' }}<br>
-                                    </address>
-                                </address>
-                                </div>
-
-                                <div class="col-sm-6 invoice-col">
-                                    <strong>Sold By :</strong>
-                                    <address>
-                                    {{ $settingData[0]->company_name}}<br>
-                                    {{ $settingData[0]->company_address}}<br>
-                                    Phone: {{ $settingData[0]->company_mobile_no}}<br>
-                                    Email: {{ $settingData[0]->company_email}}
-                                    </address>
-                                </div>
-                            </div>
-
-                            <div class="row invoice-info">
-                                <div class="col-sm-6 invoice-col">
-                                <strong>Payment Method</strong> : {{ $courier->payment_method ?? '' }}    <br>
-                                <strong>AWS No</strong> : {{ $courier->awb_number ?? '' }}
-                                </div>
-
-                                <div class="col-sm-6 invoice-col">
-                                <strong>Order Date</strong> :  {{ \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $courier->created_at)->format('M d, Y') }}<br>
-                                <!-- <strong>Shipped By</strong>: -->
-                                </div>
-                            </div>
-
-                            <div class="row" style="margin-top: 11px;">
-                                <div class="col-12 table-responsive">
-                                    <table class="table table-striped">
-                                        <thead>
-                                        <tr>
-                                            <th><strong>Product Name</th>
-                                            <th><strong>Product SKU</strong></th>
-                                            <th><strong>Quantity</strong></th>
-                                            <th><strong>Item Price</strong></th>
-                                            <th><strong>Tax Amount</strong></th>
-                                            <th><strong>Product Total</strong></th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>                                            
-                                            @foreach($courier->products ?? [] as $key => $product)
-                                            <tr>
-                                                <td>{{ $product->name }}</td>
-                                                <td>{{ $product->sku }}</td>
-                                                <td>{{ $product->qty }}</td>
-                                                <td>{{ $product->amount }}</td>
-                                                <td>0</td>
-                                                <td>{{ $product->total }}</td>                                                
-                                            </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                            </div>
-
-                            <div class="row">
-
-                                <div class="col-6">
-                                </div>
-
-                                <div class="col-6">
-                                    <div class="table-responsive">
-                                        <table class="table">
-                                            <tbody>
-                                                <tr>
-                                                    <th style="width:50%"><strong>Shipping Charge:</strong></th>
-                                                    <td>{{ $courier->shipping_charges }} {{ env('CURRENCY', 'Rs.') }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th style="width:50%"><strong>COD Charge:</strong></th>
-                                                    <td>{{ $courier->shipping_charges }} {{ env('CURRENCY', 'Rs.') }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th style="width:50%"><strong>Tax Amount:</strong></th>
-                                                    <td>{{ $courier->tax_amount }} {{ env('CURRENCY', 'Rs.') }}</td>
-                                                </tr>
-                                                <tr>
-                                                    <th><strong>Grand Total:</strong></th>
-                                                    <td>{{ $courier->grand_total+$courier->shipping_charges+$courier->tax_amount }} {{ env('CURRENCY', 'Rs.') }}</td>
-                                                </tr>
-                                            <tr>                                            
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-
-                            </div>
-                        </div>
-
                         </div>
                     </div>
                 </div>
-            <!-- new bill format end -->
+
+                <!-- Product Details Section -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><strong>Product Details</strong></h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Product Name</th>
+                                        <th>SKU</th>
+                                        <th class="text-center">Quantity</th>
+                                        <th class="text-end">Price</th>
+                                        <th class="text-end">Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach($courier->products ?? [] as $product)
+                                    <tr>
+                                        <td>{{ $product->name }}</td>
+                                        <td>{{ $product->sku ?? 'N/A' }}</td>
+                                        <td class="text-center">{{ $product->qty }}</td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ $product->amount }}</td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ $product->total }}</td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td colspan="4" class="text-end"><strong>Shipping Charge:</strong></td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ $courier->shipping_charges }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-end"><strong>COD Charge:</strong></td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ $courier->cod_charges ?? 0 }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="4" class="text-end"><strong>Tax Amount:</strong></td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ $courier->tax_amount ?? 0 }}</td>
+                                    </tr>
+                                    <tr class="table-active">
+                                        <td colspan="4" class="text-end"><strong>Grand Total:</strong></td>
+                                        <td class="text-end"><strong>{{ env('CURRENCY', 'Rs.') }} {{ $courier->grand_total + $courier->shipping_charges + ($courier->cod_charges ?? 0) + ($courier->tax_amount ?? 0) }}</strong></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weight & Dimensions Section -->
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5 class="mb-0"><strong>Weight & Dimensions</strong></h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <strong>Weight:</strong>
+                                <p>{{ gramToKg($courier->weight) }} Kg</p>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Dimensions (L×B×H):</strong>
+                                <p>
+                                    @if($courier->length == 0 && $courier->breadth == 0 && $courier->height == 0)
+                                    N/A
+                                    @else
+                                    {{ $courier->length }} × {{ $courier->breadth }} × {{ $courier->height }} cm
+                                    @endif
+                                </p>
+                            </div>
+                            <div class="col-md-4">
+                                <strong>Volumetric Weight:</strong>
+                                <p>{{ gramToKg($courier->volumetric_weight) }} Kg</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </div>
@@ -323,15 +276,15 @@
     // show pop up
 function myAjax($OrderId)
 {
-  
+
     $('.btn-disable').prop('disabled', true);
     $.ajax({
         type: "GET",
         url: "{{ route('admin.token_generate') }}",
-        data: { 
+        data: {
             id: $OrderId,
             type:'web'
-        },     
+        },
         dataType: "json",
         beforeSend: function () {
             $('.btn-disable').prop('disabled', true);
@@ -349,7 +302,7 @@ function myAjax($OrderId)
           {
             alert(result.message);
           }
-          
+
           $('.loader-main').hide();
         },
         error: function(result) {
@@ -380,11 +333,11 @@ $.ajax({
       $('.loader-main').hide();
       $('.btn-disable').prop('disabled', false);
       alert(result.message);
-      
+
       if(result.status)
         location.reload();
     },
-    error: function(result) 
+    error: function(result)
     {
       $('.loader-main').hide();
       $('.btn-disable').prop('disabled', false);
@@ -395,14 +348,14 @@ $.ajax({
 });
 
 //order cancel
-function cancelOrder($OrderId) 
+function cancelOrder($OrderId)
 {
   $.ajax({
       type: "GET",
       url: "{{ route('admin.cancel_order') }}",
-      data: { 
+      data: {
           id: $OrderId,
-      },     
+      },
       dataType: "json",
       beforeSend: function () {
           $('.btn-disable').prop('disabled', true);
@@ -425,14 +378,14 @@ function cancelOrder($OrderId)
 }
 
 // pickupShipment
-function pickupShipment($OrderId) 
+function pickupShipment($OrderId)
 {
   $.ajax({
       type: "GET",
       url: "{{ route('admin.pickup_shipment') }}",
-      data: { 
+      data: {
           id: $OrderId,
-      },     
+      },
       dataType: "json",
       beforeSend: function () {
           $('.btn-disable').prop('disabled', true);

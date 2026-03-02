@@ -17,7 +17,7 @@
                 <!-- Logo -->
                 <div class="app-brand justify-content-center">
                     <a href="{{ url('/') }}" class="app-brand-link gap-2">
-                    <span class="app-brand-logo demo">@include('_partials.macros',["width"=>25,"withbg"=>'#696cff'])</span>
+                    <span class="app-brand-logo demo">@include('_partials.macros',["width"=>25,"withbg"=>'#ec1842'])</span>
                     <span class="app-brand-text demo text-body fw-bolder">{{config('variables.name')}}</span>
                     </a>
                 </div>
@@ -52,13 +52,13 @@
                         @error('phone')
                             <p class="text-danger">{{ $message }}</p>
                         @enderror
-                    </div>                    
-                    <div class="mb-3">                    
+                    </div>
+                    <div class="mb-3">
                     </div>
                     <div class="mb-3">
                     <button class="btn btn-primary d-grid w-100" type="submit">{{ __('Log in') }}</button>
                     </div>
-                </form>                
+                </form>
                 </div>
             </div>
         </div>

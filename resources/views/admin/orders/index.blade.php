@@ -12,6 +12,7 @@ $moduleName = 'Orders';
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
 
 <style>
     @media (max-width: 575.98px) {
@@ -82,6 +83,20 @@ $moduleName = 'Orders';
 
         table.dataTable {
             margin-bottom: 0 !important;
+        }
+
+        /* Horizontal Scroll Styling */
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .dataTables_wrapper .dataTables_scroll {
+            overflow-x: auto;
+        }
+
+        .dataTables_wrapper .dataTables_scrollBody {
+            overflow-x: auto !important;
         }
     }
 
@@ -201,7 +216,7 @@ $moduleName = 'Orders';
                 </div>
             </div>
 
-            <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
+            {{-- <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
                 <div class="head-label text-center" style="overflow-x: auto; padding-left: 1rem; padding-right: 1rem; max-width: 100%;">
                     <div class="btn-group" role="group" style="white-space: nowrap;">
                         <a href="{{ route('admin.orders.index') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}} all-order">All Orders ({{$allCount}})</a>
@@ -210,7 +225,7 @@ $moduleName = 'Orders';
                     </div>
                 </div>
             </div>
-
+ --}}
             <!-- Filter Section -->
             <div class="card-header border-bottom">
                 <div class="row g-3 align-items-end">
@@ -251,8 +266,8 @@ $moduleName = 'Orders';
                             <option value="B2C" {{ request('courier_category') == 'B2C' ? 'selected' : '' }}>B2C</option>
                         </select>
                     </div>
-                    <div class="col-md-2 col-sm-6">
-                        <div class="d-flex gap-2 mt-4">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="d-flex gap-2 mt-1">
                             <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
                                 <i class="bx bx-search me-1"></i>Apply Filters
                             </button>
@@ -264,28 +279,33 @@ $moduleName = 'Orders';
                 </div>
             </div>
 
-            <div class="card-datatable table-responsive">
-                <table class="datatables-basic table border-top">
-                    <thead>
-                        <tr>
-                            <th></th>
-                            <th>{{ __('Order') }}</th>
-                            <th>{{ __('GlobalShip Tracking number') }}</th>
-                            <th>{{ __('Shipment Date') }}</th>
-                            <th>{{ __('Delivery Date') }}</th>
-                            <th>{{ __('Expected Delivery') }}</th>
-                            <th>{{ __('Product') }}</th>
-                            <th>{{ __('Payment') }}</th>
-                            <th>{{ __('Shipping Charges') }}</th>
-                            <th>{{ __('Method') }}</th>
-                            <th>{{ __('Customer') }}</th>
-                            <th>{{ __('Phone') }}</th>
-                            <th>{{ __('Weight') }}</th>
-                            <th>{{ __('Label') }}</th>
-                            <th>{{ __('Action') }}</th>
-                        </tr>
-                    </thead>
-                </table>
+            <div class="card-datatable">
+                <div id="bulk-actions" class="mb-3 p-3" style="display: none;">
+                    <button type="button" class="btn btn-primary" id="bulk-ship-btn">
+                        <i class="bx bx-package me-1"></i>Bulk Ship Now
+                    </button>
+                </div>
+                <div class="table-responsive" style="overflow-x: auto;">
+                    <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
+                        <thead class="table-header">
+                            <tr>
+                                <th><input type="checkbox" id="select-all"></th>
+                                <th>{{__('Sr')}}</th>
+                                <th>{{ __('Order') }}</th>
+                                <th>{{ __('Client Name') }}</th>
+                                <th>{{ __('Product') }}</th>
+                                <th>{{ __('Payment') }}</th>
+                                <th>{{ __('Shipping Charges') }}</th>
+                                <th>{{ __('Method') }}</th>
+                                <th>{{ __('Customer') }}</th>
+                                <th>{{ __('Phone') }}</th>
+                                <th>{{ __('Weight') }}</th>
+                                {{-- <th>{{ __('label') }}</th> --}}
+                                <th>{{ __('Action') }}</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
             </div>
         </div>
     </div>
@@ -303,16 +323,38 @@ $moduleName = 'Orders';
             </div>
             <form id="idForm" action="" method="POST">
                 @csrf
+                <input type="hidden" name="courier_id" id="courier_id">
                 <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="warehouse_id" class="form-label">Warehouse</label>
+                            <select name="warehouse_id" id="warehouse_id" class="form-control" required>
+                                <option value="">Select Warehouse</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="weight" class="form-label">Weight (KG)</label>
+                            <input type="number" name="weight" id="weight" class="form-control" step="0.01" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="length" class="form-label">Length (CM)</label>
+                            <input type="number" name="length" id="length" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="breadth" class="form-label">Breadth (CM)</label>
+                            <input type="number" name="breadth" id="breadth" class="form-control" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="height" class="form-label">Height (CM)</label>
+                            <input type="number" name="height" id="height" class="form-control" required>
+                        </div>
+                    </div>
                     <div class='row array-append'>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <div class="form-group float-left" style="margin-right:300px">
-                        {{-- <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shipping Rate" required> --}}
-                    </div>
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary btn-disable">Create Order</button>
+                    <button type="submit" class="btn btn-primary btn-disable">Update order</button>
                 </div>
             </form>
         </div>
@@ -369,6 +411,39 @@ $moduleName = 'Orders';
     </div>
 </div>
 <!-- Delivery Pickup Request Modal End -->
+
+<!-- Bulk Ship Modal -->
+<div class="modal fade bulk-ship-modal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Select Logistics Company</h5>
+                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="logistics-company" class="form-label">Logistics Company</label>
+                    <select class="form-select" id="logistics-company">
+                        <option value="">Choose Company</option>
+                        <option value="xpressbees">Xpressbees</option>
+                        <option value="ekart">Ekart Logistics</option>
+                        <option value="delhivery_surface">Delhivery Surface</option>
+                        <option value="delhivery_air">Delhivery Air</option>
+                        <option value="dtdc_surface">DTDC Surface</option>
+                        <option value="dtdc_air">DTDC Air</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="update-courier-company-btn">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Bulk Ship Modal End -->
 @endsection
 
 @section('page-script')
@@ -391,6 +466,18 @@ $moduleName = 'Orders';
                     }
                 },
                 columns: [{
+                        data: 'id',
+                        name: 'id',
+                        orderable: false,
+                        searchable: false,
+                        render: function(data, type, row) {
+                            if (row.courier_status == 0) {
+                                return '<input type="checkbox" class="row-checkbox" value="' + data + '">';
+                            }
+                            return '';
+                        }
+                    },
+                    {
                         data: 'DT_RowIndex',
                         name: 'DT_RowIndex',
                         orderable: false,
@@ -407,39 +494,39 @@ $moduleName = 'Orders';
                             return row.vendor && row.vendor.name ? row.vendor.name : '-';
                         }
                     },
-                    {
-                        data: 'created_date',
-                        name: 'created_at',
-                        render: function(data, type, row, meta) {
-                            return formatDate(row.created_date);
-                        }
-                    },
-                    {
-                        data: 'courier_status_date',
-                        name: 'courier_status_date',
-                        render: function(data, type, row, meta) {
-                            if (!row.courier_status_date || row.courier_status_date === '') {
-                                return '-';
-                            }else{
-                                return formatDate(row.courier_status_date,"no") + ' <span class="badge bg-info">(d)</span>';
-                            }
-                        }
-                    },
-                    {
-                        data: 'expected_tat',
-                        name: 'expected_tat',
-                        render: function(data, type, row, meta) {
-                            if (!row.expected_tat || row.expected_tat === '') {
-                                return '-';
-                            } else {
-                                return formatDate(row.expected_tat, "no") + ' <span class="badge bg-success">ED</span>';
-                            }
-                        }
-                    },
+                    // {
+                    //     data: 'created_date',
+                    //     name: 'created_at',
+                    //     render: function(data, type, row, meta) {
+                    //         return formatDate(row.created_date);
+                    //     }
+                    // },
+                    // {
+                    //     data: 'courier_status_date',
+                    //     name: 'courier_status_date',
+                    //     render: function(data, type, row, meta) {
+                    //         if (!row.courier_status_date || row.courier_status_date === '') {
+                    //             return '-';
+                    //         }else{
+                    //             return formatDate(row.courier_status_date,"no") + ' <span class="badge bg-info">(d)</span>';
+                    //         }
+                    //     }
+                    // },
+                    // {
+                    //     data: 'expected_tat',
+                    //     name: 'expected_tat',
+                    //     render: function(data, type, row, meta) {
+                    //         if (!row.expected_tat || row.expected_tat === '') {
+                    //             return '-';
+                    //         } else {
+                    //             return formatDate(row.expected_tat, "no") + ' <span class="badge bg-success">ED</span>';
+                    //         }
+                    //     }
+                    // },
                     {
                         data: 'products',
                         name: 'products',
-                        orderable: true, // Enable sorting
+                        orderable: true,
                         searchable: true
                     },
                     {
@@ -462,9 +549,9 @@ $moduleName = 'Orders';
                         name: 'payment_method',
                         render: function(data, type, row) {
                             if (row.transport_mode == 'SURFACE') {
-                                return data + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
+                                return data + ' <br><i class="fa fa-truck" style="color: #ec1842;" aria-hidden="true"></i>';
                             } else if (row.transport_mode == 'EXPRESS') {
-                                return data + ' <br><i class="fa fa-plane" style="color: #696cff;" aria-hidden="true"></i>';
+                                return data + ' <br><i class="fa fa-plane" style="color: #ec1842;" aria-hidden="true"></i>';
                             } else {
                                 return data;
                             }
@@ -476,7 +563,7 @@ $moduleName = 'Orders';
                         render: function(data, type, row, meta) {
                             var displayName = data ? data : '—';
                             var tooltip = 'Name: '+displayName+'\nMobile: '+row.billing_detail.phone+'\nAddress: '+row.billing_detail.address_1+'\n '+row.billing_detail.city+', '+row.billing_detail.state+', '+row.billing_detail.pin_code;
-                            return '<span title="' + tooltip + '" style="cursor: help; text-decoration: underline; color: #007bff;">' + displayName + '</span>';
+                            return '<span title="' + tooltip + '" style="cursor: help; text-decoration: underline; color: #000000;">' + displayName + '</span>';
                         }
                     },
                     {
@@ -484,7 +571,7 @@ $moduleName = 'Orders';
                         name: 'billingDetail.phone',
                         render: function(data, type, row, meta) {
                             if (!data) return '';
-                            return '<a href="tel:' + data + '" style="color: #007bff; text-decoration: underline;">' + data + '</a>';
+                            return '<a href="tel:' + data + '" style="color: #000000; text-decoration: underline;">' + data + '</a>';
                         }
                     },
                     {
@@ -498,12 +585,12 @@ $moduleName = 'Orders';
                             return data;
                         }
                     },
-                    {
-                        data: 'label',
-                        name: 'label',
-                        orderable: false,
-                        searchable: false
-                    },
+                    // {
+                    //     data: 'label',
+                    //     name: 'label',
+                    //     orderable: false,
+                    //     searchable: false
+                    // },
                     {
                         data: 'action',
                         name: 'action',
@@ -537,7 +624,10 @@ $moduleName = 'Orders';
                 order: [[3, 'desc']],
                 displayLength: 10,
                 lengthMenu: [10, 50, 75, 100, 250],
+                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
                 deferRender: true,
+                scrollX: true,
+                responsive: false,
                 language: {
                     processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
                 }
@@ -567,11 +657,7 @@ $moduleName = 'Orders';
         $('.btn-disable').prop('disabled', true);
         $.ajax({
             type: "GET",
-            url: "{{ route('admin.token_generate') }}",
-            data: {
-                id: orderId,
-                type: 'web'
-            },
+            url: "{{ route('admin.orders.show', ':id') }}".replace(':id', orderId),
             dataType: "json",
             beforeSend: function() {
                 $('.btn-disable').prop('disabled', true);
@@ -579,23 +665,37 @@ $moduleName = 'Orders';
             },
             success: function(result) {
                 $('.btn-disable').prop('disabled', false);
-                if (result.status) {
-                    $('#shippingrate').val('');
-                    $('.shipmentmodel').modal('toggle');
-                    $('.array-append').empty();
-                    $('.array-append').append(result.data.html);
-                    if (result.shipping_charges > 0) {
-                        $('#shippingrate').val(result.shipping_charges);
-                    }
-                } else {
-                    alert(result.message);
-                }
                 $('.loader-main').hide();
+
+                // Pre-fill modal fields
+                $('#courier_id').val(result.id);
+                $('#weight').val(result.weight / 1000); // Convert grams to kg
+                $('#length').val(result.length);
+                $('#breadth').val(result.breadth);
+                $('#height').val(result.height);
+
+                // Load warehouses for vendor
+                if (result.vendor_id) {
+                    $.ajax({
+                        url: "{{ route('admin.getWarehousesByVendor') }}",
+                        type: 'GET',
+                        data: { user_id: result.vendor_id },
+                        success: function(warehouses) {
+                            $('#warehouse_id').empty().append('<option value="">Select Warehouse</option>');
+                            warehouses.forEach(function(warehouse) {
+                                var selected = warehouse.id == result.warehouse_id ? 'selected' : '';
+                                $('#warehouse_id').append('<option value="' + warehouse.id + '" ' + selected + '>' + warehouse.warehouse_name + '</option>');
+                            });
+                        }
+                    });
+                }
+
+                $('.shipmentmodel').modal('show');
             },
             error: function(result) {
                 $('.btn-disable').prop('disabled', false);
-                alert('Error occurred');
                 $('.loader-main').hide();
+                alert('Error occurred');
             }
         });
     }
@@ -639,10 +739,11 @@ $moduleName = 'Orders';
         e.preventDefault();
         $('.btn-disable').prop('disabled', true);
         var form = $(this);
+        var courierId = $('#courier_id').val();
 
         $.ajax({
             type: "POST",
-            url: "{{ route('admin.shipment_create') }}",
+            url: "{{ route('admin.orders.updateShipmentDetails') }}",
             data: form.serialize(),
             beforeSend: function() {
                 $('.btn-disable').prop('disabled', true);
@@ -651,15 +752,18 @@ $moduleName = 'Orders';
             success: function(result) {
                 $('.loader-main').hide();
                 $('.btn-disable').prop('disabled', false);
-                alert(result.message);
                 if (result.status) {
-                    location.reload();
+                    toastr.success(result.message);
+                    $('.shipmentmodel').modal('hide');
+                    dt_basic.ajax.reload(null, false);
+                } else {
+                    toastr.error(result.message);
                 }
             },
             error: function(result) {
                 $('.loader-main').hide();
                 $('.btn-disable').prop('disabled', false);
-                alert(result.message || 'Error occurred');
+                toastr.error('Error occurred');
             }
         });
     });
@@ -953,6 +1057,86 @@ $moduleName = 'Orders';
     $('#from_date, #to_date, #vendor_id, #payment_method, #courier_category').on('change', function() {
         // Uncomment below line if you want auto-apply on change
         // $('#apply_filters').click();
+    });
+
+    // Checkbox functionality
+    $(document).on('change', '#select-all', function() {
+        $('.row-checkbox').prop('checked', this.checked);
+        toggleBulkActions();
+    });
+
+    $(document).on('change', '.row-checkbox', function() {
+        var allChecked = $('.row-checkbox:checked').length === $('.row-checkbox').length;
+        $('#select-all').prop('checked', allChecked);
+        toggleBulkActions();
+    });
+
+    function toggleBulkActions() {
+        var checkedCount = $('.row-checkbox:checked').length;
+        if (checkedCount > 0) {
+            $('#bulk-actions').show();
+        } else {
+            $('#bulk-actions').hide();
+        }
+    }
+
+    // Bulk ship functionality
+    $('#bulk-ship-btn').on('click', function() {
+        var selectedIds = [];
+        $('.row-checkbox:checked').each(function() {
+            selectedIds.push($(this).val());
+        });
+
+        if (selectedIds.length === 0) {
+            toastr.error('Please select at least one order');
+            return;
+        }
+
+        $('.bulk-ship-modal').modal('show');
+    });
+
+    $('#update-courier-company-btn').on('click', function() {
+        var selectedIds = [];
+        $('.row-checkbox:checked').each(function() {
+            selectedIds.push($(this).val());
+        });
+
+        var logisticsCompany = $('#logistics-company').val();
+        if (!logisticsCompany) {
+            toastr.error('Please select a logistics company');
+            return;
+        }
+
+        $.ajax({
+            url: "{{ route('admin.orders.bulkUpdateCourierCompany') }}",
+            type: 'POST',
+            data: {
+                order_ids: selectedIds,
+                courier_company: logisticsCompany,
+                _token: '{{ csrf_token() }}'
+            },
+            beforeSend: function() {
+                $('.loader-main').show();
+            },
+            success: function(response) {
+                $('.loader-main').hide();
+                if (response.status) {
+                    toastr.success(response.message);
+                    $('.bulk-ship-modal').modal('hide');
+                    $('#logistics-company').val('');
+                    $('.row-checkbox').prop('checked', false);
+                    $('#select-all').prop('checked', false);
+                    $('#bulk-actions').hide();
+                    dt_basic.ajax.reload(null, false);
+                } else {
+                    toastr.error(response.message);
+                }
+            },
+            error: function() {
+                $('.loader-main').hide();
+                toastr.error('Failed to update courier company');
+            }
+        });
     });
 
     // update shipping charges and weight

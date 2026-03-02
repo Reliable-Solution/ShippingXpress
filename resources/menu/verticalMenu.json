@@ -81,7 +81,12 @@
       "icon": "menu-icon tf-icons bx bx-package",
       "slug": "admin.pickupRequests.*"
     },
-
+    {
+      "url": "remittances",
+      "name": "Remittances",
+      "icon": "menu-icon tf-icons fa fa-inr",
+      "slug": "admin.remittances.*"
+    },
     {
       "url": "tickets",
       "name": "Tickets",

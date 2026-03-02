@@ -36,7 +36,7 @@ $moduleName = 'Ticket';
                 <select name="status" id="status" class="form-control form-control-lg" required>
                   <option value="open" {{ old('status', $ticket->status) == 'open' ? 'selected' : '' }}>Open</option>
                   <option value="resolved" {{ old('status', $ticket->status) == 'resolved' ? 'selected' : '' }}>Resolved</option>
-                  <option value="closed" {{ old('status', $ticket->status) == 'closed' ? 'selected' : '' }}>Closed</option>
+                  {{-- <option value="closed" {{ old('status', $ticket->status) == 'closed' ? 'selected' : '' }}>Closed</option> --}}
                 </select>
                 @error('status')
                   <div class="text-danger mt-1">{{ $message }}</div>

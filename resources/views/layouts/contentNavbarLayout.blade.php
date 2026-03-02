@@ -81,7 +81,7 @@ $container = ($container ?? 'container-xxl');
   </div>
   <!-- / Layout wrapper -->
 
-  @if(session()->has('vendor_session'))
+  {{-- @if(session()->has('vendor_session'))
   <form method="POST" action="{{ route('admin.switchBackToAdmin') }}">
     @csrf
     <button class="dropdown-item" type="submit">
@@ -89,7 +89,7 @@ $container = ($container ?? 'container-xxl');
       <span class="align-middle">Switch Back to Admin</span>
     </button>
   </form>
-  @endif
+  @endif --}}
   <form method="POST" action="{{ route('logout') }}" class="d-none d-sm-block">
     @csrf
     <button class="dropdown-item d-none" type="submit">

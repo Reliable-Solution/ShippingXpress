@@ -317,10 +317,10 @@ $(function() {
                 }
             }
             if(row.transport_mode == 'SURFACE'){
-                return html + ' <br><i class="fa fa-truck" style="color: #696cff;" aria-hidden="true"></i>';
+                return html + ' <br><i class="fa fa-truck" style="color: #ec1842;" aria-hidden="true"></i>';
             }
             else if(row.transport_mode == 'EXPRESS'){
-                return html + ' <br><i class="fa fa-plane" style="color: #696cff;" aria-hidden="true"></i>';
+                return html + ' <br><i class="fa fa-plane" style="color: #ec1842;" aria-hidden="true"></i>';
             }else{
                 return html;
             }

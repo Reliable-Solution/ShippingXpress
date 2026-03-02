@@ -18,12 +18,12 @@ class VendorRateHelper
     {
         // First check if vendor has custom rate cart
         $vendorRateCarts = VendorRateCart::where('vendor_id', $vendorId)->get();
-        
+
         if ($vendorRateCarts->count() > 0) {
             // Return custom rates for this vendor
             return $vendorRateCarts;
         }
-        
+
         // Check if vendor has assigned rate cart
         $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
         if ($assignment && !$assignment->is_custom) {
@@ -32,7 +32,7 @@ class VendorRateHelper
                 return $rateCart->items;
             }
         }
-        
+
         // Return default/general rates if no rate cart assigned
         $defaultRateCart = RateCart::where('type', 'regular')->first();
         return $defaultRateCart ? $defaultRateCart->items : collect();
@@ -45,18 +45,18 @@ class VendorRateHelper
     {
         // First check if vendor has custom rate cart
         $vendorRateCarts = VendorRateCart::where('vendor_id', $vendorId)->get();
-        
+
         if ($vendorRateCarts->count() > 0) {
             // Return custom rate cart data
             return $vendorRateCarts;
         }
-        
+
         // Check if vendor has assigned rate cart
         $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
         if ($assignment && !$assignment->is_custom) {
             return RateCart::find($assignment->rate_cart_id);
         }
-        
+
         // Return default rate cart if no rate cart assigned
         return RateCart::where('type', 'regular')->first();
     }
@@ -78,7 +78,7 @@ class VendorRateHelper
         $codPercent = 0;
         $codAmount = 0;
         $baseRate = 0;
-        
+
         // If vendor_id is null, use default rate cart
         if ($vendorId === null) {
             $defaultRateCart = RateCart::where('default', 1)->first();
@@ -88,7 +88,7 @@ class VendorRateHelper
                     $codCharge = $rateItem->cod_charge ?? 0;
                     $codPercent = $rateItem->cod_percent ?? 0;
                     $codAmount = $defaultRateCart->cod_amount ?? 0;
-                    
+
                     // Get base rate based on shipping type
                     if (strtolower($shippingType) === 'air') {
                         $baseRate = $rateItem->air_rate ?? 0;
@@ -107,7 +107,7 @@ class VendorRateHelper
                     $codCharge = $rateItem->cod_charge ?? 0;
                     $codPercent = $rateItem->cod_percent ?? 0;
                     $codAmount = $rateItem->vendor->cod_amount ?? 0;
-                    
+
                     // Get base rate based on shipping type
                     if (strtolower($shippingType) === 'air') {
                         $baseRate = $rateItem->air_rate ?? 0;
@@ -126,7 +126,7 @@ class VendorRateHelper
                             $codCharge = $rateItem->cod_charge ?? 0;
                             $codPercent = $rateItem->cod_percent ?? 0;
                             $codAmount = $rateCart->cod_amount ?? 0;
-                            
+
                             // Get base rate based on shipping type
                             if (strtolower($shippingType) === 'air') {
                                 $baseRate = $rateItem->air_rate ?? 0;
@@ -144,7 +144,7 @@ class VendorRateHelper
                             $codCharge = $rateItem->cod_charge ?? 0;
                             $codPercent = $rateItem->cod_percent ?? 0;
                             $codAmount = $defaultRateCart->cod_amount ?? 0;
-                            
+
                             // Get base rate based on shipping type
                             if (strtolower($shippingType) === 'air') {
                                 $baseRate = $rateItem->air_rate ?? 0;
@@ -156,17 +156,17 @@ class VendorRateHelper
                 }
             }
         }
-        
+
         if (!$rateItem) {
             return 0;
         }
-        
+
         $totalRate = $baseRate;
-        
+
         // Calculate COD charges if courier type is COD
         if (strtoupper($courierType) === 'COD') {
             $codChargeAmount = 0;
-            
+
             // Check if order amount is less than or equal to COD Amount
             if ($price <= $codAmount) {
                 // Fixed COD charge only
@@ -177,10 +177,10 @@ class VendorRateHelper
                 $percentageCharge = ($excessAmount * $codPercent) / 100;
                 $codChargeAmount = $codCharge + $percentageCharge;
             }
-            
+
             $totalRate += $codChargeAmount;
         }
-        
+
         return $totalRate;
     }
 
@@ -202,13 +202,13 @@ class VendorRateHelper
     {
         // First check if vendor has custom rate cart
         $vendorRateCarts = VendorRateCart::where('vendor_id', $vendorId)->get();
-        
+
         if ($vendorRateCarts->count() > 0) {
             // Find the appropriate rate based on weight in grams
             $rateItem = $vendorRateCarts->where('weight', '>=', $weightInGrams)->sortBy('weight')->first();
             return $rateItem;
         }
-        
+
         // Check if vendor has assigned rate cart
         $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
         if ($assignment && !$assignment->is_custom) {
@@ -217,13 +217,13 @@ class VendorRateHelper
                 return $rateCart->items->where('weight', '>=', $weightInGrams)->sortBy('weight')->first();
             }
         }
-        
+
         // Use default rate cart
         $defaultRateCart = RateCart::where('type', 'regular')->first();
         if ($defaultRateCart) {
             return $defaultRateCart->items->where('weight', '>=', $weightInGrams)->sortBy('weight')->first();
         }
-        
+
         return null;
     }
-} 
+}

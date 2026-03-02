@@ -33,7 +33,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/get-shipment-detail-by-mobile-no', [CourierOrderController::class, 'getShipmentDetailByMobileNo'])->name('getShipmentDetailByMobileNo');
     Route::post('/get-next-vendor-order-no', [CourierOrderController::class, 'getNextVendorOrderNo'])->name('getNextVendorOrderNo');
     Route::post('/verify-vendor-order-no', [CourierOrderController::class, 'verifyVendorOrderNo'])->name('verifyVendorOrderNo');
-    Route::post('/get-warehouses-by-vendor', [CourierOrderController::class, 'getWarehousesByVendor'])->name('getWarehousesByVendor');
+    Route::get('/get-warehouses-by-vendor', [CourierOrderController::class, 'getWarehousesByVendor'])->name('getWarehousesByVendor');
     Route::post('/get-city-state', [CourierOrderController::class, 'getCityState'])->name('getCityState');
     Route::get('/vendorOrder', [CourierOrderController::class,'vendorOrder'])->name('vendorOrder');
     Route::get('/deleteOrder', [CourierOrderController::class,'deleteOrder'])->name('deleteOrder');
@@ -77,6 +77,8 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::get('remittances/{id}/pdf', [CourierOrderController::class, 'downloadRemittancesPdf'])->name('download.remittances_pdf');
     Route::post('/update-shipping-charges', [CourierOrderController::class, 'updateShippingCharges'])->name('updateShippingCharges');
     Route::post('/update-weight', [CourierOrderController::class, 'updateWeight'])->name('updateWeight');
+    Route::post('/update-shipment-details', [CourierOrderController::class, 'updateShipmentDetails'])->name('orders.updateShipmentDetails');
+    Route::post('/bulk-update-courier-company', [CourierOrderController::class, 'bulkUpdateCourierCompany'])->name('orders.bulkUpdateCourierCompany');
     Route::get('rate_calculator', [XpressbeeController::class,'showRateCalculator'])->name('rate_calculator');
     Route::post('rate_calculate', [XpressbeeController::class,'showRateCalculator2'])->name('rate_calculate');
     Route::get('bulk-order', [CourierOrderController::class,'bulkOrder'])->name('bulkOrder');
