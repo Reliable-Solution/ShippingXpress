@@ -54,12 +54,12 @@ $moduleName = 'Pickup Request';
                      value="{{ request('to_date') }}" max="{{ date('Y-m-d') }}">
             </div>
             <div class="col-md-3 col-sm-6">
-              <div class="d-flex gap-2 mt-1">
-                <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
-                  <i class="bx bx-search me-3"></i>Apply Filters
+              <div class="d-flex gap-2 mt-1 align-items-center flex-nowrap">
+                <button type="button" class="btn btn-primary btn-sm flex-shrink-0" id="apply_filters">
+                  <i class="bx bx-search me-2"></i>Apply Filters
                 </button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" id="clear_filters">
-                  <i class="bx bx-x me-3"></i>Clear Filters
+                <button type="button" class="btn btn-outline-secondary btn-sm flex-shrink-0" id="clear_filters">
+                  <i class="bx bx-x me-2"></i>Clear Filters
                 </button>
               </div>
             </div>

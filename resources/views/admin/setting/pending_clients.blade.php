@@ -46,8 +46,8 @@ $moduleName = "Client Management"
       <div class="col-md-3">
         <label class="form-label">&nbsp;</label>
         <div>
-          <button type="button" id="filter_btn" class="btn btn-primary">Filter</button>
-          <button type="button" id="clear_filter" class="btn btn-secondary">Clear</button>
+          <button type="button" id="filter_btn" class="btn btn-primary">Apply Filters</button>
+          <button type="button" id="clear_filter" class="btn btn-secondary">Clear Filters</button>
         </div>
       </div>
     </div>

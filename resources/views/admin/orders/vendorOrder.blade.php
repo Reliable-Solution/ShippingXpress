@@ -13,6 +13,8 @@ $moduleName = 'Orders';
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+
 
 <style>
     @media (max-width: 575.98px) {
@@ -191,7 +193,7 @@ $moduleName = 'Orders';
       </div>
 
       <!-- sjr add 01 apr 2023 -->
-      <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
+      <!-- <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
         <div class="head-label text-center" style="overflow-x: auto; padding-left: 1rem; padding-right: 1rem; max-width: 100%;">
           <div class="btn-group" role="group" style="white-space: nowrap;">
             <a href="{{ route('admin.vendorOrder') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}} all-order">All Orders ({{$allCount}})</a>
@@ -199,17 +201,17 @@ $moduleName = 'Orders';
             <a href="{{ route('admin.vendorOrder',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}} all-order">Cancelled ({{$cancelCount}})</a>
           </div>
         </div>
-      </div>
+      </div> -->
       <!-- sjr end -->
 
       <!-- Filter Section -->
       <div class="card-header border-bottom">
         <div class="row g-3 align-items-end">
-          <div class="col-md-3 col-sm-6">
+          <div class="col-md-2 col-sm-6">
             <label for="from_date" class="form-label fw-semibold">From Date</label>
             <input type="date" class="form-control" id="from_date" name="from_date" max="{{ date('Y-m-d') }}">
           </div>
-          <div class="col-md-3 col-sm-6">
+          <div class="col-md-2 col-sm-6">
             <label for="to_date" class="form-label fw-semibold">To Date</label>
             <input type="date" class="form-control" id="to_date" name="to_date" max="{{ date('Y-m-d') }}">
           </div>
@@ -229,13 +231,13 @@ $moduleName = 'Orders';
               <option value="B2C">B2C</option>
             </select>
           </div>
-          <div class="col-md-2 col-sm-6">
-            <div class="d-flex gap-2">
+          <div class="col-md-3 col-sm-8">
+            <div class="d-flex gap-2 mt-1">
               <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
-                <i class="bx bx-search me-1"></i>Apply
+                <i class="bx bx-search me-1"></i>Apply Filters
               </button>
               <button type="button" class="btn btn-outline-secondary btn-sm" id="clear_filters">
-                <i class="bx bx-x me-1"></i>Clear
+                <i class="bx bx-x me-1"></i>Clear Filters
               </button>
             </div>
           </div>
@@ -243,10 +245,16 @@ $moduleName = 'Orders';
       </div>
 
         <div class="card-datatable">
+          <div id="bulk-actions" class="mb-3 p-3" style="display: none;">
+            <button type="button" class="btn btn-primary" id="bulk-ship-btn">
+              <i class="bx bx-package me-1"></i>Bulk Ship Now
+            </button>
+          </div>
           <div class="table-responsive" style="overflow-x: auto;">
             <table class="datatables-basic table table-bordered admin-table border-top" style="width: 100%;">
               <thead class="table-header">
                 <tr>
+                          <th><input type="checkbox" id="select-all"></th>
                           <th>{{__('SR') }}</th>
                           <th>{{ __('Order') }}</th>
                           {{-- <th>{{ __('Shipment Date') }}</th>
@@ -354,6 +362,39 @@ $moduleName = 'Orders';
   </div>
 </div>
 <!-- delivery pickup request model end-->
+
+<!-- Bulk Ship Modal -->
+<div class="modal fade bulk-ship-modal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Select Logistics Company</h5>
+        <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="logistics-company" class="form-label">Logistics Company</label>
+          <select class="form-select" id="logistics-company">
+            <option value="">Choose Company</option>
+            <option value="xpressbees">Xpressbees</option>
+            <option value="ekart">Ekart Logistics</option>
+            <option value="delhivery_surface">Delhivery Surface</option>
+            <option value="delhivery_air">Delhivery Air</option>
+            <option value="dtdc_surface">DTDC Surface</option>
+            <option value="dtdc_air">DTDC Air</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" id="update-courier-company-btn">Update</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- Bulk Ship Modal End -->
 @endsection
 
 @section('page-script')
@@ -373,6 +414,18 @@ $moduleName = 'Orders';
         ajax: "{{ route('admin.vendorOrder',['type' => $type]) }}",
         deferRender: true,
         columns: [{
+            data: 'id',
+            name: 'id',
+            orderable: false,
+            searchable: false,
+            render: function(data, type, row) {
+              if (row.courier_status == 0) {
+                return '<input type="checkbox" class="row-checkbox" value="' + data + '">';
+              }
+              return '';
+            }
+          },
+          {
             data: 'DT_RowIndex',
             name: 'DT_RowIndex',
             orderable: false,
@@ -788,6 +841,86 @@ $moduleName = 'Orders';
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
         alert(result.message);
+      }
+    });
+  });
+
+  // Checkbox functionality
+  $(document).on('change', '#select-all', function() {
+    $('.row-checkbox').prop('checked', this.checked);
+    toggleBulkActions();
+  });
+
+  $(document).on('change', '.row-checkbox', function() {
+    var allChecked = $('.row-checkbox:checked').length === $('.row-checkbox').length;
+    $('#select-all').prop('checked', allChecked);
+    toggleBulkActions();
+  });
+
+  function toggleBulkActions() {
+    var checkedCount = $('.row-checkbox:checked').length;
+    if (checkedCount > 0) {
+      $('#bulk-actions').show();
+    } else {
+      $('#bulk-actions').hide();
+    }
+  }
+
+  // Bulk ship functionality
+  $('#bulk-ship-btn').on('click', function() {
+    var selectedIds = [];
+    $('.row-checkbox:checked').each(function() {
+      selectedIds.push($(this).val());
+    });
+
+    if (selectedIds.length === 0) {
+      alert('Please select at least one order');
+      return;
+    }
+
+    $('.bulk-ship-modal').modal('show');
+  });
+
+  $('#update-courier-company-btn').on('click', function() {
+    var selectedIds = [];
+    $('.row-checkbox:checked').each(function() {
+      selectedIds.push($(this).val());
+    });
+
+    var logisticsCompany = $('#logistics-company').val();
+    if (!logisticsCompany) {
+      alert('Please select a logistics company');
+      return;
+    }
+
+    $.ajax({
+      url: "{{ route('admin.orders.bulkUpdateCourierCompany') }}",
+      type: 'POST',
+      data: {
+        order_ids: selectedIds,
+        courier_company: logisticsCompany,
+        _token: '{{ csrf_token() }}'
+      },
+      beforeSend: function() {
+        $('.loader-main').show();
+      },
+      success: function(response) {
+        $('.loader-main').hide();
+        if (response.status) {
+          alert(response.message);
+          $('.bulk-ship-modal').modal('hide');
+          $('#logistics-company').val('');
+          $('.row-checkbox').prop('checked', false);
+          $('#select-all').prop('checked', false);
+          $('#bulk-actions').hide();
+          dt_basic.ajax.reload();
+        } else {
+          alert(response.message);
+        }
+      },
+      error: function() {
+        $('.loader-main').hide();
+        alert('Failed to update courier company');
       }
     });
   });
