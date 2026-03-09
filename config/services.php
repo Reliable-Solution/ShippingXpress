@@ -35,4 +35,9 @@ return [
         'url' => env('INSTANT_API_URL'),
         'token' => env('INSTANT_API_TOKEN'),
     ],
+
+    'delhivery' => [
+        'url' => env('DELHIVERY_API_URL', 'https://track.delhivery.com/api'),
+        'token' => env('DELHIVERY_API_TOKEN'),
+    ],
 ];

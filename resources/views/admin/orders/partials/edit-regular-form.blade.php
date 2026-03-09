@@ -39,7 +39,14 @@ $moduleName = 'Edit Order';
                             <label>{{ __('Payment Method') }}</label>
                             <select name="payment_method" class="form-control" required>
                                 <option value="COD" {{ $courier->payment_method == 'COD' ? 'selected' : '' }}>{{ __('Cash on Delivery') }}</option>
-                                <option value="prepaid" {{ $courier->payment_method == 'prepaid' ? 'selected' : '' }}>{{ __('Prepaid') }}</option>
+                                <option value="Prepaid" {{ $courier->payment_method == 'Prepaid' ? 'selected' : '' }}>{{ __('Prepaid') }}</option>
+                            </select>
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label>{{ __('Transport Mode') }}</label>
+                            <select name="transport_mode" class="form-control">
+                                <option value="Surface" {{ $courier->transport_mode == 'Surface' ? 'selected' : '' }}>{{ __('Surface') }}</option>
+                                <option value="Air" {{ $courier->transport_mode == 'Air' ? 'selected' : '' }}>{{ __('Air') }}</option>
                             </select>
                         </div>
                         <div class="form-group col-lg-3">
@@ -79,10 +86,15 @@ $moduleName = 'Edit Order';
                 </div>
                 <div class="card-body">
                     <div class="row">
-                        <div class="form-group col-sm-12">
+                        <div class="form-group col-sm-6">
                             <label>{{ __('Phone') }}</label>
                             <input type="text" name="shipping_phone" class="form-control" value="{{ $courier->shippingDetail->phone ?? '' }}" required>
                         </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Phone') }}</label>
+                            <input type="text" name="shipping_Alternative_phoneno" class="form-control" value="{{ $courier->shippingDetail->Alternative_phoneno ?? '' }}" required>
+                        </div>
+
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
@@ -181,10 +193,15 @@ $moduleName = 'Edit Order';
                         </div>
                     </div>
                     <div class="row">
-                        <div class="form-group col-sm-12">
+                        <div class="form-group col-sm-6">
                             <label>{{ __('Phone') }}</label>
                             <input type="text" name="billing_phone" id="billing_shipping_phone" class="form-control" value="{{ $courier->billingDetail->phone ?? '' }}">
                         </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Alternative Phone') }}</label>
+                            <input type="text" name="billing_Alternative_phoneNo" id="billing_shipping_Alternative_phoneno" class="form-control" value="{{ $courier->billingDetail->Alternative_phoneNo ?? '' }}">
+                        </div>
+
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-12">

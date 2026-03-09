@@ -79,6 +79,9 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/update-weight', [CourierOrderController::class, 'updateWeight'])->name('updateWeight');
     Route::post('/update-shipment-details', [CourierOrderController::class, 'updateShipmentDetails'])->name('orders.updateShipmentDetails');
     Route::post('/bulk-update-courier-company', [CourierOrderController::class, 'bulkUpdateCourierCompany'])->name('orders.bulkUpdateCourierCompany');
+    Route::post('/create-ekart-shipment', [CourierOrderController::class, 'createEkartShipment'])->name('orders.createEkartShipment');
+    Route::post('/create-xpressbee-shipment', [CourierOrderController::class, 'createXpressbeeShipment'])->name('orders.createXpressbeeShipment');
+    Route::post('/create-delhivery-Shipment', [CourierOrderController::class, 'createDelhiveryShipment'])->name('orders.createDelhiveryShipment');
     Route::get('rate_calculator', [XpressbeeController::class,'showRateCalculator'])->name('rate_calculator');
     Route::post('rate_calculate', [XpressbeeController::class,'showRateCalculator2'])->name('rate_calculate');
     Route::get('bulk-order', [CourierOrderController::class,'bulkOrder'])->name('bulkOrder');

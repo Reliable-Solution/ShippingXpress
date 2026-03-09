@@ -67,7 +67,7 @@ $(document).ready(function() {
         if (vendorId) {
             console.log('Fetching warehouses for vendor:', vendorId);
             $.ajax({
-                type: 'POST',
+                type: 'GET',
                 url: "{{ route('admin.getWarehousesByVendor') }}",
                 data: { 'user_id': vendorId, '_token': "{{ csrf_token() }}" },
                 success: function(warehouses) {

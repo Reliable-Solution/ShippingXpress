@@ -46,6 +46,7 @@ class WarehouseRequest extends FormRequest
             // ✅ JSON checkbox data
             'label_settings'   => 'nullable|array',
             'label_settings.*' => 'in:1,true,on',
+            'logisticsName'    => 'required'
         ];
     }
 

@@ -429,8 +429,8 @@ $moduleName = 'Orders';
                         <option value="">Choose Company</option>
                         <option value="xpressbees">Xpressbees</option>
                         <option value="ekart">Ekart Logistics</option>
-                        <option value="delhivery_surface">Delhivery Surface</option>
-                        <option value="delhivery_air">Delhivery Air</option>
+                        <option value="delhivery">Delhivery</option>
+                        <!-- <option value="delhivery_air">Delhivery Air</option> -->
                         <option value="dtdc_surface">DTDC Surface</option>
                         <option value="dtdc_air">DTDC Air</option>
                     </select>
@@ -550,7 +550,7 @@ $moduleName = 'Orders';
                         render: function(data, type, row) {
                             if (row.transport_mode == 'SURFACE') {
                                 return data + ' <br><i class="fa fa-truck" style="color: #ec1842;" aria-hidden="true"></i>';
-                            } else if (row.transport_mode == 'EXPRESS') {
+                            } else if (row.transport_mode == 'AIR') {
                                 return data + ' <br><i class="fa fa-plane" style="color: #ec1842;" aria-hidden="true"></i>';
                             } else {
                                 return data;
@@ -1107,6 +1107,25 @@ $moduleName = 'Orders';
             return;
         }
 
+        // If Ekart is selected, call createEkartShipment
+        if (logisticsCompany === 'ekart') {
+            createEkartShipment(selectedIds, logisticsCompany);
+            return;
+        }
+
+        // If Xpressbees is selected, call createXpressbeeShipment
+        if (logisticsCompany === 'xpressbees') {
+            createXpressbeeShipment(selectedIds, logisticsCompany);
+            return;
+        }
+
+        // If Delhivery is selected, call createDelhiveryShipment
+        if (logisticsCompany === 'delhivery') {
+            createDelhiveryShipment(selectedIds, logisticsCompany);
+            return;
+        }
+
+        // For other courier companies, update courier company
         $.ajax({
             url: "{{ route('admin.orders.bulkUpdateCourierCompany') }}",
             type: 'POST',
@@ -1138,6 +1157,168 @@ $moduleName = 'Orders';
             }
         });
     });
+
+    // Create Ekart Shipment function
+    function createEkartShipment(orderIds, courierCompany) {
+        $.ajax({
+            url: "{{ route('admin.orders.createEkartShipment') }}",
+            type: 'POST',
+            data: {
+                order_ids: orderIds,
+                courier_company: courierCompany,
+                _token: '{{ csrf_token() }}'
+            },
+            beforeSend: function() {
+                $('.loader-main').show();
+                $('#update-courier-company-btn').prop('disabled', true);
+            },
+            success: function(response) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+                
+                if (response.status) {
+                    toastr.success(response.message);
+                    
+                    // Show success details
+                    // if (response.success_count > 0) {
+                    //     toastr.success(response.success_count + ' shipment(s) created successfully');
+                    // }
+                    
+                    if (response.failed_orders && response.failed_orders.length > 0) {
+                        var failedMsg = 'Failed orders: ';
+                        response.failed_orders.forEach(function(order) {
+                            failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                        });
+                        toastr.error(failedMsg);
+                    }
+                    
+                    $('.bulk-ship-modal').modal('hide');
+                    $('#logistics-company').val('');
+                    $('.row-checkbox').prop('checked', false);
+                    $('#select-all').prop('checked', false);
+                    $('#bulk-actions').hide();
+                    dt_basic.ajax.reload(null, false);
+                } else {
+                    toastr.error(response.message || 'Failed to create shipments');
+                }
+            },
+            error: function(xhr) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+                
+                var errorMsg = 'Failed to create Ekart shipments';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                toastr.error(errorMsg);
+            }
+        });
+    }
+
+    function createXpressbeeShipment(orderIds, courierCompany) {
+        $.ajax({
+            url: "{{ route('admin.orders.createXpressbeeShipment') }}",
+            type: 'POST',
+            data: {
+                order_ids: orderIds,
+                courier_company: courierCompany,
+                _token: '{{ csrf_token() }}'
+            },
+            beforeSend: function() {
+                $('.loader-main').show();
+                $('#update-courier-company-btn').prop('disabled', true);
+            },
+            success: function(response) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+                
+                if (response.status) {
+                    toastr.success(response.message);
+                    
+                    if (response.failed_orders && response.failed_orders.length > 0) {
+                        var failedMsg = 'Failed orders: ';
+                        response.failed_orders.forEach(function(order) {
+                            failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                        });
+                        toastr.error(failedMsg);
+                    }
+                    
+                    $('.bulk-ship-modal').modal('hide');
+                    $('#logistics-company').val('');
+                    $('.row-checkbox').prop('checked', false);
+                    $('#select-all').prop('checked', false);
+                    $('#bulk-actions').hide();
+                    dt_basic.ajax.reload(null, false);
+                } else {
+                    toastr.error(response.message || 'Failed to create shipments');
+                }
+            },
+            error: function(xhr) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+                
+                var errorMsg = 'Failed to create Xpressbee shipments';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                toastr.error(errorMsg);
+            }
+        });
+    }
+
+    function createDelhiveryShipment(orderIds, courierCompany) {
+        var transportMode = courierCompany === 'delhivery' ? 'Air' : 'Surface';
+        
+        $.ajax({
+            url: "{{ route('admin.orders.createDelhiveryShipment') }}",
+            type: 'POST',
+            data: {
+                order_ids: orderIds,
+                courier_company: courierCompany,
+                transport_mode: transportMode,
+                _token: '{{ csrf_token() }}'
+            },
+            beforeSend: function() {
+                $('.loader-main').show();
+                $('#update-courier-company-btn').prop('disabled', true);
+            },
+            success: function(response) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+                
+                if (response.status) {
+                    toastr.success(response.message);
+                    
+                    if (response.failed_orders && response.failed_orders.length > 0) {
+                        var failedMsg = 'Failed orders: ';
+                        response.failed_orders.forEach(function(order) {
+                            failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                        });
+                        toastr.error(failedMsg);
+                    }
+                    
+                    $('.bulk-ship-modal').modal('hide');
+                    $('#logistics-company').val('');
+                    $('.row-checkbox').prop('checked', false);
+                    $('#select-all').prop('checked', false);
+                    $('#bulk-actions').hide();
+                    dt_basic.ajax.reload(null, false);
+                } else {
+                    toastr.error(response.message || 'Failed to create shipments');
+                }
+            },
+            error: function(xhr) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+                
+                var errorMsg = 'Failed to create Delhivery shipments';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                toastr.error(errorMsg);
+            }
+        });
+    }
 
     // update shipping charges and weight
 </script>

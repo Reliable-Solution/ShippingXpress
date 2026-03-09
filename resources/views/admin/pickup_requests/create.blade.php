@@ -58,35 +58,11 @@
             @endif
             <div class="mb-3">
                 <label for="shipping_company" class="form-label">Shipping Company *</label>
-
-                <select name="shipping_company"
-                        id="shipping_company"
-                        class="form-control form-control-lg"
-                        required>
-
-                <option value="">Select Shipping Company</option>
-
-                @php
-                    $companies = [
-                    'Xpressbees',
-                    'Ekart Logistics',
-                    'Delhivery',
-                    'DTDC Surface',
-                    'DTDC AIR'
-                    ];
-                @endphp
-
-                @foreach ($companies as $company)
-                    <option value="{{ $company }}"
-                    {{ old('shipping_company') == $company ? 'selected' : '' }}>
-                    {{ $company }}
-                    </option>
-                @endforeach
-
+              <select name="shipping_company" id="shipping_company" class="form-control form-control-lg" required>
+                  <option value="">Select Shipping Company</option>                  <option value="delhivery" {{ old('shipping_company') == 'delhivery' ? 'selected' : '' }}>Delhivery</option>
                 </select>
-
                 @error('shipping_company')
-                <div class="text-danger mt-1">{{ $message }}</div>
+                  <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
             </div>
             </div>

@@ -98,4 +98,9 @@ class Courier extends Model
     {
         return $this->hasOne(courier_qc_question::class, 'courier_id');
     }
+
+    public function warehouse()
+    {
+        return $this->belongsTo(Warehouse::class, 'warehouse_id');
+    }
 }
