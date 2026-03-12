@@ -41,7 +41,7 @@ class CourierOrderController extends Controller
 
             // Base query with subquery for grand_total
             $query = Courier::with(['billingDetail', 'firstProduct', 'vendor'])
-                ->where('is_deleted', 0)
+                // ->where('is_deleted', 0)
                 ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total');
 
             // Apply filters based on type
@@ -177,8 +177,8 @@ class CourierOrderController extends Controller
                 })
                 ->addColumn('label', function ($row) {
                     $newUrl = route('admin.labelPrint', ['orderId' => $row->id]);
-                    if ($row->courier_status >= 1 && in_array($row->courier_company, ['xpressbee', 'delhivery'])) {
-                        return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
+                    if ($row->courier_status >= 0 && in_array($row->courier_company, ['xpressbees', 'delhivery','ekart'])) {
+                        return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
                     }
                     return '';
                 })
@@ -203,14 +203,15 @@ class CourierOrderController extends Controller
                                     <i class="bx bx-edit me-1"></i> Edit
                                 </a>
                             </li>
+                            
                             <li>
                                 <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteOrder('.$row->id.')">
-                                    <i class="bx bx-trash me-1"></i> Delete
+                                     Cancel
                                 </a>
                             </li>';
 
                     // Ship Button
-                    if ($row->courier_status == 0) {
+                    if ($row->status == 0) {
                         $actions .= '
                             <li>
                                 <a class="dropdown-item text-primary" href="javascript:void(0)" onclick="myAjax('.$row->id.')">
@@ -220,14 +221,14 @@ class CourierOrderController extends Controller
                     }
 
                     // Cancel Button
-                    if ($row->courier_status == 1 && in_array($row->courier_company, ['xpressbee','delhivery'])) {
-                        $actions .= '
-                            <li>
-                                <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="cancelOrder('.$row->id.')">
-                                    Cancel
-                                </a>
-                            </li>';
-                    }
+                    // if ($row->courier_status == 1 && in_array($row->courier_company, ['xpressbee','delhivery'])) {
+                    //     $actions .= '
+                    //         <li>
+                    //             <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="cancelOrder('.$row->id.')">
+                    //                 Cancel
+                    //             </a>
+                    //         </li>';
+                    // }
 
                     $actions .= '
                         </ul>
@@ -728,6 +729,7 @@ class CourierOrderController extends Controller
     public function show(string $id)
     {
         $courier = Courier::findOrFail($id);
+        // dd($courier);
 
         // If AJAX request, return JSON
         if (request()->ajax()) {
@@ -756,7 +758,6 @@ class CourierOrderController extends Controller
 
         return view('admin.orders.edit', compact('courier', 'vendorData'));
     }
-
     /**
      * Update the specified resource in storage.
      */
@@ -776,6 +777,7 @@ class CourierOrderController extends Controller
                 $courier->seller_name = $request->seller_name??'';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
+                $courier->warehouse_id = $request->warehouse_id;
                 // $courier->weight = $request->weight * 1000;
                 $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
                 $courier->length = $request->length;
@@ -861,6 +863,7 @@ class CourierOrderController extends Controller
                 $courier->seller_name = $request->seller_name??'';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
+                $courier->warehouse_id = $request->warehouse_id;
                 // $courier->weight = $request->weight * 1000;
                 $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
                 $courier->length = $request->length;
@@ -928,7 +931,7 @@ class CourierOrderController extends Controller
         });
 
         if ($resonse == true) {
-            if($userType == 0)
+            if($userType == 0 || $userType == 2)
             {
                 return redirect()->route('admin.orders.index')->with('success', __('Order Updated Successfully'));
             }
@@ -2177,22 +2180,79 @@ class CourierOrderController extends Controller
 
     public function deleteOrder(Request $request)
     {
-        $resonse = DB::transaction(function () use ($request)
-        {
-                $courier = new Courier();
-                $courier = Courier::find($request->id);
-                $courier->is_deleted = 1;
+        $orderId = $request->input('id');
+        $response = DB::transaction(function () use ($orderId) {
+            $courier = Courier::find($orderId);
+            // dd($courier);
+            if (!$courier) {
+                return false;
+            }
+
+            $courierCompany = strtolower($courier->courier_company ?? '');
+            $awbNumber = $courier->awb_number;
+            // dd($courierCompany, $awbNumber);
+            $result = ['status' => true];
+
+            // If courier company and AWB exist then cancel shipment
+            if (!empty($courierCompany) && !empty($awbNumber)) {
+
+                switch ($courierCompany) {
+
+                    case 'xpressbees':
+                        // dd('here');
+                        $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+                        $result = $xpressbeeService->cancelShipment($awbNumber, $courier->id);
+                        break;
+
+                    case 'delhivery':
+                        $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                        $result = $delhiveryService->cancelShipment($awbNumber);
+                        break;
+
+                    case 'ekart':
+                        // dd('here');
+                        $ekartService = new \App\Services\EkartShipmentService();
+                        $ekartService->setCourierName('ekart');
+                        $result = $ekartService->cancelShipment($awbNumber, $courier->id);
+                        break;
+
+                    case 'dtdc':
+                    case 'dtdc_surface':
+                    case 'dtdc_air':
+                        $result = [
+                            'status' => true,
+                            'message' => 'DTDC cancel API not implemented'
+                        ];
+                        break;
+
+                    default:
+                        $result = ['status' => true];
+                }
+            }
+
+            // If cancel success OR no courier then soft delete
+            if ($result['status']) {
+                // $courier->is_deleted = 1;
+                // $courier->courier_status = 2; // Set status to Cancelled
                 $courier->save();
                 return true;
+            }
+
+            return false;
         });
 
-        if ($resonse == true) {
-            return 1;
+        if ($response == true) {
+            return response()->json([
+                'status' => true,
+                'message' => 'Order deleted successfully'
+            ]);
         }
-
-        return 0;
-    }
-
+        dd($response);
+        return response()->json([
+            'status' => false,
+            'message' => 'Order cancel failed'
+        ]);
+    }   
     public function deleteMultipleOrder(Request $request)
     {
         $resonse = DB::transaction(function () use ($request)
@@ -3954,7 +4014,7 @@ class CourierOrderController extends Controller
 
             if ($result['status']) {
                 $courier->courier_company = 'ekart';
-                $courier->courier_status = 1;
+                $courier->status = 1;
                 $courier->awb_number = $result['data']['barcodes']['wbn'] ?? $result['data']['tracking_id'] ?? null;
                 $courier->save();
                 $successCount++;
@@ -3966,12 +4026,16 @@ class CourierOrderController extends Controller
             }
         }
 
+        $status = empty($failedOrders); // true only if no failed orders
+
         return response()->json([
-            'status' => true,
-            'message' => "Successfully created $successCount shipments",
+            'status' => $status,
+            'message' => $status 
+                ? "Successfully created $successCount shipments"
+                : "Some shipments failed",
             'success_count' => $successCount,
             'failed_orders' => $failedOrders
-        ]);
+        ]); 
     }
 
     /**
@@ -4065,25 +4129,37 @@ class CourierOrderController extends Controller
             $result = $xpressbeeService->createShipment($orderData);
 
             if ($result['status']) {
+
+                $awb = $result['data']['data']['awb_number'] ?? null;
+                $shipmentId = $result['data']['data']['shipment_id'] ?? null;
+
                 $courier->courier_company = 'xpressbees';
-                $courier->courier_status = 1;
-                $courier->awb_number = $result['data']['data']['awb_number'] ?? $result['data']['awb_number'] ?? null;
+                $courier->status = 1;
+                $courier->awb_number = $awb;
+                $courier->shipping_id = $shipmentId; // new field
                 $courier->save();
+
                 $successCount++;
+
             } else {
+
                 $failedOrders[] = [
                     'order_id' => $courier->order_id,
                     'message' => $result['message']
                 ];
-            }
+            }       
         }
 
+        $status = empty($failedOrders); // true only if no failed orders
+
         return response()->json([
-            'status' => true,
-            'message' => "Successfully created $successCount shipments",
+            'status' => $status,
+            'message' => $status 
+                ? "Successfully created $successCount shipments"
+                : "Some shipments failed",
             'success_count' => $successCount,
             'failed_orders' => $failedOrders
-        ]);
+        ]); 
     }
 
     /**
@@ -4158,10 +4234,11 @@ class CourierOrderController extends Controller
             ];
 
             $result = $delhiveryService->createShipment($orderData);
+            // dd($result);
 
             if ($result['status']) {
                 $courier->courier_company = 'delhivery';
-                $courier->courier_status = 1;
+                $courier->status = 1;
                 $courier->awb_number = $result['data']['packages'][0]['waybill'] ?? $result['data']['waybill'] ?? null;
                 $courier->save();
                 $successCount++;
@@ -4173,11 +4250,96 @@ class CourierOrderController extends Controller
             }
         }
 
+        $status = empty($failedOrders); // true only if no failed orders
+
         return response()->json([
-            'status' => true,
-            'message' => "Successfully created $successCount shipments",
+            'status' => $status,
+            'message' => $status 
+                ? "Successfully created $successCount shipments"
+                : "Some shipments failed",
             'success_count' => $successCount,
             'failed_orders' => $failedOrders
+        ]); 
+    }
+    
+    /**
+     * Cancel order - checks courier_company and calls appropriate courier cancel API
+     */
+    public function cancelOrder(Request $request)
+    {
+        dd($request->all());
+        $orderId = $request->input('id');
+        
+        $courier = Courier::find($orderId);
+        
+        if (!$courier) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Order not found'
+            ]);
+        }
+        
+        $courierCompany = strtolower($courier->courier_company ?? '');
+        $awbNumber = $courier->awb_number;
+        
+        // If no courier company or AWB number, perform soft delete
+        if (empty($courierCompany) || empty($awbNumber)) {
+            $courier->delete();
+            return response()->json([
+                'status' => true,
+                'message' => 'Order cancelled successfully (soft deleted)'
+            ]);
+        }
+        
+        $result = null;
+        
+        // Call appropriate service based on courier company
+        switch ($courierCompany) {
+            case 'xpressbees':
+                $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+                $result = $xpressbeeService->cancelShipment($awbNumber, $orderId);
+                break;
+                
+            case 'delhivery':
+                $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                $result = $delhiveryService->cancelShipment($awbNumber);
+                break;
+                
+            case 'ekart':
+                $ekartService = new \App\Services\EkartShipmentService();
+                $ekartService->setCourierName('ekart');
+                $result = $ekartService->cancelShipment($awbNumber, $orderId);
+                break;
+                
+            case 'dtdc':
+            case 'dtdc_surface':
+            case 'dtdc_air':
+                $result = [
+                    'status' => true,
+                    'message' => 'DTDC cancel API not implemented yet'
+                ];
+                break;
+                
+            default:
+                $courier->delete();
+                return response()->json([
+                    'status' => true,
+                    'message' => 'No courier company found. Order cancelled (soft deleted)'
+                ]);
+        }
+        
+        if ($result && $result['status']) {
+            $courier->delete();
+            return response()->json([
+                'status' => true,
+                'message' => 'Order cancelled successfully'
+            ]);
+        }
+        
+        return response()->json([
+            'status' => false,
+            'message' => $result['message'] ?? 'Failed to cancel order'
         ]);
     }
+
 }

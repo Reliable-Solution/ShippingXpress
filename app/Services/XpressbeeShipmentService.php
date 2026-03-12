@@ -209,6 +209,7 @@ class XpressbeeShipmentService
             }
 
             $payload = $this->preparePayload($orderData);
+            // dd($payload);
             
             $response = Http::timeout(120)->withOptions([
                 'verify' => false,
@@ -225,19 +226,22 @@ class XpressbeeShipmentService
                 'response' => $response->json()
             ]);
 
-            if ($response->successful()) {
-                return [
-                    'status' => true,
-                    'data' => $response->json(),
-                    'message' => 'Shipment created successfully'
-                ];
-            }
+        $responseData = $response->json();
+
+        if ($response->successful() && isset($responseData['status']) && $responseData['status'] === true) {
 
             return [
-                'status' => false,
-                'message' => $response->json()['message'] ?? 'Failed to create shipment',
-                'error' => $response->json()
+                'status' => true,
+                'data' => $responseData,
+                'message' => 'Shipment created successfully'
             ];
+        }
+
+        return [
+            'status' => false,
+            'message' => $responseData['message'] ?? 'Failed to create shipment',
+            'error' => $responseData
+        ];
 
         } catch (\Exception $e) {
             Log::error('Xpressbee Shipment Error', [
@@ -352,5 +356,144 @@ class XpressbeeShipmentService
             'courier_id' => '',
             'collectable_amount' => (string)($orderData['cod_amount'] ?? 0)
         ];
+    }
+
+    public function cancelShipment($awbNumber, $orderId)
+    {
+        // dd($awbNumber, $orderId);
+        try {
+            $token = $this->getValidToken();
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
+            
+            if (!$token) {
+                return ['status' => false, 'message' => 'Failed to get valid authentication token'];
+            }
+            $response = Http::withOptions(['verify' => false])
+                ->timeout(120)
+                ->withHeaders([
+                    'Authorization' => 'Bearer ' . $token,
+                    'Content-Type' => 'application/json'
+                ])
+                ->post($apiurl . '/api/shipments2/cancel', [
+                    'awb' => $awbNumber
+                ]);
+            Log::info('Xpressbee Cancel Shipment Response', ['awb_number' => $awbNumber, 'order_id' => $orderId, 'status' => $response->status()]);
+
+            if ($response->successful()) {
+                return ['status' => true, 'data' => $response->json(), 'message' => 'Shipment cancelled successfully'];
+            }
+
+            return ['status' => false, 'message' => $response->json()['message'] ?? 'Failed to cancel shipment'];
+
+        } catch (\Exception $e) {
+            Log::error('Xpressbee Cancel Shipment Error', ['awb_number' => $awbNumber, 'error' => $e->getMessage()]);
+            return ['status' => false, 'message' => 'Exception: ' . $e->getMessage()];
+        }
+    }
+
+
+    public function getTrackingStatus($awbNumber)
+    {
+        try {
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
+            $token = $this->getValidToken();
+            
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'Failed to get valid authentication token'
+                ];
+            }
+
+            $response = Http::timeout(120)->withOptions([
+                'verify' => false,
+                'connect_timeout' => 30,
+                'timeout' => 120
+            ])->withHeaders([
+                'Authorization' => 'Bearer ' . $token,
+                'Content-Type' => 'application/json',
+            ])->get($apiurl . '/api/shipments2/track/' . $awbNumber);
+
+            Log::info('Xpressbee Tracking Response', [
+                'awb' => $awbNumber,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            if ($response->successful()) {
+
+                $data = $response->json();
+
+                $history = $data['data']['history'] ?? [];
+                $latestEvent = !empty($history) ? $history[0] : null;
+
+                $statusCode = $latestEvent['status_code'] ?? null;
+                $statusMessage = $latestEvent['message'] ?? null;
+
+                $courierStatus = $this->mapXpressbeeStatusToCourierStatus($statusCode);
+
+                return [
+                    'status' => true,
+                    'courier_status' => $courierStatus,
+                    'xpressbee_status_code' => $statusCode,
+                    'message' => $statusMessage,
+                    'data' => $data
+                ];
+            }           
+            return [
+                'status' => false,
+                'message' => $response->json()['message'] ?? 'Failed to get tracking status',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Xpressbee Tracking Error', [
+                'awb' => $awbNumber,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Map Xpressbees status codes to our courier_status codes
+     * Xpressbees Status Codes:
+     * "Pending Pickup" -> Ready for Pickup
+     * "In Transit" -> In Transit
+     * "Exception" -> Exception/Issue
+     * "Out For Delivery" -> Out for Delivery
+     * "Delivered" -> Delivered
+     * "RTO" -> RTO Initiated
+     * "RTO In Transit" -> RTO In Transit
+     * "RTO Delivered" -> RTO Delivered
+     */
+    protected function mapXpressbeeStatusToCourierStatus($statusCode)
+    {
+        $statusMap = [
+
+            'PP' => 1,      // Pending Pickup
+            'RT' => 1,      // Ready for Pickup / Manifest Received
+
+            'IT' => 5,      // In Transit
+
+            'OFD' => 7,     // Out For Delivery
+
+            'DL' => 8,      // Delivered
+
+            'EX' => 14,     // Exception / NDR
+
+            'RT-IT' => 10,  // RTO In Transit
+
+            'RT-DL' => 13,  // RTO Delivered
+
+        ];
+
+        return $statusMap[$statusCode] ?? 0;
     }
 }

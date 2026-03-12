@@ -294,20 +294,22 @@ class EkartShipmentService
                 'response' => $response->json()
             ]);
 
-            if ($response->successful()) {
-                return [
-                    'status' => true,
-                    'data' => $response->json(),
-                    'message' => 'Shipment created successfully'
-                ];
-            }
+        $responseData = $response->json();
+
+        if ($response->successful() && isset($responseData['status']) && $responseData['status'] === true) {
 
             return [
-                'status' => false,
-                'message' => $response->json()['message'] ?? 'Failed to create shipment',
-                'error' => $response->json()
+                'status' => true,
+                'data' => $responseData,
+                'message' => $responseData['remark'] ?? 'Shipment created successfully'
             ];
+        }
 
+        return [
+            'status' => false,
+            'message' => $responseData['remark'] ?? $responseData['message'] ?? 'Failed to create shipment',
+            'error' => $responseData
+        ];
         } catch (\Exception $e) {
             Log::error('Ekart Shipment Error', [
                 'order_id' => $orderData['order_id'] ?? null,
@@ -505,5 +507,163 @@ class EkartShipmentService
                 'message' => 'Exception: ' . $e->getMessage()
             ];
         }
+    }
+
+    public function cancelShipment($awbNumber, $orderId)
+    {
+        try {
+            $token = $this->getValidToken();
+            $apiurl = "https://app.elite.ekartlogistics.in";
+            
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'Failed to get valid authentication token'
+                ];
+            }
+
+            $response = Http::withOptions(['verify' => false])
+                ->withHeaders([
+                    'Authorization' => 'Bearer ' . $token,
+                    'Content-Type' => 'application/json',
+                ])->delete($apiurl . '/api/v1/package/cancel?tracking_id=' . $awbNumber);
+
+            Log::info('Ekart Cancel Shipment Response', [
+                'awb_number' => $awbNumber,
+                'order_id' => $orderId,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            if ($response->successful()) {
+                return [
+                    'status' => true,
+                    'data' => $response->json(),
+                    'message' => 'Shipment cancelled successfully'
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $response->json()['message'] ?? 'Failed to cancel shipment',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Ekart Cancel Shipment Error', [
+                'awb_number' => $awbNumber,
+                'order_id' => $orderId,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    public function getTrackingStatus($awbNumber)
+    {
+        try {
+            $token = $this->getValidToken();
+            $apiurl = "https://app.elite.ekartlogistics.in";
+            
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'Failed to get valid authentication token'
+                ];
+            }
+
+            $response = Http::withOptions(['verify' => false])
+                ->withHeaders([
+                    'Authorization' => 'Bearer ' . $token,
+                    'Content-Type' => 'application/json',
+                ])->get($apiurl . '/data/v1/elite/track/' . $awbNumber);
+            // dd($response->json());
+
+            Log::info('Ekart Tracking Response', [
+                'awb' => $awbNumber,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            if ($response->successful()) {
+
+                $data = $response->json();
+
+                $shipment = reset($data); // Ekart shipment object
+
+                $history = $shipment['history'] ?? [];
+
+                usort($history, function ($a, $b) {
+                    return strtotime($b['event_date']) - strtotime($a['event_date']);
+                });
+
+                $latestEvent = !empty($history) ? $history[0] : [];
+
+                $ekartStatus = $latestEvent['status'] ?? '';
+
+                $courierStatus = $this->mapEkartStatusToCourierStatus($ekartStatus);
+                // dd($courierStatus);
+                return [
+                    'status' => true,
+                    'courier_status' => $courierStatus,
+                    'ekart_status' => $ekartStatus,
+                    'message' => $latestEvent['public_description'] ?? 'Tracking updated',
+                    'data' => $data
+                ];
+            }
+            return [
+                'status' => false,
+                'message' => $response->json()['message'] ?? 'Failed to get tracking status',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Ekart Tracking Error', [
+                'awb' => $awbNumber,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Map Ekart status codes to our courier_status codes
+     * Ekart Status Codes (string-based):
+     * shipment_created = Order Booked
+     * pickup_scheduled = Ready for Pickup
+     * out_for_pickup = Picked Up
+     * pickup_complete = Picked Up
+     * in_transit = In Transit
+     * out_for_delivery = Out for Delivery
+     * deliverey = Delivered
+     * rto_in_transit = RTO In Transit
+     * rto_completed = RTO Delivered
+     * rto_received = RTO Delivered
+     */
+    protected function mapEkartStatusToCourierStatus($ekartStatus)
+    {
+        $statusMap = [
+            'shipment_created' => 0,      // Order Booked
+            'pickup_scheduled' => 1,      // Ready for Pickup
+            'out_for_pickup' => 4,        // Picked Up
+            'pickup_complete' => 4,       // Picked Up
+            'in_transit' => 5,            // In Transit
+            'out_for_delivery' => 7,      // Out for Delivery
+            'deliverey' => 8,             // Delivered
+            'rto_in_transit' => 10,       // RTO In Transit
+            'rto_completed' => 13,        // RTO Delivered
+            'rto_received' => 13,         // RTO Delivered
+            'pickup_cancelled' => 2,
+        ];
+
+        return $statusMap[$ekartStatus] ?? 0;
     }
 }

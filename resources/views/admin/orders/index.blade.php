@@ -300,7 +300,7 @@ $moduleName = 'Orders';
                                 <th>{{ __('Customer') }}</th>
                                 <th>{{ __('Phone') }}</th>
                                 <th>{{ __('Weight') }}</th>
-                                {{-- <th>{{ __('label') }}</th> --}}
+                                <th>{{ __('label') }}</th>
                                 <th>{{ __('Action') }}</th>
                             </tr>
                         </thead>
@@ -471,7 +471,7 @@ $moduleName = 'Orders';
                         orderable: false,
                         searchable: false,
                         render: function(data, type, row) {
-                            if (row.courier_status == 0) {
+                            if (row.status == 0) {
                                 return '<input type="checkbox" class="row-checkbox" value="' + data + '">';
                             }
                             return '';
@@ -585,12 +585,12 @@ $moduleName = 'Orders';
                             return data;
                         }
                     },
-                    // {
-                    //     data: 'label',
-                    //     name: 'label',
-                    //     orderable: false,
-                    //     searchable: false
-                    // },
+                    {
+                        data: 'label',
+                        name: 'label',
+                        orderable: false,
+                        searchable: false
+                    },
                     {
                         data: 'action',
                         name: 'action',
@@ -702,35 +702,35 @@ $moduleName = 'Orders';
 
     // Delete order
     function deleteOrder(orderId) {
-        if (confirm("Are you sure?")) {
+        if (confirm("Are you sure you want to delete this order?")) {
             $('.deleteOrder').prop('disabled', true);
-            $.ajax({
-                type: "GET",
-                url: "{{ route('admin.deleteOrder') }}",
-                data: {
-                    id: orderId,
-                },
-                dataType: "json",
-                beforeSend: function() {
-                    $('.deleteOrder').prop('disabled', true);
-                    $('.loader-main').show();
-                },
-                success: function(result) {
-                    $('.deleteOrder').prop('disabled', false);
-                    if (result == 1) {
-                        alert("Data Deleted Successfully.");
-                        dt_basic.ajax.reload(null, false);
-                    } else {
-                        alert("Data Not Deleted, Please Try Again.");
-                    }
-                    $('.loader-main').hide();
-                },
-                error: function(result) {
-                    $('.deleteOrder').prop('disabled', false);
-                    alert('Error occurred');
-                    $('.loader-main').hide();
+        $.ajax({
+            type: "GET",
+            url: "{{ route('admin.deleteOrder') }}",
+            data: {
+                id: orderId,
+            },
+            dataType: "json",
+            beforeSend: function() {
+                $('.deleteOrder').prop('disabled', true);
+                $('.loader-main').show();
+            },
+            success: function(result) {
+                $('.deleteOrder').prop('disabled', false);
+                if (result.status) {
+                    alert("Data Deleted Successfully.");
+                    dt_basic.ajax.reload(null, false);
+                } else {
+                    alert("Data Not Deleted, Please Try Again.");
                 }
-            });
+                $('.loader-main').hide();
+            },
+            error: function(result) {
+                $('.deleteOrder').prop('disabled', false);
+                    toastr.error('Error occurred');
+                $('.loader-main').hide();
+            }
+        });
         }
     }
 
@@ -1176,31 +1176,31 @@ $moduleName = 'Orders';
                 $('.loader-main').hide();
                 $('#update-courier-company-btn').prop('disabled', false);
                 
-                if (response.status) {
-                    toastr.success(response.message);
-                    
-                    // Show success details
-                    // if (response.success_count > 0) {
-                    //     toastr.success(response.success_count + ' shipment(s) created successfully');
-                    // }
-                    
-                    if (response.failed_orders && response.failed_orders.length > 0) {
-                        var failedMsg = 'Failed orders: ';
-                        response.failed_orders.forEach(function(order) {
-                            failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
-                        });
-                        toastr.error(failedMsg);
-                    }
-                    
-                    $('.bulk-ship-modal').modal('hide');
-                    $('#logistics-company').val('');
-                    $('.row-checkbox').prop('checked', false);
-                    $('#select-all').prop('checked', false);
-                    $('#bulk-actions').hide();
-                    dt_basic.ajax.reload(null, false);
-                } else {
-                    toastr.error(response.message || 'Failed to create shipments');
-                }
+            if (response.success_count > 0) {
+                toastr.success(response.message);
+            }
+
+            // Always show failed orders if they exist
+            if (response.failed_orders && response.failed_orders.length > 0) {
+                var failedMsg = 'Failed orders: ';
+                response.failed_orders.forEach(function(order) {
+                    failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                });
+                toastr.error(failedMsg);
+            }
+
+            if (response.success_count > 0) {
+                $('.bulk-ship-modal').modal('hide');
+                $('#logistics-company').val('');
+                $('.row-checkbox').prop('checked', false);
+                $('#select-all').prop('checked', false);
+                $('#bulk-actions').hide();
+                dt_basic.ajax.reload(null, false);
+            }
+
+            if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
+                toastr.error(response.message || 'Failed to create shipments');
+            }            
             },
             error: function(xhr) {
                 $('.loader-main').hide();
@@ -1232,26 +1232,31 @@ $moduleName = 'Orders';
                 $('.loader-main').hide();
                 $('#update-courier-company-btn').prop('disabled', false);
                 
-                if (response.status) {
-                    toastr.success(response.message);
-                    
-                    if (response.failed_orders && response.failed_orders.length > 0) {
-                        var failedMsg = 'Failed orders: ';
-                        response.failed_orders.forEach(function(order) {
-                            failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
-                        });
-                        toastr.error(failedMsg);
-                    }
-                    
-                    $('.bulk-ship-modal').modal('hide');
-                    $('#logistics-company').val('');
-                    $('.row-checkbox').prop('checked', false);
-                    $('#select-all').prop('checked', false);
-                    $('#bulk-actions').hide();
-                    dt_basic.ajax.reload(null, false);
-                } else {
-                    toastr.error(response.message || 'Failed to create shipments');
-                }
+            if (response.success_count > 0) {
+                toastr.success(response.message);
+            }
+
+            // Always show failed orders if they exist
+            if (response.failed_orders && response.failed_orders.length > 0) {
+                var failedMsg = 'Failed orders: ';
+                response.failed_orders.forEach(function(order) {
+                    failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                });
+                toastr.error(failedMsg);
+            }
+
+            if (response.success_count > 0) {
+                $('.bulk-ship-modal').modal('hide');
+                $('#logistics-company').val('');
+                $('.row-checkbox').prop('checked', false);
+                $('#select-all').prop('checked', false);
+                $('#bulk-actions').hide();
+                dt_basic.ajax.reload(null, false);
+            }
+
+            if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
+                toastr.error(response.message || 'Failed to create shipments');
+            }            
             },
             error: function(xhr) {
                 $('.loader-main').hide();
@@ -1286,26 +1291,31 @@ $moduleName = 'Orders';
                 $('.loader-main').hide();
                 $('#update-courier-company-btn').prop('disabled', false);
                 
-                if (response.status) {
-                    toastr.success(response.message);
-                    
-                    if (response.failed_orders && response.failed_orders.length > 0) {
-                        var failedMsg = 'Failed orders: ';
-                        response.failed_orders.forEach(function(order) {
-                            failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
-                        });
-                        toastr.error(failedMsg);
-                    }
-                    
-                    $('.bulk-ship-modal').modal('hide');
-                    $('#logistics-company').val('');
-                    $('.row-checkbox').prop('checked', false);
-                    $('#select-all').prop('checked', false);
-                    $('#bulk-actions').hide();
-                    dt_basic.ajax.reload(null, false);
-                } else {
-                    toastr.error(response.message || 'Failed to create shipments');
-                }
+            if (response.success_count > 0) {
+                toastr.success(response.message);
+            }
+
+            // Always show failed orders if they exist
+            if (response.failed_orders && response.failed_orders.length > 0) {
+                var failedMsg = 'Failed orders: ';
+                response.failed_orders.forEach(function(order) {
+                    failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                });
+                toastr.error(failedMsg);
+            }
+
+            if (response.success_count > 0) {
+                $('.bulk-ship-modal').modal('hide');
+                $('#logistics-company').val('');
+                $('.row-checkbox').prop('checked', false);
+                $('#select-all').prop('checked', false);
+                $('#bulk-actions').hide();
+                dt_basic.ajax.reload(null, false);
+            }
+
+            if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
+                toastr.error(response.message || 'Failed to create shipments');
+            }            
             },
             error: function(xhr) {
                 $('.loader-main').hide();

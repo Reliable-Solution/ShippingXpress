@@ -29,6 +29,7 @@ class DelhiveryShipmentService
             }
 
             $payload = $this->prepareShipmentPayload($orderData);
+            // dd($payload);
             
             Log::info('Delhivery Shipment Request', [
                 'order_id' => $orderData['order_id'] ?? null,
@@ -52,17 +53,21 @@ class DelhiveryShipmentService
                 'response' => $response->json()
             ]);
 
-            if ($response->successful()) {
+            $responseData = $response->json();
+
+            if ($response->successful() && isset($responseData['success']) && $responseData['success'] == true) {
+
                 Log::info('Delhivery: Shipment created successfully', [
-                    'order_id' => $orderData['order_id'] ?? null
+                    'order_id' => $orderData['order_id'] ?? null,
+                    'response' => $responseData
                 ]);
+
                 return [
                     'status' => true,
-                    'data' => $response->json(),
+                    'data' => $responseData,
                     'message' => 'Shipment created successfully'
                 ];
             }
-
             Log::error('Delhivery: Shipment creation failed', [
                 'order_id' => $orderData['order_id'] ?? null,
                 'status' => $response->status(),
@@ -71,10 +76,9 @@ class DelhiveryShipmentService
 
             return [
                 'status' => false,
-                'message' => $response->json()['message'] ?? 'Failed to create shipment',
-                'error' => $response->json()
+                'message' => $responseData['rmk'] ?? $responseData['message'] ?? 'Shipment creation failed',
+                'error' => $responseData
             ];
-
         } catch (\Exception $e) {
             Log::error('Delhivery Shipment Error', [
                 'order_id' => $orderData['order_id'] ?? null,
@@ -272,5 +276,189 @@ class DelhiveryShipmentService
                 'message' => 'Exception: ' . $e->getMessage()
             ];
         }
+    }
+
+    public function cancelShipment($awbNumber)
+    {
+        try {
+            if (!$this->token) {
+                Log::warning('Delhivery: Token not configured for cancel');
+                return [
+                    'status' => false,
+                    'message' => 'Delhivery token not configured'
+                ];
+            }
+
+        $response = Http::withoutVerifying()
+            ->timeout(120)
+            ->withHeaders([
+                'Authorization' => 'Token ' . $this->token,
+                'Accept' => 'application/json',
+                'Content-Type' => 'application/json',
+            ])
+            ->post($this->apiUrl . '/api/p/edit', [
+                'waybill' => $awbNumber,
+                'cancellation' => true
+            ]);
+
+            Log::info('Delhivery Cancel Shipment Response', [
+                'awb_number' => $awbNumber,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            if ($response->successful()) {
+                return [
+                    'status' => true,
+                    'data' => $response->json(),
+                    'message' => 'Shipment cancelled successfully'
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $response->json()['message'] ?? 'Failed to cancel shipment',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Delhivery Cancel Shipment Error', [
+                'awb_number' => $awbNumber,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+
+    public function getTrackingStatus($awbNumber)
+    {
+        try {
+            if (!$this->token) {
+                return [
+                    'status' => false,
+                    'message' => 'Delhivery token not configured'
+                ];
+            }
+
+            $response = Http::withoutVerifying()
+                ->timeout(120)
+                ->withHeaders([
+                    'Authorization' => 'Token ' . $this->token,
+                    'Content-Type' => 'application/json',
+                ])
+                ->get($this->apiUrl . '/api/v1/packages/json/', [
+                    'waybill' => $awbNumber
+                ]);
+            Log::info('Delhivery Tracking Response', [
+                'awb' => $awbNumber,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            if ($response->successful()) {
+
+                $data = $response->json();
+
+                $shipmentData = $data['ShipmentData'][0] ?? [];
+                $shipment = $shipmentData['Shipment'] ?? [];
+
+                $delhiveryStatus = $shipment['Status']['Status'] ?? '';
+
+                $scans = $shipment['Scans'] ?? [];
+                $latestScan = !empty($scans) ? $scans[0]['ScanDetail'] ?? [] : [];
+
+                $scanType = $latestScan['ScanType'] ?? '';
+                $scanStatus = $latestScan['Scan'] ?? '';
+                $statusCode = $latestScan['StatusCode'] ?? '';
+                $instructions = $latestScan['Instructions'] ?? '';
+                $StatusDateTime = $latestScan['StatusDateTime'] ?? '';
+
+                $courierStatus = $this->mapDelhiveryStatusToCourierStatus(
+                    $delhiveryStatus,
+                    $scanType,
+                    $scanStatus,
+                    $statusCode,
+                    $instructions,
+                    $StatusDateTime
+                );
+
+                return [
+                    'status' => true,
+                    'courier_status' => $courierStatus,
+                    'delhivery_status' => $delhiveryStatus,
+                    'scan_type' => $scanType,
+                    'scan_status' => $scanStatus,
+                    'message' => $instructions ?: ($shipment['Status']['StatusType'] ?? 'Tracking updated'),
+                    'data' => $data
+                ];
+            }
+            return [
+                'status' => false,
+                'message' => $response->json()['message'] ?? 'Failed to get tracking status',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Delhivery Tracking Error', [
+                'awb' => $awbNumber,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Map Delhivery status codes to our courier_status codes
+     * 
+     * Main Status: Manifested, In Transit, Dispatched, Delivered
+     * ScanType: UD (Undelivered - normal flow), RT (Return to Origin - after max attempts)
+     * Scan: Current scan status (Manifested, In Transit, Dispatched, Delivered, Pending)
+     * 
+     * Logic:
+     * 1. RT ScanType = RTO (Return to Origin) - only when max attempts reached
+     * 2. UD ScanType = Normal delivery flow - use Scan status
+     * 3. Use Scan status for actual shipment state
+     */
+    protected function mapDelhiveryStatusToCourierStatus($delhiveryStatus, $scanType = '', $scan = '', $statusCode = '', $instructions = '')
+    {
+        // Priority 1: Check if RTO (Return to Origin) - only RT means actual RTO
+        if ($scanType === 'RT') {
+            if (stripos($scan, 'Delivered') !== false || stripos($instructions, 'delivered') !== false) {
+                return 13; // RTO Delivered
+            }
+            return 10; // RTO In Transit
+        }
+        
+        // Priority 2: Use Scan status (UD is normal flow, so check actual scan status)
+        $scanStatusMap = [
+            'Manifested' => 1,      // Order Booked
+            'In Transit' => 5,      // In Transit
+            'Dispatched' => 7,      // Out for Delivery
+            'Delivered' => 8,       // Delivered
+            'Pending' => 7,         // Pending delivery attempt
+        ];
+        
+        if (!empty($scanStatus) && isset($scanStatusMap[$scanStatus])) {
+            return $scanStatusMap[$scanStatus];
+        }
+        
+        // Priority 3: Fallback to main status
+        $statusMap = [
+            'Manifested' => 1,      // Order Booked
+            'In Transit' => 5,      // In Transit
+            'Dispatched' => 7,      // Out for Delivery
+            'Delivered' => 8,       // Delivered
+        ];
+
+        return $statusMap[$delhiveryStatus] ?? 0;
     }
 }

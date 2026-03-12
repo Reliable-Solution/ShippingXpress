@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\TicketController;
+use App\Http\Controllers\TrackingController;
 use App\Models\Staff;
 
 /*
@@ -56,7 +57,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::get('/deliveryShipmentCount', [CourierOrderController::class,'deliveryShipmentCount'])->name('deliveryShipmentCount');
     Route::POST('/shipment_create', [XpressbeeController::class,'xpressbee_order_create'])->name('shipment_create');
     Route::POST('/ndr_action', [XpressbeeController::class,'ndr_action'])->name('ndr_action');
-    Route::get('/cancel_order', [XpressbeeController::class,'xpressbee_cancel_order'])->name('cancel_order');
+    Route::get('/xpressbee-cancel-order', [XpressbeeController::class,'xpressbee_cancel_order'])->name('xpressbee.cancel_order');
     Route::get('/pickup_shipment', [XpressbeeController::class,'xpressbee_pickup_shipment'])->name('pickup_shipment');
     Route::get('/pickup_shipment_selected', [XpressbeeController::class,'xpressbee_pickup_shipment_selected'])->name('pickup_shipment_selected');
     Route::get('/track_order', [XpressbeeController::class,'xpressbee_track_order'])->name('track_order');
@@ -82,6 +83,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/create-ekart-shipment', [CourierOrderController::class, 'createEkartShipment'])->name('orders.createEkartShipment');
     Route::post('/create-xpressbee-shipment', [CourierOrderController::class, 'createXpressbeeShipment'])->name('orders.createXpressbeeShipment');
     Route::post('/create-delhivery-Shipment', [CourierOrderController::class, 'createDelhiveryShipment'])->name('orders.createDelhiveryShipment');
+    Route::get('/cancel-order', [CourierOrderController::class, 'cancelOrder'])->name('cancel_order');
     Route::get('rate_calculator', [XpressbeeController::class,'showRateCalculator'])->name('rate_calculator');
     Route::post('rate_calculate', [XpressbeeController::class,'showRateCalculator2'])->name('rate_calculate');
     Route::get('bulk-order', [CourierOrderController::class,'bulkOrder'])->name('bulkOrder');
@@ -169,5 +171,8 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::resource('roles', RoleController::class)->names('roles');
     Route::resource('staff', StaffController::class)->names('staff');
 
+    // Tracking routes
+    Route::post('/tracking/get-status', [App\Http\Controllers\TrackingController::class, 'getTrackingStatus'])->name('tracking.get-status');
+    Route::post('/tracking/get-history', [App\Http\Controllers\TrackingController::class, 'getTrackingHistory'])->name('tracking.get-history');
 });
 

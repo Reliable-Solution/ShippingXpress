@@ -660,38 +660,92 @@ $moduleName = 'Orders';
   }
 
   // sjr add new function for delete courier 05-11-2023
-  function deleteOrder($OrderId) {
-    if (confirm("Are you sure?")) {
+  function deleteOrder(orderId) {
+    if (confirm("Are you sure you want to delete this order?")) {
       $('.deleteOrder').prop('disabled', true);
+      
+      // First, get order details to check courier_company and awb_number
       $.ajax({
         type: "GET",
-        url: "{{ route('admin.deleteOrder') }}",
-        data: {
-          id: $OrderId,
-        },
+        url: "{{ route('admin.orders.show', ':id') }}".replace(':id', orderId),
         dataType: "json",
         beforeSend: function() {
-          $('.deleteOrder').prop('disabled', true);
           $('.loader-main').show();
         },
-        success: function(result) {
-          $('.deleteOrder').prop('disabled', false);
-          if (result == 1) {
-            alert("Data Delete Successfully.");
-            dt_basic.ajax.reload();
+        success: function(orderData) {
+          $('.loader-main').hide();
+          
+          // Check if order has courier company and awb number
+          var courierCompany = orderData.courier_company;
+          var awbNumber = orderData.awb_number;
+          
+          // If courier company exists and awb number exists, try to cancel in courier portal
+          if (courierCompany && awbNumber && (courierCompany === 'xpressbee' || courierCompany === 'delhivery')) {
+            // Call cancel API first
+            $.ajax({
+              type: "GET",
+              url: "{{ route('admin.cancel_order') }}",
+              data: {
+                id: orderId,
+              },
+              dataType: "json",
+              beforeSend: function() {
+                $('.loader-main').show();
+              },
+              success: function(cancelResult) {
+                $('.loader-main').hide();
+                // Proceed with soft delete regardless of cancel API result
+                performSoftDelete(orderId);
+              },
+              error: function(cancelResult) {
+                $('.loader-main').hide();
+                // Proceed with soft delete even if cancel API fails
+                performSoftDelete(orderId);
+              }
+            });
           } else {
-            alert("Data Not Deleted,Please Try Again.");
+            // No courier company or awb number, directly do soft delete
+            performSoftDelete(orderId);
           }
-
-          $('.loader-main').hide();
         },
-        error: function(result) {
-          $('.deleteOrder').prop('disabled', false);
-          alert('error');
+        error: function(orderData) {
           $('.loader-main').hide();
+          // Even if we can't get order details, try to soft delete
+          performSoftDelete(orderId);
         }
       });
     }
+  }
+  
+  // Separate function to perform soft delete
+  function performSoftDelete(orderId) {
+    $.ajax({
+      type: "GET",
+      url: "{{ route('admin.deleteOrder') }}",
+      data: {
+        id: orderId,
+      },
+      dataType: "json",
+      beforeSend: function() {
+        $('.deleteOrder').prop('disabled', true);
+        $('.loader-main').show();
+      },
+      success: function(result) {
+        $('.deleteOrder').prop('disabled', false);
+        $('.loader-main').hide();
+        if (result == 1) {
+          alert("Order deleted successfully.");
+          dt_basic.ajax.reload();
+        } else {
+          alert("Order not deleted, please try again.");
+        }
+      },
+      error: function(result) {
+        $('.deleteOrder').prop('disabled', false);
+        $('.loader-main').hide();
+        alert("Error occurred during deletion.");
+      }
+    });
   }
   // sjr end
 
