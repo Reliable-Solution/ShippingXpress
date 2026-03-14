@@ -71,7 +71,7 @@
     "delhiveryNDRUpdateUrlLive"       => "https://track.delhivery.com/api/p/update",
 
     "delhiveryAPITokenTest"           => "0388d2d078528af6c514bc729b53cc5027fd6c27",
-    "delhiveryAPITokenLive"           => "7797f0f37df10c77d0c1d254973d547df1517054",
+    "delhiveryAPITokenLive"           => "f1f1e15c8576b8e95675189e9243312147ca6523",
 
     // Delhivery Expected TAT API
     "delhiveryExpectedTATUrlTest"     => "https://staging-express.delhivery.com/api/dc/expected_tat",

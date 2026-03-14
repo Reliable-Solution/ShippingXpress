@@ -89,7 +89,7 @@ class XpressbeeShipmentService
         return $this->authToken;
     }
 
-    protected function getValidToken(): ?string
+    public function getValidToken(): ?string
     {
         $credential = CourierCredential::getByCourierName($this->courierName);
         

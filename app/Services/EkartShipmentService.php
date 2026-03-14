@@ -129,7 +129,7 @@ class EkartShipmentService
      * 
      * @return string|null
      */
-    protected function getValidToken(): ?string
+    public function getValidToken(): ?string
     {
         $credential = CourierCredential::getByCourierName($this->courierName);
         
@@ -662,6 +662,12 @@ class EkartShipmentService
             'rto_completed' => 13,        // RTO Delivered
             'rto_received' => 13,         // RTO Delivered
             'pickup_cancelled' => 2,
+
+            // NDR Status
+            'undelivered_due_to_request_for_reschedule' => 14,
+            'undelivered_due_to_customer_unavailability' => 14,
+            'undelivered_due_to_rejection_by_customer' => 14,
+            'unsuccessful_delivery_attempt_due_to_serviceability_issues' => 14,
         ];
 
         return $statusMap[$ekartStatus] ?? 0;

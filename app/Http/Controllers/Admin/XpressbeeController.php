@@ -10,6 +10,8 @@ use PDF;
 use App\Models\TrackingHistory;
 use App\Http\Requests\RateCalculatorRequest;
 use App\Helpers\VendorRateHelper;
+use Illuminate\Support\Facades\Log;
+
 // use DB;
 
 class XpressbeeController extends Controller
@@ -583,9 +585,15 @@ class XpressbeeController extends Controller
     {
         $shipmentTppe = isset($_GET['shipmentType'])?$_GET['shipmentType']:'';
 
-        $orderSql="SELECT * FROM `couriers` WHERE order_id='".$_GET['id']."'";
-        $orderData = DB::select($orderSql);
+        $orderSql = "
+        SELECT c.*, csd.*
+        FROM couriers c
+        LEFT JOIN courier_shipping_details csd 
+        ON csd.courier_id = c.id
+        WHERE c.order_id = '".$_GET['id']."'
+        ";
 
+        $orderData = DB::select($orderSql);
         $OrderId = isset($_GET['id'])?$_GET['id']:'';
 
         if($OrderId != "" && !empty($orderData))
@@ -746,7 +754,7 @@ class XpressbeeController extends Controller
                     ));
 
                     $resule = json_decode(curl_exec($curl));
-                    echo "<pre>";print_r($resule);die;
+                    // echo "<pre>";print_r($resule);die;
                     if(isset($resule->success) && $resule->success == true)
                     {
                         $sqlQuery = "";
@@ -772,14 +780,130 @@ class XpressbeeController extends Controller
                     }
                 }
             }
-            else
+            else if($orderData[0]->courier_company == 'ekart')
             {
-                $_GET['type']='token';
-                $token = $this->token_generate($_GET['type']);
+                Log::info('Ekart RTO Action Started', ['order_id' => $OrderId]);
+                
+                $ekartService = new \App\Services\EkartShipmentService();
+                $ekartService->setCourierName('ekart');
+                $token = $ekartService->getValidToken();
 
-                if($token != "" && $OrderId != "")
-                {
+                if (!$token) {
+                    Log::error('Ekart Token Not Found', ['order_id' => $OrderId]);
+                    $reponse = [
+                        'status' => false,
+                        'data' => [],
+                        'message' => "Ekart Token not found"
+                    ];
+                } else {
+                    Log::info('Ekart Token Found', ['order_id' => $OrderId]);
+                    
+                    $apiurl = "https://app.elite.ekartlogistics.in";
+                    $payload = [
+                        'action' => 'RTO',
+                        'wbn' => $orderData[0]->awb_number,
+                        'date' => time() * 1000,
+                        'phone' => $orderData[0]->phone ?? '',
+                        'address' => $orderData[0]->address_1 ?? ''
+                    ];
+
+                    Log::info('Ekart RTO Payload', $payload);
+
+                    $curl = curl_init();
+                    curl_setopt_array($curl, [
+                        CURLOPT_URL => $apiurl . '/api/v2/package/ndr',
+                        CURLOPT_RETURNTRANSFER => true,
+                        CURLOPT_ENCODING => '',
+                        CURLOPT_MAXREDIRS => 10,
+                        CURLOPT_TIMEOUT => 0,
+                        CURLOPT_FOLLOWLOCATION => true,
+                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                        CURLOPT_CUSTOMREQUEST => 'POST',
+                        CURLOPT_POSTFIELDS => json_encode($payload),
+                        CURLOPT_HTTPHEADER => [
+                            'Content-Type: application/json',
+                            'Authorization: Bearer ' . $token
+                        ],
+                        CURLOPT_SSL_VERIFYHOST => false,
+                        CURLOPT_SSL_VERIFYPEER => false,
+                    ]);
+
+                    $rawResponse = curl_exec($curl);
+                    $curlError = curl_error($curl);
+                    $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+                    curl_close($curl);
+
+                    Log::info('Ekart RTO Raw Response', [
+                        'order_id' => $OrderId,
+                        'http_code' => $httpCode,
+                        'response' => $rawResponse
+                    ]);
+
+                    if ($curlError) {
+                        Log::error('Ekart Curl Error', [
+                            'order_id' => $OrderId,
+                            'error' => $curlError
+                        ]);
+                    }
+
+                    $resule = json_decode($rawResponse);
+
+                    if (isset($resule->status) && $resule->status === true) {
+                        Log::info('Ekart RTO Success', [
+                            'order_id' => $OrderId,
+                            'message' => $resule->remark ?? 'RTO processed successfully'
+                        ]);
+
+                        $sqlQuery = "";
+                        if ($shipmentTppe == 'NDR') {
+                            $sqlQuery = ", ndr_status = 4";
+                        }
+                        $updateSql = "UPDATE couriers SET courier_status = 9 $sqlQuery WHERE order_id = $OrderId";
+                        $updateData = DB::select($updateSql);
+
+                        $reponse = [
+                            'status' => true,
+                            'data' => [],
+                            'message' => $resule->remark ?? 'RTO processed successfully'
+                        ];
+                    } else {
+                        Log::error('Ekart RTO Failed', [
+                            'order_id' => $OrderId,
+                            'response' => $resule,
+                            'message' => $resule->remark ?? $resule->message ?? 'Issue in Ekart API'
+                        ]);
+
+                        $reponse = [
+                            'status' => false,
+                            'data' => [],
+                            'message' => $resule->remark ?? $resule->message ?? 'Issue in Ekart API'
+                        ];
+                    }
+                }
+            }
+            else if($orderData[0]->courier_company == 'xpressbees')
+            {
+                Log::info('Xpressbees RTO Action Started', ['order_id' => $OrderId]);
+                
+                $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+                $xpressbeeService->setCourierName('xpressbees');
+                $token = $xpressbeeService->getValidToken();
+
+                if (!$token) {
+                    Log::error('Xpressbees Token Not Found', ['order_id' => $OrderId]);
+                    $reponse = [
+                        'status' => false,
+                        'data' => [],
+                        'message' => "Xpressbees Token not found"
+                    ];
+                } else {
+                    Log::info('Xpressbees Token Found', ['order_id' => $OrderId]);
+                    
+                    $credential = \App\Models\CourierCredential::getByCourierName('xpressbees');
+                    $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
+                    
                     $companyPincode ="395009";
+                    $newvalue = explode('-', $OrderId);
                     $OrderId = $newvalue[0];
                     $sql="SELECT *,SUM(courier_products.amount) as totalamount,courier_shipping_details.first_name as first_name1,courier_shipping_details.phone as phone1
                     ,courier_shipping_details.pin_code as pin_code1,courier_shipping_details.city as city1,courier_shipping_details.state as state1,
@@ -909,7 +1033,7 @@ class XpressbeeController extends Controller
                             "order_amount":"'.$cod_amount.'",
                             "collectable_amount":"'.$collectable_amount.'",
                         }';
-                        // "courier_id": "'.$order_id_new.'-R",  line number 841
+
                         $XpressbeeOrderCreateUrl = config('variables.XpressbeeOrderCreateUrlTest');
                         $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
 
@@ -942,8 +1066,6 @@ class XpressbeeController extends Controller
                         ));
 
                         $resule = json_decode(curl_exec($curl));
-                        // curl_close($curl);
-                        // echo "<pre>";print_r($resule);die;
                         if(isset($resule->response) && $resule->response !="")
                         {
                             $sqlQuery = "";
@@ -968,14 +1090,6 @@ class XpressbeeController extends Controller
                             );
                         }
                     }
-                }
-                else
-                {
-                    $reponse = array(
-                        'status' => false,
-                        'data' => array(),
-                        'message' => "Xpressbee Order Create API Have Some Issue."
-                    );
                 }
             }
         }
@@ -1004,109 +1118,194 @@ class XpressbeeController extends Controller
 
         if($OrderId != "")
         {
-            $sql="SELECT * FROM `couriers` WHERE couriers.order_id=$OrderId";
-            $orderData = DB::select($sql);
+            $orderData = DB::table('couriers as c')
+            ->leftJoin('courier_shipping_details as csd', 'csd.courier_id', '=', 'c.id')
+            ->where('c.order_id', $OrderId)
+            ->select('c.*', 'csd.*')
+            ->first();            
+            // $orderData = DB::select($sql);
 
-            if(!empty($orderData) && $OrderId != "" && $orderData[0]->courier_company == 'xpressbee')
+            if(!empty($orderData) && $OrderId != "" && $orderData->courier_company == 'xpressbees')
             {
-                $token = $this->token_generate();
+                Log::info('===== XPRESSBEES NDR PROCESS START =====', [
+                    'order_id' => $OrderId,
+                    'action' => $action,
+                    'reattempt_date' => $reattemptdate,
+                    'remarks' => $remarks
+                ]);
+
+                if ($action != 're-attempt' && $action != 'change_address') {
+
+                    Log::warning('Xpressbees Invalid Action', [
+                        'order_id' => $OrderId,
+                        'action' => $action
+                    ]);
+
+                    return [
+                        'status' => false,
+                        'data' => [],
+                        'message' => "Invalid action. Only 're-attempt' and 'change_address' allowed"
+                    ];
+                }
+
+                $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+                $xpressbeeService->setCourierName('xpressbees');
+
+                Log::info('Fetching Xpressbees Token');
+
+                $token = $xpressbeeService->getValidToken();
 
                 if($token == "")
                 {
-                    $reponse = array(
-                        'status' => false,
-                        'data' => array(),
-                        'message' => "Xpressbees Token not found"
-                    );
+                    Log::error('Xpressbees Token Missing', ['order_id'=>$OrderId]);
+
+                    return [
+                        'status'=>false,
+                        'data'=>[],
+                        'message'=>"Xpressbees Token not found"
+                    ];
+                }
+
+                Log::info('Xpressbees Token Generated', [
+                    'order_id'=>$OrderId,
+                    'token_partial'=>substr($token,0,20).'****'
+                ]);
+
+                $credential = \App\Models\CourierCredential::getByCourierName('xpressbees');
+                $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
+
+                Log::info('Xpressbees API URL', [
+                    'order_id'=>$OrderId,
+                    'api_url'=>$apiurl
+                ]);
+
+                $request = '';
+
+                if ($action == 'change_address') {
+
+                    $payload = [
+                        [
+                            "awb" => $orderData->awb_number,
+                            "action" => $action,
+                            "action_data" => [
+                                "name" => $orderData->first_name .' '. $orderData->last_name,
+                                "address_1" => $alternateCustomerAddress
+                            ],
+                            // "re_attempt_date" => date('Y-m-d', strtotime($reattemptdate)),
+                            "remarks" => $remarks
+                        ]
+                    ];
+
+                } elseif ($action == 're-attempt') {
+
+                    $payload = [
+                        [
+                            "awb" => $orderData->awb_number,
+                            "action" => $action,
+                            "action_data" => [
+                                "re_attempt_date" => date('Y-m-d', strtotime($reattemptdate))
+                            ],
+                            "remarks" => $remarks
+                        ]
+                    ];
+                }
+                // dd($payload);
+                $request = json_encode($payload);
+
+                Log::info('Xpressbees NDR Request Payload', [
+                    'order_id'=>$OrderId,
+                    'payload'=>$payload
+                ]);
+
+                $curl = curl_init();
+
+                $headers = [
+                    'Content-Type: application/json',
+                    'Authorization: Bearer '.$token
+                ];
+
+                Log::info('Xpressbees Request Headers', [
+                    'order_id'=>$OrderId,
+                    'headers'=>$headers
+                ]);
+
+                curl_setopt_array($curl, [
+                    CURLOPT_URL => $apiurl . '/api/ndr/create',
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_CUSTOMREQUEST => 'POST',
+                    CURLOPT_POSTFIELDS => $request,
+                    CURLOPT_HTTPHEADER => $headers,
+                    CURLOPT_SSL_VERIFYHOST => false,
+                    CURLOPT_SSL_VERIFYPEER => false
+                ]);
+
+                Log::info('Xpressbees API Calling...', ['order_id'=>$OrderId]);
+
+                $rawResponse = curl_exec($curl);
+                // dd($rawResponse);
+                $curlError = curl_error($curl);
+                $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+                curl_close($curl);
+
+                Log::info('Xpressbees Raw API Response', [
+                    'order_id'=>$OrderId,
+                    'http_code'=>$httpCode,
+                    'raw_response'=>$rawResponse
+                ]);
+
+                if ($curlError) {
+
+                    Log::error('Xpressbees CURL Error', [
+                        'order_id'=>$OrderId,
+                        'error'=>$curlError
+                    ]);
+                }
+
+                $result = json_decode($rawResponse);
+
+                Log::info('Xpressbees Decoded Response', [
+                    'order_id'=>$OrderId,
+                    'decoded_response'=>$result
+                ]);
+
+                if (isset($result[0]->status) && $result[0]->status)
+                {
+                    Log::info('Xpressbees NDR Success', [
+                        'order_id'=>$OrderId,
+                        'message'=>$result[0]->message ?? ''
+                    ]);
+
+                    $updateSql = "update couriers set ndr_status=2, ndr_type='".$action."' where order_id=".$OrderId;
+                    DB::update($updateSql);
+
+                    Log::info('Database Updated for NDR', [
+                        'order_id'=>$OrderId,
+                        'ndr_type'=>$action
+                    ]);
+
+                    return [
+                        'status'=>true,
+                        'data'=>[],
+                        'message'=>$result[0]->message ?? 'NDR Success'
+                    ];
                 }
                 else
                 {
-                    $XpressbeeNdrUrl = config('variables.xpressbeesNDRCreateUrlTest');
-                    $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
+                    Log::error('Xpressbees NDR Failed', [
+                        'order_id'=>$OrderId,
+                        'api_response'=>$result
+                    ]);
 
-                    if(!empty($SettingData))
-                    {
-                        // live Url enter here
-                        if($SettingData[0]->xpressbess_live_api_use == 1)
-                            $XpressbeeNdrUrl = config('variables.xpressbeesNDRCreateUrlLive');
-                    }
-
-                    $request = '';
-                    if ($action == 'update-phone') {
-                        $request = '[{
-                            "awb": "'.$orderData[0]->awb_number.'",
-                            "action": "'.$action.'",
-                            "action_data": {
-                                "phone": "'.$phone_number.'"
-                            },
-                            "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
-                            "remarks": "'.$remarks.'"
-                        }]';
-                    } elseif ($action == 'update-address') {
-                        $request = '[{
-                            "awb": "'.$orderData[0]->awb_number.'",
-                            "action": "'.$action.'",
-                            "action_data": {
-                                "address_1": "'.$alternateCustomerAddress.'"
-                            },
-                            "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
-                            "remarks": "'.$remarks.'"
-                        }]';
-                    } elseif ($action == 're-attempt') {
-                        $request = '[{
-                            "awb": "'.$orderData[0]->awb_number.'",
-                            "action": "'.$action.'",
-                            "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
-                            "remarks": "'.$remarks.'"
-                        }]';
-                    }
-
-
-                    $curl = curl_init();
-
-                    curl_setopt_array($curl, array(
-                    CURLOPT_URL => $XpressbeeNdrUrl,
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_ENCODING => '',
-                    CURLOPT_MAXREDIRS => 10,
-                    CURLOPT_TIMEOUT => 0,
-                    CURLOPT_FOLLOWLOCATION => true,
-                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                    CURLOPT_CUSTOMREQUEST => 'POST',
-                    CURLOPT_POSTFIELDS => $request,
-                    CURLOPT_HTTPHEADER => array(
-                        'Content-Type: application/json',
-                        'Authorization: Bearer '.$token,
-                        'Cookie: ci_session=3v5hlkkrp7ohsqaqrhpchhdts2mgg0ob'
-                    ),
-                    CURLOPT_SSL_VERIFYHOST => false,
-                    CURLOPT_SSL_VERIFYPEER => false,
-                    ));
-
-                    $resule = json_decode(curl_exec($curl));
-
-                    if (isset($resule[0]->status) && $resule[0]->status)
-                    {
-                        $updateSql = "update couriers set ndr_status=2, ndr_type='" . $action . "' where order_id=" . $OrderId;
-                        $updateData = DB::select($updateSql);
-
-                        $reponse = array(
-                            'status' => true,
-                            'data' => array(),
-                            'message' => $resule[0]->message
-                        );
-                    }
-                    else
-                    {
-                        $reponse = array(
-                            'status' => false,
-                            'data' => array(),
-                            'message' => isset($resule[0]->message) ? $resule[0]->message : 'Issue in API'
-                        );
-                    }
+                    return [
+                        'status'=>false,
+                        'data'=>[],
+                        'message'=> $result[0]->message ?? 'API Failed'
+                    ];
                 }
-            }
-            else if(!empty($orderData) && $OrderId != "" && $orderData[0]->courier_company == 'delhivery')
+            }            
+            
+            else if(!empty($orderData) && $OrderId != "" && $orderData->courier_company == 'delhivery')
             {
                 $delhiveryNdrUrl = config('variables.delhiveryNDRUpdateUrlTest');
                 $delhiveryToken = config('variables.delhiveryAPITokenTest');
@@ -1122,36 +1321,15 @@ class XpressbeeController extends Controller
                 }
 
                 $request = '';
-                if ($action == 'update-phone') {
-                    $request = '{"data":[{
-                        "waybill": "'.$orderData[0]->awb_number.'",
-                        "act": "EDIT_DETAILS",
-                        "action_data": {
-                            "phone": "'.$phone_number.'"
-                        },
-                        "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
-                        "remarks": "'.$remarks.'"
-                    }]}';
-                } elseif ($action == 'update-address') {
-                    $request = '{"data":[{
-                        "waybill": "'.$orderData[0]->awb_number.'",
-                        "act": "EDIT_DETAILS",
-                        "action_data": {
-                            "add": "'.$alternateCustomerAddress.'"
-                        },
-                        "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
-                        "remarks": "'.$remarks.'"
-                    }]}';
-                } elseif ($action == 're-attempt') {
-                    $request = '{"data":[{
-                        "waybill": "'.$orderData[0]->awb_number.'",
-                        "act": "RE-ATTEMPT",
-                        "re_attempt_date": "'.date('Y-m-d', strtotime($reattemptdate)).'",
-                        "remarks": "'.$remarks.'"
-                    }]}';
-                }
-
-
+                $data = [
+                        "data" => [
+                            [
+                                "waybill" => $orderData->awb_number,
+                                "act" => "RE-ATTEMPT"
+                            ]
+                        ]
+                    ];
+                $request = json_encode($data);
                 $curl = curl_init();
 
                 curl_setopt_array($curl, array(
@@ -1170,8 +1348,8 @@ class XpressbeeController extends Controller
                     'accept: application/json',
                     'Cookie: sessionid=wqeo5kju0ggvvca3eoro052a1gt01kwd'
                 ),
-                CURLOPT_SSL_VERIFYHOST => false,
-                CURLOPT_SSL_VERIFYPEER => false,
+                        CURLOPT_SSL_VERIFYHOST => false,
+                        CURLOPT_SSL_VERIFYPEER => false,
                 ));
 
                 $resule = json_decode(curl_exec($curl));
@@ -1193,10 +1371,138 @@ class XpressbeeController extends Controller
                         'status' => false,
                         'data' => array(),
                         // 'message' => isset($resule[0]->message) ? $resule[0]->message : 'Issue in API'
-                        'message' => isset($resule[0]->message) ? $resule[0]->message : (isset($resule->error) ? $resule->error : 'Issue in API')
+                        'message' => isset($resule->message) ? $resule->message : (isset($resule->error) ? $resule->error : 'Issue in API')
                     );
                 }
             }
+            else if(!empty($orderData) && $OrderId != "" && $orderData->courier_company == 'ekart')
+            {
+                    Log::info('Ekart NDR Action Started', ['order_id' => $OrderId, 'action' => $action]);
+                    
+                    $ekartService = new \App\Services\EkartShipmentService();
+                    $ekartService->setCourierName('ekart');
+
+                    $payload = [];
+
+                    $phone = !empty($phone_number) ? $phone_number : ($orderData->phone ?? '');
+                    $address = !empty($alternateCustomerAddress) ? $alternateCustomerAddress : ($orderData->address_1 ?? '');
+
+                    if ($action == 're-attempt' || $action == 'rto') {
+
+                        $payload = [
+                            'action' => $action == 'rto' ? 'RTO' : 'Re-Attempt',
+                            'wbn' => $orderData->awb_number,
+                            'date' => strtotime($reattemptdate) * 1000,
+                            'phone' => $phone,
+                            'address' => $address
+                        ];
+                    }                    
+                    // dd($payload);
+
+                    Log::info('Ekart NDR Payload', $payload);
+
+                    $token = $ekartService->getValidToken();
+
+                    if (!$token) {
+
+                        Log::error('Ekart Token Not Found', ['order_id' => $OrderId]);
+
+                        $reponse = [
+                            'status' => false,
+                            'data' => [],
+                            'message' => "Ekart Token not found"
+                        ];
+
+                    } else {
+                        Log::info('Ekart Token Found', ['order_id' => $OrderId]);
+
+                        $apiurl = "https://app.elite.ekartlogistics.in";
+
+                        $curl = curl_init();
+
+                        curl_setopt_array($curl, [
+                            CURLOPT_URL => $apiurl . '/api/v2/package/ndr',
+                            CURLOPT_RETURNTRANSFER => true,
+                            CURLOPT_ENCODING => '',
+                            CURLOPT_MAXREDIRS => 10,
+                            CURLOPT_TIMEOUT => 0,
+                            CURLOPT_FOLLOWLOCATION => true,
+                            CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                            CURLOPT_CUSTOMREQUEST => 'POST',
+                            CURLOPT_POSTFIELDS => json_encode($payload),
+                            CURLOPT_HTTPHEADER => [
+                                'Content-Type: application/json',
+                                'Authorization: Bearer ' . $token
+                            ],
+                            CURLOPT_SSL_VERIFYHOST => false,
+                            CURLOPT_SSL_VERIFYPEER => false,
+                        ]);
+
+                        $rawResponse = curl_exec($curl);
+                        $curlError = curl_error($curl);
+                        $httpCode = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+                        curl_close($curl);
+
+                        Log::info('Ekart NDR Raw Response', [
+                            'order_id' => $OrderId,
+                            'http_code' => $httpCode,
+                            'response' => $rawResponse
+                        ]);
+
+                        if ($curlError) {
+                            Log::error('Ekart Curl Error', [
+                                'order_id' => $OrderId,
+                                'error' => $curlError
+                            ]);
+                        }
+
+                        $resule = json_decode($rawResponse);
+
+                        Log::info('Ekart NDR Decoded Response', [
+                            'order_id' => $OrderId,
+                            'response' => $resule
+                        ]);
+
+                        if (isset($resule->status) && $resule->status === true) {
+
+                            Log::info('Ekart NDR Success', [
+                                'order_id' => $OrderId,
+                                'action' => $action,
+                                'message' => $resule->remark ?? 'NDR action processed successfully'
+                            ]);
+
+                            DB::table('couriers')
+                                ->where('order_id', $OrderId)
+                                ->update([
+                                    'ndr_status' => 2,
+                                    'ndr_type' => $action
+                                ]);
+
+                            $reponse = [
+                                'status' => true,
+                                'data' => [],
+                                'message' => $resule->remark ?? 'NDR action processed successfully'
+                            ];
+
+                        } else {
+
+                            Log::error('Ekart NDR Failed', [
+                                'order_id' => $OrderId,
+                                'action' => $action,
+                                'response' => $resule,
+                                'message' => $resule->remark ?? $resule->message ?? 'Issue in Ekart API'
+                            ]);
+
+                            $reponse = [
+                                'status' => false,
+                                'data' => [],
+                                'message' => $resule->remark ?? $resule->message ?? 'Issue in Ekart API'
+                            ];
+                        }
+                    }            
+            }
+                
             else
             {
                 $reponse = array(

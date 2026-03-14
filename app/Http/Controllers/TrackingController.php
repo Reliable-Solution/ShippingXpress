@@ -99,11 +99,18 @@ class TrackingController extends Controller
                     'tracking_data' => json_encode($trackingResult['data'] ?? [])
                 ]);
                 // dd($trackingResult);
-                $courier->update([
+                $updateData = [
                     'courier_status' => $newStatus,
                     'courier_status_date' => now()
-                ]);
+                ];
 
+                // If status becomes 14 and NDR not requested yet
+                if ($newStatus == 14 && $courier->ndr_status == 0) {
+                    $updateData['ndr_status'] = 1;
+                }
+
+                $courier->update($updateData);
+                
                 Log::info('Courier status updated via manual tracking', [
                     'courier_id' => $courier->id,
                     'awb' => $awbNumber,

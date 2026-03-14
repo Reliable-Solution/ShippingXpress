@@ -1457,6 +1457,8 @@ class CourierOrderController extends Controller
                         return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'.$row->order_id.'">Pickup Shipment</button>';
                     } else if($row->courier_status == 1 && $row->courier_company == 'delhivery') {
                         return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>';
+                    } else if($row->courier_status == 1 && $row->courier_company == 'ekart') {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>';
                     } else if($row->courier_status == 2) {
                         return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
                     } else if($row->courier_status == 3) {
@@ -1492,7 +1494,7 @@ class CourierOrderController extends Controller
 
         $type = $request->query('type', 'all');
 
-        if($userType == 0){
+        if($userType == 0 || $userType == 2){
             $ActionRequiredCount = Courier::where('ndr_status', 1)->where('courier_status', 14)->where('is_deleted', 0)->count();
             $ActionRequestedCount = Courier::where('ndr_status', 2)->where('courier_status', 14)->where('is_deleted', 0)->count();
             $NDRDeliveredCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->where('courier_status', '=', 8)->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
@@ -2233,7 +2235,7 @@ class CourierOrderController extends Controller
             // If cancel success OR no courier then soft delete
             if ($result['status']) {
                 // $courier->is_deleted = 1;
-                // $courier->courier_status = 2; // Set status to Cancelled
+                $courier->courier_status = 2; // Set status to Cancelled
                 $courier->save();
                 return true;
             }
