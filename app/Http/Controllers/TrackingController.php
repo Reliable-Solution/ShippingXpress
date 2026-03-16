@@ -105,10 +105,15 @@ class TrackingController extends Controller
                 ];
 
                 // If status becomes 14 and NDR not requested yet
-                if ($newStatus == 14 && $courier->ndr_status == 0) {
+                if ($newStatus == 14 && $oldStatus != 14) {
                     $updateData['ndr_status'] = 1;
-                }
 
+                    Log::info('NDR Reopened for Shipment', [
+                        'courier_id' => $courier->id,
+                        'awb' => $awbNumber
+                    ]);
+                }
+                
                 $courier->update($updateData);
                 
                 Log::info('Courier status updated via manual tracking', [

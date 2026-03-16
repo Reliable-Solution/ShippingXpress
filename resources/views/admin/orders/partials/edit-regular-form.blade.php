@@ -46,7 +46,7 @@ $moduleName = 'Edit Order';
                             <label>{{ __('Transport Mode') }}</label>
                             <select name="transport_mode" class="form-control">
                                 <option value="Surface" {{ $courier->transport_mode == 'Surface' ? 'selected' : '' }}>{{ __('Surface') }}</option>
-                                <option value="Air" {{ $courier->transport_mode == 'Air' ? 'selected' : '' }}>{{ __('Air') }}</option>
+                                <option value="Express" {{ $courier->transport_mode == 'Express' ? 'selected' : '' }}>{{ __('Express') }}</option>
                             </select>
                         </div>
                         <div class="form-group col-lg-3">

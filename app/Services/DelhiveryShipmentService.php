@@ -339,6 +339,7 @@ class DelhiveryShipmentService
     {
         try {
             if (!$this->token) {
+                Log::warning('Delhivery: Token not configured');
                 return [
                     'status' => false,
                     'message' => 'Delhivery token not configured'
@@ -354,6 +355,7 @@ class DelhiveryShipmentService
                 ->get($this->apiUrl . '/api/v1/packages/json/', [
                     'waybill' => $awbNumber
                 ]);
+
             Log::info('Delhivery Tracking Response', [
                 'awb' => $awbNumber,
                 'status' => $response->status(),
@@ -361,31 +363,52 @@ class DelhiveryShipmentService
             ]);
 
             if ($response->successful()) {
-
                 $data = $response->json();
 
+                // Extract shipment data
                 $shipmentData = $data['ShipmentData'][0] ?? [];
                 $shipment = $shipmentData['Shipment'] ?? [];
 
+                // Get main status
                 $delhiveryStatus = $shipment['Status']['Status'] ?? '';
 
+                // Get scans array and sort by latest first
                 $scans = $shipment['Scans'] ?? [];
+                
+                // Sort scans by date (latest first)
+                usort($scans, function ($a, $b) {
+                    $dateA = strtotime($a['ScanDetail']['StatusDateTime'] ?? '0');
+                    $dateB = strtotime($b['ScanDetail']['StatusDateTime'] ?? '0');
+                    return $dateB - $dateA;
+                });
+
+                // Get latest scan
                 $latestScan = !empty($scans) ? $scans[0]['ScanDetail'] ?? [] : [];
 
+                // Extract scan details
                 $scanType = $latestScan['ScanType'] ?? '';
                 $scanStatus = $latestScan['Scan'] ?? '';
                 $statusCode = $latestScan['StatusCode'] ?? '';
                 $instructions = $latestScan['Instructions'] ?? '';
-                $StatusDateTime = $latestScan['StatusDateTime'] ?? '';
+                // $statusDateTime = $latestScan['StatusDateTime'] ?? '';
 
+                // Map to courier status
                 $courierStatus = $this->mapDelhiveryStatusToCourierStatus(
                     $delhiveryStatus,
                     $scanType,
                     $scanStatus,
                     $statusCode,
-                    $instructions,
-                    $StatusDateTime
+                    $instructions
                 );
+
+                Log::info('Delhivery Tracking Mapped', [
+                    'awb' => $awbNumber,
+                    'delhivery_status' => $delhiveryStatus,
+                    'scan_type' => $scanType,
+                    'scan_status' => $scanStatus,
+                    'courier_status' => $courierStatus,
+                    'message' => $instructions
+                ]);
 
                 return [
                     'status' => true,
@@ -397,6 +420,13 @@ class DelhiveryShipmentService
                     'data' => $data
                 ];
             }
+
+            Log::error('Delhivery: Tracking API failed', [
+                'awb' => $awbNumber,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
             return [
                 'status' => false,
                 'message' => $response->json()['message'] ?? 'Failed to get tracking status',
@@ -406,7 +436,8 @@ class DelhiveryShipmentService
         } catch (\Exception $e) {
             Log::error('Delhivery Tracking Error', [
                 'awb' => $awbNumber,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
 
             return [
@@ -428,17 +459,29 @@ class DelhiveryShipmentService
      * 2. UD ScanType = Normal delivery flow - use Scan status
      * 3. Use Scan status for actual shipment state
      */
-    protected function mapDelhiveryStatusToCourierStatus($delhiveryStatus, $scanType = '', $scan = '', $statusCode = '', $instructions = '')
+    protected function mapDelhiveryStatusToCourierStatus($delhiveryStatus, $scanType = '', $scanStatus = '', $statusCode = '', $instructions = '')
     {
-        // Priority 1: Check if RTO (Return to Origin) - only RT means actual RTO
+        // Priority 1: Check if RTO (Return to Origin) - RT means actual RTO
         if ($scanType === 'RT') {
-            if (stripos($scan, 'Delivered') !== false || stripos($instructions, 'delivered') !== false) {
+            if (stripos($scanStatus, 'Delivered') !== false || stripos($instructions, 'delivered') !== false) {
                 return 13; // RTO Delivered
             }
             return 10; // RTO In Transit
         }
         
-        // Priority 2: Use Scan status (UD is normal flow, so check actual scan status)
+        // Priority 2: Check for NDR/Undelivered status
+        // if ($scanType === 'UD') {
+        //     // Undelivered - this is NDR
+        //     if (stripos($scanStatus, 'Undelivered') !== false || 
+        //         stripos($instructions, 'unavailable') !== false ||
+        //         stripos($instructions, 'rejected') !== false ||
+        //         stripos($instructions, 'failed') !== false ||
+        //         stripos($instructions, 'attempt') !== false) {
+        //         return 14; // NDR
+        //     }
+        // }
+        
+        // Priority 3: Use Scan status for normal flow
         $scanStatusMap = [
             'Manifested' => 1,      // Order Booked
             'In Transit' => 5,      // In Transit
@@ -451,7 +494,7 @@ class DelhiveryShipmentService
             return $scanStatusMap[$scanStatus];
         }
         
-        // Priority 3: Fallback to main status
+        // Priority 4: Fallback to main status
         $statusMap = [
             'Manifested' => 1,      // Order Booked
             'In Transit' => 5,      // In Transit

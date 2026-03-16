@@ -71,7 +71,7 @@ $moduleName = 'Create Order';
                             <label>{{ __('Transport Mode') }}</label>
                             <select id="transport_mode" name="transport_mode" class="form-control">
                                 <option value="Surface" {{ old('transport_mode') == "Surface" ? "selected" : "" }}>{{ __('Surface') }}</option>
-                                <option value="Air" {{ old('transport_mode') == "Air" ? "selected" : "" }}>{{ __('Air') }}</option>
+                                <option value="Express" {{ old('transport_mode') == "Express" ? "selected" : "" }}>{{ __('Express') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'transport_mode' ])
                         </div>

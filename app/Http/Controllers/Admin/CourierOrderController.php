@@ -875,7 +875,7 @@ class CourierOrderController extends Controller
                 $courier->cod_charges = $request->cod_charges;
                 $courier->tax_amount = $request->tax_amount;
                 $courier->discount = $request->discount;
-                $courier->transport_mode = $request->transport_mode ?? 'surface';
+                $courier->transport_mode = $request->transport_mode ?? 'Surface';
                 $courier->save();
 
                 $courierShippingDetail = new CourierShippingDetail();
@@ -1519,7 +1519,7 @@ class CourierOrderController extends Controller
             $remittance_type=isset($request->remittance_type)?$request->remittance_type:'';
             $vendorId = request()->get('vendor_id');
 
-            if($userType == 0)
+            if($userType == 0 || $userType == 2)
             {
                 $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct', 'courier.vendor'])
                     ->whereHas('courier', function ($q) use ($vendorId, $remittance_type) {
@@ -1592,7 +1592,7 @@ class CourierOrderController extends Controller
         $currentMonth = date('m');
         $lastMonth = date("m", strtotime("first day of previous month"));
 
-        if($userType == 0)
+        if($userType == 0 || $userType == 2)
         {
             $vendorCondition = '';
 

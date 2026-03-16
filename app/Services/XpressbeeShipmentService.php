@@ -423,25 +423,54 @@ class XpressbeeShipmentService
             ]);
 
             if ($response->successful()) {
-
                 $data = $response->json();
 
+                // Get history array
                 $history = $data['data']['history'] ?? [];
+                
+                // Sort history by event_time (latest first)
+                usort($history, function ($a, $b) {
+                    $timeA = strtotime($a['event_time'] ?? '0');
+                    $timeB = strtotime($b['event_time'] ?? '0');
+                    return $timeB - $timeA;
+                });
+
+                // Get latest event
                 $latestEvent = !empty($history) ? $history[0] : null;
 
+                // Extract event details
                 $statusCode = $latestEvent['status_code'] ?? null;
                 $statusMessage = $latestEvent['message'] ?? null;
+                $eventTime = $latestEvent['event_time'] ?? null;
+                $eventDescription = $latestEvent['description'] ?? null;
 
+                // Map to courier status
                 $courierStatus = $this->mapXpressbeeStatusToCourierStatus($statusCode);
+
+                Log::info('Xpressbee Tracking Mapped', [
+                    'awb' => $awbNumber,
+                    'status_code' => $statusCode,
+                    'courier_status' => $courierStatus,
+                    'event_time' => $eventTime,
+                    'message' => $statusMessage
+                ]);
 
                 return [
                     'status' => true,
                     'courier_status' => $courierStatus,
                     'xpressbee_status_code' => $statusCode,
-                    'message' => $statusMessage,
+                    'message' => $statusMessage ?: $eventDescription,
+                    'event_time' => $eventTime,
                     'data' => $data
                 ];
             }           
+
+            Log::error('Xpressbee: Tracking API failed', [
+                'awb' => $awbNumber,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
             return [
                 'status' => false,
                 'message' => $response->json()['message'] ?? 'Failed to get tracking status',
@@ -451,7 +480,8 @@ class XpressbeeShipmentService
         } catch (\Exception $e) {
             Log::error('Xpressbee Tracking Error', [
                 'awb' => $awbNumber,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
             ]);
 
             return [

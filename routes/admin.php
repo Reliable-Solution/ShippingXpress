@@ -15,6 +15,7 @@ use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TrackingController;
 use App\Models\Staff;
+use App\Http\Controllers\CodPlanController;
 
 /*
 |--------------------------------------------------------------------------
@@ -174,5 +175,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     // Tracking routes
     Route::post('/tracking/get-status', [App\Http\Controllers\TrackingController::class, 'getTrackingStatus'])->name('tracking.get-status');
     Route::post('/tracking/get-history', [App\Http\Controllers\TrackingController::class, 'getTrackingHistory'])->name('tracking.get-history');
-});
 
+    Route::get('/codplan', [CodPlanController::class, 'index'])->name('codplan.index');
+    Route::post('/codplan/activate/{planId}', [CodPlanController::class, 'activate'])->name('codplan.activate');
+});

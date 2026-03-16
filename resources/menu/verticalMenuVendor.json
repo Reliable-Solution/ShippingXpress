@@ -55,6 +55,28 @@
         "slug": "admin.pickupRequests.*"
     },
     {
+      "name": "Remittances",
+      "icon": "menu-icon tf-icons fa fa-inr",
+      "slug": ["admin.remittances.*"],
+      "submenu": [
+        {
+          "url": "remittances",
+          "name": "Cod Remittance",
+          "slug": "admin.remittances.*"
+        },
+                {
+          "url": "remittances",
+          "name": "Cod Payout",
+          "slug": "admin.remittances.*"
+        },
+        {
+          "url": "codplan",
+          "name": "COD Plans",
+          "slug": "admin.codplans.*"
+        }
+      ]
+    },
+    {
           "url":"vendor/kyc",
           "icon":"menu-icon tf-icons fa fa-user-circle",
           "name":"KYC",
