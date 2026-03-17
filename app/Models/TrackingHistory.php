@@ -9,9 +9,24 @@ class TrackingHistory extends Model
 {
     use HasFactory;
 
+    protected $table = 'tracking_histories';
+
     protected $fillable = [
-        'awb_no',
-        'courier_company',
-        'tracking_response',
+        'courier_id',
+        'old_status',
+        'new_status',
+        'status_message',
+        'tracking_data'
     ];
+
+    protected $casts = [
+        'tracking_data' => 'array',
+        'old_status' => 'integer',
+        'new_status' => 'integer',
+    ];
+
+    public function courier()
+    {
+        return $this->belongsTo(Courier::class);
+    }
 }

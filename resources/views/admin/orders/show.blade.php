@@ -32,61 +32,100 @@ $moduleName = ' View Orders';
                             <i class="fas fa-checkbox-intermediate"></i> {{ __('Order') }}
                         </h4>
                     </div>
-                    @if(Auth::user()->type == 0)
+                    @if(Auth::user()->type == 0 || Auth::user()->type == 2)
                     <div class="col-md-8 text-end">
                         @if($courier->courier_status == 0)
-                        <button class="btn btn-primary shipnowbtn" onclick='myAjax({{ $courier->order_id }})' data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('Ship') }}</button>
+                        <!-- <button class="btn btn-primary shipnowbtn" onclick='myAjax({{ $courier->order_id }})' data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('Ship') }}</button> -->
                         @elseif($courier->courier_status == 1)
-                        <button class="btn btn-primary shipnowbtn" onclick="window.print();"><i class="fas fa-package-variant-closed"></i> {{ __('Print') }}</button>
-                        <button class="btn btn-primary shipnowbtn" onclick='pickupShipment({{ $courier->order_id }})' data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('pickup Shipment') }}</button>
+                        <!-- <button class="btn btn-primary shipnowbtn" onclick="window.print();"><i class="fas fa-package-variant-closed"></i> {{ __('Print') }}</button> -->
+                        <!-- <button class="btn btn-primary shipnowbtn" onclick='pickupShipment({{ $courier->order_id }})' data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('pickup Shipment') }}</button> -->
                         @elseif($courier->courier_status == 2)
-                        <button class="btn btn-primary shipnowbtn" onclick="window.print();"><i class="fas fa-package-variant-closed"></i> {{ __('Print') }}</button>
-                        <button class="btn btn-danger shipnowbtn disabled" ><i class="fas fa-package-variant-closed"></i> {{ __('Order Cancel') }}</button>
+                        <!-- <button class="btn btn-primary shipnowbtn" onclick="window.print();"><i class="fas fa-package-variant-closed"></i> {{ __('Print') }}</button>
+                        <button class="btn btn-danger shipnowbtn disabled" ><i class="fas fa-package-variant-closed"></i> {{ __('Order Cancel') }}</button> -->
                         @elseif($courier->courier_status == 3)
-                        <button class="btn btn-primary shipnowbtn" onclick="window.print();"><i class="fas fa-package-variant-closed"></i> {{ __('Print') }}</button>
-                        <button class="btn btn-success shipnowbtn disabled"><i class="fas fa-package-variant-closed"></i> {{ __('Ready For Pickup') }}</button>
+                        <!-- <button class="btn btn-primary shipnowbtn" onclick="window.print();"><i class="fas fa-package-variant-closed"></i> {{ __('Print') }}</button>
+                        <button class="btn btn-success shipnowbtn disabled"><i class="fas fa-package-variant-closed"></i> {{ __('Ready For Pickup') }}</button> -->
                         @endif
                         <!-- <button class="btn btn-primary shipnowbtn disabled" data-order-id="{{ $courier->id }}" data-toggle="modal" data-target=".bd-example-modal-sm"><i class="fas fa-package-variant-closed"></i> {{ __('Ship') }}</button> -->
 
                         <a href="{{ route('admin.orders.edit',['order' => $courier->id]) }}" class="btn btn-dark"> <i class="fas fa-pencil me-1"></i> {{ __('Edit') }}</a>
-                        @if($courier->courier_status == 1)
+                        <!-- @if($courier->courier_status == 1)
                         <button class="btn btn-danger cancel_order" onclick='cancelOrder({{ $courier->order_id }})' data-order-id="{{ $courier->id }}"> <i class="fas fa-cancel me-1"></i> {{ __('Cancel Order') }}</button>
-                        @endif
-                        <a href="javascript:;" class="btn btn-secondary dropdown-toggle btn-label-primary mx-1 disabled" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="fas fa-content-copy"></i> {{ __('Clone') }}</a>
+                        @endif -->
+                        <!-- <a href="javascript:;" class="btn btn-secondary dropdown-toggle btn-label-primary mx-1 disabled" role="button" id="dropdownMenuLink" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"> <i class="fas fa-content-copy"></i> {{ __('Clone') }}</a> -->
 
                         <div class="dropdown-menu" aria-labelledby="dropdownMenuLink" x-placement="bottom-start" style="position: absolute; will-change: transform; top: 0px; left: 0px; transform: translate3d(743px, 28px, 0px);">
-                            <a href="orders/create/{{ $courier->id }}/clone" class="dropdown-item"> <i class="fas fa-plus"></i>{{ __('Clone As Forward') }}</a>
+                            <!-- <a href="orders/create/{{ $courier->id }}/clone" class="dropdown-item"> <i class="fas fa-plus"></i>{{ __('Clone As Forward') }}</a>
                             <a href="orders/reverse_create/{{ $courier->id }}/clone" class="dropdown-item"> <i class="fas fa-plus"></i>{{ __('Clone As Reverse') }}</a>
-                            {{-- <a href="orders/reverse_qc_create/{{ $courier->id }}/clone" class="dropdown-item"> <i class="fas fa-plus"></i>{{ __('Clone As Reverse QC') }}</a> --}}
+                            {{-- <a href="orders/reverse_qc_create/{{ $courier->id }}/clone" class="dropdown-item"> <i class="fas fa-plus"></i>{{ __('Clone As Reverse QC') }}</a> --}} -->
                         </div>
                     </div>
                     @endif
                 </div>
             </div>
             <!-- Order Details in Sections -->
+
             <div class="card-body" id="section-to-print">
-                <!-- Order Details Section -->
-                <div class="card mb-3">
-                    <div class="card-header">
-                        <h5 class="mb-0"><strong>Order Details</strong></h5>
+                <div class="row">
+                    <div class="col-md-8">
+                        <!-- Order Details Section -->
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <h5 class="mb-0"><strong>Order Details</strong></h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <strong>Order No:</strong>
+                                        <p>{{ $courier->order_id }}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Order Date:</strong>
+                                        <p>{{ \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $courier->created_at)->format('M d, Y H:i A') }}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>Payment Method:</strong>
+                                        <p>{{ $courier->payment_method }}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <strong>AWB Number:</strong>
+                                        <p>{{ $courier->awb_number ?? 'N/A' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-3">
-                                <strong>Order No:</strong>
-                                <p>{{ $courier->order_id }}</p>
+                    <div class="col-md-4">
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <strong>Track Shipment</strong>
                             </div>
-                            <div class="col-md-3">
-                                <strong>Order Date:</strong>
-                                <p>{{ \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $courier->created_at)->format('M d, Y H:i A') }}</p>
+                            <div class="card-body">
+                                <p><strong>AWB Number:</strong> {{ $courier->awb_number ?? 'N/A' }}</p>
+                                @if ($courier->awb_number != null && $courier->awb_number != '')
+                                <button class="btn btn-info" data-bs-toggle="modal" data-bs-target="#trackingModal">Track Now</button>
+                                @endif
+
                             </div>
-                            <div class="col-md-3">
-                                <strong>Payment Method:</strong>
-                                <p>{{ $courier->payment_method }}</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- Tracking Modal -->
+                <div class="modal fade" id="trackingModal" tabindex="-1" aria-labelledby="trackingModalLabel" aria-hidden="true">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title" id="trackingModalLabel">Shipment Tracking</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                             </div>
-                            <div class="col-md-3">
-                                <strong>AWB Number:</strong>
-                                <p>{{ $courier->awb_number ?? 'N/A' }}</p>
+                            <div class="modal-body">
+                                <div id="trackingContent">
+                                    <p>Loading tracking information...</p>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-primary" onclick="refreshTracking()">Refresh</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                             </div>
                         </div>
                     </div>
@@ -270,12 +309,141 @@ $moduleName = ' View Orders';
 @section('page-script')
 
 <script>
-    // /$(document).ready(function() {
-    //     var printPage = "{{$courier->courier_status}}";
+    const courierId = '{{ $courier->id }}';
+    const awbNumber = '{{ $courier->awb_number ?? "" }}';
 
-    //     if(printPage !=0)
-    //         window.print()
-    // });
+    // Load tracking when modal opens
+    document.getElementById('trackingModal').addEventListener('show.bs.modal', function() {
+        loadTracking();
+    });
+
+    function loadTracking() {
+        const trackingContent = document.getElementById('trackingContent');
+        trackingContent.innerHTML = '<p>Loading tracking information...</p>';
+
+        $.ajax({
+            type: 'POST',
+            url: '{{ route("admin.tracking.get-status") }}',
+            data: {
+                courier_id: courierId,
+                _token: '{{ csrf_token() }}'
+            },
+            success: function(response) {
+                if (response.status) {
+                    displayTrackingInfo(response);
+                    loadTrackingHistory();
+                } else {
+                    trackingContent.innerHTML = '<div class="alert alert-warning">' + response.message + '</div>';
+                }
+            },
+            error: function() {
+                trackingContent.innerHTML = '<div class="alert alert-danger">Error loading tracking information</div>';
+            }
+        });
+    }
+
+    function displayTrackingInfo(response) {
+        const trackingContent = document.getElementById('trackingContent');
+        const statusMap = {
+            0: 'Order Booked',
+            1: 'Ready for Pickup',
+            2: 'Cancelled',
+            3: 'Ready for Pickup',
+            4: 'Picked Up',
+            5: 'In Transit',
+            6: 'Reached at Destination',
+            7: 'Out for Delivery',
+            8: 'Delivered',
+            9: 'RTO Initiated',
+            10: 'RTO In Transit',
+            11: 'RTO Reached Destination',
+            12: 'RTO Out for Delivery',
+            13: 'RTO Delivered',
+            14: 'NDR',
+            15: 'Lost'
+        };
+
+        const status = response.courier_status;
+        const statusText = statusMap[status] || 'Unknown';
+        const statusColor = status === 8 ? 'success' : status === 2 ? 'danger' : 'info';
+
+        let html = `
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h6>Current Status</h6>
+                    <div class="alert alert-${statusColor}">
+                        <strong>Status Code:</strong> ${status}<br>
+                        <strong>Status:</strong> ${statusText}<br>
+                        <strong>Message:</strong> ${response.message}
+                    </div>
+                    <p><strong>AWB Number:</strong> ${awbNumber}</p>
+                </div>
+            </div>
+        `;
+
+        trackingContent.innerHTML = html + '<div id="trackingHistory"></div>';
+    }
+
+    function loadTrackingHistory() {
+        $.ajax({
+            type: 'POST',
+            url: '{{ route("admin.tracking.get-history") }}',
+            data: {
+                courier_id: courierId,
+                _token: '{{ csrf_token() }}'
+            },
+            success: function(response) {
+                if (response.status && response.data.length > 0) {
+                    displayTrackingHistory(response.data);
+                }
+            }
+        });
+    }
+
+    function displayTrackingHistory(history) {
+        const statusMap = {
+            0: 'Order Booked',
+            1: 'Ready for Pickup',
+            2: 'Cancelled',
+            3: 'Ready for Pickup',
+            4: 'Picked Up',
+            5: 'In Transit',
+            6: 'Reached at Destination',
+            7: 'Out for Delivery',
+            8: 'Delivered',
+            9: 'RTO Initiated',
+            10: 'RTO In Transit',
+            11: 'RTO Reached Destination',
+            12: 'RTO Out for Delivery',
+            13: 'RTO Delivered',
+            14: 'NDR',
+            15: 'Lost'
+        };
+
+        let html = '<div class="card"><div class="card-body"><h6>Tracking History</h6><div class="timeline">';
+
+        history.forEach(function(item) {
+            const oldStatus = statusMap[item.old_status] || 'Unknown';
+            const newStatus = statusMap[item.new_status] || 'Unknown';
+            const date = new Date(item.created_at).toLocaleString();
+
+            html += `
+                <div class="timeline-item mb-3">
+                    <small class="text-muted">${date}</small><br>
+                    <strong>${oldStatus}</strong> → <strong>${newStatus}</strong><br>
+                    <small>${item.status_message}</small>
+                </div>
+            `;
+        });
+
+        html += '</div></div></div>';
+        document.getElementById('trackingHistory').innerHTML = html;
+    }
+
+    function refreshTracking() {
+        loadTracking();
+    }
+
     // show pop up
 function myAjax($OrderId)
 {

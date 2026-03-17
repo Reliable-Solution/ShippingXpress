@@ -128,30 +128,31 @@ $moduleName = ' NDR Shipments';
       <form id="idForm" action="" method="POST">
         @csrf
         <input type="hidden" name="order_id" id="order_id" value="">
+        <input type="hidden" name="courier_company" id="courier_company" value="">
         <div class="modal-body">
           <div class="row">
-            <div class="col-md-12 mb-3">
+            <div class="col-md-12 mb-3" id="actionField">
               <label for="action" class="form-label">Choose Action</label>
               <select name="action" class="form-select" id="choose">
                 <option value="">Select an Action</option>
-                <option value="rto">RTO</option>
-                <option value="re-attempt">Re-Attempt</option>
-                <option value="update-phone">Update Phone Number</option>
-                <option value="update-address">Update Address</option>
+                <option value="rto" class="action-rto">RTO</option>
+                <option value="re-attempt" class="action-re-attempt">Re-Attempt</option>
+                <option value="update-phone" class="action-update-phone">Update Phone Number</option>
+                <option value="change_address" class="action-change_address">change Address</option>
               </select>
             </div>
 
             <div id="phoneNumberNdr" class="col-md-12 mb-3 d-none">
-              <label for="phone_number" class="form-label">Phone Number</label>
+              <label for="phone_number" class="form-label">Phone Number<small>(Optional)</small></label>
               <input type="text" name="phone_number" id="phone_number" class="form-control" placeholder="Enter Phone Number">
             </div>
 
             <div id="addressNdr" class="col-md-12 mb-3 d-none">
-              <label for="alternateCustomerAddress" class="form-label">Address <small>(Only initial address required)</small></label>
+              <label for="alternateCustomerAddress" class="form-label">Address <small>(Optional)</small></label>
               <textarea class="form-control" name="alternateCustomerAddress" id="alternateCustomerAddress" placeholder="Enter Address"></textarea>
             </div>
 
-            <div id="reportrange" class="col-md-12 mb-3">
+            <div id="reportrange" class="col-md-12 mb-3 d-none" data-field="reattemptdate-field">
               <label for="reattemptdate" class="form-label">Re-Attempt Date</label>
               <input type="text" name="reattemptdate" id="reattemptdate" class="form-control input-daterange-timepicker-next-day" placeholder="Select Date">
             </div>
@@ -161,7 +162,7 @@ $moduleName = ' NDR Shipments';
             <span></span> <i class="fa fa-caret-down"></i>
           </div> --}}
 
-            <div class="col-md-12 mb-3">
+            <div class="col-md-12 mb-3" id="remarkField">
               <label for="remarks" class="form-label">Remark</label>
               <textarea class="form-control" name="remarks" id="remarks" placeholder="Enter Remark" spellcheck="false"></textarea>
             </div>
@@ -186,7 +187,10 @@ $moduleName = ' NDR Shipments';
   $(document).ready(function() {
     $(document).on('click', '.take_action', function() {
       var orderId = $(this).data('order-id');
+      var courierCompany = $(this).data('courier-company');
       $('#order_id').val(orderId);
+      $('#courier_company').val(courierCompany);
+      updateActionOptions(courierCompany);
     });
 
     // Add click handler for Fetch NDR button
@@ -288,7 +292,6 @@ $moduleName = ' NDR Shipments';
               url = url.replace(':id', row.awb_number);
               if (data == null)
                 data = "";
-              // return '<a href="'+ url +'" target="_blank">' + data + '</a>';
               return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + row.courier_company + '</span>';
             }
           },
@@ -342,7 +345,6 @@ $moduleName = ' NDR Shipments';
             data: 'order_id',
             name: 'order_id',
             "render": function(data, type, row, meta) {
-              // return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="'+data+'" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Ship</button>';
               var url = "{{ route('admin.orders.show', ':id') }}";
               url = url.replace(':id', row.id);
               if (row.courier_status == 14) {
@@ -376,7 +378,7 @@ $moduleName = ' NDR Shipments';
             name: 'order_id',
             "render": function(data, type, row, meta) {
               if ("{{ $type }}" === 'actionRequired') {
-                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm take_action" data-order-id="' + data + '" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Take Action</button>';
+                return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm take_action" data-order-id="' + data + '" data-courier-company="' + row.courier_company + '" data-bs-toggle="modal" data-bs-target=".shipmentmodel">Take Action</button>';
               } else if ("{{ $type }}" === 'inTransit') {
                 return row.ndr_type ? row.ndr_type : 'N/A';
               }
@@ -386,39 +388,7 @@ $moduleName = ' NDR Shipments';
         ],
         displayLength: 50,
         lengthMenu: [50, 75, 100, 250],
-        scrollX: true,
-        // responsive: {
-        //   details: {
-        //     display: $.fn.dataTable.Responsive.display.modal({
-        //       header: function(row) {
-        //         var data = row.data();
-        //         return 'Details of ' + data['full_name'];
-        //       }
-        //     }),
-        //     type: 'column',
-        //     renderer: function(api, rowIdx, columns) {
-        //       var data = $.map(columns, function(col, i) {
-        //         return col.title !== '' // ? Do not show row in modal popup if title is blank (for check box)
-        //           ? '<tr data-dt-row="' +
-        //               col.rowIndex +
-        //               '" data-dt-column="' +
-        //               col.columnIndex +
-        //               '">' +
-        //               '<td>' +
-        //               col.title +
-        //               ':' +
-        //               '</td> ' +
-        //               '<td>' +
-        //               col.data +
-        //               '</td>' +
-        //               '</tr>'
-        //           : '';
-        //       }).join('');
-
-        //       return data ? $('<table class="table"/><tbody />').append(data) : false;
-        //     }
-        //   }
-        // }
+        scrollX: true
       });
     }
   });
@@ -431,12 +401,10 @@ $moduleName = ' NDR Shipments';
     var selectedAction = $('#choose').val();
 
     if (selectedAction === 'rto') {
-      // Call rtoShipment function with the order ID
       rtoShipment($('#order_id').val());
       return;
     }
 
-    // Original form submission for other actions
     $.ajax({
       type: "POST",
       url: "{{ route('admin.ndr_action') }}",
@@ -461,7 +429,6 @@ $moduleName = ' NDR Shipments';
     });
   });
 
-  //order cancel
   function cancelOrder($OrderId) {
     $.ajax({
       type: "GET",
@@ -490,7 +457,6 @@ $moduleName = ' NDR Shipments';
     });
   }
 
-  // pickupShipment
   function pickupShipment($OrderId) {
     $.ajax({
       type: "GET",
@@ -519,7 +485,6 @@ $moduleName = ' NDR Shipments';
     });
   }
 
-  // rto order
   function rtoShipment($OrderId) {
     $.ajax({
       type: "GET",
@@ -558,9 +523,6 @@ $moduleName = ' NDR Shipments';
     $.ajax({
       type: "GET",
       url: "{{ route('admin.pickup_shipment_selected',['orderId']) }}=" + newArray,
-      // data: {
-      //     id: newArray,
-      // },
       dataType: "json",
       beforeSend: function() {
         $('.btn-disable').prop('disabled', true);
@@ -619,20 +581,77 @@ $moduleName = ' NDR Shipments';
     });
   });
 
-  //
+  function updateActionOptions(courierCompany) {
+    const $actionSelect = $('#choose');
+    const $actionField = $('#actionField');
+    const $options = $actionSelect.find('option');
+    
+    $options.show();
+    
+    if (courierCompany === 'delhivery') {
+      $actionField.addClass('d-none');
+      $actionSelect.val('re-attempt');
+      $('#reportrange').removeClass('d-none');
+      $('#remarkField').removeClass('d-none');
+    } else {
+      $actionField.removeClass('d-none');
+      if (courierCompany === 'xpressbees') {
+        $options.filter('.action-rto, .action-update-phone').hide();
+      } else if (courierCompany === 'ekart') {
+        $options.filter('.action-update-phone, .action-change_address').hide();
+      }
+      $actionSelect.val('');
+    }
+  }
+
   $(document).ready(function() {
     $('#choose').on('change', function() {
       const selected = $(this).val();
+      const courierCompany = $('#courier_company').val();
 
-      // Hide all conditional fields initially
       $('#phoneNumberNdr').addClass('d-none');
       $('#addressNdr').addClass('d-none');
+      $('#reportrange').addClass('d-none');
+      $('#remarkField').addClass('d-none');
 
-      // Show based on selection
-      if (selected === 'update-phone') {
-        $('#phoneNumberNdr').removeClass('d-none');
-      } else if (selected === 'update-address') {
-        $('#addressNdr').removeClass('d-none');
+      if (courierCompany === 'xpressbees') {
+        if (selected === 're-attempt') {
+          $('#reportrange').removeClass('d-none');
+          $('#remarkField').removeClass('d-none');
+        } else if (selected === 'change_address') {
+          $('#addressNdr').removeClass('d-none');
+          $('#reportrange').removeClass('d-none');
+          $('#remarkField').removeClass('d-none');
+        }
+      } else if (courierCompany === 'ekart') {
+        if (selected === 'rto' || selected === 're-attempt') {
+          $('#phoneNumberNdr').removeClass('d-none');
+          $('#addressNdr').removeClass('d-none');
+          $('#reportrange').removeClass('d-none');
+          $('#remarkField').removeClass('d-none');
+        }
+      } else if (courierCompany === 'delhivery') {
+        if (selected === 're-attempt') {
+          $('#reportrange').removeClass('d-none');
+          $('#remarkField').removeClass('d-none');
+        }
+      } else {
+        if (selected === 'update-phone') {
+          $('#phoneNumberNdr').removeClass('d-none');
+          $('#reportrange').removeClass('d-none');
+          $('#remarkField').removeClass('d-none');
+        } else if (selected === 'change_address') {
+          $('#addressNdr').removeClass('d-none');
+          $('#reportrange').removeClass('d-none');
+          $('#remarkField').removeClass('d-none');
+        } else if (selected === 're-attempt') {
+          $('#phoneNumberNdr').removeClass('d-none');
+          $('#addressNdr').removeClass('d-none');
+          $('#reportrange').removeClass('d-none');
+          $('#remarkField').removeClass('d-none');
+        } else if (selected === 'rto') {
+          $('#remarkField').removeClass('d-none');
+        }
       }
     });
   });

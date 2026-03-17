@@ -63,9 +63,17 @@ $moduleName = 'Create Order';
                             <label>{{ __('Payment Method') }}</label>
                             <select id="paymenttype" required="" name="payment_method" class="form-control">
                                 <option value="COD" {{ old('payment_method') == "COD" ? "selected" : "" }}>{{ __('Cash on Delivery') }}</option>
-                                <option value="prepaid" {{ old('payment_method') == "prepaid" ? "selected" : "" }}>{{ __('Prepaid') }}</option>
+                                <option value="Prepaid" {{ old('payment_method') == "Prepaid" ? "selected" : "" }}>{{ __('Prepaid') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label>{{ __('Transport Mode') }}</label>
+                            <select id="transport_mode" name="transport_mode" class="form-control">
+                                <option value="Surface" {{ old('transport_mode') == "Surface" ? "selected" : "" }}>{{ __('Surface') }}</option>
+                                <option value="Express" {{ old('transport_mode') == "Express" ? "selected" : "" }}>{{ __('Express') }}</option>
+                            </select>
+                            @include('layouts.sections.input-error', [ 'field' => 'transport_mode' ])
                         </div>
                         <div class="form-group col-lg-3">
                             <label>{{ __('Client Name') }}</label>
@@ -109,12 +117,19 @@ $moduleName = 'Create Order';
                 </div>
                 <div class="card-body ">
                     <div class="row">
-                        <div class="form-group col-sm-12">
+                        <div class="form-group col-sm-6">
                             <label>{{ __('Phone') }}</label>
                             <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone') }}">
                             <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
                         </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Alternative Phone') }}</label>
+                            <input type="text" name="shipping_Alternative_phoneno" id="shipping_Alternative_phoneno" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_Alternative_phoneno') }}">
+                            <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_Alternative_phoneno' ])
+                        </div>
+
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
@@ -264,10 +279,15 @@ $moduleName = 'Create Order';
                     </div>
                 </div>
                 <div class="row">
-                    <div class="form-group col-sm-12">
+                    <div class="form-group col-sm-6">
                         <label>{{ __('Phone') }}</label>
                         <input type="text" name="billing_phone" id="billing_shipping_phone" autocomplete="nope" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('billing_phone') }}">
                         @include('layouts.sections.input-error', [ 'field' => 'billing_phone' ])
+                    </div>
+                    <div class="form-group col-sm-6">
+                        <label>{{ __(' Alternative Phone') }}</label>
+                        <input type="text" name="billing_Alternative_phoneNo" id="billing_shipping_Alternative_phoneno" autocomplete="nope" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('billing_Alternative_phoneNo') }}">
+                        @include('layouts.sections.input-error', [ 'field' => 'billing_Alternative_phoneNo' ])
                     </div>
                 </div>
                 <div class="row">
@@ -442,7 +462,7 @@ $moduleName = 'Create Order';
             }
         });
 
-        // Trigger change on page load if category is already selected
+        // Trigger change on page load if category is already selectedf
         $('#courier_category').trigger('change');
 
         var vendorRange = null;
@@ -490,11 +510,10 @@ $moduleName = 'Create Order';
 
                 // Fetch warehouses for the selected vendor
                 $.ajax({
-                    type: 'POST',
+                    type: 'GET',
                     url: "{{ route('admin.getWarehousesByVendor') }}",
                     data: {
-                        'user_id': vendorId,
-                        '_token': "{{ csrf_token() }}"
+                        'user_id': vendorId
                     },
                     success: function(warehouses) {
                         if (warehouses.length > 0) {
@@ -646,6 +665,13 @@ $moduleName = 'Create Order';
                 $("#billing_shipping_phone").val(firstNameValue);
             }
         });
+        $("#shipping_Alternative_phoneno").blur(function() {
+            var firstNameValue = $(this).val();
+            if ($("#toshipping_checkbox").prop('checked') == true) {
+                $("#billing_shipping_Alternative_phoneno").val(firstNameValue);
+            }
+        });
+
     });
 
     function alertFunction() {
@@ -822,6 +848,8 @@ $moduleName = 'Create Order';
                             $('#shipping_getstate').val(billing.state || '');
 
                             $('#billing_shipping_phone').val(billing.phone || '');
+                            $('#billing_shipping_Alternative_phoneno').val(billing.Alternative_phoneNo || '');      
+
 
                             $('#billings_gst_number').val(billing.gst_number || '');
                         }

@@ -106,10 +106,45 @@ class PickUpRequestController extends Controller
             $data['user_id'] = auth()->user()->id;
         }
 
-        PickUpRequest::create($data);
+        $pickupRequest = PickUpRequest::create($data);
+
+        // Call Delhivery Pickup API
+        if ($data['shipping_company'] === 'delhivery') {
+            $this->createDelhiveryPickup($pickupRequest);
+        }
 
         return redirect()->route('admin.pickup-requests.index')
             ->with('success', 'Pickup request created successfully.');
+    }
+
+    protected function createDelhiveryPickup($pickupRequest)
+    {
+        try {
+            $delhiveryService = new \App\Services\DelhiveryShipmentService();
+
+            $pickupData = [
+                'pickup_warehouse_name' => $pickupRequest->warehouse_location,
+                'pickup_date' => $pickupRequest->pickup_date,
+                'pickup_time' => $pickupRequest->pickup_time,
+                'package_count' => $pickupRequest->expected_package
+            ];
+            // dd($pickupData);
+
+            $result = $delhiveryService->createPickupRequest($pickupData);
+
+            \Log::info('Delhivery Pickup Request Response', [
+                'pickup_request_id' => $pickupRequest->id,
+                'result' => $result
+            ]);
+
+            return $result;
+        } catch (\Exception $e) {
+            \Log::error('Delhivery Pickup Request Error', [
+                'pickup_request_id' => $pickupRequest->id,
+                'error' => $e->getMessage()
+            ]);
+            return ['status' => false, 'message' => $e->getMessage()];
+        }
     }
 
     public function edit($id)

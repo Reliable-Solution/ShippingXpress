@@ -1,8 +1,12 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = 'create Warehouse';
+@endphp
+
 @section('title', 'Add Warehouse')
 
-@section('content')
+@section('content')w
 <div class="row">
   <div class="col-lg-10 mx-auto">
     <div class="card">
@@ -31,6 +35,24 @@
                 <input type="text" name="warehouse_name" id="warehouse_name" class="form-control form-control-lg"
                        value="{{ old('warehouse_name') }}" required>
                 @error('warehouse_name')
+                  <div class="text-danger mt-1">{{ $message }}</div>
+                @enderror
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <div class="mb-3">
+                <label for="logisticsName" class="form-label">Logistics Partner</label>
+                <select name="logisticsName" id="logisticsName" class="form-control form-control-lg">
+                  <option value="">Select Logistics Partner</option>
+                  <option value="xpressbees" {{ old('logisticsName') == 'xpressbees' ? 'selected' : '' }}>Xpressbees</option>
+                  <option value="ekart" {{ old('logisticsName') == 'ekart' ? 'selected' : '' }}>Ekart</option>
+                  <option value="delhivery" {{ old('logisticsName') == 'delhivery' ? 'selected' : '' }}>Delhivery</option>
+                  <option value="dtdc" {{ old('logisticsName') == 'dtdc' ? 'selected' : '' }}>DTDC</option>
+                </select>
+                @error('logisticsName')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
               </div>

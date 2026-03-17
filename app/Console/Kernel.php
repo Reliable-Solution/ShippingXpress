@@ -17,8 +17,17 @@ class Kernel extends ConsoleKernel
 
         $schedule->command('get:ndr-list')->dailyAt('09:00');
         $schedule->command('get:ndr-list')->dailyAt('17:00');
+        
+        // Update tracking status every 30 minutes
+        $schedule->command('tracking:update-status')
+            ->everyThirtyMinutes()
+            ->withoutOverlapping();
+        
+        // Fetch tracking status every 15 minutes
+        $schedule->command('tracking:fetch-status')
+            ->everyFifteenMinutes()
+            ->withoutOverlapping();
     }
-
     /**
      * Register the commands for the application.
      */

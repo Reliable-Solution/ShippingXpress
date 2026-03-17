@@ -10,6 +10,37 @@ class Courier extends Model
 {
     use HasFactory;
     
+    protected $fillable = [
+        'order_id',
+        'courier_category',
+        'courier_type',
+        'payment_method',
+        'weight',
+        'length',
+        'breadth',
+        'height',
+        'volumetric_weight',
+        'vol_weight',
+        'shipping_charges',
+        'cod_charges',
+        'tax_amount',
+        'discount',
+        'status',
+        'vendor_id',
+        'vendor_order_no',
+        'warehouse_id',
+        'transport_mode',
+        'courier_company',
+        'courier_status',
+        'courier_status_date',
+        'awb_number',
+        'ndr_status',
+        'ndr_type',
+        'expected_tat',
+        'seller_name',
+        'is_deleted'
+    ];
+    
     protected $appends = [
         'created_date', 'updated_date', 'grand_total'
     ];
@@ -20,6 +51,8 @@ class Courier extends Model
      */
     protected $casts = [
         'expected_tat' => 'date',
+        'courier_status' => 'integer',
+        'status' => 'boolean',
     ];
 
     /**
@@ -97,5 +130,10 @@ class Courier extends Model
     public function qcQuestion()
     {
         return $this->hasOne(courier_qc_question::class, 'courier_id');
+    }
+
+    public function warehouse()
+    {
+        return $this->belongsTo(Warehouse::class, 'warehouse_id');
     }
 }

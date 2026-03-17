@@ -108,9 +108,8 @@ $moduleName = "Remittances";
       </div>
 
       <!--  -->
-      <div class="card-header border-bottom row remittances_row">
+      <!-- <div class="card-header border-bottom row remittances_row">
         <div class="head-label text-center">
-          <!--  -->
           <div class="row m-b-20">
             <div class="col-sm-2 text-center remittances_col">
               <a href="{{ route('admin.remittances')}}">
@@ -137,9 +136,8 @@ $moduleName = "Remittances";
               <h5><b>₹</b>{{ isset($RemittedPendingTill[0]->RemittedPendingTill)?$RemittedPendingTill[0]->RemittedPendingTill:0; }}</h5>
             </div>
           </div>
-          <!--  -->
         </div>
-      </div>
+      </div> -->
       <!--  -->
       <div class="card-header border-bottom order-type dataTables_custom_header d-none tab-2">
         <div class="head-label text-center">
@@ -159,7 +157,7 @@ $moduleName = "Remittances";
         <table class="datatables-basic table table-bordered admin-table border-top">
           <thead class="table-header">
             <tr>
-              @if(Auth::user()->type ==0)
+              @if(Auth::user()->type ==0 || Auth::user()->type == 2)
               <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th>
               <th>{{ __('REMITTANCE NUMBER') }}</th>
               <th>{{ __('Vendor Name') }}</th>
@@ -176,7 +174,7 @@ $moduleName = "Remittances";
               <th>{{ __('Action') }}</th>
               @else
               <th>{{ __('REMITTANCE NUMBER') }}</th>
-              <th>{{ __('GlobalShip Tracking number') }}</th>
+              <th>{{ __('Tracking number') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Status') }}</th>
               <th>{{ __('Payment') }}</th>

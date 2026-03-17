@@ -6,6 +6,8 @@ use App\Http\Requests\WarehouseRequest;
 use App\Models\Warehouse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
+use App\services;
 use DataTables;
 
 class WarehouseController extends Controller
@@ -107,7 +109,12 @@ class WarehouseController extends Controller
             Warehouse::where('is_default', true)->update(['is_default' => false]);
         }
 
-        Warehouse::create($data);
+        $warehouse = Warehouse::create($data);
+
+        // Call logistics API based on selected logistics partner
+        if (!empty($warehouse->logisticsName)) {
+            $this->addLogisticsAddress($warehouse);
+        }
 
         return redirect()->route('admin.warehouses.index')
             ->with('success', 'Warehouse created successfully.');
@@ -145,6 +152,11 @@ class WarehouseController extends Controller
         }
 
         $warehouse->update($data);
+        // dd($warehouse->logisticsName);
+        // Call logistics API if logistics partner is selected
+        if (!empty($warehouse->logisticsName)) {
+            $this->addLogisticsAddress($warehouse);
+        }
 
         return redirect()->route('admin.warehouses.index')
             ->with('success', 'Warehouse updated successfully.');
@@ -163,5 +175,69 @@ class WarehouseController extends Controller
 
         return redirect()->route('admin.warehouses.index')
             ->with('success', 'Warehouse deleted successfully.');
+    }
+
+    protected function addLogisticsAddress($warehouse)
+    {
+        try {
+            $logisticsName = strtolower($warehouse->logisticsName);
+            $addressData = [
+                'warehouse_name' => $warehouse->warehouse_name,
+                'address' => $warehouse->address,
+                'city' => $warehouse->city,
+                'state' => $warehouse->state,
+                'pin_code' => $warehouse->zip_code,
+                'phone' => $warehouse->contact_number,
+                'contact_name' => $warehouse->user->name ?? $warehouse->contact_name,
+            ];
+
+            $result = null;
+            // dd($logisticsName);
+            switch ($logisticsName) {
+                case 'ekart':
+                    $service = new \App\Services\EkartShipmentService();
+                    $service->setCourierName('ekart');
+                    $result = $service->addAddress($addressData);
+                    break;
+
+                case 'xpressbees':
+                    $service = new \App\Services\XpressbeeShipmentService();
+                    $service->setCourierName('xpressbees');
+                    if (method_exists($service, 'addAddress')) {
+                        $result = $service->addAddress($addressData);
+                    }
+                    break;
+
+                case 'delhivery':
+                    $service = new \App\Services\DelhiveryShipmentService();
+                    $result = $service->addAddress($addressData);
+                    break;
+
+                case 'dtdc':
+                    // DTDC implementation when available
+                    Log::info('DTDC: Address API not implemented yet');
+                    $result = ['status' => true, 'message' => 'DTDC address API not implemented'];
+                    break;
+
+                default:
+                    Log::warning('Unknown logistics partner: ' . $logisticsName);
+                    return ['status' => false, 'message' => 'Unknown logistics partner'];
+            }
+
+            Log::info('Logistics Add Address Response', [
+                'logistics' => $logisticsName,
+                'warehouse_id' => $warehouse->id,
+                'result' => $result
+            ]);
+
+            return $result;
+        } catch (\Exception $e) {
+            Log::error('Logistics Add Address Error', [
+                'logistics' => $warehouse->logisticsName,
+                'warehouse_id' => $warehouse->id,
+                'error' => $e->getMessage()
+            ]);
+            return ['status' => false, 'message' => $e->getMessage()];
+        }
     }
 }

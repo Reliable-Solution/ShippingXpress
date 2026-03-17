@@ -205,9 +205,9 @@
         </tr>
         <tr>
           <td colspan="2">
-          <table style="border: 1px solid;width: 100%;font-size: 12px;" class="p-1">
+          <table style="border-color: black !important; width: 100%;font-size: 12px;" class="border-top">
             <tbody>
-              <tr style="text-align: left;">
+              <tr>
                 <th>Item Name</th>
                 <th>Qty.</th>
                 <th>Amount</th>
@@ -240,7 +240,7 @@
         </tr>
         <tr>
           <td colspan="2">
-            <table style="width: 100%; border-collapse: collapse;margin-top: -20px;margin-bottom: -10px;">
+            <table style="width: 100%; border-color: black !important;" class="border-top">
               <tr>
                 <td style="width: 50%; border-right: 1px solid #000; padding: 5px;">
                   <div style="font-size: 10px !important;">
@@ -270,7 +270,7 @@
               <tr>
                 <td colspan="2" style="border-top: 1px solid #000; padding: 5px;">
                   <div style="text-align: center; margin-top: 3px;font-size: 13px !important;">
-                    <p style="margin: 0 !important;font-weight: 700;font-size: 13px;line-height: 1;">Powered By <img src="{{ asset('img/logo-dark.png') }}" alt="Global Ship Logo" style="vertical-align: bottom; height: 12px;"> Shipping Xpress</p>
+                    <p style="margin: 0 !important;font-weight: 700;font-size: 13px;line-height: 1;">Powered By  Shipping Xpress</p>
                   </div>
                 </td>
               </tr>

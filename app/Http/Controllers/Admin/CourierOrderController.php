@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use DataTables;
 use Auth;
 use App\Models\Courier;
+use App\Models\PickUpRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
@@ -40,7 +41,7 @@ class CourierOrderController extends Controller
 
             // Base query with subquery for grand_total
             $query = Courier::with(['billingDetail', 'firstProduct', 'vendor'])
-                ->where('is_deleted', 0)
+                // ->where('is_deleted', 0)
                 ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total');
 
             // Apply filters based on type
@@ -176,8 +177,8 @@ class CourierOrderController extends Controller
                 })
                 ->addColumn('label', function ($row) {
                     $newUrl = route('admin.labelPrint', ['orderId' => $row->id]);
-                    if ($row->courier_status >= 1 && in_array($row->courier_company, ['xpressbee', 'delhivery'])) {
-                        return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i></a>';
+                    if ($row->courier_status >= 0 && in_array($row->courier_company, ['xpressbees', 'delhivery','ekart'])) {
+                        return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
                     }
                     return '';
                 })
@@ -202,14 +203,15 @@ class CourierOrderController extends Controller
                                     <i class="bx bx-edit me-1"></i> Edit
                                 </a>
                             </li>
+                            
                             <li>
                                 <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteOrder('.$row->id.')">
-                                    <i class="bx bx-trash me-1"></i> Delete
+                                     Cancel
                                 </a>
                             </li>';
 
                     // Ship Button
-                    if ($row->courier_status == 0) {
+                    if ($row->status == 0) {
                         $actions .= '
                             <li>
                                 <a class="dropdown-item text-primary" href="javascript:void(0)" onclick="myAjax('.$row->id.')">
@@ -219,14 +221,14 @@ class CourierOrderController extends Controller
                     }
 
                     // Cancel Button
-                    if ($row->courier_status == 1 && in_array($row->courier_company, ['xpressbee','delhivery'])) {
-                        $actions .= '
-                            <li>
-                                <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="cancelOrder('.$row->id.')">
-                                    Cancel
-                                </a>
-                            </li>';
-                    }
+                    // if ($row->courier_status == 1 && in_array($row->courier_company, ['xpressbee','delhivery'])) {
+                    //     $actions .= '
+                    //         <li>
+                    //             <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="cancelOrder('.$row->id.')">
+                    //                 Cancel
+                    //             </a>
+                    //         </li>';
+                    // }
 
                     $actions .= '
                         </ul>
@@ -443,6 +445,7 @@ class CourierOrderController extends Controller
             $courier->vendor_id = $request->vendor_id;
             $courier->vendor_order_no = $request->vendor_order_no;
             $courier->warehouse_id = $request->warehouse_id;
+            $courier->transport_mode = $request->transport_mode ?? 'Surface';
             $courier->save();
 
             $courierShippingDetail = new CourierShippingDetail();
@@ -456,6 +459,7 @@ class CourierOrderController extends Controller
             $courierShippingDetail->city = $request->shipping_city;
             $courierShippingDetail->state = $request->shipping_state;
             $courierShippingDetail->phone = $request->shipping_phone;
+            $courierShippingDetail->Alternative_phoneno= $request->shipping_Alternative_phoneno;
             $courierShippingDetail->save();
 
             $courierBillingDetail = new CourierBillingDetail();
@@ -472,6 +476,7 @@ class CourierOrderController extends Controller
             $courierBillingDetail->city = $request->billing_city;
             $courierBillingDetail->state = $request->billing_state;
             $courierBillingDetail->phone = $request->billing_phone;
+            $courierBillingDetail->Alternative_phoneNo = $request->billing_Alternative_phoneNo;
             $courierBillingDetail->gst_number = $request->billing_gst_number;
             $courierBillingDetail->save();
 
@@ -518,6 +523,7 @@ class CourierOrderController extends Controller
             'shipping_city' => 'required|string|max:254',
             'shipping_state' => 'required|string|max:254',
             'shipping_phone' => 'required|string|max:254',
+            'shipping_Alternative_phoneno' => 'required|string|max:254',
             'order_category_id' => 'nullable',
             'weight' => 'required|numeric|min:0',
             'length' => 'required|numeric|min:0',
@@ -547,6 +553,7 @@ class CourierOrderController extends Controller
                 'shipping_city' => 'required|string|max:254',
                 'shipping_state' => 'required|string|max:254',
                 'shipping_phone' => 'required|string|max:254',
+                'shipping_Alternative_phoneno' => 'required|string|max:254',
                 'weight' => 'required|numeric|min:0',
                 'length' => 'required|numeric|min:0',
                 'breadth' => 'required|numeric|min:0',
@@ -625,6 +632,7 @@ class CourierOrderController extends Controller
             $courierShippingDetail->city = $request->shipping_city;
             $courierShippingDetail->state = $request->shipping_state;
             $courierShippingDetail->phone = $request->shipping_phone;
+            $courierShippingDetail->Alternative_phoneno = $request->shipping_Alternative_phoneno;
             $courierShippingDetail->save();
 
             $courierBillingDetail = new CourierBillingDetail();
@@ -641,6 +649,7 @@ class CourierOrderController extends Controller
             $courierBillingDetail->city = $request->shipping_city;
             $courierBillingDetail->state = $request->billing_state;
             $courierBillingDetail->phone = $request->shipping_phone;
+            $courierBillingDetail->Alternative_phoneNo = $request->shipping_Alternative_phoneno;
             $courierBillingDetail->gst_number = $request->billing_gst_number;
             $courierBillingDetail->save();
 
@@ -720,6 +729,7 @@ class CourierOrderController extends Controller
     public function show(string $id)
     {
         $courier = Courier::findOrFail($id);
+        // dd($courier);
 
         // If AJAX request, return JSON
         if (request()->ajax()) {
@@ -748,7 +758,6 @@ class CourierOrderController extends Controller
 
         return view('admin.orders.edit', compact('courier', 'vendorData'));
     }
-
     /**
      * Update the specified resource in storage.
      */
@@ -768,6 +777,7 @@ class CourierOrderController extends Controller
                 $courier->seller_name = $request->seller_name??'';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
+                $courier->warehouse_id = $request->warehouse_id;
                 // $courier->weight = $request->weight * 1000;
                 $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
                 $courier->length = $request->length;
@@ -792,6 +802,7 @@ class CourierOrderController extends Controller
                 $courierShippingDetail->city = $request->shipping_city;
                 $courierShippingDetail->state = $request->shipping_state;
                 $courierShippingDetail->phone = $request->shipping_phone;
+                $courierShippingDetail->Alternative_phoneno = $request->shipping_Alternative_phoneno;
                 $courierShippingDetail->save();
 
                 $courierProduct = new CourierProduct();
@@ -852,6 +863,7 @@ class CourierOrderController extends Controller
                 $courier->seller_name = $request->seller_name??'';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
+                $courier->warehouse_id = $request->warehouse_id;
                 // $courier->weight = $request->weight * 1000;
                 $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
                 $courier->length = $request->length;
@@ -863,6 +875,7 @@ class CourierOrderController extends Controller
                 $courier->cod_charges = $request->cod_charges;
                 $courier->tax_amount = $request->tax_amount;
                 $courier->discount = $request->discount;
+                $courier->transport_mode = $request->transport_mode ?? 'Surface';
                 $courier->save();
 
                 $courierShippingDetail = new CourierShippingDetail();
@@ -876,6 +889,7 @@ class CourierOrderController extends Controller
                 $courierShippingDetail->city = $request->shipping_city;
                 $courierShippingDetail->state = $request->shipping_state;
                 $courierShippingDetail->phone = $request->shipping_phone;
+                $courierShippingDetail->Alternative_phoneno = $request->shipping_Alternative_phoneno;
                 $courierShippingDetail->save();
 
                 $courierBillingDetail = new CourierBillingDetail();
@@ -897,6 +911,7 @@ class CourierOrderController extends Controller
                 $courierBillingDetail->city = $request->billing_city;
                 $courierBillingDetail->state = $request->billing_state;
                 $courierBillingDetail->phone = $request->billing_phone;
+                $courierBillingDetail->Alternative_phoneNo = $request->billing_Alternative_phoneNo;
                 $courierBillingDetail->gst_number = $request->billing_gst_number;
                 $courierBillingDetail->save();
 
@@ -916,7 +931,7 @@ class CourierOrderController extends Controller
         });
 
         if ($resonse == true) {
-            if($userType == 0)
+            if($userType == 0 || $userType == 2)
             {
                 return redirect()->route('admin.orders.index')->with('success', __('Order Updated Successfully'));
             }
@@ -1442,6 +1457,8 @@ class CourierOrderController extends Controller
                         return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'.$row->order_id.'">Pickup Shipment</button>';
                     } else if($row->courier_status == 1 && $row->courier_company == 'delhivery') {
                         return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>';
+                    } else if($row->courier_status == 1 && $row->courier_company == 'ekart') {
+                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>';
                     } else if($row->courier_status == 2) {
                         return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
                     } else if($row->courier_status == 3) {
@@ -1477,7 +1494,7 @@ class CourierOrderController extends Controller
 
         $type = $request->query('type', 'all');
 
-        if($userType == 0){
+        if($userType == 0 || $userType == 2){
             $ActionRequiredCount = Courier::where('ndr_status', 1)->where('courier_status', 14)->where('is_deleted', 0)->count();
             $ActionRequestedCount = Courier::where('ndr_status', 2)->where('courier_status', 14)->where('is_deleted', 0)->count();
             $NDRDeliveredCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->where('courier_status', '=', 8)->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
@@ -1502,7 +1519,7 @@ class CourierOrderController extends Controller
             $remittance_type=isset($request->remittance_type)?$request->remittance_type:'';
             $vendorId = request()->get('vendor_id');
 
-            if($userType == 0)
+            if($userType == 0 || $userType == 2)
             {
                 $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct', 'courier.vendor'])
                     ->whereHas('courier', function ($q) use ($vendorId, $remittance_type) {
@@ -1575,7 +1592,7 @@ class CourierOrderController extends Controller
         $currentMonth = date('m');
         $lastMonth = date("m", strtotime("first day of previous month"));
 
-        if($userType == 0)
+        if($userType == 0 || $userType == 2)
         {
             $vendorCondition = '';
 
@@ -2165,22 +2182,79 @@ class CourierOrderController extends Controller
 
     public function deleteOrder(Request $request)
     {
-        $resonse = DB::transaction(function () use ($request)
-        {
-                $courier = new Courier();
-                $courier = Courier::find($request->id);
-                $courier->is_deleted = 1;
+        $orderId = $request->input('id');
+        $response = DB::transaction(function () use ($orderId) {
+            $courier = Courier::find($orderId);
+            // dd($courier);
+            if (!$courier) {
+                return false;
+            }
+
+            $courierCompany = strtolower($courier->courier_company ?? '');
+            $awbNumber = $courier->awb_number;
+            // dd($courierCompany, $awbNumber);
+            $result = ['status' => true];
+
+            // If courier company and AWB exist then cancel shipment
+            if (!empty($courierCompany) && !empty($awbNumber)) {
+
+                switch ($courierCompany) {
+
+                    case 'xpressbees':
+                        // dd('here');
+                        $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+                        $result = $xpressbeeService->cancelShipment($awbNumber, $courier->id);
+                        break;
+
+                    case 'delhivery':
+                        $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                        $result = $delhiveryService->cancelShipment($awbNumber);
+                        break;
+
+                    case 'ekart':
+                        // dd('here');
+                        $ekartService = new \App\Services\EkartShipmentService();
+                        $ekartService->setCourierName('ekart');
+                        $result = $ekartService->cancelShipment($awbNumber, $courier->id);
+                        break;
+
+                    case 'dtdc':
+                    case 'dtdc_surface':
+                    case 'dtdc_air':
+                        $result = [
+                            'status' => true,
+                            'message' => 'DTDC cancel API not implemented'
+                        ];
+                        break;
+
+                    default:
+                        $result = ['status' => true];
+                }
+            }
+
+            // If cancel success OR no courier then soft delete
+            if ($result['status']) {
+                // $courier->is_deleted = 1;
+                $courier->courier_status = 2; // Set status to Cancelled
                 $courier->save();
                 return true;
+            }
+
+            return false;
         });
 
-        if ($resonse == true) {
-            return 1;
+        if ($response == true) {
+            return response()->json([
+                'status' => true,
+                'message' => 'Order deleted successfully'
+            ]);
         }
-
-        return 0;
-    }
-
+        dd($response);
+        return response()->json([
+            'status' => false,
+            'message' => 'Order cancel failed'
+        ]);
+    }   
     public function deleteMultipleOrder(Request $request)
     {
         $resonse = DB::transaction(function () use ($request)
@@ -3752,8 +3826,522 @@ class CourierOrderController extends Controller
         ]);
     }
 
+    /**
+     * Create Ekart shipment for bulk orders
+     * This function can be extended to support other courier companies
+     */
+    public function createEkartShipment(Request $request)
+    {
+        $request->validate([
+            'order_ids' => 'required|array',
+            'order_ids.*' => 'exists:couriers,id',
+            'courier_company' => 'nullable|string',
+        ]);
+
+        // Get courier company from request or default to 'Ekart'
+        $courierCompany = $request->input('courier_company', 'Ekart');
+
+        $ekartService = new \App\Services\EkartShipmentService();
+        
+        // Set courier name dynamically to get correct credentials from database
+        $ekartService->setCourierName($courierCompany);
+        
+        $successCount = 0;
+        $failedOrders = [];
+
+        foreach ($request->order_ids as $orderId) {
+            // Fetch data from multiple databases: couriers, courier_shipping_details, courier_billing_details, courier_products, users, warehouses
+            $courier = Courier::with([
+                'billingDetail', 
+                'shippingDetail', 
+                'products', 
+                'vendor', 
+                'warehouse.user'
+            ])->find($orderId);
+
+            if (!$courier) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Order not found'
+                ];
+                continue;
+            }
+
+            // Calculate grand total from products
+            $grandTotal = $courier->products->sum(function($product) {
+                return (float)$product->qty * (float)$product->amount;
+            });
+
+            // Get first product for basic product info (can be extended for multiple products)
+            $firstProduct = $courier->products->first();
+            
+            // Prepare order data for Ekart from multiple database tables
+            $orderData = [
+                // From couriers table
+                'order_id' => $courier->order_id,
+                'courier_type' => $courier->courier_type,
+                'payment_method' => $courier->payment_method,
+                'weight' => $courier->weight / 1000, // Convert to KG
+                'length' => $courier->length,
+                'breadth' => $courier->breadth,
+                'height' => $courier->height,
+                'volumetric_weight' => $courier->volumetric_weight,
+                'vol_weight' => $courier->vol_weight,
+                'shipping_charges' => $courier->shipping_charges,
+                'cod_charges' => $courier->cod_charges,
+                'tax_amount' => $courier->tax_amount,
+                'discount' => $courier->discount,
+                'seller_name' => $courier->seller_name,
+                
+                // From courier_shipping_details table (consignee/customer info)
+                'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
+                'customer_phone' => $courier->shippingDetail->phone,
+                'customer_alternate_phone' => $courier->shippingDetail->Alternative_phoneno ?? '',
+                'customer_address' => $courier->shippingDetail->address_1 . ($courier->shippingDetail->address_2 ? ', ' . $courier->shippingDetail->address_2 : ''),
+                'customer_address_1' => $courier->shippingDetail->address_1,
+                'customer_address_2' => $courier->shippingDetail->address_2 ?? '',
+                'customer_city' => $courier->shippingDetail->city,
+                'customer_state' => $courier->shippingDetail->state,
+                'customer_pincode' => $courier->shippingDetail->pin_code,
+                'customer_company_name' => $courier->shippingDetail->company_name ?? '',
+                
+                // From courier_billing_details table
+                'billing_name' => $courier->billingDetail->first_name . ' ' . ($courier->billingDetail->last_name ?? ''),
+                'billing_address' => $courier->billingDetail->address_1 . ($courier->billingDetail->address_2 ? ', ' . $courier->billingDetail->address_2 : ''),
+                'billing_city' => $courier->billingDetail->city,
+                'billing_state' => $courier->billingDetail->state,
+                'billing_pincode' => $courier->billingDetail->pin_code,
+                'billing_phone' => $courier->billingDetail->phone,
+                'billing_gst_number' => $courier->billingDetail->gst_number ?? '',
+                
+                // From courier_products table (product details)
+                'product_name' => $courier->products->pluck('name')->implode(', '),
+                'product_qty' => $courier->products->sum('qty'),
+                'product_amount' => $grandTotal,
+                'products' => $courier->products->map(function($product) {
+                    return [
+                        'name' => $product->name,
+                        'sku' => $product->sku,
+                        'qty' => $product->qty,
+                        'amount' => $product->amount,
+                        'total' => (float)$product->qty * (float)$product->amount
+                    ];
+                })->toArray(),
+                
+                // From users table (vendor/seller info)
+                'vendor_name' => $courier->vendor->name ?? '',
+                'vendor_email' => $courier->vendor->email ?? '',
+                'vendor_phone' => $courier->vendor->mobile_no ?? '',
+                'vendor_address' => $courier->vendor->address ?? '',
+                'vendor_city' => $courier->vendor->city ?? '',
+                'vendor_state' => $courier->vendor->state ?? '',
+                'vendor_zip_code' => $courier->vendor->zip_code ?? '',
+                'vendor_gst_number' => $courier->vendor->vendorDetails->gst_no ?? '',
+                'seller_address' => $courier->vendor->address . ',' . $courier->vendor->city . ',' . $courier->vendor->state ?? '0',
+                
+                // From warehouses table (pickup/return location)
+                'pickup_warehouse_name' => $courier->warehouse->warehouse_name ?? '',
+                'pickup_address' => $courier->warehouse->address ?? '',
+                'pickup_city' => $courier->warehouse->city ?? '',
+                'pickup_state' => $courier->warehouse->state ?? '',
+                'pickup_pin' => $courier->warehouse->pin_code ?? '',
+                'pickup_phone' => $courier->warehouse->phone ?? '',
+                'pickup_contact_name' => $courier->warehouse->user->name ?? $courier->warehouse->contact_name ?? '',
+                
+                // Return location (same as pickup warehouse)
+                'return_address' => $courier->warehouse->address ?? '',
+                'return_city' => $courier->warehouse->city ?? '',
+                'return_state' => $courier->warehouse->state ?? '',
+                'return_pin' => $courier->warehouse->pin_code ?? '',
+                'return_phone' => $courier->warehouse->phone ?? '',
+                'return_contact_name' => $courier->warehouse->user->name ?? $courier->warehouse->contact_name ?? '',
+                
+                // COD and financial details
+                'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
+                'total_amount' => $grandTotal,
+                'taxable_amount' => $grandTotal - ($courier->tax_amount ?? 0),
+                'commodity_value' => $grandTotal,
+                'tax_value' => $courier->tax_amount ?? 0,
+                
+                // Invoice details
+                'invoice_number' => 'INV-' . $courier->order_id,
+                'invoice_date' => $courier->created_at->format('d-m-Y'),
+                
+                // GST details
+                'seller_gst_tin' => $courier->vendor->vendorDetails->gst_no ?? '',
+                'consignee_gst_amount' => $courier->billingDetail->gst_number ? $grandTotal : 0,
+                
+                // Category and return reason
+                'category_of_goods' => $courier->courier_category ?? 'General',
+                'return_reason' => '',
+                
+                // Drop Location (Consignee Address)
+                'drop_location' => [
+                    'location_type' => 'Home',
+                    'address' => $courier->shippingDetail->address_1 ?? '',
+                    'city' => $courier->shippingDetail->city,
+                    'state' => $courier->shippingDetail->state,
+                    'country' => 'India',
+                    'name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
+                    'phone' => $courier->shippingDetail->phone,
+                    'pin' => $courier->shippingDetail->pin_code
+                ],
+                
+                // Pickup Location (Warehouse)
+                'pickup_location' => [
+                    'location_type' => 'Office',
+                    'address' => $courier->warehouse->address ?? '',
+                    'city' => $courier->warehouse->city ?? '',
+                    'state' => $courier->warehouse->state ?? '',
+                    'country' => 'India',
+                    'name' => $courier->warehouse->user->name ?? '',
+                    'phone' => $courier->warehouse->contact_number ?? '',
+                    'pin' => $courier->warehouse->zip_code ?? ''
+                ],
+                
+                // Return Location (Same as Warehouse)
+                'return_location' => [
+                    'location_type' => 'Office',
+                    'address' => $courier->warehouse->address ?? '',
+                    'city' => $courier->warehouse->city ?? '',
+                    'state' => $courier->warehouse->state ?? '',
+                    'country' => 'India',
+                    'name' => $courier->warehouse->user->name ?? '',
+                    'phone' => $courier->warehouse->contact_number ?? '',
+                    'pin' => $courier->warehouse->zip_code ?? ''
+                ],
+            ];
+            // dd($orderData);
+            $result = $ekartService->createShipment($orderData);
+
+            if ($result['status']) {
+                $courier->courier_company = 'ekart';
+                $courier->status = 1;
+                $courier->awb_number = $result['data']['barcodes']['wbn'] ?? $result['data']['tracking_id'] ?? null;
+                $courier->save();
+                $successCount++;
+            } else {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => $result['message']
+                ];
+            }
+        }
+
+        $status = empty($failedOrders); // true only if no failed orders
+
+        return response()->json([
+            'status' => $status,
+            'message' => $status 
+                ? "Successfully created $successCount shipments"
+                : "Some shipments failed",
+            'success_count' => $successCount,
+            'failed_orders' => $failedOrders
+        ]); 
+    }
+
+    /**
+     * Create Xpressbee shipment for bulk orders
+     */
+    public function createXpressbeeShipment(Request $request)
+    {
+        $request->validate([
+            'order_ids' => 'required|array',
+            'order_ids.*' => 'exists:couriers,id',
+            'courier_company' => 'nullable|string',
+        ]);
+
+        $courierCompany = $request->input('courier_company', 'xpressbees');
+        $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+        $xpressbeeService->setCourierName($courierCompany);
+        
+        $successCount = 0;
+        $failedOrders = [];
+
+        foreach ($request->order_ids as $orderId) {
+            $courier = Courier::with([
+                'billingDetail', 
+                'shippingDetail', 
+                'products', 
+                'vendor', 
+                'warehouse.user'
+            ])->find($orderId);
+
+            if (!$courier) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Order not found'
+                ];
+                continue;
+            }
+
+            $grandTotal = $courier->products->sum(function($product) {
+                return (float)$product->qty * (float)$product->amount;
+            });
+
+            $orderData = [
+                'order_id' => $courier->order_id,
+                'payment_method' => $courier->payment_method,
+                'weight' => $courier->weight,
+                'length' => $courier->length,
+                'breadth' => $courier->breadth,
+                'height' => $courier->height,
+                'shipping_charges' => $courier->shipping_charges,
+                'cod_charges' => $courier->cod_charges,
+                'discount' => $courier->discount,
+                'total_amount' => $grandTotal,
+                'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
+                
+                'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
+                'customer_phone' => $courier->shippingDetail->phone,
+                'customer_address_1' => $courier->shippingDetail->address_1 ?? '',
+                'customer_address_2' => $courier->shippingDetail->address_2 ?? '',
+                'customer_city' => $courier->shippingDetail->city,
+                'customer_state' => $courier->shippingDetail->state,
+                'customer_pincode' => $courier->shippingDetail->pin_code,
+                
+                'pickup_warehouse_name' => $courier->warehouse->warehouse_name ?? '',
+                'pickup_contact_name' => $courier->warehouse->user->name ?? '',
+                'pickup_address' => $courier->warehouse->address ?? '',
+                'pickup_address_2' => '',
+                'pickup_city' => $courier->warehouse->city ?? '',
+                'pickup_state' => $courier->warehouse->state ?? '',
+                'pickup_pin' => $courier->warehouse->zip_code ?? '',
+                'pickup_phone' => $courier->warehouse->contact_number ?? '',
+                
+                'return_warehouse_name' => $courier->warehouse->warehouse_name ?? '',
+                'return_contact_name' => $courier->warehouse->user->name ?? '',
+                'return_address' => $courier->warehouse->address ?? '',
+                'return_address_2' => '',
+                'return_city' => $courier->warehouse->city ?? '',
+                'return_state' => $courier->warehouse->state ?? '',
+                'return_pin' => $courier->warehouse->zip_code ?? '',
+                'return_phone' => $courier->warehouse->contact_number ?? '',
+                
+                'products' => $courier->products->map(function($product) {
+                    return [
+                        'name' => $product->name,
+                        'sku' => $product->sku,
+                        'qty' => $product->qty,
+                        'amount' => $product->amount,
+                    ];
+                })->toArray(),
+            ];
+
+            $result = $xpressbeeService->createShipment($orderData);
+
+            if ($result['status']) {
+
+                $awb = $result['data']['data']['awb_number'] ?? null;
+                $shipmentId = $result['data']['data']['shipment_id'] ?? null;
+
+                $courier->courier_company = 'xpressbees';
+                $courier->status = 1;
+                $courier->awb_number = $awb;
+                $courier->shipping_id = $shipmentId; // new field
+                $courier->save();
+
+                $successCount++;
+
+            } else {
+
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => $result['message']
+                ];
+            }       
+        }
+
+        $status = empty($failedOrders); // true only if no failed orders
+
+        return response()->json([
+            'status' => $status,
+            'message' => $status 
+                ? "Successfully created $successCount shipments"
+                : "Some shipments failed",
+            'success_count' => $successCount,
+            'failed_orders' => $failedOrders
+        ]); 
+    }
+
+    /**
+     * Create Delhivery shipment for bulk orders
+     */
+    public function createDelhiveryShipment(Request $request)
+    {
+        $request->validate([
+            'order_ids' => 'required|array',
+            'order_ids.*' => 'exists:couriers,id',
+            'courier_company' => 'nullable|string',
+        ]);
+
+        $delhiveryService = new \App\Services\DelhiveryShipmentService();
+        
+        $successCount = 0;
+        $failedOrders = [];
+
+        foreach ($request->order_ids as $orderId) {
+            $courier = Courier::with([
+                'billingDetail', 
+                'shippingDetail', 
+                'products', 
+                'vendor', 
+                'warehouse.user'
+            ])->find($orderId);
+
+            if (!$courier) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Order not found'
+                ];
+                continue;
+            }
+
+            $grandTotal = $courier->products->sum(function($product) {
+                return (float)$product->qty * (float)$product->amount;
+            });
+
+            $orderData = [
+                'order_id' => $courier->order_id,
+                'payment_method' => $courier->payment_method,
+                'weight' => $courier->weight / 1000,
+                'breadth' => $courier->breadth,
+                'height' => $courier->height,
+                'total_amount' => $grandTotal,
+                'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
+                'transport_mode' => $request->input('transport_mode', 'Surface'),
+                
+                'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
+                'customer_phone' => $courier->shippingDetail->phone,
+                'customer_address' => $courier->shippingDetail->address_1 . ' ' . ($courier->shippingDetail->address_2 ?? ''),
+                'customer_city' => $courier->shippingDetail->city,
+                'customer_state' => $courier->shippingDetail->state,
+                'customer_pincode' => $courier->shippingDetail->pin_code,
+                
+                'pickup_contact_name' => $courier->warehouse->user->name ?? '',
+                'pickup_address' => $courier->warehouse->address ?? '',
+                'pickup_phone' => $courier->warehouse->phone ?? '',
+                'pickup_warehouse_name' => $courier->warehouse->warehouse_name ?? '',
+                
+                'return_address' => $courier->warehouse->address ?? '',
+                'return_city' => $courier->warehouse->city ?? '',
+                'return_state' => $courier->warehouse->state ?? '',
+                'return_pin' => $courier->warehouse->pin_code ?? '',
+                'return_phone' => $courier->warehouse->phone ?? '',
+                
+                'product_name' => $courier->products->pluck('name')->implode(', '),
+                'product_qty' => $courier->products->sum('qty'),
+                'invoice_number' => 'INV-' . $courier->order_id,
+                'seller_gst_tin' => $courier->vendor->vendorDetails->gst_no ?? '',
+            ];
+
+            $result = $delhiveryService->createShipment($orderData);
+            // dd($result);
+
+            if ($result['status']) {
+                $courier->courier_company = 'delhivery';
+                $courier->status = 1;
+                $courier->awb_number = $result['data']['packages'][0]['waybill'] ?? $result['data']['waybill'] ?? null;
+                $courier->save();
+                $successCount++;
+            } else {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => $result['message']
+                ];
+            }
+        }
+
+        $status = empty($failedOrders); // true only if no failed orders
+
+        return response()->json([
+            'status' => $status,
+            'message' => $status 
+                ? "Successfully created $successCount shipments"
+                : "Some shipments failed",
+            'success_count' => $successCount,
+            'failed_orders' => $failedOrders
+        ]); 
+    }
+    
+    /**
+     * Cancel order - checks courier_company and calls appropriate courier cancel API
+     */
+    public function cancelOrder(Request $request)
+    {
+        dd($request->all());
+        $orderId = $request->input('id');
+        
+        $courier = Courier::find($orderId);
+        
+        if (!$courier) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Order not found'
+            ]);
+        }
+        
+        $courierCompany = strtolower($courier->courier_company ?? '');
+        $awbNumber = $courier->awb_number;
+        
+        // If no courier company or AWB number, perform soft delete
+        if (empty($courierCompany) || empty($awbNumber)) {
+            $courier->delete();
+            return response()->json([
+                'status' => true,
+                'message' => 'Order cancelled successfully (soft deleted)'
+            ]);
+        }
+        
+        $result = null;
+        
+        // Call appropriate service based on courier company
+        switch ($courierCompany) {
+            case 'xpressbees':
+                $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+                $result = $xpressbeeService->cancelShipment($awbNumber, $orderId);
+                break;
+                
+            case 'delhivery':
+                $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                $result = $delhiveryService->cancelShipment($awbNumber);
+                break;
+                
+            case 'ekart':
+                $ekartService = new \App\Services\EkartShipmentService();
+                $ekartService->setCourierName('ekart');
+                $result = $ekartService->cancelShipment($awbNumber, $orderId);
+                break;
+                
+            case 'dtdc':
+            case 'dtdc_surface':
+            case 'dtdc_air':
+                $result = [
+                    'status' => true,
+                    'message' => 'DTDC cancel API not implemented yet'
+                ];
+                break;
+                
+            default:
+                $courier->delete();
+                return response()->json([
+                    'status' => true,
+                    'message' => 'No courier company found. Order cancelled (soft deleted)'
+                ]);
+        }
+        
+        if ($result && $result['status']) {
+            $courier->delete();
+            return response()->json([
+                'status' => true,
+                'message' => 'Order cancelled successfully'
+            ]);
+        }
+        
+        return response()->json([
+            'status' => false,
+            'message' => $result['message'] ?? 'Failed to cancel order'
+        ]);
+    }
+
 }
-
-
-
-

@@ -48,10 +48,72 @@
 <script>
 function deleteOrder(orderId) {
     if (confirm('Are you sure you want to delete this order? This action cannot be undone.')) {
-        const form = document.getElementById('deleteForm');
-        form.action = "{{ route('admin.orders.destroy', ':id') }}".replace(':id', orderId);
-        form.submit();
+        // First, get order details to check courier_company and awb_number
+        $.ajax({
+            type: "GET",
+            url: "{{ route('admin.orders.show', ':id') }}".replace(':id', orderId),
+            dataType: "json",
+            beforeSend: function() {
+                $('.loader-main').show();
+            },
+            success: function(orderData) {
+                $('.loader-main').hide();
+                
+                // Check if order has courier company and awb number
+                var courierCompany = orderData.courier_company;
+                var awbNumber = orderData.awb_number;
+                
+                // If courier company exists and awb number exists, try to cancel in courier portal
+                if (courierCompany && awbNumber && (courierCompany === 'xpressbee' || courierCompany === 'delhivery')) {
+                    // Show confirmation for cancel attempt
+                    var proceedWithDelete = confirm('This order has a shipment with ' + courierCompany + '. Do you want to cancel it in the courier portal and then delete?');
+                    
+                    if (proceedWithDelete) {
+                        // Call cancel API first
+                        $.ajax({
+                            type: "GET",
+                            url: "{{ route('admin.cancel_order') }}",
+                            data: {
+                                id: orderId,
+                            },
+                            dataType: "json",
+                            beforeSend: function() {
+                                $('.loader-main').show();
+                            },
+                            success: function(cancelResult) {
+                                $('.loader-main').hide();
+                                // Proceed with soft delete regardless of cancel API result
+                                submitDeleteForm(orderId);
+                            },
+                            error: function(cancelResult) {
+                                $('.loader-main').hide();
+                                // Proceed with soft delete even if cancel API fails
+                                submitDeleteForm(orderId);
+                            }
+                        });
+                    } else {
+                        // User chose not to cancel, just delete
+                        submitDeleteForm(orderId);
+                    }
+                } else {
+                    // No courier company or awb number, directly do soft delete
+                    submitDeleteForm(orderId);
+                }
+            },
+            error: function(orderData) {
+                $('.loader-main').hide();
+                // Even if we can't get order details, try to soft delete
+                submitDeleteForm(orderId);
+            }
+        });
     }
+}
+
+// Separate function to submit the delete form
+function submitDeleteForm(orderId) {
+    const form = document.getElementById('deleteForm');
+    form.action = "{{ route('admin.orders.destroy', ':id') }}".replace(':id', orderId);
+    form.submit();
 }
 
 $(document).ready(function() {
@@ -67,7 +129,7 @@ $(document).ready(function() {
         if (vendorId) {
             console.log('Fetching warehouses for vendor:', vendorId);
             $.ajax({
-                type: 'POST',
+                type: 'GET',
                 url: "{{ route('admin.getWarehousesByVendor') }}",
                 data: { 'user_id': vendorId, '_token': "{{ csrf_token() }}" },
                 success: function(warehouses) {
