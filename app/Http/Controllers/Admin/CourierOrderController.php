@@ -1512,262 +1512,71 @@ class CourierOrderController extends Controller
     /**
      * Display a listing of the remittancesShow.
      */
-    public function remittancesShow(Request $request)
-    {
-        $userType = Auth::user()->type;
-        if ($request->ajax()) {
-            $remittance_type=isset($request->remittance_type)?$request->remittance_type:'';
-            $vendorId = request()->get('vendor_id');
+public function remittancesShow(Request $request)
+{
+    $userType = Auth::user()->type;
 
-            if($userType == 0 || $userType == 2)
-            {
-                $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct', 'courier.vendor'])
-                    ->whereHas('courier', function ($q) use ($vendorId, $remittance_type) {
-                        $q->where('payment_method', 'COD')
-                        ->where('is_deleted', 0);
+    if ($request->ajax()) {
+        $vendorId = $request->input('vendor_id');
 
-                        if (!empty($vendorId)) {
-                            $q->where('vendor_id', $vendorId);
-                        }
-                        // $q->where('date', date('Y-m-d'));
-                        if ($remittance_type == 'today') {
-                            $q->where('status', 'today');
-                            $q->whereIn('next_remittance', [1,2]);
-                        } else {
-                            $q->where('status', 'pending');
-                            $q->whereIn('next_remittance', [0,2]);
-                        }
-                    });
+        $query = Remittance::with(['courier' => function ($q) {
+                    $q->select([
+                        'id', 'order_id', 'vendor_id', 'payment_method',
+                        'grand_total', 'courier_company', 'awb_number',
+                        'courier_status', 'bank_transaction_id',
+                        'remittances_status', 'transaction_image',
+                        'is_deleted',
+                    ]);
+                }, 'courier.vendor:id,name,email'])
+            ->select('remittances.*')
+            ->whereHas('courier', function ($q) use ($userType, $vendorId) {
+                $q->where('payment_method', 'COD')
+                  ->where('is_deleted', 0)
+                  ->where('courier_status', 8);
 
-                $data = $query->latest()->get();
-                // new query
-            }
-            else
-            {
-                $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct'])
-                    ->select(
-                        'remittances.*',
-                        DB::raw("SUM(
-                            CASE
-                                WHEN couriers.courier_status = 8 THEN courier_products.amount
-                                ELSE 0
-                            END
-                        ) as delivery_total"),
-                        DB::raw("SUM(
-                            CASE
-                                WHEN couriers.courier_status IN (9,10,11,12,13) THEN courier_products.amount
-                                ELSE 0
-                            END
-                        ) as rto_total"),
-                        DB::raw('SUM(remittances.shipping_charge) as shipping_charge_amount')
-                    )
-                    ->join('couriers', 'remittances.awb', '=', 'couriers.awb_number')
-                    ->join('courier_products', 'couriers.id', '=', 'courier_products.courier_id')
-                    ->whereHas('courier', function ($q) use ($remittance_type) {
-                        $q->where('payment_method', 'COD')
-                          ->where('is_deleted', 0)
-                          ->where('vendor_id', Auth::user()->id);
+                if ($userType !== 0 && $userType !== 2) {
+                    $q->where('vendor_id', Auth::id());
+                } elseif (!empty($vendorId)) {
+                    $q->where('vendor_id', $vendorId);
+                }
+            })
+            ->latest();
 
-                        if ($remittance_type == 'today') {
-                            $q->where('status', 'today');
-                            $q->whereIn('next_remittance', [1,2]);
-                        } else {
-                            $q->where('status', 'pending');
-                            $q->whereIn('next_remittance', [0,2]);
-                        }
-                    })
-                    ->groupBy('remittances.date')
-                    ->orderByDesc('remittances.date');
-
-                $data = $query->get();
-            }
-
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function($row){ $viewUrl = route('admin.orders.show', $row->id); $editUrl = route('admin.orders.edit', $row->id); $btn = '<a href="' . $viewUrl . '" class="btn btn-sm btn-icon" title="View"><i class="bx bx-show"></i></a>'; $btn .= '<a href="' . $editUrl . '" class="btn btn-sm btn-icon" title="Edit"><i class="bx bx-edit"></i></a>'; $btn .= '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class="btn btn-sm btn-icon text-danger" title="Delete"><i class="bx bx-trash"></i></a>'; if($row->courier_status == 0) { $btn .= '<button type="button" onclick="myAjax(' . $row->id . ')" class="btn btn-sm btn-primary" data-order-id="' . $row->id . '">Ship</button>'; } return $btn; })
-                ->rawColumns(['action'])
-                ->make(true);
-        }
-        $remittance_type=isset($_GET['remittance_type'])?$_GET['remittance_type']:'';
-        $currentMonth = date('m');
-        $lastMonth = date("m", strtotime("first day of previous month"));
-
-        if($userType == 0 || $userType == 2)
-        {
-            $vendorCondition = '';
-
-            if (!empty($vendorId)) {
-                $vendorCondition = " AND couriers.vendor_id = " . intval($vendorId);
-            }
-
-            // 1. RemittedTillDate (all remitted)
-            // SELECT (SUM(remittances.collectable_amount) - SUM(remittances.shipping_charge)) AS RemittedTillDate
-            $RemittedTillDate = DB::select("
-                SELECT
-                    (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
-                        - SUM(remittances.shipping_charge)
-                    ) AS RemittedTillDate
-                FROM couriers
-                JOIN courier_products ON courier_products.courier_id = couriers.id
-                JOIN remittances ON remittances.awb = couriers.awb_number
-                WHERE couriers.payment_method = 'COD'
-                AND couriers.is_deleted = 0
-                $vendorCondition
-            ");
-
-            // 2. LastRemittance (last month, completed only)
-            // (SUM(remittances.collectable_amount) - SUM(remittances.shipping_charge)) AS LastRemittance
-            $LastRemittance = DB::select("
-                SELECT
-                (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
-                        - SUM(remittances.shipping_charge)
-                    ) AS LastRemittance
-                FROM couriers
-                JOIN courier_products ON courier_products.courier_id = couriers.id
-                JOIN remittances ON remittances.awb = couriers.awb_number
-                WHERE couriers.payment_method = 'COD'
-                AND couriers.is_deleted = 0
-                GROUP BY remittances.date
-                ORDER BY remittances.date DESC
-                LIMIT 1
-                $vendorCondition
-            ");
-
-            // 3. NextRemittance (current month, completed only)
-            $NextRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS NextRemittance
-                FROM couriers
-                JOIN courier_products ON courier_products.courier_id = couriers.id
-                JOIN remittances ON remittances.awb = couriers.awb_number
-                WHERE couriers.payment_method = 'COD'
-                AND couriers.is_deleted = 0
-                AND MONTH(couriers.created_at) = $currentMonth
-                $vendorCondition
-            ");
-
-            // 4. TodayExpectedRemittance (flagged for next remittance, pending)
-            // $TodayExpectedRemittance = DB::select("
-            //     SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
-            //     FROM couriers
-            //     JOIN courier_products ON courier_products.courier_id = couriers.id
-            //     JOIN remittances ON remittances.awb = couriers.awb_number
-            //     WHERE couriers.payment_method = 'COD'
-            //     AND couriers.is_deleted = 0
-            //     AND remittances.date = '" . date('Y-m-d') . "'
-            //     AND (remittances.status IS NULL OR remittances.status = 'pending' OR remittances.status = 'today' OR remittances.status = 'done')
-            //     $vendorCondition
-            // ");
-            $TodayExpectedRemittance = DB::select("
-                SELECT (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
-                FROM couriers
-                JOIN courier_products ON courier_products.courier_id = couriers.id
-                JOIN remittances ON remittances.awb = couriers.awb_number
-                WHERE couriers.payment_method = 'COD'
-                AND couriers.is_deleted = 0
-                AND remittances.status = 'today'
-                $vendorCondition
-            ");
-
-            // 5. RemittedPendingTill (all pending remittances)
-            $RemittedPendingTill = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS RemittedPendingTill
-                FROM couriers
-                JOIN courier_products ON courier_products.courier_id = couriers.id
-                JOIN remittances ON remittances.awb = couriers.awb_number
-                WHERE couriers.payment_method = 'COD'
-                AND couriers.is_deleted = 0
-                AND (remittances.status IS NULL OR remittances.status = 'pending')
-                $vendorCondition
-            ");
-        }
-        else
-        {
-            // 1. RemittedTillDate (all remitted)
-            // (SUM(remittances.collectable_amount) - SUM(remittances.shipping_charge)) AS RemittedTillDate
-            $RemittedTillDate = DB::select("
-                SELECT
-                (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
-                        - SUM(remittances.shipping_charge)
-                    ) AS RemittedTillDate
-                FROM couriers
-                JOIN courier_products ON courier_products.courier_id = couriers.id
-                JOIN remittances ON remittances.awb = couriers.awb_number
-                WHERE couriers.payment_method = 'COD'
-                AND couriers.is_deleted = 0
-                AND vendor_id =".Auth::user()->id."
-            ");
-
-            // 2. LastRemittance (last month, completed only)
-            // (SUM(remittances.collectable_amount) - SUM(remittances.shipping_charge)) AS LastRemittance
-            $LastRemittance = DB::select("
-                SELECT
-                (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END)
-                        - SUM(remittances.shipping_charge)
-                    ) AS LastRemittance
-                FROM couriers
-                JOIN courier_products ON courier_products.courier_id = couriers.id
-                JOIN remittances ON remittances.awb = couriers.awb_number
-                WHERE couriers.payment_method = 'COD'
-                AND couriers.is_deleted = 0
-                AND vendor_id = " . Auth::user()->id . "
-                AND remittances.status = 'done'
-                GROUP BY remittances.date
-                ORDER BY remittances.date DESC
-                LIMIT 1
-            ");
-
-            // 3. NextRemittance (current month, completed only)
-            $NextRemittance = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS NextRemittance
-                FROM couriers
-                JOIN courier_products ON courier_products.courier_id = couriers.id
-                JOIN remittances ON remittances.awb = couriers.awb_number
-                WHERE couriers.payment_method = 'COD'
-                AND couriers.is_deleted = 0
-                AND MONTH(couriers.created_at) = $currentMonth
-                AND vendor_id =".Auth::user()->id."
-            ");
-
-            // 4. TodayExpectedRemittance (flagged for next remittance, pending)
-            // $TodayExpectedRemittance = DB::select("
-            //     SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
-            //     FROM couriers
-            //     JOIN courier_products ON courier_products.courier_id = couriers.id
-            //     JOIN remittances ON remittances.awb = couriers.awb_number
-            //     WHERE couriers.payment_method = 'COD'
-            //     AND couriers.is_deleted = 0
-            //     AND remittances.date = '" . date('Y-m-d') . "'
-            //     AND (remittances.status IS NULL OR remittances.status = 'pending' OR remittances.status = 'today' OR remittances.status = 'done')
-            //     AND vendor_id =".Auth::user()->id."
-            // ");
-            $TodayExpectedRemittance = DB::select("
-                SELECT (SUM(CASE WHEN couriers.courier_status = 8 THEN courier_products.amount ELSE 0 END) - SUM(remittances.shipping_charge)) AS TodayExpectedRemittance
-                FROM couriers
-                JOIN courier_products ON courier_products.courier_id = couriers.id
-                JOIN remittances ON remittances.awb = couriers.awb_number
-                WHERE couriers.payment_method = 'COD'
-                AND couriers.is_deleted = 0
-                AND remittances.status = 'today'
-                AND vendor_id =".Auth::user()->id."
-            ");
-
-            // 5. RemittedPendingTill (all pending remittances)
-            $RemittedPendingTill = DB::select("
-                SELECT (SUM(courier_products.amount) - SUM(remittances.shipping_charge)) AS RemittedPendingTill
-                FROM couriers
-                JOIN courier_products ON courier_products.courier_id = couriers.id
-                JOIN remittances ON remittances.awb = couriers.awb_number
-                WHERE couriers.payment_method = 'COD'
-                AND couriers.is_deleted = 0
-                AND (remittances.status IS NULL OR remittances.status = 'pending')
-                AND vendor_id =".Auth::user()->id."
-            ");
-        }
-
-        $allVendorData = DB::table('users')->where('type', 1)->get();
-        return view('admin.orders.remittances',compact('remittance_type','RemittedTillDate','LastRemittance','NextRemittance','RemittedPendingTill','TodayExpectedRemittance','allVendorData'));
+        return DataTables::eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('order_id', fn($row) => $row->courier->order_id ?? '')
+            ->addColumn('seller_name', fn($row) => $row->courier->vendor->name ?? '')
+            ->addColumn('seller_email', fn($row) => $row->courier->vendor->email ?? '')
+            ->addColumn('delivery_date', fn($row) =>
+                $row->date ? \Carbon\Carbon::parse($row->date)->format('d-m-Y') : ''
+            )
+            ->addColumn('product_amount', fn($row) =>
+                floatval($row->courier->grand_total ?? 0) - floatval($row->shipping_charge ?? 0)
+            )
+            ->addColumn('courier_details', fn($row) =>
+                ($row->courier->courier_company ?? 'N/A') . '<br/>' . ($row->courier->awb_number ?? 'N/A')
+            )
+            ->addColumn('courier_status', fn($row) =>
+                '<span class="badge bg-success">Delivered</span>'
+            )
+            ->addColumn('transaction_id', fn($row) => $row->courier->bank_transaction_id ?? '')
+            ->addColumn('action', function ($row) {
+                if ($row->courier->remittances_status === 'Pending') {
+                    return '<button type="button" onclick="showRemittancesModel('
+                        . $row->courier->id . ')" class="btn btn-outline-primary btn-sm">Add Remittances</button>';
+                }
+                $url = asset('storage/remittances_img/' . $row->courier->transaction_image);
+                return '<button type="button" class="btn btn-success btn-sm">Completed</button>'
+                    . '&nbsp;<a href="' . $url . '" target="_blank"><i class="fa fa-file"></i></a>';
+            })
+            ->rawColumns(['courier_details', 'courier_status', 'action'])
+            ->make(true);
     }
-    public function remittancesDetailVednorShow(Request $request)
+
+    $allVendorData = DB::table('users')->where('type', 1)->get();
+
+    return view('admin.orders.remittances', compact('allVendorData'));
+}    public function remittancesDetailVednorShow(Request $request)
     {
         // dd($date);
         $userType = Auth::user()->type;
@@ -1957,13 +1766,13 @@ class CourierOrderController extends Controller
                         </a>
 
                         <a class="dropdown-item text-danger" href="javascript:void(0);" onclick="deleteOrder('.$row->id.')">
-                            <i class="bx bx-trash me-1"></i> Delete
+                            <i class="bx bx-trash me-1"></i> Cancel
                         </a>';
 
                 if($row->courier_status == 0) {
                     $btn .= '
                         <a class="dropdown-item text-primary" href="javascript:void(0);" onclick="myAjax('.$row->id.')">
-                            <i class="bx bx-send me-1"></i> Ship
+                            <i class="bx bx-send me-1"></i> Update weight
                         </a>';
                 }
 
@@ -2249,7 +2058,6 @@ class CourierOrderController extends Controller
                 'message' => 'Order deleted successfully'
             ]);
         }
-        dd($response);
         return response()->json([
             'status' => false,
             'message' => 'Order cancel failed'

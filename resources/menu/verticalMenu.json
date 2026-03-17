@@ -82,10 +82,21 @@
       "slug": "admin.pickupRequests.*"
     },
     {
-      "url": "remittances",
       "name": "Remittances",
       "icon": "menu-icon tf-icons fa fa-inr",
-      "slug": "admin.remittances.*"
+      "slug": ["admin.remittances.*"],
+      "submenu": [
+        {
+          "url": "remittances",
+          "name": "Cod Remittance",
+          "slug": "admin.remittances.*"
+        },
+                {
+          "url": "remittances",
+          "name": "Cod Payout",
+          "slug": "admin.remittances.*"
+        }
+      ]
     },
     {
       "url": "tickets",
