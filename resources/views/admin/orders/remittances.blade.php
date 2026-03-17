@@ -160,8 +160,8 @@ $moduleName = "Remittances";
               @if(Auth::user()->type ==0 || Auth::user()->type == 2)
               <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th>
               <th>{{ __('REMITTANCE NUMBER') }}</th>
-              <th>{{ __('Vendor Name') }}</th>
-              <th>{{ __('GlobalShip Tracking number') }}</th>
+              <th>{{ __('Client Name') }}</th>
+              <th>{{ __('Tracking number') }}</th>
               <th>{{ __('Date') }}</th>
               <th>{{ __('Payment') }}</th>
               <th>{{ __('Shipping Charge') }}</th>

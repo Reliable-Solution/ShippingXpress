@@ -12,7 +12,7 @@ class CodPlanController extends Controller
         $codPlans = CodPlan::all();
 
         $user = Auth::user();
-        return view('admin.CodPlan.index', compact('codPlans', 'user'));
+        return view('admin.codplan.index', compact('codPlans', 'user'));
     }
 
     public function activate($planId)
