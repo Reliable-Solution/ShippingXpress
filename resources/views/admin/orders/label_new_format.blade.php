@@ -253,10 +253,10 @@
                 <td style="width: 50%; padding: 5px;">
                   <div style="font-size: 10px !important;">
                     <p style="margin: 0 !important; font-weight: bold;">Pickup and Return Address:</p>
-                    <p style="margin: 0 !important;">{{ !empty($settingData) && $settingData[0]->company_name !=""?$settingData[0]->company_name:'Globle Network'; }}</p>
-                    <p style="margin: 0 !important;">{{ !empty($settingData) && $settingData[0]->company_address !=""?$settingData[0]->company_address:'Shop SURAT, GUJARAT, India - 395009'; }}</p>
-                    {{-- <p style="margin: 0 !important;">Mobile No.: {{ !empty($settingData) && $settingData[0]->company_mobile_no !=""?$settingData[0]->company_mobile_no:'8690690690'; }}</p> --}}
-                    <p style="margin: 0 !important;">GST No: {{ !empty($settingData) && $settingData[0]->company_gst_no !=""?$settingData[0]->company_gst_no:'24ARRPP0411G1ZZ'; }}</p>
+                    <p style="margin: 0 !important;">{{ !empty($courierDetailsNew) && isset($courierDetailsNew[$i]->warehouse_name) && $courierDetailsNew[$i]->warehouse_name !=""?$courierDetailsNew[$i]->warehouse_name:'Shipping Xpress'; }}</p>
+                    <p style="margin: 0 !important;">{{ !empty($courierDetailsNew) && isset($courierDetailsNew[$i]->warehouse_address) && $courierDetailsNew[$i]->warehouse_address !=""?$courierDetailsNew[$i]->warehouse_address.', '.$courierDetailsNew[$i]->warehouse_city.', '.$courierDetailsNew[$i]->warehouse_state.' - '.$courierDetailsNew[$i]->warehouse_pin_code:'Shop SURAT, GUJARAT, India - 395009'; }}</p>
+                    <p style="margin: 0 !important;">Mobile No.: {{ !empty($courierDetailsNew) && isset($courierDetailsNew[$i]->warehouse_phone) && $courierDetailsNew[$i]->warehouse_phone !=""?$courierDetailsNew[$i]->warehouse_phone:'8690690690'; }}</p>
+                    <!-- <p style="margin: 0 !important;">GST No: {{ !empty($courierDetailsNew) && isset($courierDetailsNew[$i]->warehouse_gst_no) && $courierDetailsNew[$i]->warehouse_gst_no !=""?$courierDetailsNew[$i]->warehouse_gst_no:'24ARRPP0411G1ZZ'; }}</p> -->
                   </div>
                 </td>
               </tr>

@@ -177,7 +177,7 @@ class CourierOrderController extends Controller
                 })
                 ->addColumn('label', function ($row) {
                     $newUrl = route('admin.labelPrint', ['orderId' => $row->id]);
-                    if ($row->courier_status >= 0 && in_array($row->courier_company, ['xpressbees', 'delhivery','ekart'])) {
+                    if ($row->status >= 1 && in_array($row->courier_company, ['xpressbees', 'delhivery','ekart'])) {
                         return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
                     }
                     return '';
@@ -1728,23 +1728,58 @@ public function remittancesShow(Request $request)
         if ($request->ajax()) {
             $type=isset($request->type)?$request->type:'';
 
+            // Base query with subquery for grand_total
+            $baseQuery = Courier::with(['billingDetail', 'firstProduct', 'products'])
+                ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total')
+                ->where('is_deleted', 0)
+                ->where('vendor_id', $userId);
+
             if($type=='not-ship')
             {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->get();
+                $data = $baseQuery->where('courier_status', 0)->latest()->get();
             }
             else if($type=='cancel')
             {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->where('vendor_id','=',$userId)->latest()->get();
+                $data = $baseQuery->where('courier_status', 2)->latest()->get();
             }
             else
             {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('is_deleted','=',0)->where('vendor_id','=',$userId)->latest()->get();
+                $data = $baseQuery->latest()->get();
             }
 
             return DataTables::of($data)
                 ->addIndexColumn()
                 ->addColumn('created_date', function ($row) {
                     return $row->created_at->format('Y-m-d h:i A');
+                })
+                ->addColumn('products', function ($row) {
+                    return collect($row->products)->pluck('name_qty')->implode(', ');
+                })
+                ->addColumn('grand_total', function ($row) {
+                    return $row->grand_total ?? 0;
+                })
+                ->addColumn('payment_method', function ($row) {
+                    return $row->payment_method;
+                })
+                ->addColumn('billing_detail.first_name', function ($row) {
+                    return $row->billingDetail->first_name ?? '';
+                })
+                ->addColumn('billing_detail.phone', function ($row) {
+                    return $row->billingDetail->phone ?? '';
+                })
+                ->addColumn('weight', function ($row) {
+                    $weight = $row->weight / 1000;
+                    return round($weight, 2) . ' Kg';
+                })
+                ->addColumn('shipping_charges', function ($row) {
+                    return $row->shipping_charges ?? 0;
+                })
+                ->addColumn('label', function ($row) {
+                    $newUrl = route('admin.labelPrint', ['orderId' => $row->id]);
+                    if ($row->courier_status >= 0 && in_array($row->courier_company, ['xpressbees', 'delhivery','ekart'])) {
+                        return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
+                    }
+                    return '';
                 })
             ->addColumn('action', function($row){
 
@@ -1769,7 +1804,7 @@ public function remittancesShow(Request $request)
                             <i class="bx bx-trash me-1"></i> Cancel
                         </a>';
 
-                if($row->courier_status == 0) {
+                if($row->status == 0) {
                     $btn .= '
                         <a class="dropdown-item text-primary" href="javascript:void(0);" onclick="myAjax('.$row->id.')">
                             <i class="bx bx-send me-1"></i> Update weight
@@ -1782,7 +1817,7 @@ public function remittancesShow(Request $request)
 
                 return $btn;
         })
-        ->rawColumns(['action'])
+        ->rawColumns(['action', 'label'])
                 ->make(true);
         }
         $type=isset($_GET['type'])?$_GET['type']:'all';
@@ -4017,7 +4052,7 @@ public function remittancesShow(Request $request)
                 'height' => $courier->height,
                 'total_amount' => $grandTotal,
                 'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
-                'transport_mode' => $request->input('transport_mode', 'Surface'),
+                'transport_mode' => $courier->transport_mode ?? 'Surface',
                 
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
                 'customer_phone' => $courier->shippingDetail->phone,
@@ -4042,7 +4077,6 @@ public function remittancesShow(Request $request)
                 'invoice_number' => 'INV-' . $courier->order_id,
                 'seller_gst_tin' => $courier->vendor->vendorDetails->gst_no ?? '',
             ];
-
             $result = $delhiveryService->createShipment($orderData);
             // dd($result);
 
@@ -4077,7 +4111,6 @@ public function remittancesShow(Request $request)
      */
     public function cancelOrder(Request $request)
     {
-        dd($request->all());
         $orderId = $request->input('id');
         
         $courier = Courier::find($orderId);

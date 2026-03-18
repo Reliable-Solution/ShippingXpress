@@ -295,7 +295,7 @@ $moduleName = 'Orders';
         </div>
         <div class="modal-footer d-flex justify-content-between align-items-center" style="display: flex;">
           <div class="form-group mb-0">
-            @if(Auth::check() && Auth::user()->type == 0)
+            @if(Auth::check() && Auth::user()->type == 0 || Auth::check() && Auth::user()->type == 2)
               <input type="text" class="form-control" id="shippingrate" name="shippingrate" placeholder="Enter Shipping Rate">
             @endif
           </div>
@@ -418,7 +418,7 @@ $moduleName = 'Orders';
             orderable: false,
             searchable: false,
             render: function(data, type, row) {
-              if (row.courier_status == 0) {
+              if (row.status == 0) {
                 return '<input type="checkbox" class="row-checkbox" value="' + data + '">';
               }
               return '';
@@ -469,13 +469,8 @@ $moduleName = 'Orders';
           {
               data: 'products',
               name: 'products',
-              orderable: true, // Enable sorting
-              searchable: true,
-              render: {
-                _: '[, ].name_qty',
-                sb: '[].name_qty'
-              },
-              searchBuilderType: 'array'
+              orderable: true,
+              searchable: true
           },
           {
             data: 'grand_total',
@@ -535,23 +530,10 @@ $moduleName = 'Orders';
               }
           },
           {
-            data: 'order_id',
-            name: 'order_id',
-            "render": function(data, type, row, meta) {
-              var url = row.label;
-              var NewUrl = "{{ route('admin.labelPrint', 'orderId=:id') }}";
-              NewUrl = NewUrl.replace(':id', row.id);
-              // url = url.replace(':id', row.id);
-              if (row.courier_status >= 1 && row.courier_company == 'xpressbees') {
-                return '<a href="' + url + '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
-              } else if (row.courier_status >= 1 && row.courier_company == 'delhivery') {
-                return '<a href="' + NewUrl + '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
-              } else if (row.courier_status >= 1 && row.courier_company == 'ekart') {
-                return '<a href="' + url + '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
-              } else {
-                return '';
-              }
-            }
+            data: 'label',
+            name: 'label',
+            orderable: false,
+            searchable: false
           },
           {
             data: 'action',
@@ -661,63 +643,38 @@ $moduleName = 'Orders';
     });
   }
 
-  // sjr add new function for delete courier 05-11-2023
-  function deleteOrder(orderId) {
-    if (confirm("Are you sure you want to delete this order?")) {
-      $('.deleteOrder').prop('disabled', true);
-      
-      // First, get order details to check courier_company and awb_number
-      $.ajax({
-        type: "GET",
-        url: "{{ route('admin.orders.show', ':id') }}".replace(':id', orderId),
-        dataType: "json",
-        beforeSend: function() {
-          $('.loader-main').show();
-        },
-        success: function(orderData) {
-          $('.loader-main').hide();
-          
-          // Check if order has courier company and awb number
-          var courierCompany = orderData.courier_company;
-          var awbNumber = orderData.awb_number;
-          
-          // If courier company exists and awb number exists, try to cancel in courier portal
-          if (courierCompany && awbNumber && (courierCompany === 'xpressbee' || courierCompany === 'delhivery')) {
-            // Call cancel API first
-            $.ajax({
-              type: "GET",
-              url: "{{ route('admin.cancel_order') }}",
-              data: {
+    function deleteOrder(orderId) {
+        if (confirm("Are you sure you want to delete this order?")) {
+            $('.deleteOrder').prop('disabled', true);
+        $.ajax({
+            type: "GET",
+            url: "{{ route('admin.deleteOrder') }}",
+            data: {
                 id: orderId,
-              },
-              dataType: "json",
-              beforeSend: function() {
+            },
+            dataType: "json",
+            beforeSend: function() {
+                $('.deleteOrder').prop('disabled', true);
                 $('.loader-main').show();
-              },
-              success: function(cancelResult) {
+            },
+            success: function(result) {
+                $('.deleteOrder').prop('disabled', false);
+                if (result.status) {
+                    alert("Data Deleted Successfully.");
+                    dt_basic.ajax.reload(null, false);
+                } else {
+                    alert("Data Not Deleted, Please Try Again.");
+                }
                 $('.loader-main').hide();
-                // Proceed with soft delete regardless of cancel API result
-                performSoftDelete(orderId);
-              },
-              error: function(cancelResult) {
+            },
+            error: function(result) {
+                $('.deleteOrder').prop('disabled', false);
+                    toastr.error('Error occurred');
                 $('.loader-main').hide();
-                // Proceed with soft delete even if cancel API fails
-                performSoftDelete(orderId);
-              }
-            });
-          } else {
-            // No courier company or awb number, directly do soft delete
-            performSoftDelete(orderId);
-          }
-        },
-        error: function(orderData) {
-          $('.loader-main').hide();
-          // Even if we can't get order details, try to soft delete
-          performSoftDelete(orderId);
+            }
+        });
         }
-      });
     }
-  }
   
   // Separate function to perform soft delete
   function performSoftDelete(orderId) {
