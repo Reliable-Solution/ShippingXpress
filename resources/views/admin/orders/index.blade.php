@@ -136,28 +136,19 @@ $moduleName = 'Orders';
 
                         <!-- Orders and + Button -->
                         <div class="col-12 d-flex justify-content-between align-items-center mb-2 d-md-none">
-                            <h5 class="card-title mb-0">{{ __('Orders') }}</h5>
+                            <h5 class="card-title mb-0">{{ Auth::user()->type == 1 ? __('Vendor Orders') : __('Orders') }}</h5>
+                            <!-- @if(Auth::user()->type == 0)
                             <button class="btn btn-primary p-1 d-flex align-items-center justify-content-center" onclick="deliveryPickupShipmentOrder()">
                                 <i class="bx bx-plus"></i><span>{{ __('Delivery Mode') }}</span>
                             </button>
+                            @endif -->
                         </div>
 
                         <!-- Orders and Buttons on Desktop -->
                         <div class="col-12 d-none d-md-flex justify-content-between align-items-center flex-wrap">
-                            <h5 class="card-title mb-0">{{ __('Orders') }}</h5>
+                            <h5 class="card-title mb-0">{{ Auth::user()->type == 1 ? __('Vendor Orders') : __('Orders') }}</h5>
                             <div class="d-flex flex-wrap gap-2">
-                                <!-- Delivery Button -->
-                                {{-- <button class="btn btn-primary d-flex align-items-center" onclick="deliveryPickupShipmentOrder()">
-                                    <i class="bx bx-plus me-1"></i>
-                                    <span>{{ __('Delivery Shipment Pickup') }}</span>
-                                </button> --}}
-
-                                <!-- Export Button -->
-                                {{-- <button class="btn btn-primary d-flex align-items-center">
-                                    <i class="bx bx-show me-1"></i>
-                                    {{ __('Export') }}
-                                </button> --}}
-
+                                <!-- @if(Auth::user()->type == 0 || (Auth::user()->type == 1 && Auth::user()->booking_enable == 1)) -->
                                 <!-- Create Order Dropdown -->
                                 <div class="dropdown">
                                     <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
@@ -176,12 +167,7 @@ $moduleName = 'Orders';
                                         </li>
                                     </ul>
                                 </div>
-
-                                <!-- Export Button -->
-                                {{-- <a href="{{ route('admin.bulkOrder') }}" class="btn btn-primary d-flex align-items-center">
-                                    <i class="bx bx-show me-1"></i>
-                                    {{ __('Create Bulk Order') }}
-                                </a> --}}
+                                <!-- @endif -->
                             </div>
                         </div>
 
@@ -239,6 +225,7 @@ $moduleName = 'Orders';
                         <input type="date" class="form-control" id="to_date" name="to_date"
                                value="{{ request('to_date') }}" max="{{ date('Y-m-d') }}">
                     </div>
+                    @if(Auth::user()->type == 0 || Auth::user()->type == 2)
                     <div class="col-md-2 col-sm-6">
                         <label for="vendor_id" class="form-label fw-semibold">Vendor</label>
                         <select class="form-select" id="vendor_id" name="vendor_id">
@@ -250,6 +237,7 @@ $moduleName = 'Orders';
                             @endforeach
                         </select>
                     </div>
+                    @endif
                     <div class="col-md-2 col-sm-6">
                         <label for="payment_method" class="form-label fw-semibold">Payment Method</label>
                         <select class="form-select" id="payment_method" name="payment_method">
@@ -494,35 +482,6 @@ $moduleName = 'Orders';
                             return row.vendor && row.vendor.name ? row.vendor.name : '-';
                         }
                     },
-                    // {
-                    //     data: 'created_date',
-                    //     name: 'created_at',
-                    //     render: function(data, type, row, meta) {
-                    //         return formatDate(row.created_date);
-                    //     }
-                    // },
-                    // {
-                    //     data: 'courier_status_date',
-                    //     name: 'courier_status_date',
-                    //     render: function(data, type, row, meta) {
-                    //         if (!row.courier_status_date || row.courier_status_date === '') {
-                    //             return '-';
-                    //         }else{
-                    //             return formatDate(row.courier_status_date,"no") + ' <span class="badge bg-info">(d)</span>';
-                    //         }
-                    //     }
-                    // },
-                    // {
-                    //     data: 'expected_tat',
-                    //     name: 'expected_tat',
-                    //     render: function(data, type, row, meta) {
-                    //         if (!row.expected_tat || row.expected_tat === '') {
-                    //             return '-';
-                    //         } else {
-                    //             return formatDate(row.expected_tat, "no") + ' <span class="badge bg-success">ED</span>';
-                    //         }
-                    //     }
-                    // },
                     {
                         data: 'products',
                         name: 'products',

@@ -186,9 +186,13 @@ $moduleName = 'COD Plan';
                     </p>
 
                     <p class="cod-remittance">
-                        📅 Remittance frequency: All Weekdays
+                        📅 Remittance frequency: 
+                        @if(str_contains(strtolower($plan->plan_name), 't+4'))
+                            Tuesday & Friday
+                        @else
+                            All Weekdays
+                        @endif
                     </p>
-
                     @if($user->type == 1)
                         <label class="cod-terms">
                             <input type="checkbox" class="terms-checkbox" data-plan-id="{{ $plan->id }}" @if($user->plan_id == $plan->id) checked disabled @endif />

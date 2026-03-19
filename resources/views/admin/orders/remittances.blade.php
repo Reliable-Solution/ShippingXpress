@@ -96,15 +96,15 @@ $moduleName = "Remittances";
           <thead class="table-header">
             <tr>
               @if(Auth::user()->type ==0 || Auth::user()->type == 2)
-              <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th>
+              <!-- <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th> -->
               <th>{{ __('Order ID') }}</th>
               <th>{{ __('Seller Details') }}</th>
               <th>{{ __('Delivery Date') }}</th>
               <th>{{ __('Product Amount') }}</th>
               <th>{{ __('Shipping Details') }}</th>
               <th>{{ __('Status') }}</th>
-              <th>{{ __('Transaction Id') }}</th>
-              <th>{{ __('Action') }}</th>
+              <!-- <th>{{ __('Transaction Id') }}</th>
+              <th>{{ __('Action') }}</th> -->
               @else
               <th>{{ __('Order ID') }}</th>
               <th>{{ __('Seller Details') }}</th>
@@ -112,7 +112,7 @@ $moduleName = "Remittances";
               <th>{{ __('Product Amount') }}</th>
               <th>{{ __('Shipping Details') }}</th>
               <th>{{ __('Status') }}</th>
-              <th>{{ __('Action') }}</th>
+              <!-- <th>{{ __('Action') }}</th> -->
               @endif
             </tr>
           </thead>
@@ -175,159 +175,167 @@ $moduleName = "Remittances";
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-  $(document).ready(function() {
-    $('.js-example-basic-single').select2();
-  });
-  var dt_basic;
-  var user_type = "{{Auth::user()->type}}"
-  
-  $(function() {
-    'use strict';
+$(document).ready(function() {
+  $('.js-example-basic-single').select2();
+});
 
-    var dt_basic_table = $('.datatables-basic');
+var dt_basic;
+var user_type = "{{ Auth::user()->type }}";
 
-    if (user_type == 0 || user_type == '0') {
-      if (dt_basic_table.length) {
-        dt_basic = dt_basic_table.DataTable({
-          dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-          ajax: {
-            url: "{{ route('admin.remittances') }}",
-            type: 'GET',
-            data: function(d) {
-              d.vendor_id = "{{ request('vendor_id') }}";
+$(function() {
+  'use strict';
+
+  var dt_basic_table = $('.datatables-basic');
+
+  if (user_type == 0 || user_type == 2) {
+    if (dt_basic_table.length) {
+      dt_basic = dt_basic_table.DataTable({
+        dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        ajax: {
+          url: "{{ route('admin.remittances') }}",
+          type: 'GET',
+          data: function(d) {
+            d.vendor_id = $('#vendor_id').val(); // ✅ dynamic vendor filter
+          }
+        },
+        processing: true,
+        serverSide: true,
+        deferRender: true,
+        columns: [
+          // {
+          //   data: null,
+          //   visible: true,
+          //   searchable: false,
+          //   sortable: false,
+          //   render: function(data, type, row, meta) {
+          //     // ✅ Fixed: use flat row.remittances_status and row.courier_id
+          //     if (row.remittances_status == 'Pending') {
+          //       return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.courier_id + '">';
+          //     } else {
+          //       return 'Done';
+          //     }
+          //   }
+          // },
+          {
+            data: 'order_id',
+            name: 'order_id'
+          },
+          {
+            data: null,
+            name: 'seller_details',
+            render: function(data, type, row, meta) {
+              var name = row.seller_name || 'N/A';
+              var email = row.seller_email || 'N/A';
+              return name + '<br/><small>' + email + '</small>';
             }
           },
-          processing: true,
-          serverSide: true,
-          deferRender: true,
-          columns: [{
-              data: null,
-              visible: true,
-              searchable: false,
-              sortable: false,
-              render: function(data, type, row, meta) {
-                if (row.courier && row.courier.remittances_status == 'Pending') {
-                  return '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.courier.id + '">';
-                } else {
-                  return 'Done';
-                }
+          {
+            data: 'delivery_date',
+            name: 'delivery_date'
+          },
+          {
+            data: 'product_amount',
+            name: 'product_amount'
+          },
+          {
+            data: null,
+            name: 'shipping_details',
+            render: function(data, type, row, meta) {
+              var details = row.courier_details || '';
+              if (details.includes('<br/>')) {
+                return details;
               }
-            },
-            {
-              data: 'order_id',
-              name: 'order_id'
-            },
-            {
-              data: null,
-              name: 'seller_details',
-              render: function(data, type, row, meta) {
-                var name = row.seller_name || 'N/A';
-                var email = row.seller_email || 'N/A';
-                return name + '<br/><small>' + email + '</small>';
-              }
-            },
-            {
-              data: 'delivery_date',
-              name: 'delivery_date'
-            },
-            {
-              data: 'product_amount',
-              name: 'product_amount'
-            },
-            {
-              data: null,
-              name: 'shipping_details',
-              render: function(data, type, row, meta) {
-                var details = row.courier_details || '';
-                if (details.includes('<br/>')) {
-                  return details;
-                }
-                return 'N/A';
-              }
-            },
-            {
-              data: 'courier_status',
-              name: 'courier_status'
-            },
-            {
-              data: 'transaction_id',
-              name: 'transaction_id'
-            },
-            {
-              data: 'action',
-              name: 'action',
-              orderable: false,
-              searchable: false
-            }
-          ],
-          displayLength: 10,
-          lengthMenu: [10, 25, 50, 100],
-          scrollX: true
-        });
-      }
-    } else {
-      if (dt_basic_table.length) {
-        dt_basic = dt_basic_table.DataTable({
-          dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-          ajax: {
-            url: "{{ route('admin.remittances') }}",
-            type: 'GET',
-            data: function(d) {
+              return 'N/A';
             }
           },
-          processing: true,
-          serverSide: true,
-          deferRender: true,
-          columns: [{
-              data: 'order_id',
-              name: 'order_id'
-            },
-            {
-              data: null,
-              name: 'seller_details',
-              render: function(data, type, row, meta) {
-                var name = row.seller_name || 'N/A';
-                var email = row.seller_email || 'N/A';
-                return name + '<br/><small>' + email + '</small>';
-              }
-            },
-            {
-              data: 'delivery_date',
-              name: 'delivery_date'
-            },
-            {
-              data: 'product_amount',
-              name: 'product_amount'
-            },
-            {
-              data: null,
-              name: 'shipping_details',
-              render: function(data, type, row, meta) {
-                var details = row.courier_details || '';
-                if (details.includes('<br/>')) {
-                  return details;
-                }
-                return 'N/A';
-              }
-            },
-            {
-              data: 'courier_status',
-              name: 'courier_status'
-            },
-            {
-              data: 'action',
-              name: 'action',
-              orderable: false,
-              searchable: false
-            }
-          ],
-          displayLength: 10,
-          lengthMenu: [10, 25, 50, 100],
-          scrollX: true
-        });
-      }
+          {
+            data: 'courier_status',
+            name: 'courier_status'
+          },
+          // {
+          //   data: 'transaction_id',
+          //   name: 'transaction_id'
+          // },
+          // {
+          //   data: 'action',
+          //   name: 'action',
+          //   orderable: false,
+          //   searchable: false
+          // }
+        ],
+        displayLength: 10,
+        lengthMenu: [10, 25, 50, 100],
+        scrollX: true
+      });
     }
-  });
+
+    // ✅ Reload table when vendor filter changes
+    $('#vendor_id').on('change', function() {
+      dt_basic.ajax.reload();
+    });
+
+  } else {
+    if (dt_basic_table.length) {
+      dt_basic = dt_basic_table.DataTable({
+        dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        ajax: {
+          url: "{{ route('admin.remittances') }}",
+          type: 'GET',
+        },
+        processing: true,
+        serverSide: true,
+        deferRender: true,
+        columns: [
+          {
+            data: 'order_id',
+            name: 'order_id'
+          },
+          {
+            data: null,
+            name: 'seller_details',
+            render: function(data, type, row, meta) {
+              var name = row.seller_name || 'N/A';
+              var email = row.seller_email || 'N/A';
+              return name + '<br/><small>' + email + '</small>';
+            }
+          },
+          {
+            data: 'delivery_date',
+            name: 'delivery_date'
+          },
+          {
+            data: 'product_amount',
+            name: 'product_amount'
+          },
+          {
+            data: null,
+            name: 'shipping_details',
+            render: function(data, type, row, meta) {
+              var details = row.courier_details || '';
+              if (details.includes('<br/>')) {
+                return details;
+              }
+              return 'N/A';
+            }
+          },
+          {
+            data: 'courier_status',
+            name: 'courier_status'
+          },
+          // {
+          //   data: 'action',
+          //   name: 'action',
+          //   orderable: false,
+          //   searchable: false
+          // }
+        ],
+        displayLength: 10,
+        lengthMenu: [10, 25, 50, 100],
+        scrollX: true
+      });
+    }
+  }
+});
 
   function showRemittancesModel($OrderId) {
     $('#idForm').trigger("reset");

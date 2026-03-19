@@ -46,6 +46,7 @@ class User extends Authenticatable
         'company',
         'role_id',
         'status',
+        'client_code',
     ];
 
     /**

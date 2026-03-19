@@ -64,6 +64,7 @@ $moduleName = 'Warehouse';
             <thead class="table-header">
               <tr>
                 <th></th>
+                <th>Client COde </th>
                 <th>Company Name</th>
                 <th>Warehouse Name</th>
                 <th>Address</th>
@@ -102,6 +103,7 @@ $(document).ready(function() {
     },
     columns: [
       { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+      { data: 'client_code', name: 'client_code' },
       { data: 'CompanyName', name: 'CompanyName' },
       { data: 'warehouse_name', name: 'warehouse_name' },
       { data: 'address', name: 'address' },

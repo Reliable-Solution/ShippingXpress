@@ -148,8 +148,31 @@
               ">
               {{-- background: linear-gradient(135deg, #f99b56 0%, #e59e56 100%); --}}
               <span style="display: block; width: 100%;">
-                {{ $courierDetailsNew[$i]->vendor_name??'Global Ship Network' }}
-              </span>
+              @if(isset($courierDetailsNew[$i]->courier_logo) && !empty($courierDetailsNew[$i]->courier_logo))
+                  @switch($courierDetailsNew[$i]->courier_company)
+                      @case('delhivery')
+                          @php $style = 'height: 120px; width: auto; max-width: 135px;' @endphp
+                          @break
+                      @case('ekart')
+                          @php $style = 'height: 120px; width: auto; max-width: 135px;' @endphp
+                          @break
+                      @case('xpressbees')
+                          @php $style = 'height: 36px; width: auto; max-width: 125px;' @endphp
+                          @break
+                      @case('dtdc')
+                          @php $style = 'height: 60px; width: auto; max-width: 130px;' @endphp
+                          @break
+                      @default
+                          @php $style = 'height: 80px; width: auto; max-width: 125px;' @endphp
+                  @endswitch
+
+                  <img 
+                      src="{{ asset('img/' . $courierDetailsNew[$i]->courier_logo) }}" 
+                      alt="{{ $courierDetailsNew[$i]->courier_company ?? 'Courier' }}" 
+                      style="{{ $style }}"
+                  >
+              @endif              
+            </span>
             </div>
           </td>
         </tr>
@@ -161,7 +184,9 @@
               @endif
               <p style="margin: 0 !important;font-size: 12px;"> Order Date<b> {{ isset($courierDetailsNew[$i]->created_at)?date_format(date_create($courierDetailsNew[$i]->created_at),"M d,Y"):date('M d,Y'); }}</b></p>
               <p style="margin: 0 !important;font-size: 12px;">Invoice No.<b> {{ isset($courierDetailsNew[$i]->vendor_order_no) && $courierDetailsNew[$i]->vendor_order_no > 0?$courierDetailsNew[$i]->vendor_order_no:$courierDetailsNew[$i]->order_id; }}</b></p>
-              <p style="margin: 0 !important;font-size: 12px;">Company Name. <b>{{ isset($courierDetailsNew[$i]->courier_company)?strtoupper($courierDetailsNew[$i]->courier_company):''; }}</b></p>
+              <p style="margin: 0 !important;font-size: 12px;display: flex;align-items: center;">
+                Company Name. <b>{{ isset($courierDetailsNew[$i]->courier_company)?strtoupper($courierDetailsNew[$i]->courier_company):''; }}</b></br>
+              </p>
             </div>
           </td>
           <td style="width: 50% !important;padding: 5px;">
