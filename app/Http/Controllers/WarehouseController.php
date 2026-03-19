@@ -32,6 +32,7 @@ class WarehouseController extends Controller
 
             return DataTables::of($query)
                 ->addIndexColumn()
+
                 ->addColumn('status', function ($row) {
                     return $row->status ?
                         '<span class="badge bg-success">Active</span>' :
@@ -42,6 +43,10 @@ class WarehouseController extends Controller
                         '<span class="badge bg-primary">Default</span>' :
                         '<span class="badge bg-light text-dark">No</span>';
                 })
+                ->addColumn('client_code', function ($row) {
+                    return $row->user ? $row->user->client_code : '';
+                })
+                
                 ->addColumn('contact', function ($row) {
                     $contact = '';
                     if ($row->user) {

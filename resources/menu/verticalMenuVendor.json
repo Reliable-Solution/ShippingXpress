@@ -7,7 +7,7 @@
       "slug": "dashboard"
     },
     {
-      "url": "vendorOrder",
+      "url": "orders",
       "name": "Orders",
       "icon": "menu-icon tf-icons bx bx-box",
       "slug": "admin.orders.*"

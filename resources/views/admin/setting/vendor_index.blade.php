@@ -143,6 +143,7 @@ $moduleName = 'Client Management  ';
           <thead class="table-header">
             <tr>
               <th>{{ __('SR NO') }}</th>
+              <th>{{ __('Company Name') }}</th>
               <th>{{ __('Name') }}</th>
               <th>{{ __('Mobile No') }}</th>
               <th>{{ __('Email') }}</th>
@@ -323,6 +324,10 @@ $moduleName = 'Client Management  ';
             name: 'DT_RowIndex',
             orderable: false,
             searchable: false
+          },
+          {
+            data: 'company',
+            name: 'company'
           },
           {
             data: 'name',

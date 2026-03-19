@@ -19,9 +19,16 @@ use App\Models\VendorRateCart;
 use App\Models\VendorRateCartAssignment;
 use App\Models\RateCartItem;
 use App\Helpers\VendorRateHelper;
+use App\Services\ClientCodeService;
 
 class SettingController extends Controller
 {
+    protected ClientCodeService $clientCodeService;
+
+    public function __construct(ClientCodeService $clientCodeService)
+    {
+        $this->clientCodeService = $clientCodeService;
+    }
     public function index()
     {
         if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
@@ -121,7 +128,7 @@ class SettingController extends Controller
 
             if ($request->ajax()) {
                 // Use Eloquent instead of raw SQL to ensure only required columns are selected
-                $query = User::select('id', 'name', 'email', 'mobile_no', 'is_verify', 'created_at')
+                $query = User::select('id', 'name', 'email', 'mobile_no', 'is_verify', 'created_at' , 'company')
                     ->where('type', 1)
                     ->where('is_verify', '1')
                     ->whereNull('deleted_at');
@@ -288,14 +295,15 @@ class SettingController extends Controller
             ]);
 
             try {
+                $clientCode = $this->clientCodeService->generate();
                 DB::beginTransaction();
 
                 // Create user
                 $user = new User;
+                $user->client_code = $clientCode;
                 $user->name = $request->vendorName;
                 $user->email = $request->Email;
                 $user->password = Hash::make($request->password);
-                $user->plain_password = $request->password;
                 $user->type = 1;
                 $user->is_verify = '1';
                 $user->mobile_no = $request->MobileNo;

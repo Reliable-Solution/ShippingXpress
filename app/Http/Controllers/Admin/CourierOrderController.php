@@ -32,17 +32,20 @@ class CourierOrderController extends Controller
      */
     public function index(Request $request)
     {
-        if (Auth::user()->type == 1) {
-            abort(403, "You don't have permission to access this page.");
-        }
+        $userType = Auth::user()->type;
 
         if ($request->ajax()) {
             $type = $request->input('type', '');
 
             // Base query with subquery for grand_total
-            $query = Courier::with(['billingDetail', 'firstProduct', 'vendor'])
+            $query = Courier::with(['billingDetail', 'firstProduct', 'products', 'vendor'])
                 // ->where('is_deleted', 0)
                 ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total');
+
+            // Filter by vendor if user is vendor (type 1)
+            if ($userType == 1) {
+                $query->where('vendor_id', Auth::id());
+            }
 
             // Apply filters based on type
             if ($type == 'not-ship') {
@@ -242,12 +245,20 @@ class CourierOrderController extends Controller
 
         $type = $request->query('type', 'all');
 
-        $nonShipCount = Courier::where('courier_status', 0)->where('is_deleted', 0)->count();
-        $cancelCount = Courier::where('courier_status', 2)->where('is_deleted', 0)->count();
-        $allCount = Courier::where('is_deleted', 0)->count();
+        $query = Courier::where('is_deleted', 0);
+        if ($userType == 1) {
+            $query->where('vendor_id', Auth::id());
+        }
 
-        // Get vendors for filter dropdown
-        $vendors = User::where('type', 1)->orderBy('name')->get(['id', 'name']);
+        $nonShipCount = (clone $query)->where('courier_status', 0)->count();
+        $cancelCount = (clone $query)->where('courier_status', 2)->count();
+        $allCount = $query->count();
+
+        // Get vendors for filter dropdown (only for admin)
+        $vendors = [];
+        if ($userType == 0) {
+            $vendors = User::where('type', 1)->orderBy('name')->get(['id', 'name']);
+        }
 
         return view('admin.orders.index', compact('type', 'nonShipCount', 'cancelCount', 'allCount', 'vendors'));
     }
@@ -1512,71 +1523,80 @@ class CourierOrderController extends Controller
     /**
      * Display a listing of the remittancesShow.
      */
-public function remittancesShow(Request $request)
-{
-    $userType = Auth::user()->type;
+    public function remittancesShow(Request $request)
+    {
+        $userType = Auth::user()->type;
 
-    if ($request->ajax()) {
-        $vendorId = $request->input('vendor_id');
+        if ($request->ajax()) {
+            $vendorId = $request->input('vendor_id');
 
-        $query = Remittance::with(['courier' => function ($q) {
-                    $q->select([
-                        'id', 'order_id', 'vendor_id', 'payment_method',
-                        'grand_total', 'courier_company', 'awb_number',
-                        'courier_status', 'bank_transaction_id',
-                        'remittances_status', 'transaction_image',
-                        'is_deleted',
-                    ]);
-                }, 'courier.vendor:id,name,email'])
-            ->select('remittances.*')
-            ->whereHas('courier', function ($q) use ($userType, $vendorId) {
-                $q->where('payment_method', 'COD')
-                  ->where('is_deleted', 0)
-                  ->where('courier_status', 8);
+            $query = Remittance::join('couriers', 'remittances.awb', '=', 'couriers.awb_number')
+                ->join('users', 'couriers.vendor_id', '=', 'users.id')
+                ->join('courier_products', 'courier_products.courier_id', '=', 'couriers.id')
+                ->select([
+                    'remittances.*',
+                    'couriers.order_id',
+                    'couriers.vendor_id',
+                    'couriers.payment_method',
+                    'couriers.courier_company',
+                    'couriers.awb_number',
+                    'couriers.courier_status as courier_status_code',
+                    'couriers.bank_transaction_id',
+                    'couriers.remittances_status',
+                    'couriers.transaction_image',
+                    'couriers.id as courier_id',
+                    'users.name as seller_name',
+                    'users.email as seller_email',
+                    'courier_products.amount as product_amount'
+                ])
+                ->where('couriers.payment_method', 'COD')
+                ->where('couriers.is_deleted', 0)
+                ->where('couriers.courier_status', 8);
+            // dd($query);
+            // Apply vendor filter based on user type
+            if ($userType != 0 && $userType != 2) {
+                $query->where('couriers.vendor_id', Auth::id());
+            } elseif (!empty($vendorId)) {
+                $query->where('couriers.vendor_id', $vendorId);
+            }
+            // dd( $query->where('couriers.vendor_id', Auth::id()));
+            $query->latest('remittances.created_at');
+            // dd($query->get());
+            return DataTables::of($query)
+                ->addIndexColumn()
+                ->addColumn('order_id', fn($row) => $row->order_id ?? '')
+                ->addColumn('seller_name', fn($row) => $row->seller_name ?? '')
+                ->addColumn('seller_email', fn($row) => $row->seller_email ?? '')
+                ->addColumn('delivery_date', fn($row) =>
+                    $row->date ? \Carbon\Carbon::parse($row->date)->format('d-m-Y') : ''
+                )
+                ->addColumn('product_amount', fn($row) => $row->product_amount ?? 0)
+                
+                ->addColumn('courier_details', fn($row) =>
+                    ($row->courier_company ?? 'N/A') . '<br/>' . ($row->awb_number ?? 'N/A')
+                )
+                ->addColumn('courier_status', fn($row) =>
+                    '<span class="badge bg-success">Delivered</span>'
+                )
+                ->addColumn('transaction_id', fn($row) => $row->bank_transaction_id ?? '')
+                ->addColumn('action', function ($row) {
+                    if ($row->remittances_status === 'Pending') {
+                        return '<button type="button" onclick="showRemittancesModel('
+                            . $row->courier_id . ')" class="btn btn-outline-primary btn-sm">Add Remittances</button>';
+                    }
+                    $url = asset('storage/remittances_img/' . $row->transaction_image);
+                    return '<button type="button" class="btn btn-success btn-sm">Completed</button>'
+                        . '&nbsp;<a href="' . $url . '" target="_blank"><i class="fa fa-file"></i></a>';
+                })
+                ->rawColumns(['courier_details', 'courier_status', 'action'])
+                ->make(true);
+        }
 
-                if ($userType !== 0 && $userType !== 2) {
-                    $q->where('vendor_id', Auth::id());
-                } elseif (!empty($vendorId)) {
-                    $q->where('vendor_id', $vendorId);
-                }
-            })
-            ->latest();
+        $allVendorData = DB::table('users')->where('type', 1)->get();
 
-        return DataTables::eloquent($query)
-            ->addIndexColumn()
-            ->addColumn('order_id', fn($row) => $row->courier->order_id ?? '')
-            ->addColumn('seller_name', fn($row) => $row->courier->vendor->name ?? '')
-            ->addColumn('seller_email', fn($row) => $row->courier->vendor->email ?? '')
-            ->addColumn('delivery_date', fn($row) =>
-                $row->date ? \Carbon\Carbon::parse($row->date)->format('d-m-Y') : ''
-            )
-            ->addColumn('product_amount', fn($row) =>
-                floatval($row->courier->grand_total ?? 0) - floatval($row->shipping_charge ?? 0)
-            )
-            ->addColumn('courier_details', fn($row) =>
-                ($row->courier->courier_company ?? 'N/A') . '<br/>' . ($row->courier->awb_number ?? 'N/A')
-            )
-            ->addColumn('courier_status', fn($row) =>
-                '<span class="badge bg-success">Delivered</span>'
-            )
-            ->addColumn('transaction_id', fn($row) => $row->courier->bank_transaction_id ?? '')
-            ->addColumn('action', function ($row) {
-                if ($row->courier->remittances_status === 'Pending') {
-                    return '<button type="button" onclick="showRemittancesModel('
-                        . $row->courier->id . ')" class="btn btn-outline-primary btn-sm">Add Remittances</button>';
-                }
-                $url = asset('storage/remittances_img/' . $row->courier->transaction_image);
-                return '<button type="button" class="btn btn-success btn-sm">Completed</button>'
-                    . '&nbsp;<a href="' . $url . '" target="_blank"><i class="fa fa-file"></i></a>';
-            })
-            ->rawColumns(['courier_details', 'courier_status', 'action'])
-            ->make(true);
-    }
-
-    $allVendorData = DB::table('users')->where('type', 1)->get();
-
-    return view('admin.orders.remittances', compact('allVendorData'));
-}    public function remittancesDetailVednorShow(Request $request)
+        return view('admin.orders.remittances', compact('allVendorData'));
+    }    
+    public function remittancesDetailVednorShow(Request $request)
     {
         // dd($date);
         $userType = Auth::user()->type;
@@ -1719,114 +1739,11 @@ public function remittancesShow(Request $request)
         return $reponse;
     }
 
-    // vendor order show
+    // vendor order show - Use index method instead for unified functionality
     public function vendorOrder(Request $request)
     {
-        $userId = Auth::id();
-        $vendorUser = Auth::user();
-
-        if ($request->ajax()) {
-            $type=isset($request->type)?$request->type:'';
-
-            // Base query with subquery for grand_total
-            $baseQuery = Courier::with(['billingDetail', 'firstProduct', 'products'])
-                ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total')
-                ->where('is_deleted', 0)
-                ->where('vendor_id', $userId);
-
-            if($type=='not-ship')
-            {
-                $data = $baseQuery->where('courier_status', 0)->latest()->get();
-            }
-            else if($type=='cancel')
-            {
-                $data = $baseQuery->where('courier_status', 2)->latest()->get();
-            }
-            else
-            {
-                $data = $baseQuery->latest()->get();
-            }
-
-            return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('created_date', function ($row) {
-                    return $row->created_at->format('Y-m-d h:i A');
-                })
-                ->addColumn('products', function ($row) {
-                    return collect($row->products)->pluck('name_qty')->implode(', ');
-                })
-                ->addColumn('grand_total', function ($row) {
-                    return $row->grand_total ?? 0;
-                })
-                ->addColumn('payment_method', function ($row) {
-                    return $row->payment_method;
-                })
-                ->addColumn('billing_detail.first_name', function ($row) {
-                    return $row->billingDetail->first_name ?? '';
-                })
-                ->addColumn('billing_detail.phone', function ($row) {
-                    return $row->billingDetail->phone ?? '';
-                })
-                ->addColumn('weight', function ($row) {
-                    $weight = $row->weight / 1000;
-                    return round($weight, 2) . ' Kg';
-                })
-                ->addColumn('shipping_charges', function ($row) {
-                    return $row->shipping_charges ?? 0;
-                })
-                ->addColumn('label', function ($row) {
-                    $newUrl = route('admin.labelPrint', ['orderId' => $row->id]);
-                    if ($row->courier_status >= 0 && in_array($row->courier_company, ['xpressbees', 'delhivery','ekart'])) {
-                        return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
-                    }
-                    return '';
-                })
-            ->addColumn('action', function($row){
-
-                $viewUrl = route('admin.orders.show', $row->id);
-                $editUrl = route('admin.orders.edit', $row->id);
-
-                $btn = '
-                <div class="dropdown">
-                    <button type="button" class="btn btn-sm btn-icon dropdown-toggle hide-arrow" data-bs-toggle="dropdown">
-                        <i class="bx bx-dots-vertical-rounded"></i>
-                    </button>
-                    <div class="dropdown-menu">
-                        <a class="dropdown-item" href="'.$viewUrl.'">
-                            <i class="bx bx-show me-1"></i> View
-                        </a>
-
-                        <a class="dropdown-item" href="'.$editUrl.'">
-                            <i class="bx bx-edit me-1"></i> Edit
-                        </a>
-
-                        <a class="dropdown-item text-danger" href="javascript:void(0);" onclick="deleteOrder('.$row->id.')">
-                            <i class="bx bx-trash me-1"></i> Cancel
-                        </a>';
-
-                if($row->status == 0) {
-                    $btn .= '
-                        <a class="dropdown-item text-primary" href="javascript:void(0);" onclick="myAjax('.$row->id.')">
-                            <i class="bx bx-send me-1"></i> Update weight
-                        </a>';
-                }
-
-                $btn .= '
-                    </div>
-                </div>';
-
-                return $btn;
-        })
-        ->rawColumns(['action', 'label'])
-                ->make(true);
-        }
-        $type=isset($_GET['type'])?$_GET['type']:'all';
-
-        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
-        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
-        $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
-
-        return view('admin.orders.vendorOrder',compact('type','nonShipCount','cancelCount','allCount','vendorUser'));
+        // Redirect to unified index method
+        return $this->index($request);
     }
 
     public function vendorShipmentShow(Request $request)

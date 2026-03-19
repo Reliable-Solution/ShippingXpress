@@ -14,9 +14,18 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use App\Models\TrackingHistory;
 use App\Models\VendorDetail;
+use App\Services\ClientCodeService;
 
 class HomeController extends Controller
 {
+
+    protected ClientCodeService $clientCodeService;
+
+    public function __construct(ClientCodeService $clientCodeService)
+    {
+        $this->clientCodeService = $clientCodeService;
+    }
+
   public function index()
   {
       if (Auth::check() && (Auth::user()->hasRole('Admin') || Auth::user()->type == 1 || Auth::user()->type == 2)) {
@@ -1830,12 +1839,16 @@ class HomeController extends Controller
         ]);
 
         return DB::transaction(function () use ($validated, $request) {
+
+            $clientCode = $this->clientCodeService->generate();
+
             $user = User::create([
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'mobile_no' => $validated['mobile_no'],
                 'password' => Hash::make($validated['password']),
                 'type' => "1",
+                'client_code' => $clientCode,
                 'gender' => $validated['gender'] ?? null,
                 'address' => $validated['address'] ?? null,
                 'zip_code' => $validated['zip_code'] ?? null,
@@ -1868,5 +1881,30 @@ class HomeController extends Controller
     public function create()
     {
         return view('admin.orders.register');
+    }
+
+    private function generateUniqueClientCode(): string
+    {
+        $prefix = 'SX';
+
+        $nextNumber = DB::transaction(function () use ($prefix) {
+
+            // Locks only 1 row in sequence table — super fast
+            $sequence = DB::table('client_code_sequences')
+                ->where('prefix', $prefix)
+                ->lockForUpdate()
+                ->first();
+
+            $nextNumber = $sequence->last_number + 1;
+
+            DB::table('client_code_sequences')
+                ->where('prefix', $prefix)
+                ->update(['last_number' => $nextNumber]);
+
+            return $nextNumber;
+        });
+
+        // Stored in users.client_code
+        return $prefix . str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
     }
 }
