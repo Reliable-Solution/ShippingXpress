@@ -120,6 +120,38 @@
           "slug": "admin.staff.*"
         }
       ]
+    },
+    {
+      "name": "Reports",
+      "icon": "menu-icon tf-icons bx bx-file",
+      "slug": "admin.reports",
+      "submenu": [
+        {
+          "url": "reports/order-report",
+          "name": "Order Report",
+          "slug": "admin.reports.order-report"
+        },
+        {
+          "url": "/reports/passbook",
+          "name": "Passbook",
+          "slug": "admin.reports.passbook"
+        },
+        {
+          "url": "",
+          "name": "Recharge History",
+          "slug": ""
+        },
+        {
+          "url": "",
+          "name": "Payment Report",
+          "slug": ""
+        },
+        {
+          "url": "",
+          "name": "Billing Invoice",
+          "slug": ""
+        }
+      ]
     }
   ]
 }

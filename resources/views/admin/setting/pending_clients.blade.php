@@ -57,6 +57,7 @@ $moduleName = "Client Management"
         <thead>
           <tr>
             <th>ID</th>
+            <th>Company Name</th>
             <th>Name</th>
             <th>Email</th>
             <th>Mobile</th>
@@ -122,6 +123,7 @@ $(document).ready(function() {
     },
     columns: [
       { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+      { data: 'company' , name: 'company'},
       { data: 'name', name: 'name' },
       { data: 'email', name: 'email' },
       { data: 'mobile_no', name: 'mobile_no' },

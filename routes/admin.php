@@ -16,6 +16,7 @@ use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TrackingController;
 use App\Models\Staff;
 use App\Http\Controllers\CodPlanController;
+use App\Http\Controllers\ReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -178,4 +179,14 @@ Route::middleware(['vendor.verified'])->group(function () {
 
     Route::get('/codplan', [CodPlanController::class, 'index'])->name('codplan.index');
     Route::post('/codplan/activate/{planId}', [CodPlanController::class, 'activate'])->name('codplan.activate');
+
+    // Report routes
+    Route::match(['get', 'post'], '/reports/order-report', [ReportController::class, 'orderReport'])->name('reports.orderReport');
+    Route::post('/reports/order-report/filters', [ReportController::class, 'getFilterOptions'])->name('reports.orderReport.filters');
+    Route::match(['get', 'post'], '/reports/passbook', [ReportController::class, 'passbook'])->name('reports.passbook');
+    Route::get('/reports/passbook/vendor/{vendorId}', [ReportController::class, 'vendorPassbook'])->name('reports.passbook.vendor');
+    Route::get('/reports/my-passbook', [ReportController::class, 'myPassbook'])->name('reports.myPassbook');
+    Route::get('/reports/recharge-history', [ReportController::class, 'rechargeHistory'])->name('reports.rechargeHistory');
+    Route::get('/reports/payment-report', [ReportController::class, 'paymentReport'])->name('reports.paymentReport');
+    Route::get('/reports/billing-invoice', [ReportController::class, 'billingInvoice'])->name('reports.billingInvoice');
 });
