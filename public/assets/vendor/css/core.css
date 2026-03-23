@@ -4765,6 +4765,26 @@ fieldset:disabled .btn {
   border-radius: var(--bs-badge-border-radius)
 }
 
+.badge2 {
+  --bs-badge-padding-x: 0.593em;
+  --bs-badge-padding-y: 0.52em;
+  --bs-badge-font-size: 0.8125em;
+  --bs-badge-font-weight: 500;
+  --bs-badge-color: #ffffff;
+  --bs-badge-border-radius: 0.25rem;
+  display: inline-block;
+  padding: var(--bs-badge-padding-y) var(--bs-badge-padding-x);
+  font-size: var(--bs-badge-font-size);
+  font-weight: var(--bs-badge-font-weight);
+  line-height: 1;
+  color: var(--bs-badge-color);
+  text-align: center;
+  white-space: nowrap;
+  vertical-align: baseline;
+  border-radius: var(--bs-badge-border-radius)
+}
+
+
 .badge1 {
   --bs-badge-padding-x: 0.593em;
   --bs-badge-padding-y: 0.52em;
@@ -14932,6 +14952,12 @@ html:not([dir=rtl]) .toast.bs-toast .toast-header .btn-close {
   --bs-bg-opacity: 1;
   background-color: #d4edda !important
 }
+
+.bg-success1 {
+  --bs-bg-opacity: 1;
+  background-color: #96bc9f !important
+}
+
 
 .bg-info {
   --bs-bg-opacity: 1;

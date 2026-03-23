@@ -187,6 +187,10 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::get('/reports/passbook/vendor/{vendorId}', [ReportController::class, 'vendorPassbook'])->name('reports.passbook.vendor');
     Route::get('/reports/my-passbook', [ReportController::class, 'myPassbook'])->name('reports.myPassbook');
     Route::get('/reports/recharge-history', [ReportController::class, 'rechargeHistory'])->name('reports.rechargeHistory');
+    Route::post('/reports/recharge-history/update-status', [ReportController::class, 'updateRechargeStatus'])->name('reports.updateRechargeStatus');
+    Route::get('/reports/recharge-history/vendor/{vendorId}', [ReportController::class, 'vendorRechargeHistory'])->name('reports.rechargeHistory.vendor');
     Route::get('/reports/payment-report', [ReportController::class, 'paymentReport'])->name('reports.paymentReport');
     Route::get('/reports/billing-invoice', [ReportController::class, 'billingInvoice'])->name('reports.billingInvoice');
+    Route::get('reports/billing-invoice/{id}/pdf', [ReportController::class, 'invoicePdf'])->name('reports.invoice.pdf');
+    Route::get('reports/billing-invoice/{id}/excel', [ReportController::class, 'invoiceExcel'])->name('reports.invoice.excel');
 });

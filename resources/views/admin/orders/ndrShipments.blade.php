@@ -386,8 +386,8 @@ $moduleName = ' NDR Shipments';
             }
           }
         ],
-        displayLength: 50,
-        lengthMenu: [50, 75, 100, 250],
+        displayLength: 25,
+        lengthMenu: [25, 50, 100, 500, 1000],
         scrollX: true
       });
     }

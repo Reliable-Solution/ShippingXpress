@@ -3,7 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\support\facades\Log;
+
+
 
 class ReportController extends Controller
 {
@@ -227,19 +228,389 @@ class ReportController extends Controller
         // Redirect to vendor passbook with their own ID
         return redirect()->route('admin.reports.passbook.vendor', $user->id);
     }
-    public function rechargeHistory()
+
+    public function rechargeHistory(Request $request)
     {
-        // Recharge History functionality will be implemented here
+        $user = auth()->user();
+        
+        if (!in_array($user->type, [0, 1, 2])) {
+            abort(403, 'Access denied.');
+        }
+        
+        if ($request->ajax()) {
+            $query = \App\Models\RechargeHistory::with('user')
+                ->orderBy('date', 'desc');
+            // dd($user);
+            if ($user->type == 1) {
+                $query->where('user_id', $user->id);
+            } else {
+                $query->whereHas('user', function ($q) { 
+                    $q->where('type', 1);
+                });
+            }
+            
+            if ($request->filled('vendor_id')) {
+                $query->where('user_id', $request->vendor_id);
+            }
+
+            if ($request->filled('payment_mode')) {
+                $query->where('payment_mode', $request->payment_mode);
+            }
+
+            if ($request->filled('payment_status')) {
+                $query->where('payment_status', $request->payment_status);
+            }
+
+            if ($request->filled('from_date') && $request->filled('to_date')) {
+                $query->whereBetween('date', [
+                    $request->from_date . ' 00:00:00',
+                    $request->to_date   . ' 23:59:59',
+                ]);
+            } elseif ($request->filled('from_date')) {
+                $query->whereDate('date', '>=', $request->from_date);
+            } elseif ($request->filled('to_date')) {
+                $query->whereDate('date', '<=', $request->to_date);
+            }            
+            return datatables()->of($query)
+                ->addIndexColumn()
+                ->addColumn('vendor_name', function ($row) {
+                    return $row->user->name ?? 'N/A';
+                })
+                ->addColumn('date_formatted', function ($row) {
+                    return $row->date ? $row->date->format('d-m-Y H:i') : 'N/A';
+                })
+                ->addColumn('transaction_type' , function ($row){
+                    return $row->transaction_type ?? 'N/A';
+                })
+                ->addColumn('amount_formatted', function ($row) {
+                    return '₹' . number_format($row->amount ?? 0, 2);
+                })
+                ->addColumn('payment_mode' , function ($row){
+                    return $row->payment_mode ?? 'N/A';
+                })
+                ->addColumn('payment_company' , function ($row){
+                    return $row->payment_company ?? 'N/A';
+                })
+                ->addColumn('payment_status_badge', function ($row) {
+                    $statusMap = [
+                        'success' => 'success1',
+                        'pending' => 'info',
+                        'failed' => 'danger',
+                        'cancelled' => 'secondary'
+                    ];
+                    $badgeClass = $statusMap[$row->payment_status] ?? 'info';
+                    return '<span class="badge2 bg-' . $badgeClass . '">' . ucfirst($row->payment_status ?? 'Unknown') . '</span>';
+                })
+                ->addColumn('notes' , function ($row){
+                    return $row->notes ?? 'N/A';
+                })
+                ->addColumn('action', function ($row) {
+                    return '<button type="button" class="btn btn-sm btn-primary approve-btn" data-id="' . $row->id . '" data-status="' . $row->payment_status . '" data-notes="' . ($row->notes ?? '') . '">
+                                <i class="bx bx-check me-1"></i>Approve Request
+                            </button>';
+                })
+                ->rawColumns(['payment_status_badge', 'action'])
+                ->make(true);
+        }
+        
+        $vendors = [];
+        if (in_array($user->type, [0, 2])) {
+            $vendors = \App\Models\User::where('type', 1)->select('id', 'name')->orderBy('name')->get();
+        }
+
+        return view('admin.reports.recharge-history', compact('vendors'));
     }
 
-    public function paymentReport()
+    public function updateRechargeStatus(Request $request)
     {
-        // Payment Report functionality will be implemented here
+        $request->validate([
+            'id' => 'required|integer',
+            'payment_status' => 'required|in:pending,success,failed,cancelled',
+            'notes' => 'nullable|string|max:500'
+        ]);
+
+        try {
+            $rechargeHistory = \App\Models\RechargeHistory::findOrFail($request->id);
+            
+            $rechargeHistory->update([
+                'payment_status' => $request->payment_status,
+                'notes' => $request->notes
+            ]);
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Recharge status updated successfully!'
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Failed to update recharge status. Please try again.'
+            ], 500);
+        }
     }
 
-    public function billingInvoice()
+    public function paymentReport(Request $request)
     {
-        // Billing Invoice functionality will be implemented here
+        $user = auth()->user();
+        
+        if (!in_array($user->type, [0, 1, 2])) {
+            abort(403, 'Access denied.');
+        }
+        
+        if ($request->ajax()) {
+            $query = \App\Models\Courier::with('vendor:id,name,email,mobile_no')
+                ->orderBy('created_at', 'desc');
+            
+            // Vendor can only see their own data
+            if ($user->type == 1) {
+                $query->where('vendor_id', $user->id);
+            }
+            
+            // Apply filters
+            if ($request->filled('vendor_id')) {
+                $query->where('vendor_id', $request->vendor_id);
+            }
+            
+            if ($request->filled('courier_company')) {
+                $query->where('courier_company', $request->courier_company);
+            }
+            
+            if ($request->filled('from_date') && $request->filled('to_date')) {
+                $dateColumn = $request->date_type == 'delivery_date' ? 'courier_status_date' : 'created_at';
+                $query->whereBetween($dateColumn, [
+                    $request->from_date . ' 00:00:00',
+                    $request->to_date . ' 23:59:59'
+                ]);
+            }
+            
+            return datatables()->of($query)
+                ->addIndexColumn()
+                ->addColumn('seller_details', function ($row) {
+                    return '<strong>Name:</strong> ' . ($row->vendor->name ?? 'N/A') . '<br>' .
+                           '<strong>Email:</strong> ' . ($row->vendor->email ?? 'N/A') . '<br>' .
+                           '<strong>Phone:</strong> ' . ($row->vendor->mobile_no ?? 'N/A');
+                })
+                ->addColumn('order_details', function ($row) {
+                    return '<strong>Order ID:</strong> ' . ($row->order_id ?? 'N/A') . '<br>' .
+                           '<strong>Courier:</strong> ' . ($row->courier_company ?? 'N/A') . '<br>' .
+                           '<strong>AWB:</strong> ' . ($row->awb_number ?? 'N/A');
+                })
+                ->addColumn('courier_company', function ($row) {
+                    return $row->courier_company ?? 'N/A';
+                })
+                ->addColumn('order_date', function ($row) {
+                    return $row->created_at ? $row->created_at->format('d-m-Y H:i') : 'N/A';
+                })
+                ->addColumn('delivery_date', function ($row) {
+                    if ($row->courier_status == 8 && $row->courier_status_date) {
+                        return \Carbon\Carbon::parse($row->courier_status_date)->format('d-m-Y H:i');
+                    }
+                    return 'N/A';
+                })
+                ->addColumn('shipping_charges_formatted', function ($row) {
+                    return '₹' . number_format($row->shipping_charges ?? 0, 2);
+                })
+                ->rawColumns(['seller_details', 'order_details'])
+                ->make(true);
+        }
+        
+        // Get vendors list for filter dropdown (admin/staff only)
+        $vendors = [];
+        if (in_array($user->type, [0, 2])) {
+            $vendors = \App\Models\User::where('type', 1)->select('id', 'name')->orderBy('name')->get();
+        }
+        
+        return view('admin.reports.payment-report', compact('vendors'));
+    }
+
+    public function billingInvoice(Request $request)
+    {
+        $user = auth()->user();
+        
+        if (!in_array($user->type, [0,1,2])) {
+            abort(403, 'Access denied.');
+        }
+
+        // Generate invoices for previous month (if not already generated)
+        $this->generateMonthlyInvoices();
+
+        if ($request->ajax()) {
+            $query = \App\Models\Invoice::with('user:id,name,email,mobile_no,state')
+                ->orderBy('created_at', 'desc');
+
+            if ($user->type == 1) {
+                $query->where('user_id', $user->id);
+            }
+            else {
+                $query->whereHas('user', function ($q) {
+                    $q->where('type', 1);
+                });
+            }
+
+            if ($request->filled('vendor_id')) {
+                $query->where('user_id', $request->vendor_id);
+            }
+
+            if ($request->filled('invoice_period')) {
+                $query->where('invoice_period', $request->invoice_period);
+            }
+
+            return datatables()->of($query)
+                ->addIndexColumn()
+                ->addColumn('vendor_name', function ($row) {
+                    return $row->user->name ?? 'N/A';
+                })
+                ->addColumn('vendor_email', function ($row) {
+                    return $row->user->email ?? 'N/A';
+                })
+                ->addColumn('invoice_number', function ($row) {
+                    return $row->invoice_number ?? 'N/A';
+                })
+                ->addColumn('invoice_state', function ($row) {
+                    return $row->invoice_state ?? 'N/A';
+                })
+                ->addColumn('invoice_date_formatted', function ($row) {
+                    return $row->invoice_date ? $row->invoice_date->format('d-m-Y') : 'N/A';
+                })
+                ->addColumn('invoice_period', function ($row) {
+                    return $row->invoice_period ?? 'N/A';
+                })
+                ->addColumn('invoice_amount_formatted', function ($row) {
+                    return '₹' . number_format($row->invoice_amount ?? 0, 2);
+                })
+                ->addColumn('action', function ($row) {
+                    return '
+                        <a href="' .  route('admin.reports.invoice.pdf', $row->id) . '" 
+                        class="btn btn-sm btn-danger" target="_blank">
+                            <i class="bx bxs-file-pdf me-1"></i>PDF
+                        </a>
+                        <a href="' . route('admin.reports.invoice.excel', $row->id) . '" 
+                        class="btn btn-sm btn-success">
+                            <i class="bx bxs-file me-1"></i>Excel
+                        </a>                    ';
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        }
+
+        $vendors = \App\Models\User::where('type', 1)->select('id', 'name')->orderBy('name')->get();
+        
+        return view('admin.reports.billing-invoice', compact('vendors'));
+    }
+
+    /**
+     * Generate monthly invoices for all vendors for the previous month.
+     */
+    private function generateMonthlyInvoices()
+    {
+        $now = \Carbon\Carbon::now();
+        $lastMonth = $now->copy()->subMonth();
+        $lastMonthStart = $lastMonth->copy()->startOfMonth();
+        $lastMonthEnd = $lastMonth->copy()->endOfMonth()->endOfDay();
+        
+        $invoicePeriod = $lastMonth->format('F Y');
+        
+        $invoiceDate = $now->copy()->startOfMonth()->toDateString();
+        
+        // Financial year calculation
+        // FY starts in April. If current month >= April, FY = currentYear-nextYear
+        // If current month < April, FY = prevYear-currentYear
+        $fyStartYear = $lastMonth->month >= 4 ? $lastMonth->year : $lastMonth->year - 1;
+        $fyEndYear = $fyStartYear + 1;
+        $financialYear = $fyStartYear . '-' . $fyEndYear;
+        
+        // Get all vendors (type = 1)
+        $vendors = \App\Models\User::where('type', 1)->get();
+        // dd($vendors);
+        
+        foreach ($vendors as $vendor) {
+            // Check if invoice already exists for this vendor and period
+            $existingInvoice = \App\Models\Invoice::where('user_id', $vendor->id)
+                ->where('invoice_period', $invoicePeriod)
+                ->first();
+            
+            if ($existingInvoice) {
+                continue; // Skip if already generated
+            }
+            
+            // Calculate total shipping charges for previous month
+            $totalShippingCharges = \App\Models\Courier::where('vendor_id', $vendor->id)
+                ->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])
+                ->sum('shipping_charges');
+            
+            // Only create invoice if there are charges
+            if ($totalShippingCharges > 0) {
+                // Generate invoice number: FY/sequential (e.g. 2025-2026/01)
+                $lastInvoice = \App\Models\Invoice::where('invoice_number', 'like', $financialYear . '/%')
+                    ->orderByRaw("CAST(SUBSTRING_INDEX(invoice_number, '/', -1) AS UNSIGNED) DESC")
+                    ->first();
+                
+                $nextNumber = 1;
+                if ($lastInvoice) {
+                    $parts = explode('/', $lastInvoice->invoice_number);
+                    $nextNumber = (int) end($parts) + 1;
+                }
+                
+                $invoiceNumber = $financialYear . '/' . str_pad($nextNumber, 2, '0', STR_PAD_LEFT);
+                
+                \App\Models\Invoice::create([
+                    'user_id' => $vendor->id,
+                    'invoice_number' => $invoiceNumber,
+                    'invoice_state' => $vendor->state ?? 'N/A',
+                    'invoice_date' => $invoiceDate,
+                    'invoice_period' => $invoicePeriod,
+                    'invoice_amount' => $totalShippingCharges,
+                ]);
+            }
+        }
+    }
+
+    public function invoicePdf($id)
+    {
+        $user = auth()->user();
+        $invoice = \App\Models\Invoice::with('user')->findOrFail($id);
+    
+        if ($user->type == 1 && $invoice->user_id != $user->id) {
+            abort(403, 'Access denied.');
+        }
+
+        if (!in_array($user->type, [0, 1, 2])) {
+            abort(403, 'Access denied.');
+        }
+    
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.reports.invoice_pdf', compact('invoice'))
+            ->setPaper('a4', 'portrait')
+            ->setOptions([
+                'isHtml5ParserEnabled' => true,
+                'isRemoteEnabled'      => true,   // needed to load logo image
+                'defaultFont'          => 'DejaVu Sans',
+                'dpi'                  => 150,
+            ]);
+    
+        $filename = 'invoice-' . str_replace(['/', '\\'], '-', $invoice->invoice_number) . '.pdf';
+
+        return $pdf->download($filename);    
+    }
+
+    public function invoiceExcel($id)
+    {
+        $user = auth()->user();
+        $invoice = \App\Models\Invoice::with('user')->findOrFail($id);
+
+        if ($user->type == 1 && $invoice->user_id != $user->id) {
+            abort(403, 'Access denied.');
+        }
+    
+        if (!in_array($user->type, [0, 1, 2])) {
+            abort(403, 'Access denied.');
+        }
+    
+        $filename = 'invoice-' . str_replace(['/', '\\'], '-', $invoice->invoice_number) . '.xlsx';
+    
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\InvoiceExport($invoice),
+            $filename
+        );
     }
 
     // Filter options helpers
@@ -286,4 +657,6 @@ class ReportController extends Controller
         }
         return response()->json([], 400);
     }
+
+    
 }

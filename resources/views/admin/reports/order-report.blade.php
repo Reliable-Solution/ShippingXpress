@@ -321,8 +321,8 @@ $moduleName = "Order Report"
                     }
                 },
                 order: [[12, 'desc']], // Sort by created_at column descending
-                displayLength: 10,
-                lengthMenu: [10, 25, 50, 75, 100],
+                displayLength: 25,
+                lengthMenu: [25, 50, 100, 500, 1000],
                 dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
                 deferRender: true,
                 scrollX: true,
