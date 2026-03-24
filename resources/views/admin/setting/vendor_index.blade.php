@@ -378,7 +378,7 @@ $moduleName = 'Client Management  ';
         displayLength: 50,
         lengthMenu: [50, 75, 100, 250],
         dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-        scrollX: true
+        scrollX: false
       });
 
       // Add event listener for booking toggle

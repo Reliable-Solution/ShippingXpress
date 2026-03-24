@@ -12097,7 +12097,7 @@ html:not([dir=rtl]) .modal .btn-close:active {
 }
 
 .modal .modal-header .btn-close {
-  margin-top: -1.25rem
+  margin-right: -0.25rem
 }
 
 .modal-footer {
@@ -28449,7 +28449,7 @@ a.bg-vimeo:focus {
 
 
 /* PAV loader css start */
-.loader-main  {
+.loader-main {
   display: block;
   display: none;
   position: fixed;
@@ -28460,6 +28460,7 @@ a.bg-vimeo:focus {
   right: 0;
   z-index: 9999999;
 }
+
 .loader {
   /* background-color: #f4f8f7; */
   background-color: rgb(244 248 247 / 75%);
@@ -28477,38 +28478,48 @@ a.bg-vimeo:focus {
   transform-origin: 50% 50%;
   animation-name: growIn;
 }
+
 [data-index="1"] {
   --anim-delay: 300ms;
 }
+
 [data-index="2"] {
   --anim-delay: 400ms;
 }
+
 [data-index="3"] {
   --anim-delay: 500ms;
 }
+
 [data-index="4"] {
   --anim-delay: 600ms;
 }
+
 [data-index="5"] {
   --anim-delay: 700ms;
 }
+
 [data-index="6"] {
   --anim-delay: 800ms;
 }
+
 [data-index="7"] {
   --anim-delay: 900ms;
 }
 
 @keyframes growIn {
+
   0%,
   100% {
     opacity: 0;
     transform: scale(0.1, 0.1);
   }
+
   20%,
   70% {
     opacity: 1;
     transform: scale(1, 1);
   }
 }
+
 /* PAV loader css end */

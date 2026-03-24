@@ -106,6 +106,34 @@ $moduleName = 'Orders';
             display: none !important;
         }
     }
+
+    /* Modern Modal Styling */
+    .bulk-ship-modal .modal-content {
+        transition: transform 0.3s ease-out;
+    }
+    .bulk-ship-modal.show .modal-content {
+        transform: scale(1);
+    }
+    .bulk-ship-modal .input-group-merge:focus-within {
+        border-color: #8b8b8b !important;
+        box-shadow: 0 0 0 0.15rem rgba(105, 108, 255, 0.1);
+        background-color: #fff !important;
+    }
+    .bulk-ship-modal .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(105, 108, 255, 0.3) !important;
+    }
+    .bulk-ship-modal .btn-outline-secondary:hover {
+        background-color: #f8f9fa;
+        border-color: #d9dade !important;
+    }
+    .bg-label-primary {
+        background-color: #e7e7ff !important;
+        color: #8b8b8b !important;
+    }
+    .fs-tiny {
+        font-size: 0.75rem !important;
+    }
 </style>
 @endsection
 
@@ -274,7 +302,7 @@ $moduleName = 'Orders';
                     </button>
                 </div>
                 <div class="table-responsive" style="overflow-x: auto;">
-                    <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
+                    <table id="orders-table"  class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                         <thead class="table-header">
                             <tr>
                                 <th><input type="checkbox" id="select-all"></th>
@@ -401,37 +429,96 @@ $moduleName = 'Orders';
 <!-- Delivery Pickup Request Modal End -->
 
 <!-- Bulk Ship Modal -->
-<div class="modal fade bulk-ship-modal" tabindex="-1" role="dialog">
+<div class="modal fade bulk-ship-modal" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Select Logistics Company</h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; overflow: hidden;">
+            <div class="modal-header bg-primary text-white py-3 border-0">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white rounded-circle p-2 me-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                        <i class="bx bx-package text-primary fs-3"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title text-white mb-0 fw-bold" style="letter-spacing: 0.5px;">Logistics Selection</h5>
+                        <p class="text-white-50 mb-0 small">Select provider for bulk shipment</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label for="logistics-company" class="form-label">Logistics Company</label>
-                    <select class="form-select" id="logistics-company">
-                        <option value="">Choose Company</option>
-                        <option value="xpressbees">Xpressbees</option>
-                        <option value="ekart">Ekart Logistics</option>
-                        <option value="delhivery">Delhivery</option>
-                        <!-- <option value="delhivery_air">Delhivery Air</option> -->
-                        <option value="dtdc_surface">DTDC Surface</option>
-                        <option value="dtdc_air">DTDC Air</option>
-                    </select>
+            <div class="modal-body p-4">
+                <div class="mb-4">
+                    <label for="logistics-company" class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">Logistics Provider</label>
+                    <div class="input-group input-group-merge border rounded-3 p-1 bg-light" style="transition: all 0.3s ease;">
+                        <span class="input-group-text border-0 bg-transparent ps-3">
+                            <i class="bx bx-buildings text-primary fs-5"></i>
+                        </span>
+                        <select class="form-select border-0 shadow-none ps-2 py-2 bg-transparent" id="logistics-company" style="font-size: 1rem; font-weight: 500;">
+                            <option value="" disabled selected>Choose a Logistics Company</option>
+                            <option value="xpressbees">Xpressbees Logistics</option>
+                            <option value="ekart">Ekart Logistics</option>
+                            <option value="delhivery">Delhivery</option>
+                            <option value="dtdc_surface">DTDC Surface</option>
+                            <option value="dtdc_air">DTDC Air</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="alert alert-primary d-flex align-items-start border-0 bg-label-primary p-3 mb-0" style="border-radius: 10px;">
+                    <i class="bx bx-info-circle fs-4 me-3 mt-1"></i>
+                    <div class="flex-grow-1">
+                        <p class="mb-0 fs-tiny text-body opacity-75">All selected orders will be updated and processed with the chosen logistics partner. This action cannot be undone once confirmed.</p>
+                    </div>
                 </div>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-primary" id="update-courier-company-btn">Update</button>
+            <div class="modal-footer border-0 p-4 pt-0 d-flex justify-content-between">
+                <button type="button" class="btn btn-outline-secondary px-4 py-2 rounded-3 fw-semibold border-2" data-bs-dismiss="modal" style="min-width: 120px;">
+                    Cancel
+                </button>
+                <button type="button" class="btn btn-primary px-4 py-2 rounded-3 fw-bold shadow-sm" id="update-courier-company-btn" style="min-width: 140px; background: linear-gradient(135deg, #8b8b8b 0%, #3f42ef 100%); border: none;">
+                    <i class="bx bx-check-double me-1"></i> Confirm & Ship
+                </button>
             </div>
         </div>
     </div>
 </div>
 <!-- Bulk Ship Modal End -->
+
+<!-- Sticky Horizontal Scrollbar -->
+<div id="sticky-scrollbar-container" class="sticky-scrollbar-container">
+    <div id="sticky-scrollbar-inner"></div>
+</div>
+
+<style>
+    .sticky-scrollbar-container {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 12px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        background: #ffffff;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+        z-index: 2147483647;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s;
+        /* scrollbar-width: thin; */
+        scrollbar-color: #8b8b8b #f1f3f5;
+    }
+    .sticky-scrollbar-container::-webkit-scrollbar {
+        height: 8px;
+    }
+    .sticky-scrollbar-container::-webkit-scrollbar-track {
+        background: #f1f3f5;
+    }
+    .sticky-scrollbar-container::-webkit-scrollbar-thumb {
+        background: #8b8b8b;
+        border-radius: 5px;
+    }
+    #sticky-scrollbar-inner {
+        height: 1px;
+    }
+</style>
 @endsection
 
 @section('page-script')
@@ -447,6 +534,8 @@ $moduleName = 'Orders';
             dt_basic = dt_basic_table.DataTable({
                 processing: true,
                 serverSide: true,
+                responsive: false,
+                fixedColumns: false,
                 ajax: {
                     url: "{{ route('admin.orders.index') }}",
                     data: function(d) {
@@ -585,7 +674,7 @@ $moduleName = 'Orders';
                 lengthMenu: [25, 50, 100, 500, 1000],
                 dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
                 deferRender: true,
-                scrollX: true,
+                scrollX: false,
                 responsive: false,
                 language: {
                     processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
@@ -1290,5 +1379,101 @@ $moduleName = 'Orders';
     }
 
     // update shipping charges and weight
+
+    // Sticky Horizontal Scrollbar Logic
+    $(function() {
+        var $stickyContainer = $('#sticky-scrollbar-container');
+        var $stickyInner = $('#sticky-scrollbar-inner');
+
+        function updateStickyScrollbar() {
+            // Target DataTables scroll body if available, otherwise table-responsive
+            var $tableWrapper = $('.dataTables_scrollBody').length ? $('.dataTables_scrollBody') : $('.table-responsive');
+            
+            if ($tableWrapper.length === 0) return;
+
+            var scrollWidth = $tableWrapper[0].scrollWidth;
+            var clientWidth = $tableWrapper[0].clientWidth;
+
+            if (scrollWidth > clientWidth + 1) { // +1 for subpixel rounding
+                $stickyInner.css('width', scrollWidth + 'px');
+                
+                var rect = $tableWrapper[0].getBoundingClientRect();
+                var viewportHeight = window.innerHeight;
+                
+                // Show if ANY part of the table is visible in the viewport
+                if (rect.top < viewportHeight && rect.bottom > 0) {
+                    $stickyContainer.css({
+                        'visibility': 'visible',
+                        'opacity': '1',
+                        'display': 'block'
+                    });
+                    $stickyContainer.scrollLeft($tableWrapper.scrollLeft());
+                    attachTableScroll(); // Ensure attachment
+                } else {
+                    $stickyContainer.css({
+                        'visibility': 'hidden',
+                        'opacity': '0'
+                    });
+                }
+            } else {
+                $stickyContainer.css({
+                    'visibility': 'hidden',
+                    'opacity': '0'
+                });
+            }
+        }
+
+        $stickyContainer.on('scroll', function() {
+            var $tableWrapper = $('.dataTables_scrollBody').length ? $('.dataTables_scrollBody') : $('.table-responsive');
+            $tableWrapper.scrollLeft($(this).scrollLeft());
+        });
+
+        function attachTableScroll() {
+            var $tableWrapper = $('.dataTables_scrollBody').length ? $('.dataTables_scrollBody') : $('.table-responsive');
+            $tableWrapper.off('scroll.sync').on('scroll.sync', function() {
+                $stickyContainer.scrollLeft($(this).scrollLeft());
+            });
+        }
+
+        $(window).on('scroll resize load', function() {
+            updateStickyScrollbar();
+        });
+
+        $(document).on('scroll', function() {
+            updateStickyScrollbar();
+        });
+
+        // DataTable draw event to re-calculate - wait for it to be ready
+        // DataTable draw event to re-calculate
+        function listenToDataTable() {
+            if (typeof dt_basic !== 'undefined') {
+                dt_basic.on('draw', function() {
+                    attachTableScroll();
+                    setTimeout(updateStickyScrollbar, 200);
+                });
+                return true;
+            }
+            return false;
+        }
+
+        if (!listenToDataTable()) {
+            var checkInterval = setInterval(function() {
+                if (listenToDataTable()) clearInterval(checkInterval);
+            }, 1000);
+        }
+
+        // MutationObserver to watch for layout changes
+        if (window.MutationObserver) {
+            var observer = new MutationObserver(function() {
+                updateStickyScrollbar();
+            });
+            var observerTarget = $('.card-datatable')[0];
+            if (observerTarget) {
+                observer.observe(observerTarget, { attributes: true, childList: true, subtree: true });
+            }
+        }
+
+        setTimeout(updateStickyScrollbar, 2000);
+    });
 </script>
 @endsection

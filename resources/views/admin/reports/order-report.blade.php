@@ -325,7 +325,7 @@ $moduleName = "Order Report"
                 lengthMenu: [25, 50, 100, 500, 1000],
                 dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
                 deferRender: true,
-                scrollX: true,
+                scrollX: false,
                 responsive: false,
                 language: {
                     processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '

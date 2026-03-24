@@ -2,10 +2,10 @@
 
 
 @php
-$moduleName = 'PassBook'
+$moduleName = "PassBook"
 @endphp
 
-@section('title', 'Passbook')
+@section('title',__('Passbook'))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
@@ -14,7 +14,6 @@ $moduleName = 'PassBook'
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
-@endsection
 
 <style>
     /* Copy order-report mobile styles */
@@ -31,6 +30,7 @@ $moduleName = 'PassBook'
         /* ... other mobile styles from order-report ... */
     }
 </style>
+@endsection
 
 @section('content')
 <div class="row">

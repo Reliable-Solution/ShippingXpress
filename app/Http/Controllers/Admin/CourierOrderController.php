@@ -2785,6 +2785,43 @@ class CourierOrderController extends Controller
         ]);
     }
 
+    public function updateField(Request $request)
+    {
+        try {
+            $request->validate([
+                'id' => 'required|exists:couriers,id',
+                'field' => 'required|string',
+                'value' => 'required',
+            ]);
+
+            $courier = Courier::find($request->id);
+            $field = $request->field;
+            $value = $request->value;
+
+            // Handle specific field logic
+            if ($field == 'weight') {
+                $courier->weight = (ceil($value * 2) / 2) * 1000;
+            } elseif ($field == 'grand_total') {
+                // grand_total is usually computed but if stored:
+                $courier->$field = $value;
+            } else {
+                $courier->$field = $value;
+            }
+
+            $courier->save();
+
+            return response()->json([
+                'status' => true,
+                'message' => __(':field updated successfully.', ['field' => ucfirst(str_replace('_', ' ', $field))]),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
     public function bulkOrder()
     {
         return view('admin.orders.bulk-order');

@@ -29,6 +29,8 @@
 <!-- BEGIN: Page JS-->
 @yield('page-script')
 <!-- END: Page JS-->
+<!-- Dynamic Column Visibility -->
+<script src="{{ asset('assets/js/column-visibility.js') }}"></script>
 <!-- BEGIN: Custom Scripts -->
 @stack('scripts')
 <!-- END: Custom Scripts -->

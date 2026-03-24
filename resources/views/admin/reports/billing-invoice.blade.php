@@ -13,7 +13,6 @@ $moduleName = 'Billing Invoice'
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
-@endsection
 
 <style>
     @media (max-width: 767px) {
@@ -53,6 +52,8 @@ $moduleName = 'Billing Invoice'
         }
     }
 </style>
+@endsection
+
 
 @section('content')
 <div class="row">
@@ -176,7 +177,7 @@ $(function() {
             lengthMenu: [25, 50, 100, 500, 1000],
             dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
             deferRender: true,
-            scrollX: true,
+            scrollX: false,
             responsive: false,
             language: {
                 processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span>'
