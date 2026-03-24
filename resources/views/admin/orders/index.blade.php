@@ -301,27 +301,29 @@ $moduleName = 'Orders';
                         <i class="bx bx-package me-1"></i>Bulk Ship Now
                     </button>
                 </div>
-                <div class="table-responsive" style="overflow-x: auto;">
-                    <table id="orders-table"  class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
-                        <thead class="table-header">
-                            <tr>
-                                <th><input type="checkbox" id="select-all"></th>
-                                <th>{{__('Sr')}}</th>
-                                <th>{{ __('Order') }}</th>
-                                <th>{{ __('Client Name') }}</th>
-                                <th>{{ __('Product') }}</th>
-                                <th>{{ __('Payment') }}</th>
-                                <th>{{ __('Shipping Charges') }}</th>
-                                <th>{{ __('Method') }}</th>
-                                <th>{{ __('Customer') }}</th>
-                                <th>{{ __('Phone') }}</th>
-                                <th>{{ __('Weight') }}</th>
-                                <th>{{ __('label') }}</th>
-                                <th>{{ __('Action') }}</th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
+                <table id="orders-table"  class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
+                    <thead class="table-header">
+                        <tr>
+                            <th><input type="checkbox" id="select-all"></th>
+                            <th>{{__('Sr')}}</th>
+                            <th>{{ __('Shopify ID') }}</th>
+                            <th>{{ __('Order ID') }}</th>
+                            <th>{{ __('AWB Number') }}</th>
+                            <th>{{ __('Order Date') }}</th>
+                            <th>{{ __('Client Name') }}</th>
+                            <th>{{ __('Product') }}</th>
+                            <th>{{ __('SKU') }}</th>
+                            <th>{{ __('Payment') }}</th>
+                            <th>{{ __('Shipping Charges') }}</th>
+                            <th>{{ __('Method') }}</th>
+                            <th>{{ __('Customer') }}</th>
+                            <th>{{ __('Phone') }}</th>
+                            <th>{{ __('Weight') }}</th>
+                            <th>{{ __('label') }}</th>
+                            <th>{{ __('Action') }}</th>
+                        </tr>
+                    </thead>
+                </table>
             </div>
         </div>
     </div>
@@ -491,8 +493,6 @@ $moduleName = 'Orders';
     .sticky-scrollbar-container {
         position: fixed;
         bottom: 0;
-        left: 0;
-        right: 0;
         height: 12px;
         overflow-x: auto;
         overflow-y: hidden;
@@ -561,8 +561,29 @@ $moduleName = 'Orders';
                         searchable: false
                     },
                     {
+                        data: 'shopify_id',
+                        name: 'shopify_id'
+                    },
+                    {
                         data: 'order_id',
                         name: 'order_id'
+                    },
+                    {
+                        data: 'awb_number',
+                        name: 'awb_number',
+                        // render: function(data, type, row, meta) {
+                        //     if(type === 'display'){
+                        //         return '<div class="editable-cell" data-id="' + row.id + '" data-field="awb_number" data-table="couriers">' +
+                        //             '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
+                        //             '<input type="text" class="form-control cell-input d-none" value="' + data + '" style="width:100px;display:inline-block;">' +
+                        //             '</div>';
+                        //     }
+                        //     return data;
+                        // }
+                    },
+                    {
+                        data: 'created_date',
+                        name: 'created_date',
                     },
                     {
                         data: 'vendor_order_no',
@@ -575,19 +596,54 @@ $moduleName = 'Orders';
                         data: 'products',
                         name: 'products',
                         orderable: true,
-                        searchable: true
+                        searchable: true,
+                        render: function(data, type, row, meta) {
+                            if (type === 'display') {
+                                return '<div class="editable-cell" data-id="' + row.id + '" data-field="name" data-table="courier_products">' +
+                                    '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
+                                    '<input type="text" class="form-control cell-input d-none" value="' + data + '" style="width:200px;display:inline-block;">' +
+                                    '</div>';
+                            }
+                            return data;
+                        }
+                    },
+                    {
+                        data: 'sku',
+                        name: 'sku',
+                        orderable: true,
+                        searchable: true,
+                        render: function(data, type, row, meta) {
+                            if (type === 'display') {
+                                return '<div class="editable-cell" data-id="' + row.id + '" data-field="sku" data-table="courier_products">' +
+                                    '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
+                                    '<input type="text" class="form-control cell-input d-none" value="' + data + '" style="width:200px;display:inline-block;">' +
+                                    '</div>';
+                            }
+                            return data;
+                        }
                     },
                     {
                         data: 'grand_total',
-                        name: 'grand_total'
+                        name: 'grand_total',
+                        render: function(data, type, row, meta) {
+                            if (type === 'display') {
+                                return '<div class="editable-cell" data-id="' + row.id + '" data-field="amount" data-table="courier_products">' +
+                                    '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
+                                    '<input type="number" class="form-control cell-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">' +
+                                    '</div>';
+                            }
+                            return data;
+                        }
                     },
                     {
                         data: 'shipping_charges',
                         name: 'shipping_charges',
                         render: function(data, type, row, meta) {
                             if (type === 'display') {
-                                return '<span class="shipping-charges-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
-                                    '<input type="number" class="form-control shipping-charges-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">';
+                                return '<div class="editable-cell" data-id="' + row.id + '" data-field="shipping_charges" data-table="couriers">' +
+                                    '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
+                                    '<input type="number" class="form-control cell-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">' +
+                                    '</div>';
                             }
                             return data;
                         }
@@ -611,7 +667,10 @@ $moduleName = 'Orders';
                         render: function(data, type, row, meta) {
                             var displayName = data ? data : '—';
                             var tooltip = 'Name: '+displayName+'\nMobile: '+row.billing_detail.phone+'\nAddress: '+row.billing_detail.address_1+'\n '+row.billing_detail.city+', '+row.billing_detail.state+', '+row.billing_detail.pin_code;
-                            return '<span title="' + tooltip + '" style="cursor: help; text-decoration: underline; color: #000000;">' + displayName + '</span>';
+                            return '<div class="editable-cell" data-id="' + row.id + '" data-field="first_name" data-table="courier_billing_details" title="' + tooltip + '">' +
+                                    '<span class="cell-value" style="cursor: help; text-decoration: underline; color: #000000;">' + displayName + '</span>' +
+                                    '<input type="text" class="form-control cell-input d-none" value="' + displayName + '" style="width:150px;display:inline-block;">' +
+                                    '</div>';
                         }
                     },
                     {
@@ -619,7 +678,11 @@ $moduleName = 'Orders';
                         name: 'billingDetail.phone',
                         render: function(data, type, row, meta) {
                             if (!data) return '';
-                            return '<a href="tel:' + data + '" style="color: #000000; text-decoration: underline;">' + data + '</a>';
+                            var phoneVal = data;
+                            return '<div class="editable-cell" data-id="' + row.id + '" data-field="phone" data-table="courier_billing_details">' +
+                                    '<span class="cell-value" style="color: #000000; ">' + data + '</span>' +
+                                    '<input type="text" class="form-control cell-input d-none" value="' + phoneVal + '" style="width:120px;display:inline-block;">' +
+                                    '</div>';
                         }
                     },
                     {
@@ -627,8 +690,11 @@ $moduleName = 'Orders';
                         name: 'weight',
                         render: function(data, type, row, meta) {
                             if (type === 'display') {
-                                return '<span class="weight-value" data-id="' + row.id + '" style="cursor:pointer;">' + data + '</span>' +
-                                    '<input type="number" class="form-control weight-input d-none" value="' + (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data) + '" style="width:100px;display:inline-block;" min="0" step="0.1">';
+                                var weightVal = (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data);
+                                return '<div class="editable-cell" data-id="' + row.id + '" data-field="weight" data-table="couriers">' +
+                                    '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
+                                    '<input type="number" class="form-control cell-input d-none" value="' + weightVal + '" style="width:100px;display:inline-block;" min="0" step="0.1">' +
+                                    '</div>';
                             }
                             return data;
                         }
@@ -672,7 +738,7 @@ $moduleName = 'Orders';
                 order: [[3, 'desc']],
                 displayLength: 25,
                 lengthMenu: [25, 50, 100, 500, 1000],
-                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
                 deferRender: true,
                 scrollX: false,
                 responsive: false,
@@ -932,134 +998,85 @@ $moduleName = 'Orders';
         });
     });
 
-    // update shipping charges and weight
-    $(document).on('click', '.shipping-charges-value', function() {
+    // Generic dynamic inline editing
+    $(document).on('click', '.editable-cell .cell-value', function() {
         var span = $(this);
-        var input = span.siblings('.shipping-charges-input');
+        var container = span.closest('.editable-cell');
+        var input = container.find('.cell-input');
         span.hide();
         input.removeClass('d-none').show().focus();
     });
 
-    $(document).on('blur', '.shipping-charges-input', function() {
+    $(document).on('blur', '.cell-input', function() {
         var input = $(this);
-        var span = input.siblings('.shipping-charges-value');
+        var container = input.closest('.editable-cell');
+        var span = container.find('.cell-value');
         var newValue = input.val();
-        var id = span.data('id');
-        if (isNaN(newValue) || newValue === '' || Number(newValue) < 0) {
-        toastr.info('Please enter a valid number for shipping charges.')
-        input.val(span.text());
-        input.addClass('d-none').hide();
-        span.show();
-        return;
-        }
-        if (newValue == span.text()) {
-        input.addClass('d-none').hide();
-        span.show();
-        return;
-        }
-        // AJAX call to update shipping_charges
-        $.ajax({
-        url: "{{ route('admin.updateShippingCharges') }}",
-        type: 'POST',
-        data: {
-            id: id,
-            shipping_charges: newValue,
-            _token: '{{ csrf_token() }}'
-        },
-        success: function(response) {
-            if (response.status) {
-            toastr.success(response.message);
-            span.text(newValue);
-            } else {
-            toastr.error(response.message);
-            input.val(span.text());
+        var id = container.data('id');
+        var field = container.data('field');
+        var table = container.data('table');
+
+        // Basic validation for numeric fields
+        if (field === 'shipping_charges' || field === 'weight' || field === 'amount') {
+            if (isNaN(newValue) || newValue === '' || Number(newValue) < 0) {
+                toastr.info('Please enter a valid number.');
+                input.val(span.text().replace(/[^\d.]/g, ''));
+                input.addClass('d-none').hide();
+                span.show();
+                return;
             }
-            input.addClass('d-none').hide();
-            span.show();
-        },
-        error: function() {
-            toastr.error('Update failed.');
-            input.val(span.text());
-            input.addClass('d-none').hide();
-            span.show();
         }
+
+        if (newValue == span.text() && field != 'weight') {
+            input.addClass('d-none').hide();
+            span.show();
+            return;
+        }
+
+        $.ajax({
+            url: "{{ route('admin.orders.dynamicUpdate') }}",
+            type: 'POST',
+            data: {
+                id: id,
+                field: field,
+                value: newValue,
+                table: table,
+                _token: '{{ csrf_token() }}'
+            },
+            success: function(response) {
+                if (response.status) {
+                    toastr.success(response.message);
+                    span.text(response.new_value);
+                } else {
+                    toastr.error(response.message);
+                    input.val(span.text().replace(/[^\d.]/g, ''));
+                }
+                input.addClass('d-none').hide();
+                span.show();
+            },
+            error: function(xhr) {
+                var msg = 'Update failed.';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    msg = xhr.responseJSON.message;
+                }
+                toastr.error(msg);
+                input.val(span.text().replace(/[^\d.]/g, ''));
+                input.addClass('d-none').hide();
+                span.show();
+            }
         });
     });
 
-    $(document).on('keydown', '.shipping-charges-input', function(e) {
+    $(document).on('keydown', '.cell-input', function(e) {
         if (e.key === 'Enter') {
-        $(this).blur();
+            $(this).blur();
         } else if (e.key === 'Escape') {
-        var input = $(this);
-        var span = input.siblings('.shipping-charges-value');
-        input.val(span.text());
-        input.addClass('d-none').hide();
-        span.show();
-        }
-    });
-
-    $(document).on('click', '.weight-value', function() {
-        var span = $(this);
-        var input = span.siblings('.weight-input');
-        span.hide();
-        input.removeClass('d-none').show().focus();
-    });
-
-    $(document).on('blur', '.weight-input', function() {
-        var input = $(this);
-        var span = input.siblings('.weight-value');
-        var newValue = input.val();
-        var id = span.data('id');
-        if (isNaN(newValue) || newValue === '' || Number(newValue) < 0) {
-        toastr.info('Please enter a valid number for weight.');
-        input.val(span.text());
-        input.addClass('d-none').hide();
-        span.show();
-        return;
-        }
-        if (newValue == span.text()) {
-        input.addClass('d-none').hide();
-        span.show();
-        return;
-        }
-        // AJAX call to update weight
-        $.ajax({
-        url: "{{ route('admin.updateWeight') }}",
-        type: 'POST',
-        data: {
-            id: id,
-            weight: newValue,
-            _token: '{{ csrf_token() }}'
-        },
-        success: function(response) {
-            if (response.status) {
-            toastr.success(response.message);
-            span.text(newValue);
-            } else {
-            toastr.error(response.message);
-            input.val(span.text());
-            }
+            var input = $(this);
+            var container = input.closest('.editable-cell');
+            var span = container.find('.cell-value');
+            input.val(span.text().replace(/[^\d.]/g, ''));
             input.addClass('d-none').hide();
             span.show();
-        },
-        error: function() {
-            toastr.error('Update failed.');
-            input.val(span.text());
-            input.addClass('d-none').hide();
-            span.show();
-        }
-        });
-    });
-
-    $(document).on('keydown', '.weight-input', function(e) {
-        if (e.key === 'Enter') {
-        $(this).blur();
-        } else if (e.key === 'Escape') {
-        var input = $(this);
-        var span = input.siblings('.weight-value');
-        input.val(span.text());
-        input.addClass('d-none').hide();
-        span.show();
         }
     });
     // Filter functionality
@@ -1405,7 +1422,9 @@ $moduleName = 'Orders';
                     $stickyContainer.css({
                         'visibility': 'visible',
                         'opacity': '1',
-                        'display': 'block'
+                        'display': 'block',
+                        'left': rect.left + 'px',
+                        'width': clientWidth + 'px'
                     });
                     $stickyContainer.scrollLeft($tableWrapper.scrollLeft());
                     attachTableScroll(); // Ensure attachment

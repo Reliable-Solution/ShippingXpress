@@ -173,7 +173,6 @@ $moduleName = "Order Report"
 
 
             <div class="card-datatable">
-                <div class="table-responsive" style="overflow-x: auto;">
                     <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                         <thead class="table-header">
                             <tr>
@@ -194,7 +193,6 @@ $moduleName = "Order Report"
                             </tr>
                         </thead>
                     </table>
-                </div>
             </div>
         </div>
     </div>
@@ -323,7 +321,7 @@ $moduleName = "Order Report"
                 order: [[12, 'desc']], // Sort by created_at column descending
                 displayLength: 25,
                 lengthMenu: [25, 50, 100, 500, 1000],
-                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
                 deferRender: true,
                 scrollX: false,
                 responsive: false,
