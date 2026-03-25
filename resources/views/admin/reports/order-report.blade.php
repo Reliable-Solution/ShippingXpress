@@ -109,6 +109,14 @@ $moduleName = "Order Report"
                         </div>
                         <div class="col-12 d-none d-md-flex justify-content-between align-items-center flex-wrap">
                             <h5 class="card-title mb-0">{{ __('Order Report') }}</h5>
+                            <div class="d-flex gap-2">
+                                <button type="button" class="btn btn-outline-danger btn-sm" id="exportPDF">
+                                    <i class="bx bxs-file-pdf me-1"></i> Export PDF
+                                </button>
+                                <button type="button" class="btn btn-outline-success btn-sm" id="exportExcel">
+                                    <i class="bx bxs-file me-1"></i> Export Excel
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -340,6 +348,36 @@ $moduleName = "Order Report"
             $('#resetFilters').on('click', function() {
                 $('input[type="date"], .form-select').val('');
                 dt_basic.ajax.reload();
+            });
+
+            // Export functionality
+            $('#exportPDF, #exportExcel').on('click', function() {
+                var format = $(this).attr('id') === 'exportPDF' ? 'pdf' : 'excel';
+                var filters = {};
+                
+                // Get current filters
+                $('input[name], select[name]').each(function() {
+                    var name = $(this).attr('name');
+                    var value = $(this).val();
+                    if (name && (value !== '' && value !== null)) {
+                        filters[name] = value;
+                    }
+                });
+
+                // Add current table length (pagination limit)
+                if (typeof dt_basic !== 'undefined') {
+                    filters['limit'] = dt_basic.page.len();
+                }
+                
+                // Build Export URL
+                var baseUrl = "{{ route('admin.reports.orderReport.export') }}";
+                var params = $.extend({
+                    format: format,
+                    _token: $('meta[name="csrf-token"]').attr('content')
+                }, filters);
+                
+                // Redirect to download
+                window.location.href = baseUrl + '?' + $.param(params);
             });
 
             function loadFilterOptions() {

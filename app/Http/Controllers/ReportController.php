@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Exports\OrderReportExport;
+use Maatwebsite\Excel\Facades\Excel;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 
 
@@ -11,54 +14,7 @@ class ReportController extends Controller
     public function orderReport(Request $request)
     {
         if ($request->ajax()) {
-            // Debug: Log incoming request parameters
-            // Log::info('OrderReport filters received:', $request->all());
-            // Get current user
-            $user = auth()->user();
-            
-            // Initialize query builder for courier orders
-            $query = \App\Models\Courier::query()
-                ->with([
-                    'shippingDetail:id,courier_id,first_name,last_name,phone,address_1,city,state,pin_code',
-                    'warehouse:id,warehouse_name,contact_name,contact_number',
-                    'vendor:id,name,email,mobile_no',
-                    'products:id,courier_id,amount'
-                ]);
-            
-            // Apply filtering based on user type
-            // Type 0 and 2: Show all orders (Admin and Staff)
-            // Type 1: Show only user's own orders (Vendor)
-            if ($user->type == 1) {
-                $query->where('vendor_id', $user->id);
-            }
-            
-            // Apply custom filters
-            if ($request->filled('vendor_id')) {
-                $query->where('vendor_id', $request->vendor_id);
-            }
-            
-            if ($request->filled('from_date') && $request->filled('to_date')) {
-                $query->whereBetween('created_at', [
-                    $request->from_date . ' 00:00:00',
-                    $request->to_date . ' 23:59:59'
-                ]);
-            }
-            
-            if ($request->filled('courier_status')) {
-                $query->where('courier_status', $request->courier_status);
-            }
-            
-            if ($request->filled('payment_method')) {
-                $query->where('payment_method', $request->payment_method);
-            }
-            
-            if ($request->filled('courier_category')) {
-                $query->where('courier_category', $request->courier_category);
-            }
-            
-            if ($request->filled('courier_company')) {
-                $query->where('courier_company', $request->courier_company);
-            }
+            $query = $this->getOrderReportQuery($request);
             
             return datatables()->of($query)
                 ->addIndexColumn()
@@ -95,28 +51,17 @@ class ReportController extends Controller
                     return $row->shippingDetail->pin_code ?? 'N/A';
                 })
                 ->addColumn('package_details', function ($row) {
-                    return '<strong>Total Products:</strong> ' . $row->products->count();
+                    return '<strong>Total Products:</strong> ' . ($row->products_count ?? 0);
                 })
                 ->addColumn('payment', function ($row) {
                     return '<strong>Method:</strong> ' . $row->payment_method . '<br>' .
-                           '<strong>Amount:</strong> ₹' . number_format($row->products->sum('amount'), 2);
+                           '<strong>Amount:</strong> ₹' . number_format($row->products_sum_amount ?? 0, 2);
                 })
                 ->addColumn('warehouse_name' , function ($row){
                     return $row->warehouse->warehouse_name ?? 'N/A';
                 })
                 ->addColumn('courier_status', function ($row) {
-                    $statusLabels = [
-                        1 => 'Shippment Created',
-                        2 => 'Cancelled',
-                        5 => 'In Transit',
-                        7 => 'Out for Delivery',
-                        8 => 'Delivered',
-                        9 => 'RTO',
-                        10 => 'RTO In Transit',
-                        13 => 'RTO Delivered',
-                        14 => 'NDR',
-
-                    ];
+                    $statusLabels = $this->getCourierStatuses();
                     $badgeClass = $row->courier_status == 8 ? 'success' : ($row->courier_status == 2 ? 'danger' : 'warning');
                     return '<span class="badge bg-' . $badgeClass . '">' . ($statusLabels[$row->courier_status] ?? 'Unknown') . '</span>';
                 })
@@ -128,6 +73,91 @@ class ReportController extends Controller
         }
         
         return view('admin.reports.order-report');
+    }
+
+    public function exportOrderReport(Request $request)
+    {
+        ini_set('memory_limit', '1024M'); // Increase memory limit for large reports
+        set_time_limit(300); // Increase execution time to 5 minutes
+        
+        $format = $request->get('format', 'excel');
+        $query = $this->getOrderReportQuery($request);
+        $orders = $query->get();
+
+        if ($format === 'pdf') {
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('admin.reports.order_report_pdf', compact('orders'))
+                ->setPaper('a4', 'landscape')
+                ->setOptions([
+                    'isHtml5ParserEnabled' => true,
+                    'isRemoteEnabled'      => true,
+                    'defaultFont'          => 'DejaVu Sans',
+                ]);
+
+            return $pdf->download('order-report-' . date('Ymd-His') . '.pdf');
+        }
+
+        return \Maatwebsite\Excel\Facades\Excel::download(
+            new \App\Exports\OrderReportExport($query),
+            'order-report-' . date('Ymd-His') . '.xlsx'
+        );
+    }
+
+    private function getOrderReportQuery(Request $request)
+    {
+        $user = auth()->user();
+        
+        $query = \App\Models\Courier::query()
+            ->select([
+                'id', 'order_id', 'courier_company', 'awb_number', 
+                'vendor_id', 'warehouse_id', 'courier_status', 
+                'payment_method', 'courier_category', 'created_at', 'updated_at'
+            ])
+            ->with([
+                'shippingDetail:id,courier_id,first_name,last_name,phone,address_1,city,state,pin_code',
+                'warehouse:id,warehouse_name',
+                'vendor:id,name,email,mobile_no',
+                'products:id,courier_id,amount'
+            ])
+            ->withSum('products', 'amount')
+            ->withCount('products')
+            ->orderBy('created_at', 'desc');
+        
+        if ($user->type == 1) {
+            $query->where('vendor_id', $user->id);
+        }
+        
+        if ($request->filled('vendor_id')) {
+            $query->where('vendor_id', $request->vendor_id);
+        }
+        
+        if ($request->filled('from_date') && $request->filled('to_date')) {
+            $query->whereBetween('created_at', [
+                $request->from_date . ' 00:00:00',
+                $request->to_date . ' 23:59:59'
+            ]);
+        }
+        
+        if ($request->filled('courier_status')) {
+            $query->where('courier_status', $request->courier_status);
+        }
+        
+        if ($request->filled('payment_method')) {
+            $query->where('payment_method', $request->payment_method);
+        }
+        
+        if ($request->filled('courier_category')) {
+            $query->where('courier_category', $request->courier_category);
+        }
+        
+        if ($request->filled('courier_company')) {
+            $query->where('courier_company', $request->courier_company);
+        }
+
+        if ($request->filled('limit') && is_numeric($request->limit)) {
+            $query->limit((int)$request->limit);
+        }
+
+        return $query;
     }
 
     public function passbook(Request $request)

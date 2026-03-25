@@ -2979,7 +2979,7 @@ class XpressbeeController extends Controller
     }
 
     // label print
-    public function labelPrint()
+    public function labelPrint(Request $request)
     {
         // $courierDetailSql="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];
         // $courierDetails = DB::select($courierDetailSql);
@@ -2990,40 +2990,40 @@ class XpressbeeController extends Controller
         //     $packageSlipData = $this->DeliveryLabelPrint($courierDetails[0]->awb_number,$_GET['orderId']);
         // }
 
-        $courierDetailSqlNew="SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as vendor_email,users.mobile_no as vendor_mobile_no, warehouses.warehouse_name, warehouses.address as warehouse_address, warehouses.city as warehouse_city, warehouses.state as warehouse_state, warehouses.zip_code as warehouse_pin_code, warehouses.contact_number as warehouse_phone, courier_credentials.api_key as courier_logo FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id LEFT JOIN warehouses ON couriers.warehouse_id = warehouses.id LEFT JOIN courier_credentials ON couriers.courier_company = courier_credentials.courier_name WHERE couriers.id=".$_GET['orderId'];
+        $courierDetailSqlNew="SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as vendor_email,users.mobile_no as vendor_mobile_no, warehouses.warehouse_name, warehouses.address as warehouse_address, warehouses.city as warehouse_city, warehouses.state as warehouse_state, warehouses.zip_code as warehouse_pin_code, warehouses.contact_number as warehouse_phone, warehouses.contact_name as warehouse_contact_name, warehouses.label_settings, courier_credentials.api_key as courier_logo FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id LEFT JOIN warehouses ON couriers.warehouse_id = warehouses.id LEFT JOIN courier_credentials ON couriers.courier_company = courier_credentials.courier_name WHERE couriers.id=".$_GET['orderId'];
         $courierDetailsNew = DB::select($courierDetailSqlNew);
 
         $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$_GET['orderId'];
-        $courierProductData = DB::select($courierProductSql);
+        $courierProductData = collect(DB::select($courierProductSql))->groupBy('courier_id');
 
         $courierShippingSql="SELECT * FROM `courier_shipping_details` WHERE courier_id=".$_GET['orderId'];
-        $courierShippingData = DB::select($courierShippingSql);
+        $courierShippingData = collect(DB::select($courierShippingSql))->keyBy('courier_id');
 
         $settingSql="SELECT * FROM `general_settings` order by id DESC limit 1";
         $settingData = DB::select($settingSql);
 
-        // return view('admin.orders.label',compact('settingData','courierDetailsNew','courierProductData','courierShippingData'));
-        return view('admin.orders.label_new_format',compact('settingData','courierDetailsNew','courierProductData','courierShippingData'));
+        $view = $request->query('label_size') == '4x4' ? 'admin.orders.label_4x4' : 'admin.orders.label_new_format';
+        return view($view, compact('settingData', 'courierDetailsNew', 'courierProductData', 'courierShippingData'));
     }
 
-    public function labelPrintAll()
+    public function labelPrintAll(Request $request)
     {
         $orderId = $_GET['orderId'];
 
-        $courierDetailSqlNew = "SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as vendor_email,users.mobile_no as vendor_mobile_no, warehouses.warehouse_name, warehouses.address as warehouse_address, warehouses.city as warehouse_city, warehouses.state as warehouse_state, warehouses.zip_code as warehouse_pin_code, warehouses.contact_number as warehouse_phone, courier_credentials.api_key as courier_logo FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id LEFT JOIN warehouses ON couriers.warehouse_id = warehouses.id LEFT JOIN courier_credentials ON couriers.courier_company = courier_credentials.courier_name WHERE couriers.id IN (".$orderId.")";
+        $courierDetailSqlNew = "SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as vendor_email,users.mobile_no as vendor_mobile_no, users.company as vendor_company, warehouses.warehouse_name, warehouses.address as warehouse_address, warehouses.city as warehouse_city, warehouses.state as warehouse_state, warehouses.zip_code as warehouse_pin_code, warehouses.contact_number as warehouse_phone, warehouses.contact_name as warehouse_contact_name, warehouses.label_settings, courier_credentials.api_key as courier_logo FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id LEFT JOIN warehouses ON couriers.warehouse_id = warehouses.id LEFT JOIN courier_credentials ON couriers.courier_company = courier_credentials.courier_name WHERE couriers.id IN (".$orderId.")";
         $courierDetailsNew = DB::select($courierDetailSqlNew);
 
-        // $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$_GET['orderId'];
-        // $courierProductData = DB::select($courierProductSql);
+        $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id IN (".$orderId.")";
+        $courierProductData = collect(DB::select($courierProductSql))->groupBy('courier_id');
 
         $courierShippingSql="SELECT * FROM `courier_shipping_details` WHERE courier_id IN (".$orderId.")";
-        $courierShippingData = DB::select($courierShippingSql);
+        $courierShippingData = collect(DB::select($courierShippingSql))->keyBy('courier_id');
 
         $settingSql="SELECT * FROM `general_settings` order by id DESC limit 1";
         $settingData = DB::select($settingSql);
-        // echo "<pre>";print_r($courierShippingData);die;
-        // return view('admin.orders.label',compact('settingData','courierDetailsNew','courierShippingData'));
-        return view('admin.orders.label_new_format',compact('settingData','courierDetailsNew','courierShippingData'));
+        
+        $view = $request->query('label_size') == '4x4' ? 'admin.orders.label_4x4' : 'admin.orders.label_new_format';
+        return view($view, compact('settingData', 'courierDetailsNew', 'courierShippingData', 'courierProductData'));
     }
 
     public function labelPrintMobile()

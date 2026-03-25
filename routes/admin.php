@@ -183,6 +183,7 @@ Route::middleware(['vendor.verified'])->group(function () {
 
     // Report routes
     Route::match(['get', 'post'], '/reports/order-report', [ReportController::class, 'orderReport'])->name('reports.orderReport');
+    Route::get('/reports/order-report/export', [ReportController::class, 'exportOrderReport'])->name('reports.orderReport.export');
     Route::post('/reports/order-report/filters', [ReportController::class, 'getFilterOptions'])->name('reports.orderReport.filters');
     Route::match(['get', 'post'], '/reports/passbook', [ReportController::class, 'passbook'])->name('reports.passbook');
     Route::get('/reports/passbook/vendor/{vendorId}', [ReportController::class, 'vendorPassbook'])->name('reports.passbook.vendor');

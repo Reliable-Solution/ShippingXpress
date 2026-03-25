@@ -64,6 +64,11 @@ class WarehouseController extends Controller
                 ->addColumn('action', function ($row) {
 
                     return '
+                    <a href="' . route('admin.warehouses.edit', $row->id) . '"
+                        class="btn-action btn-edit" title="Edit">
+                            <i class="bx bx-edit-alt "></i>
+                        </a>
+
                         <form action="' . route('admin.warehouses.destroy', $row->id) . '"
                             method="POST"
                             style="display:inline-block;">
@@ -77,10 +82,6 @@ class WarehouseController extends Controller
                         </form>
                     ';
                 })
-                        // <a href="' . route('admin.warehouses.edit', $row->id) . '"
-                        // class="btn-action btn-edit" title="Edit">
-                        //     <i class="bx bx-edit-alt "></i>
-                        // </a>
 
 
                 ->rawColumns(['status', 'is_default', 'contact', 'location', 'action'])

@@ -134,6 +134,61 @@ $moduleName = 'Orders';
     .fs-tiny {
         font-size: 0.75rem !important;
     }
+
+    /* Status Filter Cards */
+    .status-filter-container {
+        padding: 5px;
+        overflow-x: auto;
+        white-space: nowrap;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+    .status-filter-container::-webkit-scrollbar {
+        display: none;
+    }
+    .status-filter-card {
+        cursor: pointer;
+        border: 2px solid #f0f2f4;
+        border-radius: 12px;
+        background: #fff;
+        transition: all 0.2s ease;
+        min-width: 150px;
+        flex: 0 0 auto;
+    }
+    .status-filter-card:hover {
+        border-color: #696cff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(105, 108, 255, 0.1);
+    }
+    .status-filter-card.active {
+        border-color: #696cff;
+        background: #f8f9ff;
+        box-shadow: 0 4px 12px rgba(105, 108, 255, 0.15);
+    }
+    .status-filter-card.active h6 {
+        color: #696cff;
+    }
+    .status-filter-card .avatar-initial {
+        width: 32px;
+        height: 32px;
+    }
+    .more-status-dropdown .btn {
+        border-radius: 12px;
+        border: 2px solid #f0f2f4;
+        font-weight: 600;
+    }
+    .more-status-dropdown .btn:hover, .more-status-dropdown.show .btn {
+        border-color: #696cff;
+        background: #f8f9ff;
+        color: #696cff;
+    }
+
+    /* Fix for dropdown being cut off */
+    .order-status-header {
+        overflow: visible !important;
+        z-index: 10;
+        position: relative;
+    }
 </style>
 @endsection
 
@@ -230,16 +285,54 @@ $moduleName = 'Orders';
                 </div>
             </div>
 
-            {{-- <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
-                <div class="head-label text-center" style="overflow-x: auto; padding-left: 1rem; padding-right: 1rem; max-width: 100%;">
-                    <div class="btn-group" role="group" style="white-space: nowrap;">
-                        <a href="{{ route('admin.orders.index') }}" class="btn {{ isset($_GET['type'])?'btn-outline-dark':'btn-dark'}} all-order">All Orders ({{$allCount}})</a>
-                        <a href="{{ route('admin.orders.index',['type' => 'not-ship']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='not-ship'?'btn-dark':'btn-outline-dark'}} all-order">Not Shipped ({{$nonShipCount}})</a>
-                        <a href="{{ route('admin.orders.index',['type' => 'cancel']) }}" class="btn {{ isset($_GET['type']) && $_GET['type']=='cancel'?'btn-dark':'btn-outline-dark'}} all-order">Cancelled ({{$cancelCount}})</a>
+            <!-- Status Toggles -->
+            <div class="card-header border-bottom py-2 order-status-header">
+                <div class="d-flex align-items-center">
+                    <div class="d-flex align-items-center gap-3 status-filter-container flex-grow-1">
+                        @php
+                            $activeStatus = request('courier_status', '0');
+                        @endphp
+                        @foreach([
+                            ['label' => 'New', 'status' => '0', 'count' => $statusCounts['new'], 'icon' => 'bx-plus-circle', 'color' => 'primary'],
+                            ['label' => 'Ready To Ship', 'status' => '1', 'count' => $statusCounts['ready_to_ship'], 'icon' => 'bx-package', 'color' => 'info'],
+                            ['label' => 'Pending Pickup', 'status' => '3,4', 'count' => $statusCounts['pending_pickup'], 'icon' => 'bx-time-five', 'color' => 'warning'],
+                            ['label' => 'In Transit', 'status' => '5,6', 'count' => $statusCounts['in_transit'], 'icon' => 'bx-transfer', 'color' => 'secondary'],
+                            ['label' => 'Out For Delivery', 'status' => '7', 'count' => $statusCounts['out_for_delivery'], 'icon' => 'bx-cycling', 'color' => 'warning'],
+                            ['label' => 'Delivered', 'status' => '8', 'count' => $statusCounts['delivered'], 'icon' => 'bx-check-double', 'color' => 'success'],
+                            ['label' => 'RTO All', 'status' => '9,10,11,12,13,14', 'count' => $statusCounts['rto_all'], 'icon' => 'bx-undo', 'color' => 'danger'],
+                            ['label' => 'All', 'status' => 'all', 'count' => $statusCounts['all'], 'icon' => 'bx-list-ul', 'color' => 'dark'],
+                        ] as $filter)
+                            <div class="status-filter-card @if($filter['status'] == $activeStatus) active @endif" data-status="{{ $filter['status'] }}">
+                                <div class="card-body p-2 d-flex align-items-center gap-2">
+                                    <div class="avatar flex-shrink-0">
+                                        <span class="avatar-initial rounded bg-label-{{ $filter['color'] }}"><i class="bx {{ $filter['icon'] }} fs-5"></i></span>
+                                    </div>
+                                    <div class="d-flex flex-column">
+                                        <small class="text-muted text-nowrap" style="font-size: 0.7rem;">{{ $filter['label'] }}</small>
+                                        <h6 class="mb-0 fw-bold">{{ $filter['count'] }}</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="dropdown more-status-dropdown ms-3">
+                        <button class="btn btn-outline-secondary dropdown-toggle py-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bx bx-dots-horizontal-rounded me-1"></i> More
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow">
+                            <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="15">Lost ({{ $statusCounts['lost'] }})</a></li>
+                            <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="2">Cancelled ({{ $statusCounts['cancelled'] }})</a></li>
+                            <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="16">Damaged ({{ $statusCounts['damaged'] }})</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="10,11,12">RTO In Transit ({{ $statusCounts['rto_in_transit'] }})</a></li>
+                            <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="13">RTO Delivered ({{ $statusCounts['rto_delivered'] }})</a></li>
+                            <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="14">RTO Lost ({{ $statusCounts['rto_lost'] }})</a></li>
+                            <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="17">RTO Damaged ({{ $statusCounts['rto_damaged'] }})</a></li>
+                        </ul>
                     </div>
                 </div>
             </div>
- --}}
             <!-- Filter Section -->
             <div class="card-header border-bottom">
                 <div class="row g-3 align-items-end">
@@ -299,6 +392,15 @@ $moduleName = 'Orders';
                 <div id="bulk-actions" class="mb-3 p-3" style="display: none;">
                     <button type="button" class="btn btn-primary" id="bulk-ship-btn">
                         <i class="bx bx-package me-1"></i>Bulk Ship Now
+                    </button>
+                    <button type="button" class="btn btn-primary" id="bulk-label-btn">
+                        <i class="bx bx-printer me-1"></i>Bulk Label
+                    </button>
+                    <button type="button" class="btn btn-primary" id="bulk-cancel-btn">
+                        <i class="bx bx-x-circle me-1"></i>Bulk Cancel
+                    </button>
+                    <button type="button" class="btn btn-primary" id="bulk-update-btn">
+                        <i class="bx bx-refresh me-1"></i>Bulk Update
                     </button>
                 </div>
                 <table id="orders-table"  class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
@@ -463,8 +565,7 @@ $moduleName = 'Orders';
                         </select>
                     </div>
                 </div>
-                
-                <div class="alert alert-primary d-flex align-items-start border-0 bg-label-primary p-3 mb-0" style="border-radius: 10px;">
+                               <div class="alert alert-primary d-flex align-items-start border-0 bg-label-primary p-3 mb-0" style="border-radius: 10px;">
                     <i class="bx bx-info-circle fs-4 me-3 mt-1"></i>
                     <div class="flex-grow-1">
                         <p class="mb-0 fs-tiny text-body opacity-75">All selected orders will be updated and processed with the chosen logistics partner. This action cannot be undone once confirmed.</p>
@@ -483,6 +584,33 @@ $moduleName = 'Orders';
     </div>
 </div>
 <!-- Bulk Ship Modal End -->
+
+<!-- Bulk Label Modal -->
+<div class="modal fade" id="bulkLabelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
+            <div class="modal-header bg-primary text-white py-3 border-0">
+                <h5 class="modal-title mb-0 fw-bold text-white small" style="text-transform: uppercase; letter-spacing: 0.5px;">Select Label Size</h5>
+                <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div class="mb-0">
+                    <label for="label-size" class="form-label fw-bold small text-muted text-uppercase mb-2" style="font-size: 0.7rem;">Label Dimensions</label>
+                    <select class="form-select border shadow-none" id="label-size" style="padding: 0.6rem 1rem; font-weight: 500;">
+                        <option value="4x4">4 x 4 (Standard)</option>
+                        <option value="4x6">4 x 6 (Large)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer bg-light border-0 py-3">
+                <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary px-4" id="download-bulk-labels">
+                    <i class="bx bx-download me-1"></i> Download
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Sticky Horizontal Scrollbar -->
 <div id="sticky-scrollbar-container" class="sticky-scrollbar-container">
@@ -525,6 +653,7 @@ $moduleName = 'Orders';
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
 <script>
     var dt_basic;
+    var currentStatus = '{{ request('courier_status', '0') }}';
     $(function() {
     'use strict';
 
@@ -540,6 +669,12 @@ $moduleName = 'Orders';
                     url: "{{ route('admin.orders.index') }}",
                     data: function(d) {
                         d.type = "{{ $type }}";
+                        d.courier_status = currentStatus;
+                        d.from_date = $('#from_date').val();
+                        d.to_date = $('#to_date').val();
+                        d.vendor_id = $('#vendor_id').val();
+                        d.payment_method = $('#payment_method').val();
+                        d.courier_category = $('#courier_category').val();
                     }
                 },
                 columns: [{
@@ -1081,26 +1216,7 @@ $moduleName = 'Orders';
     });
     // Filter functionality
     $('#apply_filters').on('click', function() {
-        var fromDate = $('#from_date').val();
-        var toDate = $('#to_date').val();
-        var vendorId = $('#vendor_id').val();
-        var paymentMethod = $('#payment_method').val();
-        var courierCategory = $('#courier_category').val();
-
-        // Build query parameters
-        var params = {};
-        if (fromDate) params.from_date = fromDate;
-        if (toDate) params.to_date = toDate;
-        if (vendorId) params.vendor_id = vendorId;
-        if (paymentMethod) params.payment_method = paymentMethod;
-        if (courierCategory) params.courier_category = courierCategory;
-
-        // Add current type if exists
-        var currentType = "{{ $type }}";
-        if (currentType) params.type = currentType;
-
-        // Reload DataTable with filters
-        dt_basic.ajax.url("{{ route('admin.orders.index') }}?" + $.param(params)).load();
+        dt_basic.ajax.reload();
     });
 
     $('#clear_filters').on('click', function() {
@@ -1109,13 +1225,30 @@ $moduleName = 'Orders';
         $('#vendor_id').val('');
         $('#payment_method').val('');
         $('#courier_category').val('');
+        
+        // Also reset status to all
+        currentStatus = 'all';
+        $('.status-filter-card').removeClass('active');
+        $('.status-filter-card[data-status="all"]').addClass('active');
 
-        // Reload DataTable without filters
-        var params = {};
-        var currentType = "{{ $type }}";
-        if (currentType) params.type = currentType;
+        dt_basic.ajax.reload();
+    });
 
-        dt_basic.ajax.url("{{ route('admin.orders.index') }}?" + $.param(params)).load();
+    // Status Toggle Handlers
+    $('.status-filter-card').on('click', function() {
+        $('.status-filter-card').removeClass('active');
+        $('.status-filter-item').removeClass('active');
+        $(this).addClass('active');
+        currentStatus = $(this).data('status');
+        dt_basic.ajax.reload();
+    });
+
+    $('.status-filter-item').on('click', function() {
+        $('.status-filter-card').removeClass('active');
+        $('.status-filter-item').removeClass('active');
+        $(this).addClass('active');
+        currentStatus = $(this).data('status');
+        dt_basic.ajax.reload();
     });
 
     // Auto-apply filters when date/vendor/payment method/courier category changes (optional)
@@ -1146,6 +1279,105 @@ $moduleName = 'Orders';
     }
 
     // Bulk ship functionality
+    // Bulk Label Button Click
+    $('#bulk-label-btn').on('click', function() {
+        $('#bulkLabelModal').modal('show');
+    });
+
+    // Handle Bulk Label Download
+    $('#download-bulk-labels').on('click', function() {
+        var checkedIds = [];
+        $('.row-checkbox:checked').each(function() {
+            checkedIds.push($(this).val());
+        });
+
+        if (checkedIds.length === 0) {
+            toastr.error('Please select at least one order.');
+            return;
+        }
+
+        var labelSize = $('#label-size').val();
+        
+        // Disable button and show loading
+        var $btn = $(this);
+        var originalHtml = $btn.html();
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Generating...');
+
+        // Use the labelPrintAll route with orderId and label_size parameters
+        var orderIds = checkedIds.join(',');
+        var url = "{{ route('admin.labelPrintAll') }}?orderId=" + orderIds + "&label_size=" + labelSize;
+        
+        window.open(url, '_blank');
+
+        // Close modal and reset button after a delay
+        setTimeout(function() {
+            $('#bulkLabelModal').modal('hide');
+            $btn.prop('disabled', false).html(originalHtml);
+        }, 2000);
+    });
+
+    // Bulk Update Button Click
+    $('#bulk-update-btn').on('click', function() {
+        var selectedIds = [];
+        $('.row-checkbox:checked').each(function() {
+            selectedIds.push($(this).val());
+        });
+
+        if (selectedIds.length === 0) {
+            toastr.error('Please select at least one order');
+            return;
+        }
+
+        $('#courier_id').val(selectedIds.join(','));
+        $('#weight').val('');
+        $('#length').val('');
+        $('#breadth').val('');
+        $('#height').val('');
+        
+        // Load warehouses for the first selected order's vendor
+        var firstOrderId = selectedIds[0];
+        $.ajax({
+            type: "GET",
+            url: "{{ route('admin.orders.show', ':id') }}".replace(':id', firstOrderId),
+            dataType: "json",
+            success: function(result) {
+                if (result.vendor_id) {
+                    $.ajax({
+                        url: "{{ route('admin.getWarehousesByVendor') }}",
+                        type: 'GET',
+                        data: { user_id: result.vendor_id },
+                        success: function(warehouses) {
+                            $('#warehouse_id').empty().append('<option value="">Select Warehouse</option>');
+                            warehouses.forEach(function(warehouse) {
+                                $('#warehouse_id').append('<option value="' + warehouse.id + '">' + warehouse.warehouse_name + '</option>');
+                            });
+                        }
+                    });
+                }
+            }
+        });
+
+        $('.shipmentmodel').modal('show');
+        $('#exampleModalLongTitle').text('Bulk Update Shipments (' + selectedIds.length + ' orders)');
+    });
+
+    // Bulk Cancel Button Click
+    $('#bulk-cancel-btn').on('click', function() {
+        var selectedIds = [];
+        $('.row-checkbox:checked').each(function() {
+            selectedIds.push($(this).val());
+        });
+
+        if (selectedIds.length === 0) {
+            toastr.error('Please select at least one order');
+            return;
+        }
+
+        if (confirm("Are you sure you want to cancel the selected " + selectedIds.length + " orders?")) {
+            deleteOrder(selectedIds.join(','));
+        }
+    });
+
     $('#bulk-ship-btn').on('click', function() {
         var selectedIds = [];
         $('.row-checkbox:checked').each(function() {
