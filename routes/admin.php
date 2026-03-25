@@ -195,4 +195,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::get('/reports/billing-invoice', [ReportController::class, 'billingInvoice'])->name('reports.billingInvoice');
     Route::get('reports/billing-invoice/{id}/pdf', [ReportController::class, 'invoicePdf'])->name('reports.invoice.pdf');
     Route::get('reports/billing-invoice/{id}/excel', [ReportController::class, 'invoiceExcel'])->name('reports.invoice.excel');
+
+    // Demo Video CRUD routes
+    Route::resource('demo-videos', DemoVideoController::class);
 });

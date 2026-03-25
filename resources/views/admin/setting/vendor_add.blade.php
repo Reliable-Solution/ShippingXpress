@@ -117,6 +117,14 @@ $moduleName = 'Client Management';
                                     </select>
                                 </div>
 
+                                <div class="col-md-6">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select name="status" id="status" class="form-select" required>
+                                        <option value="1">Active</option>
+                                        <option value="0">Inactive</option>
+                                    </select>
+                                </div>
+
                                 <!-- Address Section -->
                                 <div class="col-12 mt-4">
                                     <h5 class="mb-3 border-bottom pb-2">{{ __('Address') }}</h5>

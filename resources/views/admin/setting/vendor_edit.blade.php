@@ -122,6 +122,34 @@ $moduleName = 'Client Manegement';
                                     <input type="hidden" name="rate_cart_type" id="rate_cart_type" value="">
                                 </div>
 
+                                <div class="col-md-6">
+                                    <label for="status" class="form-label">Status</label>
+                                    <select name="status" id="status" class="form-select" required>
+                                        <option value="1" {{ $vendor->status == '1' ? 'selected' : '' }}>Active</option>
+                                        <option value="0" {{ $vendor->status == '0' ? 'selected' : '' }}>Inactive</option>
+                                    </select>
+                                </div>
+
+                                <!-- Wallet Adjustment Section -->
+                                <div class="col-12 mt-4">
+                                    <h5 class="mb-3 border-bottom pb-2">{{ __('Wallet Adjustment') }}</h5>
+                                    <div class="alert alert-info py-2 px-3">
+                                        <strong>Current Wallet Balance:</strong> {{ number_format($vendor->wallet_balance ?? 0, 2) }}
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="credit" class="form-label">Credit (Add Money)</label>
+                                    <input type="number" step="0.01" class="form-control" id="credit" name="credit" placeholder="0.00">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="debit" class="form-label">Debit (Deduct Money)</label>
+                                    <input type="number" step="0.01" class="form-control" id="debit" name="debit" placeholder="0.00">
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="wallet_description" class="form-label">Wallet Description</label>
+                                    <input type="text" class="form-control" id="wallet_description" name="wallet_description" placeholder="Reason for adjustment">
+                                </div>
+
                                 <!-- Address Section -->
                                 <div class="col-12 mt-4">
                                     <h5 class="mb-3 border-bottom pb-2">{{ __('Address') }}</h5>

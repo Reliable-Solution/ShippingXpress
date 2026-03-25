@@ -157,6 +157,12 @@
           "slug": "admin.reports.billing-invoice"
         }
       ]
+    },
+    {
+      "url": "demo-videos",
+      "name": "Demo Videos",
+      "icon": "menu-icon tf-icons bx bx-video",
+      "slug": "admin.demo-videos.*"
     }
   ]
 }

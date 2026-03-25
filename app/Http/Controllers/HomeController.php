@@ -1848,6 +1848,7 @@ class HomeController extends Controller
                 'mobile_no' => $validated['mobile_no'],
                 'password' => Hash::make($validated['password']),
                 'type' => "1",
+                'status' => "1",
                 'client_code' => $clientCode,
                 'gender' => $validated['gender'] ?? null,
                 'address' => $validated['address'] ?? null,

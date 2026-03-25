@@ -20,6 +20,7 @@ use App\Models\VendorRateCartAssignment;
 use App\Models\RateCartItem;
 use App\Helpers\VendorRateHelper;
 use App\Services\ClientCodeService;
+use App\Models\Passbook;
 
 class SettingController extends Controller
 {
@@ -315,6 +316,7 @@ class SettingController extends Controller
                 $user->city = $request->city;
                 $user->state = $request->state;
                 $user->country = $request->country;
+                $user->status = $request->status;
 
                 // Handle profile image upload
                 if ($request->hasFile('profile_photo_path')) {
@@ -575,6 +577,7 @@ class SettingController extends Controller
                 $vendor->city = $request->city;
                 $vendor->state = $request->state;
                 $vendor->country = $request->country;
+                $vendor->status = $request->status;
 
                 // Update password if provided
                 if ($request->filled('password')) {
@@ -595,6 +598,36 @@ class SettingController extends Controller
                 }
 
                 if($vendor->save()) {
+                    // Manual Wallet Adjustment
+                    $credit = floatval($request->input('credit', 0));
+                    $debit = floatval($request->input('debit', 0));
+                    $walletDescription = $request->input('wallet_description');
+
+                    if ($credit > 0 || $debit > 0) {
+                        $currentBalance = floatval($vendor->wallet_balance ?? 0);
+                        $newBalance = $currentBalance + $credit - $debit;
+
+                        // Update vendor balance
+                        $vendor->wallet_balance = $newBalance;
+                        $vendor->save();
+
+                        // Create Passbook Entry
+                        Passbook::create([
+                            'user_id' => $vendor->id,
+                            'description' => $walletDescription ?: ($credit > 0 ? 'Manual Credit' : 'Manual Debit'),
+                            'credit' => $credit,
+                            'debit' => $debit,
+                            'balance' => $newBalance,
+                        ]);
+
+                        \Log::info('Vendor Wallet Adjusted manually:', [
+                            'vendor_id' => $vendor->id,
+                            'credit' => $credit,
+                            'debit' => $debit,
+                            'new_balance' => $newBalance,
+                            'description' => $walletDescription
+                        ]);
+                    }
 
                     $rateCartId = $request->input('rate_cart_id');
                     $rateCart = RateCart::find($rateCartId);
