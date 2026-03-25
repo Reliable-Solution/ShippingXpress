@@ -7,31 +7,34 @@
       "slug": "dashboard"
     },
     {
-      "name":"Client Management",
-      "icon":"menu-icon tf-icons fa fa-user-circle",
+      "name": "Client Management",
+      "icon": "menu-icon tf-icons fa fa-user-circle",
       "slug": "admin.vendorIndex",
-      "submenu":[
+      "submenu": [
         {
           "url": "vendorIndex",
           "name": "Approved Client",
           "slug": "admin.get_setting.*"
         },
         {
-          "url":"pending-clients",
-          "name":"Pending Client",
-          "slug":"admin.pending_clients.*"
+          "url": "pending-clients",
+          "name": "Pending Client",
+          "slug": "admin.pending_clients.*"
         },
         {
-          "url":"kyc",
-          "name":"KYC",
-          "slug":"admin.kyc.*"
+          "url": "kyc",
+          "name": "KYC",
+          "slug": "admin.kyc.*"
         }
       ]
     },
     {
       "name": "Rate",
       "icon": "menu-icon tf-icons fa fa-money-bill",
-      "slug": ["admin.rate_carts", "admin.rate_calculator"],
+      "slug": [
+        "admin.rate_carts",
+        "admin.rate_calculator"
+      ],
       "submenu": [
         {
           "url": "rate_carts",
@@ -59,15 +62,15 @@
     {
       "url": "bulk-order",
       "name": "Bulk Orders",
-      "icon":"menu-icon tf-icons bx bx-box",
-      "slug":"admin.bulkOrder.*"
+      "icon": "menu-icon tf-icons bx bx-box",
+      "slug": "admin.bulkOrder.*"
     },
     {
-        "url": "ndrShipments?type=actionRequired",
-        "name": "NDR Shipments",
-        "icon": "menu-icon tf-icons la la-shipping-fast",
-        "slug": "admin.shipments.*",
-        "disabled" : false
+      "url": "ndrShipments?type=actionRequired",
+      "name": "NDR Shipments",
+      "icon": "menu-icon tf-icons la la-shipping-fast",
+      "slug": "admin.shipments.*",
+      "disabled": false
     },
     {
       "url": "warehouses",
@@ -84,14 +87,16 @@
     {
       "name": "Remittances",
       "icon": "menu-icon tf-icons fa fa-inr",
-      "slug": ["admin.remittances.*"],
+      "slug": [
+        "admin.remittances.*"
+      ],
       "submenu": [
         {
           "url": "remittances",
           "name": "Cod Remittance",
           "slug": "admin.remittances.*"
         },
-                {
+        {
           "url": "remittances",
           "name": "Cod Payout",
           "slug": "admin.remittances.*"
@@ -118,6 +123,38 @@
           "url": "staff",
           "name": "Staff",
           "slug": "admin.staff.*"
+        }
+      ]
+    },
+    {
+      "name": "Reports",
+      "icon": "menu-icon tf-icons bx bx-file",
+      "slug": "admin.reports",
+      "submenu": [
+        {
+          "url": "reports/order-report",
+          "name": "Order Report",
+          "slug": "admin.reports.order-report"
+        },
+        {
+          "url": "/reports/passbook",
+          "name": "Passbook",
+          "slug": "admin.reports.passbook"
+        },
+        {
+          "url": "/reports/recharge-history",
+          "name": "Recharge History",
+          "slug": "admin.reports.recharge-history"
+        },
+        {
+          "url": "/reports/payment-report",
+          "name": "Payment Report",
+          "slug": "admin.reports.payment-report"
+        },
+        {
+          "url": "/reports/billing-invoice",
+          "name": "Billing Invoice",
+          "slug": "admin.reports.billing-invoice"
         }
       ]
     }

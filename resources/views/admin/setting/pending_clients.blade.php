@@ -57,6 +57,7 @@ $moduleName = "Client Management"
         <thead>
           <tr>
             <th>ID</th>
+            <th>Company Name</th>
             <th>Name</th>
             <th>Email</th>
             <th>Mobile</th>
@@ -122,6 +123,7 @@ $(document).ready(function() {
     },
     columns: [
       { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+      { data: 'company' , name: 'company'},
       { data: 'name', name: 'name' },
       { data: 'email', name: 'email' },
       { data: 'mobile_no', name: 'mobile_no' },
@@ -146,8 +148,8 @@ $(document).ready(function() {
     ],
     responsive: true,
     dom: '<"card-header border-bottom p-1"<"head-label"><"dt-action-buttons text-end"B>><"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-    displayLength: 10,
-    lengthMenu: [10, 25, 50, 75, 100],
+    displayLength: 25,
+    lengthMenu: [25, 50, 100, 500, 1000],
     buttons: [],
     language: {
       paginate: {

@@ -1,0 +1,322 @@
+@extends('layouts/contentNavbarLayout')
+
+@php
+$moduleName = 'Recharge History'
+@endphp
+
+@section('title', 'Recharge History')
+
+@section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+
+<style>
+    /* Copy order-report mobile styles */
+    @media (max-width: 767px) {
+        .dt-card {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+            border-right: 4px solid #007bff;
+        }
+        
+        .dt-card-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #dee2e6;
+            padding: 6px 0;
+        }
+
+        .dt-card-item:last-child {
+            border-bottom: none;
+        }
+
+        .dt-card-label {
+            font-weight: 600;
+            color: #6c757d;
+            font-size: 13px;
+        }
+
+        .dt-card-value {
+            font-weight: 500;
+            color: #212529;
+            text-align: right;
+            font-size: 13px;
+        }
+
+        .dt-card-value span.badge {
+            font-size: 11px;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+    }
+</style>
+@endsection
+
+@section('content')
+<div class="row">
+    <div class="col-lg-12 mb-4">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Recharge History</h5>
+            </div>
+            
+            <!-- Filter Section -->
+            <div class="card-header border-bottom">
+                <div class="row g-3 align-items-end">
+                    @if(Auth::user()->type == 0 || Auth::user()->type == 2)
+                    <div class="col-md-2 col-sm-6">
+                        <label for="vendor_filter" class="form-label fw-semibold">Vendor</label>
+                        <select class="form-select" id="vendor_filter" name="vendor_id">
+                            <option value="">All Vendors</option>
+                            @foreach($vendors as $vendor)
+                                <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @endif
+                    <div class="col-md-2 col-sm-6">
+                        <label for="payment_status" class="form-label fw-semibold">Payment Status</label>
+                        <select class="form-select" id="payment_status" name="payment_status">
+                            <option value="">Select Payment Status</option>
+                            <option value="pending">Pending</option>
+                            <option value="success">Approved</option>
+                            <option value="failed">Rejected</option>
+                        </select>
+                    </div>  
+                    <div class="col-md-2 col-sm-6">
+                        <label for="payment_mode" class="form-label fw-semibold">Payment Mode</label>
+                        <select class="form-select" id="payment_mode" name="payment_mode">
+                            <option value="">Select payment_mode</option>
+                            <option value="online">Online</option>
+                            <option value="offline">Offline</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <label for="from_date" class="form-label fw-semibold">From Date</label>
+                        <input type="date" class="form-control" id="from_date" name="from_date"
+                               value="{{ request('from_date') }}" max="{{ date('Y-m-d') }}">
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <label for="to_date" class="form-label fw-semibold">To Date</label>
+                        <input type="date" class="form-control" id="to_date" name="to_date"
+                               value="{{ request('to_date') }}" max="{{ date('Y-m-d') }}">
+                    </div>
+                    <div class="col-md-2 col-sm-6">
+                        <div class="d-flex gap-2 mt-1">
+                            <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
+                                <i class="bx bx-search me-1"></i>Apply Filters
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="clear_filters">
+                                <i class="bx bx-x me-1"></i>Clear Filters
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card-datatable">
+                    <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
+                        <thead class="table-header">
+                            <tr>
+                                <th style="width:10px;">Sr No</th>
+                                <th>Client Name</th>
+                                <th>Date</th>
+                                <th>Transaction Type </th>
+                                <th>Amount</th>
+                                <th>Payment Method </th>
+                                <th>Company Name</th>
+                                <th>Payment Status</th>
+                                <th>Notes </th>
+                            @if(auth()->user()->type == 0 || auth()->user()->type == 2)
+                                <th>Action</th>
+                            @endif
+                            </tr>
+                        </thead>
+                    </table>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Approve Request Modal -->
+<div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approveModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="approveModalLabel">Approve Request</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="approveForm">
+                <div class="modal-body">
+                    <input type="hidden" id="recharge_id" name="id">
+                    <div class="mb-3">
+                        <label for="payment_status" class="form-label">Payment Status</label>
+                        <select class="form-select" id="payment_status" name="payment_status" required>
+                            <option value="pending">Pending</option>
+                            <option value="success">Approved</option>
+                            <option value="failed">Rejected</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Notes</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Enter notes..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Update Status</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@endsection
+
+
+@section('page-script')
+<script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+<script>
+var dt_basic;
+$(function() {
+    'use strict';
+    
+    var dt_basic_table = $('.datatables-basic');
+    
+    if (dt_basic_table.length) {
+        dt_basic = dt_basic_table.DataTable({
+            processing: true,
+            serverSide: true,
+            ajax: {
+                url: "{{ route('admin.reports.rechargeHistory') }}",
+                data: function(d) {
+                    d.from_date = $('#from_date').val();
+                    d.to_date = $('#to_date').val();
+                    d.vendor_id = $('#vendor_filter').val();
+                    d.payment_status = $('#payment_status').val();
+                    d.payment_mode = $('#payment_mode').val();
+                }
+            },
+            columns: [
+                { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+                { data: 'vendor_name', name: 'vendor_name' },
+                { data: 'date_formatted', name: 'date_formatted' },
+                { data: 'transaction_type', name: 'transaction_type' },
+                { data: 'amount_formatted', name: 'amount_formatted' },
+                { data: 'payment_mode', name: 'payment_mode' },
+                { data: 'payment_company', name: 'payment_company' },
+                { data: 'payment_status_badge', name: 'payment_status_badge', orderable: false },
+                { data: 'notes', name: 'notes' },
+                @if(in_array(auth()->user()->type, [0, 2]))
+                { data: 'action', name: 'action', orderable: false, searchable: false },
+                @endif            
+                ],
+            responsive: {
+                details: {
+                    display: $.fn.dataTable.Responsive.display.childRowImmediate,
+                    type: 'none',
+                    renderer: function (api, rowIdx, columns) {
+                        if ($(window).width() > 767) {
+                            return false;
+                        }
+
+                        // For mobile → card layout
+                        var data = $.map(columns, function (col, i) {
+                            return col.title
+                                ? `<div class="dt-card-item">
+                                    <div class="dt-card-label">${col.title}</div>
+                                    <div class="dt-card-value">${col.data}</div>
+                                </div>`
+                                : '';
+                        }).join('');
+
+                        return data ? $('<div class="dt-card"/>').append(data) : false;
+                    }
+                }
+            },
+            order: [[3, 'desc']], // Sort by date column descending
+            pageLength: 25,
+            lengthMenu: [25, 50, 100, 500, 1000],
+            dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+            deferRender: true,
+            scrollX: false,
+            responsive: false,
+            language: {
+                processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span>'
+            }
+        });
+    }
+    
+    // Filter functionality
+    $('#apply_filters').on('click', function() {
+        dt_basic.ajax.reload();
+    });
+
+    $('#clear_filters').on('click', function() {
+        $('#from_date').val('');
+        $('#to_date').val('');
+        $('#vendor_filter').val('');
+        $('#payment_status').val('');
+        $('#payment_mode').val('');
+        dt_basic.ajax.reload();
+    });
+
+    // Auto-apply filters when date changes
+    $('#from_date, #to_date').on('change', function() {
+        // Uncomment below line if you want auto-apply on change
+        // dt_basic.ajax.reload();
+    });
+});
+
+// Approve modal connection
+// Prevent modal from showing on page load
+$('#approveModal').removeClass('show').hide();
+$('body').removeClass('modal-open');
+$('.modal-backdrop').remove();
+
+$(document).on('click', '.approve-btn', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    var id = $(this).data('id');
+    var notes = $(this).data('notes');
+
+    $('#recharge_id').val(id);
+    $('#payment_status').val('success');
+    $('#notes').val(notes || '');
+    $('#approveModal').modal('show');
+});
+
+$('#approveForm').on('submit', function(e) {
+    e.preventDefault();
+
+    var formData = $(this).serialize();
+    formData += '&_token={{ csrf_token() }}';
+
+    $.ajax({
+        type: 'POST',
+        url: "{{ route('admin.reports.updateRechargeStatus') }}",
+        data: formData,
+        success: function(response) {
+            if (response.status) {
+                $('#approveModal').modal('hide');
+                dt_basic.ajax.reload();
+                toastr.success(response.message || 'Status updated!');
+            } else {
+                toastr.error(response.message || 'Update failed.');
+            }
+        },
+        error: function(xhr) {
+            toastr.error('Something went wrong!');
+        }
+    });
+});
+</script>
+@endsection

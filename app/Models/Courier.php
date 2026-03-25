@@ -38,7 +38,8 @@ class Courier extends Model
         'ndr_type',
         'expected_tat',
         'seller_name',
-        'is_deleted'
+        'is_deleted',
+        'shopify_id'
     ];
     
     protected $appends = [

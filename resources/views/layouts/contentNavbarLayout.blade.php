@@ -81,6 +81,8 @@ $container = ($container ?? 'container-xxl');
   </div>
   <!-- / Layout wrapper -->
 
+  @include('layouts/sections/column_config_modal')
+
   {{-- @if(session()->has('vendor_session'))
   <form method="POST" action="{{ route('admin.switchBackToAdmin') }}">
     @csrf

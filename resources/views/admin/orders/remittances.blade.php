@@ -263,8 +263,8 @@ $(function() {
           //   searchable: false
           // }
         ],
-        displayLength: 10,
-        lengthMenu: [10, 25, 50, 100],
+        displayLength: 25,
+        lengthMenu: [25, 50, 100, 500, 1000],
         scrollX: true
       });
     }

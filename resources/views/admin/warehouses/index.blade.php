@@ -115,8 +115,8 @@ $(document).ready(function() {
     ],
     responsive: true,
     dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-    displayLength: 10,
-    lengthMenu: [10, 25, 50, 75, 100],
+    displayLength: 25,
+    lengthMenu: [25, 50, 100, 500, 1000],
     buttons: [],
     language: {
       paginate: {

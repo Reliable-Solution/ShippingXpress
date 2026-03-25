@@ -92,8 +92,8 @@ $moduleName = ' NDR Shipments';
     </div>
     <!-- sjr end -->
 
-    <div class="table-scroll-wrapper">
-      <table class="datatables-basic table table-bordered admin-table border-top">
+    <div class="table-responsive">
+      <table class="datatables-basic admin-table table table-bordered admin-table border-top">
         <thead class="table-header">
           <tr>
             <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th>
@@ -386,9 +386,9 @@ $moduleName = ' NDR Shipments';
             }
           }
         ],
-        displayLength: 50,
-        lengthMenu: [50, 75, 100, 250],
-        scrollX: true
+        displayLength: 25,
+        lengthMenu: [25, 50, 100, 500, 1000],
+        scrollX: false
       });
     }
   });

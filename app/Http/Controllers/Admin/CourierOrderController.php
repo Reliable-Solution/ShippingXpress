@@ -131,10 +131,19 @@ class CourierOrderController extends Controller
                         });
                     }
                 })
+
+                ->addColumn('shopify_id', function ($row) {
+                    return $row->shopify_id ?? 0 ;
+                })
+                
                 ->addColumn('order_id', function ($row) {
                     $url = route('admin.orders.show', $row->id);
                     return $row->order_id ?? 0 ;
                 })
+                ->addColumn('awb_number', function ($row) {
+                    return $row->awb_number ?? 0 ;
+                })
+
                 ->addColumn('vendor_order_no', function ($row) {
                     if ($row->vendor_order_no && $row->vendor_order_no > 0) {
                         $url = route('admin.track_order', ['awbno' => $row->vendor_order_no]);
@@ -162,6 +171,11 @@ class CourierOrderController extends Controller
                 ->addColumn('products', function ($row) {
                     return collect($row->products)->pluck('name_qty')->implode(', ');
                 })
+
+                ->addColumn('sku', function ($row) {
+                    return collect($row->products)->pluck('sku')->implode(', ');
+                })
+
                 ->addColumn('grand_total', function ($row) {
                     return $row->grand_total ?? 0;
                 })
@@ -2785,6 +2799,43 @@ class CourierOrderController extends Controller
         ]);
     }
 
+    public function updateField(Request $request)
+    {
+        try {
+            $request->validate([
+                'id' => 'required|exists:couriers,id',
+                'field' => 'required|string',
+                'value' => 'required',
+            ]);
+
+            $courier = Courier::find($request->id);
+            $field = $request->field;
+            $value = $request->value;
+
+            // Handle specific field logic
+            if ($field == 'weight') {
+                $courier->weight = (ceil($value * 2) / 2) * 1000;
+            } elseif ($field == 'grand_total') {
+                // grand_total is usually computed but if stored:
+                $courier->$field = $value;
+            } else {
+                $courier->$field = $value;
+            }
+
+            $courier->save();
+
+            return response()->json([
+                'status' => true,
+                'message' => __(':field updated successfully.', ['field' => ucfirst(str_replace('_', ' ', $field))]),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => false,
+                'message' => $e->getMessage(),
+            ], 500);
+        }
+    }
+
     public function bulkOrder()
     {
         return view('admin.orders.bulk-order');
@@ -4023,6 +4074,67 @@ class CourierOrderController extends Controller
         ]); 
     }
     
+    /**
+     * Dynamic update for inline editing
+     */
+    public function dynamicUpdate(Request $request)
+    {
+        $request->validate([
+            'id' => 'required|exists:couriers,id',
+            'field' => 'required|string',
+            'value' => 'required',
+            'table' => 'nullable|string'
+        ]);
+
+        $id = $request->id;
+        $field = $request->field;
+        $value = $request->value;
+        $table = $request->table ?? 'couriers';
+
+        try {
+            DB::beginTransaction();
+
+            if ($table == 'couriers') {
+                $courier = Courier::find($id);
+                if ($field == 'weight') {
+                    // Convert kg to grams and round as per store logic
+                    $courier->weight = (ceil($value * 2) / 2) * 1000;
+                } else {
+                    $courier->$field = $value;
+                }
+                $courier->save();
+            } elseif ($table == 'courier_billing_details') {
+                DB::table('courier_billing_details')->where('courier_id', $id)->update([$field => $value]);
+            } elseif ($table == 'courier_shipping_details') {
+                DB::table('courier_shipping_details')->where('courier_id', $id)->update([$field => $value]);
+            } elseif ($table == 'courier_products') {
+                // Update the first product or all? Usually the first one if it's a single value edit
+                // For 'name' or 'amount' (Payment), we update the linked product
+                DB::table('courier_products')->where('courier_id', $id)->update([$field => $value]);
+            }
+
+            DB::commit();
+
+            // Format return value if needed
+            $displayValue = $value;
+            if ($field == 'weight') {
+                $displayValue = round((ceil($value * 2) / 2), 2) . ' Kg';
+            }
+
+            return response()->json([
+                'status' => true,
+                'message' => 'Updated successfully',
+                'new_value' => $displayValue
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return response()->json([
+                'status' => false,
+                'message' => 'Failed to update: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
     /**
      * Cancel order - checks courier_company and calls appropriate courier cancel API
      */

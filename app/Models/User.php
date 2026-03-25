@@ -47,6 +47,7 @@ class User extends Authenticatable
         'role_id',
         'status',
         'client_code',
+        'wallet_balance',
     ];
 
     /**

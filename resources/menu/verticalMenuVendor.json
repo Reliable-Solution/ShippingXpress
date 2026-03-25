@@ -15,13 +15,16 @@
     {
       "url": "bulk-order",
       "name": "Bulk Orders",
-      "icon":"menu-icon tf-icons bx bx-box",
-      "slug":"admin.bulkOrder.*"
+      "icon": "menu-icon tf-icons bx bx-box",
+      "slug": "admin.bulkOrder.*"
     },
     {
       "name": "Rate",
       "icon": "menu-icon tf-icons fa fa-money-bill",
-      "slug": ["admin.rate_carts", "admin.rate_calculator"],
+      "slug": [
+        "admin.rate_carts",
+        "admin.rate_calculator"
+      ],
       "submenu": [
         {
           "url": "rate_carts/compare",
@@ -36,11 +39,11 @@
       ]
     },
     {
-        "url": "ndrShipments?type=actionRequired",
-        "name": "NDR Shipments",
-        "icon": "menu-icon tf-icons la la-shipping-fast",
-        "slug": "admin.shipments.*",
-        "disabled" : false
+      "url": "ndrShipments?type=actionRequired",
+      "name": "NDR Shipments",
+      "icon": "menu-icon tf-icons la la-shipping-fast",
+      "slug": "admin.shipments.*",
+      "disabled": false
     },
     {
       "url": "warehouses",
@@ -49,22 +52,24 @@
       "slug": "admin.warehouses.*"
     },
     {
-        "url": "pickup-requests",
-        "name": "Pickup Requests",
-        "icon": "menu-icon tf-icons bx bx-package",
-        "slug": "admin.pickupRequests.*"
+      "url": "pickup-requests",
+      "name": "Pickup Requests",
+      "icon": "menu-icon tf-icons bx bx-package",
+      "slug": "admin.pickupRequests.*"
     },
     {
       "name": "Remittances",
       "icon": "menu-icon tf-icons fa fa-inr",
-      "slug": ["admin.remittances.*"],
+      "slug": [
+        "admin.remittances.*"
+      ],
       "submenu": [
         {
           "url": "remittances",
           "name": "Cod Remittance",
           "slug": "admin.remittances.*"
         },
-                {
+        {
           "url": "remittances",
           "name": "Cod Payout",
           "slug": "admin.remittances.*"
@@ -77,17 +82,43 @@
       ]
     },
     {
-          "url":"vendor/kyc",
-          "icon":"menu-icon tf-icons fa fa-user-circle",
-          "name":"KYC",
-          "slug":"admin.vendor.kyc"
+      "url": "vendor/kyc",
+      "icon": "menu-icon tf-icons fa fa-user-circle",
+      "name": "KYC",
+      "slug": "admin.vendor.kyc"
     },
     {
       "url": "tickets",
       "name": "Tickets",
       "icon": "menu-icon tf-icons bx bx-support",
       "slug": "admin.tickets.*"
+    },
+    {
+      "name": "Reports",
+      "icon": "menu-icon tf-icons bx bx-file",
+      "slug": "admin.reports",
+      "submenu": [
+        {
+          "url": "reports/order-report",
+          "name": "Order Report",
+          "slug": "amin.reports.order-report"
+        },
+        {
+          "url": "reports/passbook",
+          "name": "Passbook",
+          "slug": "admin.reports.passbook"
+        },
+        {
+          "url": "reports/recharge-history",
+          "name": "Recharge History",
+          "slug": "admin.reports.recharge-history"
+        },
+        {
+          "url": "/reports/billing-invoice",
+          "name": "Billing Invoice",
+          "slug": "admin.reports.billing-invoice"
+        }
+      ]
     }
-
   ]
 }
