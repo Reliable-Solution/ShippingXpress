@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\VendorController;
 use App\Http\Controllers\Admin\VendorPaymentRequestController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\ProductMasterController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TrackingController;
@@ -160,6 +161,10 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::get('vendor-payment-requests-show', [VendorPaymentRequestController::class, 'adminList'])->name('vendorPaymentRequests.list');
     Route::post('vendor-payment-requests/{id}/approve', [VendorPaymentRequestController::class, 'adminApprove'])->name('vendorPaymentRequests.approve');
 
+    // Vendor Payment Manual Flow
+    Route::get('vendor-payments', [App\Http\Controllers\Admin\VendorPaymentController::class, 'index'])->name('vendor-payments.index');
+    Route::post('vendor-payments', [App\Http\Controllers\Admin\VendorPaymentController::class, 'store'])->name('vendor-payments.store');
+
     // Rate cart admin routes
     Route::get('/rate_carts', [RateCartController::class, 'index'])->name('rate_carts.index');
     Route::get('/rate_carts/compare', [RateCartController::class, 'compare'])->name('rate_carts.compare');
@@ -198,4 +203,5 @@ Route::middleware(['vendor.verified'])->group(function () {
 
     // Demo Video CRUD routes
     Route::resource('demo-videos', DemoVideoController::class);
+    Route::resource('product-master', ProductMasterController::class);
 });

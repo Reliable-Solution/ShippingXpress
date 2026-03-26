@@ -163,6 +163,18 @@
       "name": "Demo Videos",
       "icon": "menu-icon tf-icons bx bx-video",
       "slug": "admin.demo-videos.*"
+    },
+    {
+      "url": "vendor-payments",
+      "name": "Vendor Payment",
+      "icon": "menu-icon tf-icons fa fa-inr",
+      "slug": "admin.vendor-payments.*"
+    },
+    {
+      "url": "product-master",
+      "name": "Product Master",
+      "icon": "menu-icon tf-icons bx bx-collection",
+      "slug": "admin.product-master.*"
     }
   ]
 }

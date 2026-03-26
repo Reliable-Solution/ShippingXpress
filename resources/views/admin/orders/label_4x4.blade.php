@@ -241,6 +241,14 @@
                             <p>Phone: {{ $order->warehouse_phone ?? '8690690690' }}</p>
                         @endif
                     </div>
+                    @if(isset($order->label_note) && $order->label_note != '')
+                    <div class="footer">
+                        <div style="width: 100%; color: #000000ff; font-size: 10px;">
+                            {{ $order->label_note }}
+                        </div>
+                    </div>
+                    @endif
+
                 </div>
             </div>
         @endfor

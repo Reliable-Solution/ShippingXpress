@@ -1,0 +1,146 @@
+@extends('layouts/contentNavbarLayout')
+
+@php 
+$moduleName = "Product Master"
+@endphp
+
+@section('title', $moduleName)
+
+@section('vendor-style')
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+<style>
+    .admin-table thead th {
+        font-size: 0.75rem !important;
+        text-transform: uppercase !important;
+        font-weight: 500 !important;
+        letter-spacing: 1px !important;
+    }
+    .admin-table tbody td {
+        font-size: 0.85rem !important;
+        padding: 12px 10px !important;
+    }
+    .product-img-box {
+        width: 40px;
+        height: 40px;
+        overflow: hidden;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border: 1px solid #eee;
+    }
+    .product-img-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    /* Fix for dropdown clipping in responsive table */
+    .card-datatable {
+        padding-bottom: 100px !important; /* Add space for the dropdown */
+        margin-bottom: -100px !important;
+    }
+    
+    .table-responsive {
+        overflow: visible !important;
+    }
+    
+    .dataTables_wrapper .table-responsive {
+        overflow: visible !important;
+    }
+    
+    /* Ensure the table itself doesn't have restrictive overflow */
+    .admin-table.table-bordered {
+        overflow: visible !important;
+    }
+</style>
+@endsection
+
+@section('content')
+@if(session('success'))
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ session('success') }}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+@endif
+
+<div class="card">
+    <div class="card-header border-bottom d-flex justify-content-between align-items-center py-3">
+        <h5 class="card-title mb-0">{{ $moduleName }}</h5>
+        <a href="{{ route('admin.product-master.create') }}" class="btn btn-primary">
+            <i class="bx bx-plus me-1"></i> Add New Product
+        </a>
+    </div>
+
+    <div class="card-datatable table-responsive text-nowrap">
+        <table id="products-table" class="admin-table table table-bordered border-top" style="width: 100%;">
+            <thead class="table-header">
+                <tr>
+                    <!-- <th style="width: 30px;"><input type="checkbox" id="select-all" class="form-check-input"></th> -->
+                    <th>SR NO</th>
+                    <th>Image</th>
+                    <th>Product Name</th>
+                    <th>SKU</th>
+                    <th>Category</th>
+                    <th>Price</th>
+                    <th>Type</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
+</div>
+@endsection
+
+@section('page-script')
+<script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+<script>
+    $(function() {
+        'use strict';
+        var dt_products_table = $('#products-table');
+
+        if (dt_products_table.length) {
+            var dt_products = dt_products_table.DataTable({
+                processing: true,
+                serverSide: true,
+                ajax: {
+                    url: "{{ route('admin.product-master.index') }}"
+                },
+                columns: [
+                    // { data: 'checkbox', name: 'checkbox', orderable: false, searchable: false, class: 'text-center' },
+                    { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, class: 'text-center' },
+                    { data: 'image', name: 'image', orderable: false, searchable: false },
+                    { data: 'product_name_styled', name: 'product_name' },
+                    { data: 'product_sku_styled', name: 'product_sku' },
+                    { data: 'product_category', name: 'product_category' },
+                    { data: 'product_price_formatted', name: 'product_price' },
+                    { data: 'virtual_product_badge', name: 'virtual_product' },
+                    { data: 'status_badge', name: 'status' },
+                    { data: 'action', name: 'action', orderable: false, searchable: false, class: 'text-center' }
+                ],
+                order: [[3, 'asc']],
+                displayLength: 10,
+                lengthMenu: [10, 25, 50, 100],
+                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 text-end"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+                language: {
+                    search: "Search:",
+                    searchPlaceholder: "Search products...",
+                    processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
+                }
+            });
+
+            // Select all functionality
+            $('#select-all').on('change', function() {
+                $('.row-checkbox').prop('checked', this.checked);
+            });
+        }
+    });
+</script>
+@endsection

@@ -3832,7 +3832,7 @@ class CourierOrderController extends Controller
                     'city' => $courier->warehouse->city ?? '',
                     'state' => $courier->warehouse->state ?? '',
                     'country' => 'India',
-                    'name' => $courier->warehouse->user->name ?? '',
+                    'name' => $courier->warehouse->warehouse_name ?? '',
                     'phone' => $courier->warehouse->contact_number ?? '',
                     'pin' => $courier->warehouse->zip_code ?? ''
                 ],
@@ -3844,7 +3844,7 @@ class CourierOrderController extends Controller
                     'city' => $courier->warehouse->city ?? '',
                     'state' => $courier->warehouse->state ?? '',
                     'country' => 'India',
-                    'name' => $courier->warehouse->user->name ?? '',
+                    'name' => $courier->warehouse->warehouse_name ?? '',
                     'phone' => $courier->warehouse->contact_number ?? '',
                     'pin' => $courier->warehouse->zip_code ?? ''
                 ],

@@ -56,7 +56,7 @@ class HomeController extends Controller
 
       $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND  courier_status=8 $str $vendorData");
       $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where is_deleted = 0 AND courier_status=8 $str $vendorData");
-      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=13 $str $vendorData");
+      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (9, 10, 11, 12, 13, 15) $str $vendorData");
       $RTOShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=9 $str $vendorData");
     //   $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 and ndr_status=2 $str $vendorData");
       $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 $str $vendorData");
@@ -111,6 +111,7 @@ class HomeController extends Controller
           SUM(CASE WHEN c.courier_status = 1 THEN 1 ELSE 0 END) as picked,
           SUM(CASE WHEN c.courier_status = 7 THEN 1 ELSE 0 END) as delivery_attempted,
           SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) as delivered,
+          SUM(CASE WHEN c.courier_status IN (9, 10, 11, 12, 13, 15) THEN 1 ELSE 0 END) as rto,
           ROUND(SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) / COUNT(DISTINCT c.id) * 100, 2) as tat_percentage
         FROM couriers c
         JOIN courier_billing_details cbd ON c.id = cbd.courier_id

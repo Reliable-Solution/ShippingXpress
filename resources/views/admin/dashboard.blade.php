@@ -1627,6 +1627,9 @@ function toggleStatus(type) {
                                     <i class="fas fa-truck text-orange-500 mr-1"></i>Delivery Attempted
                                 </th>
                                 <th class="px-4 py-3 text-left font-bold text-gray-900">
+                                    <i class="fas fa-undo text-red-500 mr-1"></i>RTO
+                                </th>
+                                <th class="px-4 py-3 text-left font-bold text-gray-900">
                                     <i class="fas fa-clock text-purple-500 mr-1"></i>In TAT %
                                 </th>
                             </tr>
@@ -1637,6 +1640,7 @@ function toggleStatus(type) {
                                 <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalShipments[0]->total_record ?? 0}}</td>
                                 <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</td>
                                 <td class="px-4 py-3 text-gray-700 font-semibold">{{$outForDeliveryShipments[0]->total_record ?? 0}}</td>
+                                <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalRTO[0]->total_record ?? 0}}</td>
                                 <td class="px-4 py-3 text-gray-700 font-semibold">{{ $deliveryRatio }}%</td>
                             </tr>
                             @forelse($statePerformance as $state)
@@ -1645,11 +1649,12 @@ function toggleStatus(type) {
                                 <td class="px-4 py-2 text-gray-700">{{$state->manifested ?? 0}}</td>
                                 <td class="px-4 py-2 text-gray-700">{{$state->picked ?? 0}}</td>
                                 <td class="px-4 py-2 text-gray-700">{{$state->delivery_attempted ?? 0}}</td>
+                                <td class="px-4 py-2 text-gray-700">{{$state->rto ?? 0}}</td>
                                 <td class="px-4 py-2 text-gray-700">{{$state->tat_percentage ?? 0}}%</td>
                             </tr>
                             @empty
                             <tr class="border-b border-gray-100">
-                                <td colspan="5" class="px-4 py-3 text-center text-gray-500">No state data available</td>
+                                <td colspan="6" class="px-4 py-3 text-center text-gray-500">No state data available</td>
                             </tr>
                             @endforelse
                         </tbody>

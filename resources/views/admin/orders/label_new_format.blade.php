@@ -156,7 +156,7 @@
                             <div class="section-title">Address:</div>
                             @if(!$hideWarehouseAddress)
                                 <p><b>Contact Name: {{ $order->vendor_name ?? $order->warehouse_name }}</b></p>
-                                <p>{{ $order->warehouse_address ?? 'Globalship Network' }}</p>
+                                <p>{{ $order->warehouse_address ?? 'ShippingXpress' }}</p>
                                 <p>{{ $order->warehouse_city ?? '' }}, {{ $order->warehouse_state ?? '' }} - {{ $order->warehouse_pin_code ?? '' }}</p>
                             @endif
                             @if(!$hideWarehouseMobile)
@@ -250,8 +250,19 @@
                                     @endif                               
                                 </div>
                             </div>
+                        </td> 
+                    </tr>
+                    @if(isset($order->label_note) && $order->label_note != '')
+                    <tr>
+                        <td colspan="2" style="border: none; padding-top: 5px;">
+                            <div class="footer">
+                                <div style="width: 60%; color: #000000ff;">
+                                    {{ $order->label_note }}
+                                </div>
+                            </div>
                         </td>
                     </tr>
+                    @endif
                 </table>
             </div>
         @endfor

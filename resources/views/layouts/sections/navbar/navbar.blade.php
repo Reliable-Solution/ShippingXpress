@@ -1,240 +1,274 @@
 @php
 $containerNav = $containerNav ?? 'container-fluid';
 $navbarDetached = ($navbarDetached ?? '');
-
 @endphp
 
+<style>
+  /* Custom Navbar Redesign Styles */
+  #layout-navbar {
+    background-color: #000 !important;
+    padding: 2.00rem 4.0rem !important;
+    color: #fff !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 0 0 1.5rem 1.5rem !important;
+    margin: 0 1.2rem !important;
+    width: calc(100% - 2.4rem) !important;
+    /* box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important; */
+  }
+
+  .module-badge-text {
+    color: #fff !important;
+    font-size: 1.25rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.5px;
+    text-transform: capitalize;
+  }
+
+  .nav-pill-white {
+    background-color: #fff !important;
+    color: #000 !important;
+    border-radius: 50rem !important;
+    padding: 0.5rem 1.25rem !important;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease-in-out;
+  }
+
+  .nav-pill-white:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  }
+
+  .search-pill {
+    min-width: 350px;
+    border: none;
+    height: 42px;
+  }
+
+  .search-pill input {
+    background: transparent !important;
+    border: none !important;
+    color: #000 !important;
+    font-weight: 500;
+  }
+
+  .search-pill input::placeholder {
+    color: #6c757d !important;
+  }
+
+  .search-pill select {
+    background: transparent !important;
+    border: none !important;
+    color: #000 !important;
+    font-weight: 600;
+    width: auto !important;
+    cursor: pointer;
+    padding-right: 1.5rem;
+  }
+
+  .quick-action-pill {
+    height: 42px;
+    border: none !important;
+    font-weight: 600 !important;
+    padding: 0 1.5rem !important;
+  }
+
+  .wallet-pill {
+    height: 42px;
+    padding: 0.35rem 1rem 0.35rem 0.35rem !important;
+  }
+
+  .wallet-icon-box {
+    background-color: #e91e63 !important; /* Premium pink/red like in image */
+    color: #fff !important;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+  }
+
+  .wallet-amount {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #000 !important;
+  }
+
+  .user-name-text {
+    color: #fff !important;
+    font-weight: 600;
+    margin-right: 10px;
+    font-size: 0.9rem;
+  }
+
+  .avatar img {
+    border: 2px solid rgba(255, 255, 255, 0.2);
+  }
+
+  .search-divider-v {
+    width: 1px;
+    height: 20px;
+    background-color: #e0e0e0;
+    margin: 0 10px;
+  }
+
+  /* Reset some theme defaults */
+  .layout-navbar .navbar-nav .nav-link {
+    color: #fff;
+  }
+  
+  .bg-navbar-theme {
+    background-color: transparent !important;
+  }
+</style>
+
 <!-- Navbar -->
-@if(isset($navbarDetached) && $navbarDetached == 'navbar-detached')
-<nav class="layout-navbar bg-black p-2 no-print {{$containerNav}} navbar navbar-expand-xl {{$navbarDetached}} align-items-center bg-navbar-theme" id="layout-navbar">
-  @endif
-  @if(isset($navbarDetached) && $navbarDetached == '')
-  <nav class="layout-navbar no-print navbar navbar-expand-xl align-items-center bg-navbar-theme" id="layout-navbar">
-    <div class="{{$containerNav}}">
-      @endif
-
-      <!--  Brand demo (display only for navbar-full and hide on below xl) -->
-      @if(isset($navbarFull))
-      <div class="navbar-brand no-print app-brand demo d-none d-xl-flex py-0 me-4">
-        <a href="{{url('/')}}" class="app-brand-link gap-2">
-          <span class="app-brand-logo demo">
-            @include('_partials.macros',["width"=>25,"withbg"=>'#ec1842'])
-          </span>
-          <span class="app-brand-text demo menu-text fw-bolder">{{config('variables.name')}}</span>
-        </a>
-      </div>
-      @endif
-
-      <!-- ! Not required for layout-without-menu -->
+<nav class="layout-navbar no-print navbar navbar-expand-xl align-items-center" id="layout-navbar">
+  <div class="{{$containerNav}} d-flex align-items-center justify-content-between">
+    
+    <!-- Left Section: Toggle & Title -->
+    <div class="d-flex align-items-center">
       @if(!isset($navbarHideToggle))
-      <div class="layout-menu-toggle navbar-nav no-print align-items-xl-center me-xl-0{{ isset($menuHorizontal) ? ' d-xl-none ' : '' }} {{ isset($contentNavbar) ?' d-xl-none ' : '' }}">
-        <a class="nav-item nav-link px-0 me-xl-4" href="javascript:void(0)">
+      <div class="layout-menu-toggle navbar-nav no-print align-items-xl-center me-3 {{ isset($menuHorizontal) ? ' d-xl-none ' : '' }} {{ isset($contentNavbar) ?' d-xl-none ' : '' }}">
+        <a class="nav-item nav-link px-0" href="javascript:void(0)">
           <i class="bx bx-menu bx-sm"></i>
         </a>
       </div>
       @endif
 
-      <!-- Module Name -->
       @if(isset($moduleName))
-      <div class="navbar-nav align-items-center me-3">
-        <div class="module-badge">
-          <span class="badge bg-primary px-3 py-3 fs-6 fw-bold text-white shadow-sm">
-            <i class="bx bx-cube me-2"></i>{{ $moduleName }}
-          </span>
-        </div>
+      <div class="navbar-nav align-items-center">
+        <span class="module-badge-text">{{ $moduleName }}</span>
       </div>
       @endif
-
-      <!-- Centered Search -->
-      <div class="navbar-nav flex-grow-1 justify-content-left" id="navbar-search">
-        <form action="" method="GET" id="navbar-dropdown-form" class="search-form">
-          <div class="search-container d-flex align-items-center bg-white rounded-pill shadow-sm px-3 py-2">
-            <select class="form-select border-0 shadow-none bg-transparent me-2" id="navbar-dropdown" style="width: auto; min-width: 120px;">
-              <option value="{{ auth()->user()->type == 0 ? route('admin.shipments') : route('admin.vendorShipmentShow') }}">Search</option>
-              <option value="{{ auth()->user()->type == 0 ? route('admin.shipments') : route('admin.vendorShipmentShow') }}">Shipment</option>
-              <option value="{{ route('admin.track_order') }}">Tracking</option>
-            </select>
-            <div class="search-divider"></div>
-            <input type="text" class="form-control border-0 shadow-none bg-transparent flex-grow-1 mx-2" placeholder="Search here..." aria-label="Search..." name="awbno" style="min-width: 200px;">
-            <button type="submit" class="btn btn-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 40px; height: 35px;">
-              <i class="bx bx-search fs-5"></i>
-            </button>
-          </div>
-        </form>
-
-        <script>
-          document.getElementById('navbar-dropdown-form').addEventListener('submit', function (e) {
-            e.preventDefault();
-            const selectedRoute = document.getElementById('navbar-dropdown').value;
-            this.action = selectedRoute;
-            this.submit();
-          });
-        </script>
-      </div>
-      <!-- /Centered Search -->
-
-      <div class="navbar-nav-right no-print d-flex align-items-center" id="navbar-collapse">
-        <ul class="navbar-nav flex-row align-items-center ms-auto">
-          <!-- Quick Actions -->
-          <li class="nav-item dropdown me-3">
-            <button class="btn btn-primary dropdown-toggle quick-action-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-              <i class="bx bx-bolt me-2"></i>
-              <span class="d-none d-md-inline">Quick Actions</span>
-            </button>
-            <ul class="dropdown-menu dropdown-menu-end quick-actions-menu">
-              <li>
-                <a class="dropdown-item quick-action-item" href="{{ route('admin.orders.create') }}">
-                  <div class="d-flex align-items-center">
-                    <div class="quick-action-icon bg-success">
-                      <i class="bx bx-plus"></i>
-                    </div>
-                    <div class="ms-3">
-                      <div class="fw-semibold">Add Order</div>
-                      <small class="text-muted">Create new shipment</small>
-                    </div>
-                  </div>
-                </a>
-              </li>
-              <li><hr class="dropdown-divider"></li>
-              <li>
-                <a class="dropdown-item quick-action-item" href="{{ route('admin.rate_calculator') }}">
-                  <div class="d-flex align-items-center">
-                    <div class="quick-action-icon bg-info">
-                      <i class="bx bx-calculator"></i>
-                    </div>
-                    <div class="ms-3">
-                      <div class="fw-semibold">Rate Calculator</div>
-                      <small class="text-muted">Calculate shipping rates</small>
-                    </div>
-                  </div>
-                </a>
-              </li>
-              @if(auth()->user()->type == 1)
-              <li><hr class="dropdown-divider"></li>
-              <li>
-                <a class="dropdown-item quick-action-item" href="{{ route('admin.tickets.index') }}">
-                  <div class="d-flex align-items-center">
-                    <div class="quick-action-icon bg-primary">
-                      <i class="bx bx-support"></i>
-                    </div>
-                    <div class="ms-3">
-                      <div class="fw-semibold">Tickets</div>
-                      <small class="text-muted">Manage support tickets</small>
-                    </div>
-                  </div>
-                </a>
-              </li>
-              @endif
-              <li><hr class="dropdown-divider"></li>
-              <li>
-                <a class="dropdown-item quick-action-item" href="{{ route('admin.track_order') }}">
-                  <div class="d-flex align-items-center">
-                    <div class="quick-action-icon bg-warning">
-                      <i class="bx bx-search-alt"></i>
-                    </div>
-                    <div class="ms-3">
-                      <div class="fw-semibold">Track Shipment</div>
-                      <small class="text-muted">Track order status</small>
-                    </div>
-                  </div>
-                </a>
-              </li>
-            </ul>
-          </li>
-          <!-- /Quick Actions -->
-
-          <!-- User -->
-          <li class="nav-item navbar-dropdown dropdown-user dropdown">
-            <a class="nav-link dropdown-toggle hide-arrow" href="javascript:void(0);" data-bs-toggle="dropdown">
-              <div class="avatar avatar-online">
-                @if(auth()->user()->profile_photo_path)
-                  <img src="{{ asset(auth()->user()->profile_photo_path) }}" alt class="w-px-40 h-auto rounded-circle">
-                @else
-                  <img src="{{ auth()->user()->profile_photo_url }}" alt class="w-px-40 h-auto rounded-circle">
-                @endif
-              </div>
-            </a>
-            <ul class="dropdown-menu dropdown-menu-end">
-              <li>
-                <a class="dropdown-item" href="javascript:void(0);">
-                  <div class="d-flex">
-                    <div class="flex-shrink-0 me-3">
-                      <div class="avatar avatar-online">
-                        @if(auth()->user()->profile_photo_path)
-                          <img src="{{ asset(auth()->user()->profile_photo_path) }}" alt class="w-px-40 h-auto rounded-circle">
-                        @else
-                          <img src="{{ auth()->user()->profile_photo_url }}" alt class="w-px-40 h-auto rounded-circle">
-                        @endif
-                      </div>
-                    </div>
-                    <div class="flex-grow-1">
-                      <span class="fw-semibold d-block">{{ auth()->user()->name }}</span>
-                        <small class="text-muted">
-                        {{ auth()->user()->type == 0 ? "Admin" : (auth()->user()->type == 1 ? "Vendor" : "") }}
-                        </small>
-                    </div>
-                  </div>
-                </a>
-              </li>
-              <li>
-                <div class="dropdown-divider"></div>
-              </li>
-              <li>
-                <a class="dropdown-item" href="{{ route('admin.profileUpdate') }}">
-                  <i class='bx bx-user me-2'></i>
-                  <span class="align-middle">My Profile</span>
-                </a>
-              </li>
-              <li>
-                <a class="dropdown-item" href="javascript:void(0);">
-                  <i class='bx bx-cog me-2'></i>
-                  <span class="align-middle">Settings</span>
-                </a>
-              </li>
-              @if(session()->has('admin_user_id'))
-              <li>
-                <div class="dropdown-divider"></div>
-              </li>
-              <li>
-                <a class="dropdown-item" href="{{ route('admin.switchBackToAdmin') }}">
-                  <i class='bx bx-user me-2'></i>
-                  <span class="align-middle">Switch Back to Admin</span>
-                </a>
-              </li>
-              @endif
-              <li>
-                <a class="dropdown-item" href="javascript:void(0);">
-                  <span class="d-flex align-items-center align-middle">
-                    <i class="flex-shrink-0 bx bx-credit-card me-2 pe-1"></i>
-                    <span class="flex-grow-1 align-middle">Billing</span>
-                    <span class="flex-shrink-0 badge badge-center rounded-pill bg-danger w-px-20 h-px-20">4</span>
-                  </span>
-                </a>
-              </li>
-              <li>
-                <div class="dropdown-divider"></div>
-              </li>
-              <li>
-                <a class="dropdown-item" href="{{ route('adminLogout') }}">
-                  <i class='bx bx-power-off me-2'></i>
-                  <span class="align-middle">Log Out</span>
-                </a>
-                {{-- <form method="POST" action="{{ route('logout') }}" class="ms-4">
-                @csrf
-                  <button class="dropdown-item" type="submit">
-                    <i class='bx bx-power-off me-2'></i>
-                    <span class="align-middle">Log Out</span>
-                  </button>
-                </form> --}}
-              </li>
-            </ul>
-          </li>
-          <!--/ User -->
-        </ul>
-      </div>
-
-      @if(!isset($navbarDetached))
     </div>
-    @endif
-  </nav>
-  <!-- / Navbar -->
+
+    <!-- Right Section: Search, Quick Actions, Wallet, User -->
+    <div class="navbar-nav-right no-print d-flex align-items-center" id="navbar-collapse">
+      <ul class="navbar-nav flex-row align-items-center ms-auto">
+        
+        <!-- Search Pill -->
+        <li class="nav-item me-3 d-none d-lg-block">
+          <form action="" method="GET" id="navbar-dropdown-form">
+            <div class="nav-pill-white search-pill">
+              <select class="form-select shadow-none" id="navbar-dropdown">
+                <option value="{{ auth()->user()->type == 0 ? route('admin.shipments') : route('admin.vendorShipmentShow') }}">Search</option>
+                <option value="{{ auth()->user()->type == 0 ? route('admin.shipments') : route('admin.vendorShipmentShow') }}">Shipment</option>
+                <option value="{{ route('admin.track_order') }}">Tracking</option>
+              </select>
+              <div class="search-divider-v"></div>
+              <input type="text" class="form-control shadow-none" placeholder="Search Order By AWB & Order Id" aria-label="Search..." name="awbno">
+              <button type="submit" class="btn btn-link p-0 text-danger ms-2">
+                <i class="bx bx-search fs-4"></i>
+              </button>
+            </div>
+          </form>
+        </li>
+
+        <!-- Quick Actions Pill -->
+        <li class="nav-item dropdown me-3">
+          <button class="nav-pill-white quick-action-pill dropdown-toggle hide-arrow" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <span>Quick Actions</span>
+            <i class="bx bx-chevron-down ms-2"></i>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
+            <li>
+              <a class="dropdown-item py-2" href="{{ route('admin.orders.create') }}">
+                <div class="d-flex align-items-center">
+                  <i class="bx bx-plus-circle text-success me-2 fs-4"></i>
+                  <div><div class="fw-semibold">Add Order</div><small class="text-muted">Create new shipment</small></div>
+                </div>
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item py-2" href="{{ route('admin.rate_calculator') }}">
+                <div class="d-flex align-items-center">
+                  <i class="bx bx-calculator text-info me-2 fs-4"></i>
+                  <div><div class="fw-semibold">Rate Calculator</div><small class="text-muted">Shipping estimates</small></div>
+                </div>
+              </a>
+            </li>
+            @if(auth()->user()->type == 1)
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item py-2" href="{{ route('admin.tickets.index') }}">
+                <div class="d-flex align-items-center">
+                  <i class="bx bx-support text-primary me-2 fs-4"></i>
+                  <div><div class="fw-semibold">Support Tickets</div><small class="text-muted">Manage queries</small></div>
+                </div>
+              </a>
+            </li>
+            @endif
+          </ul>
+        </li>
+
+        <!-- Wallet Balance Pill (Vendors only) -->
+        @if(auth()->user()->type == 1)
+        <li class="nav-item me-3">
+          <div class="nav-pill-white wallet-pill" title="Current Wallet Balance">
+            <div class="wallet-icon-box">
+              <i class="bx bx-wallet fs-5"></i>
+            </div>
+            <span class="wallet-amount">₹{{ number_format(auth()->user()->wallet_balance ?? 0, 2) }}</span>
+          </div>
+        </li>
+        @endif
+
+        <!-- User Profile Section -->
+        <li class="nav-item navbar-dropdown dropdown-user dropdown">
+          <a class="nav-link dropdown-toggle hide-arrow d-flex align-items-center p-0" href="javascript:void(0);" data-bs-toggle="dropdown">
+            <span class="user-name-text d-none d-md-inline">{{ auth()->user()->name }}</span>
+            <div class="avatar avatar-online">
+              @if(auth()->user()->profile_photo_path)
+                <img src="{{ asset(auth()->user()->profile_photo_path) }}" alt class="w-px-40 h-auto rounded-circle">
+              @else
+                <img src="{{ auth()->user()->profile_photo_url }}" alt class="w-px-40 h-auto rounded-circle">
+              @endif
+            </div>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
+            <li>
+              <a class="dropdown-item py-2" href="javascript:void(0);">
+                <div class="d-flex align-items-center">
+                  <div class="flex-shrink-0 me-3">
+                    <div class="avatar avatar-online">
+                      <img src="{{ auth()->user()->profile_photo_path ? asset(auth()->user()->profile_photo_path) : auth()->user()->profile_photo_url }}" alt class="w-px-40 h-auto rounded-circle">
+                    </div>
+                  </div>
+                  <div class="flex-grow-1">
+                    <span class="fw-semibold d-block">{{ auth()->user()->name }}</span>
+                    <small class="text-muted">{{ auth()->user()->type == 0 ? "Admin" : (auth()->user()->type == 1 ? "Vendor" : "Staff") }}</small>
+                  </div>
+                </div>
+              </a>
+            </li>
+            <li><div class="dropdown-divider"></div></li>
+            <li><a class="dropdown-item" href="{{ route('admin.profileUpdate') }}"><i class='bx bx-user me-2'></i> My Profile</a></li>
+            <li><a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-cog me-2'></i> Settings</a></li>
+            @if(session()->has('admin_user_id'))
+            <li><div class="dropdown-divider"></div></li>
+            <li><a class="dropdown-item" href="{{ route('admin.switchBackToAdmin') }}"><i class='bx bx-user me-2'></i> Switch to Admin</a></li>
+            @endif
+            <li><div class="dropdown-divider"></div></li>
+            <li><a class="dropdown-item text-danger" href="{{ route('adminLogout') }}"><i class='bx bx-power-off me-2'></i> Log Out</a></li>
+          </ul>
+        </li>
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<script>
+  document.getElementById('navbar-dropdown-form')?.addEventListener('submit', function (e) {
+    e.preventDefault();
+    const selectedRoute = document.getElementById('navbar-dropdown').value;
+    this.action = selectedRoute;
+    this.submit();
+  });
+</script>
+<!-- / Navbar -->

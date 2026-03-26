@@ -186,7 +186,7 @@ class DelhiveryShipmentService
                     'order_date' => date('Y-m-d H:i:s'),
                     'total_amount' => $orderData['total_amount'] ?? 0,
                     'seller_add' => $orderData['pickup_address'] ?? '',
-                    'seller_name' => $orderData['pickup_contact_name'] ?? '',
+                    'seller_name' => $orderData['pickup_warehouse_name'] ?? '',
                     'seller_inv' => $orderData['invoice_number'] ?? '',
                     'quantity' => $orderData['product_qty'] ?? 1,
                     'waybill' => '',
