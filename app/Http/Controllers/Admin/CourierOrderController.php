@@ -39,7 +39,7 @@ class CourierOrderController extends Controller
 
             // Base query with subquery for grand_total
             $query = Courier::with(['billingDetail', 'firstProduct', 'products', 'vendor'])
-                // ->where('is_deleted', 0)
+                ->where('is_deleted', 0)
                 ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total');
 
             // Filter by vendor if user is vendor (type 1)
@@ -47,14 +47,25 @@ class CourierOrderController extends Controller
                 $query->where('vendor_id', Auth::id());
             }
 
-            // Apply filters based on type
-            if ($type == 'not-ship') {
-                $query->where('courier_status', 0);
-            } elseif ($type == 'cancel') {
-                $query->where('courier_status', 2);
+            // Apply filters based on type (Legacy support, only if courier_status is not active)
+            if (!$request->has('courier_status') || $request->courier_status == 'all') {
+                if ($type == 'not-ship') {
+                    $query->where('courier_status', 0);
+                } elseif ($type == 'cancel') {
+                    $query->where('courier_status', 2);
+                }
             }
 
             // Apply additional filters
+            if ($request->has('courier_status') && $request->courier_status !== 'all') {
+                $status = $request->courier_status;
+                if (str_contains($status, ',')) {
+                    $query->whereIn('courier_status', explode(',', $status));
+                } else {
+                    $query->where('courier_status', $status);
+                }
+            }
+
             if ($request->has('from_date') && !empty($request->from_date)) {
                 $query->whereDate('created_at', '>=', $request->from_date);
             }
@@ -156,7 +167,6 @@ class CourierOrderController extends Controller
                 })
                 ->addColumn('expected_tat', function ($row) {
                     if (isset($row->expected_tat) && $row->expected_tat) {
-                        // $row->expected_tat is cast to date in the model
                         try {
                             if ($row->expected_tat instanceof \Carbon\Carbon) {
                                 return $row->expected_tat->format('Y-m-d');
@@ -237,16 +247,6 @@ class CourierOrderController extends Controller
                             </li>';
                     }
 
-                    // Cancel Button
-                    // if ($row->courier_status == 1 && in_array($row->courier_company, ['xpressbee','delhivery'])) {
-                    //     $actions .= '
-                    //         <li>
-                    //             <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="cancelOrder('.$row->id.')">
-                    //                 Cancel
-                    //             </a>
-                    //         </li>';
-                    // }
-
                     $actions .= '
                         </ul>
                     </div>';
@@ -258,15 +258,8 @@ class CourierOrderController extends Controller
         }
 
         $type = $request->query('type', 'all');
-
-        $query = Courier::where('is_deleted', 0);
-        if ($userType == 1) {
-            $query->where('vendor_id', Auth::id());
-        }
-
-        $nonShipCount = (clone $query)->where('courier_status', 0)->count();
-        $cancelCount = (clone $query)->where('courier_status', 2)->count();
-        $allCount = $query->count();
+        $vendorId = ($userType == 1) ? Auth::id() : null;
+        $statusCounts = $this->getStatusCounts($vendorId);
 
         // Get vendors for filter dropdown (only for admin)
         $vendors = [];
@@ -274,7 +267,33 @@ class CourierOrderController extends Controller
             $vendors = User::where('type', 1)->orderBy('name')->get(['id', 'name']);
         }
 
-        return view('admin.orders.index', compact('type', 'nonShipCount', 'cancelCount', 'allCount', 'vendors'));
+        return view('admin.orders.index', compact('type', 'statusCounts', 'vendors'));
+    }
+
+    private function getStatusCounts($vendorId = null)
+    {
+        $query = Courier::where('is_deleted', 0);
+        if ($vendorId) {
+            $query->where('vendor_id', $vendorId);
+        }
+
+        return [
+            'new' => (clone $query)->where('courier_status', 0)->count(),
+            'ready_to_ship' => (clone $query)->where('courier_status', 1)->count(),
+            'pending_pickup' => (clone $query)->whereIn('courier_status', [3, 4])->count(),
+            'in_transit' => (clone $query)->whereIn('courier_status', [5, 6])->count(),
+            'out_for_delivery' => (clone $query)->where('courier_status', 7)->count(),
+            'delivered' => (clone $query)->where('courier_status', 8)->count(),
+            'rto_all' => (clone $query)->whereIn('courier_status', [9, 10, 11, 12, 13, 14])->count(),
+            'all' => (clone $query)->count(),
+            'cancelled' => (clone $query)->where('courier_status', 2)->count(),
+            'lost' => (clone $query)->where('courier_status', 15)->count(),
+            'damaged' => (clone $query)->where('courier_status', 16)->count(),
+            'rto_in_transit' => (clone $query)->whereIn('courier_status', [10, 11, 12])->count(),
+            'rto_delivered' => (clone $query)->where('courier_status', 13)->count(),
+            'rto_lost' => (clone $query)->where('courier_status', 14)->count(),
+            'rto_damaged' => (clone $query)->where('courier_status', 17)->count(),
+        ];
     }
 
     public function getNextVendorOrderNo(Request $request)
@@ -1957,78 +1976,76 @@ class CourierOrderController extends Controller
 
     public function deleteOrder(Request $request)
     {
-        $orderId = $request->input('id');
-        $response = DB::transaction(function () use ($orderId) {
-            $courier = Courier::find($orderId);
-            // dd($courier);
-            if (!$courier) {
-                return false;
-            }
+        $idString = $request->input('id');
+        $ids = explode(',', $idString);
+        $successCount = 0;
+        $failedCount = 0;
 
-            $courierCompany = strtolower($courier->courier_company ?? '');
-            $awbNumber = $courier->awb_number;
-            // dd($courierCompany, $awbNumber);
-            $result = ['status' => true];
-
-            // If courier company and AWB exist then cancel shipment
-            if (!empty($courierCompany) && !empty($awbNumber)) {
-
-                switch ($courierCompany) {
-
-                    case 'xpressbees':
-                        // dd('here');
-                        $xpressbeeService = new \App\Services\XpressbeeShipmentService();
-                        $result = $xpressbeeService->cancelShipment($awbNumber, $courier->id);
-                        break;
-
-                    case 'delhivery':
-                        $delhiveryService = new \App\Services\DelhiveryShipmentService();
-                        $result = $delhiveryService->cancelShipment($awbNumber);
-                        break;
-
-                    case 'ekart':
-                        // dd('here');
-                        $ekartService = new \App\Services\EkartShipmentService();
-                        $ekartService->setCourierName('ekart');
-                        $result = $ekartService->cancelShipment($awbNumber, $courier->id);
-                        break;
-
-                    case 'dtdc':
-                    case 'dtdc_surface':
-                    case 'dtdc_air':
-                        $result = [
-                            'status' => true,
-                            'message' => 'DTDC cancel API not implemented'
-                        ];
-                        break;
-
-                    default:
-                        $result = ['status' => true];
+        foreach ($ids as $orderId) {
+            $response = DB::transaction(function () use ($orderId) {
+                $courier = Courier::find($orderId);
+                if (!$courier) {
+                    return false;
                 }
+
+                $courierCompany = strtolower($courier->courier_company ?? '');
+                $awbNumber = $courier->awb_number;
+                $result = ['status' => true];
+
+                // If courier company and AWB exist then cancel shipment
+                if (!empty($courierCompany) && !empty($awbNumber)) {
+                    switch ($courierCompany) {
+                        case 'xpressbees':
+                            $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+                            $result = $xpressbeeService->cancelShipment($awbNumber, $courier->id);
+                            break;
+                        case 'delhivery':
+                            $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                            $result = $delhiveryService->cancelShipment($awbNumber);
+                            break;
+                        case 'ekart':
+                            $ekartService = new \App\Services\EkartShipmentService();
+                            $ekartService->setCourierName('ekart');
+                            $result = $ekartService->cancelShipment($awbNumber, $courier->id);
+                            break;
+                        default:
+                            $result = ['status' => true];
+                    }
+                }
+
+                // If cancel success OR no courier then soft delete
+                if ($result['status']) {
+                    $courier->courier_status = 2; // Set status to Cancelled
+                    $courier->save();
+                    return true;
+                }
+                return false;
+            });
+
+            if ($response) {
+                $successCount++;
+            } else {
+                $failedCount++;
             }
+        }
 
-            // If cancel success OR no courier then soft delete
-            if ($result['status']) {
-                // $courier->is_deleted = 1;
-                $courier->courier_status = 2; // Set status to Cancelled
-                $courier->save();
-                return true;
+        if ($successCount > 0) {
+            $msg = count($ids) > 1 ? "$successCount orders cancelled successfully." : "Order cancelled successfully.";
+            if ($failedCount > 0) {
+                $msg .= " ($failedCount failed)";
             }
-
-            return false;
-        });
-
-        if ($response == true) {
             return response()->json([
                 'status' => true,
-                'message' => 'Order deleted successfully'
+                'message' => $msg
             ]);
         }
+
         return response()->json([
             'status' => false,
-            'message' => 'Order cancel failed'
+            'message' => 'Order cancel failed.'
         ]);
-    }   
+    }
+
     public function deleteMultipleOrder(Request $request)
     {
         $resonse = DB::transaction(function () use ($request)
@@ -3592,7 +3609,7 @@ class CourierOrderController extends Controller
     public function updateShipmentDetails(Request $request)
     {
         $request->validate([
-            'courier_id' => 'required|exists:couriers,id',
+            'courier_id' => 'required', // Can be a single ID or comma-separated string
             'warehouse_id' => 'required|exists:warehouses,id',
             'weight' => 'required|numeric|min:0',
             'length' => 'required|numeric|min:0',
@@ -3600,24 +3617,34 @@ class CourierOrderController extends Controller
             'height' => 'required|numeric|min:0',
         ]);
 
-        $courier = Courier::find($request->courier_id);
-        $courier->warehouse_id = $request->warehouse_id;
-        $courier->weight = (ceil($request->weight * 2) / 2) * 1000; // Convert to grams
-        $courier->length = $request->length;
-        $courier->breadth = $request->breadth;
-        $courier->height = $request->height;
+        $ids = explode(',', $request->courier_id);
+        $updateCount = 0;
 
-        // Calculate volumetric weight
-        $sum = $request->length * $request->breadth * $request->height;
-        $totalsum = $sum / 5000;
-        $courier->volumetric_weight = round($totalsum * 1000);
-        $courier->vol_weight = $totalsum > 1 ? number_format($totalsum, 2, '.', '') : round($totalsum * 1000);
+        foreach ($ids as $id) {
+            $courier = Courier::find($id);
+            if ($courier) {
+                $courier->warehouse_id = $request->warehouse_id;
+                $courier->weight = (ceil($request->weight * 2) / 2) * 1000; // Convert to grams
+                $courier->length = $request->length;
+                $courier->breadth = $request->breadth;
+                $courier->height = $request->height;
 
-        $courier->save();
+                // Calculate volumetric weight
+                $sum = $request->length * $request->breadth * $request->height;
+                $totalsum = $sum / 5000;
+                $courier->volumetric_weight = round($totalsum * 1000);
+                $courier->vol_weight = $totalsum > 1 ? number_format($totalsum, 2, '.', '') : round($totalsum * 1000);
+
+                $courier->save();
+                $updateCount++;
+            }
+        }
 
         return response()->json([
             'status' => true,
-            'message' => __('Shipment details updated successfully.'),
+            'message' => count($ids) > 1 
+                ? __(':count shipment details updated successfully.', ['count' => $updateCount])
+                : __('Shipment details updated successfully.'),
         ]);
     }
         public function bulkUpdateCourierCompany(Request $request)
@@ -3805,7 +3832,7 @@ class CourierOrderController extends Controller
                     'city' => $courier->warehouse->city ?? '',
                     'state' => $courier->warehouse->state ?? '',
                     'country' => 'India',
-                    'name' => $courier->warehouse->user->name ?? '',
+                    'name' => $courier->warehouse->warehouse_name ?? '',
                     'phone' => $courier->warehouse->contact_number ?? '',
                     'pin' => $courier->warehouse->zip_code ?? ''
                 ],
@@ -3817,7 +3844,7 @@ class CourierOrderController extends Controller
                     'city' => $courier->warehouse->city ?? '',
                     'state' => $courier->warehouse->state ?? '',
                     'country' => 'India',
-                    'name' => $courier->warehouse->user->name ?? '',
+                    'name' => $courier->warehouse->warehouse_name ?? '',
                     'phone' => $courier->warehouse->contact_number ?? '',
                     'pin' => $courier->warehouse->zip_code ?? ''
                 ],

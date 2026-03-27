@@ -99,13 +99,15 @@ class Courier extends Model
     public function getCreatedDateAttribute()
     {
         $date = $this->created_at;
-        return Carbon::createFromFormat('Y-m-d H:i:s', $date)->format('d-m-Y');
+        if (!$date) return 'N/A';
+        return ($date instanceof \Carbon\Carbon) ? $date->format('d-m-Y') : \Carbon\Carbon::parse($date)->format('d-m-Y');
     }
 
     public function getUpdatedDateAttribute()
     {
         $date = $this->updated_at;
-        return Carbon::createFromFormat('Y-m-d H:i:s', $date)->format('d-m-Y');
+        if (!$date) return 'N/A';
+        return ($date instanceof \Carbon\Carbon) ? $date->format('d-m-Y') : \Carbon\Carbon::parse($date)->format('d-m-Y');
     }
     
     public function getGrandTotalAttribute()

@@ -349,7 +349,7 @@ class EkartShipmentService
         $pickupState = $orderData['pickup_location']['state'] ?? $orderData['pickup_state'] ?? $defaultPickup['state'];
         $pickupPin = $orderData['pickup_location']['pin'] ?? $orderData['pickup_pin'] ?? $defaultPickup['pin'];
         $pickupPhone = $orderData['pickup_location']['phone'] ?? $orderData['pickup_phone'] ?? $defaultPickup['phone'];
-        $pickupContactName = $orderData['pickup_location']['name'] ?? $orderData['pickup_contact_name'] ?? $defaultPickup['name'];
+        $pickupContactName = $orderData['pickup_location']['name'] ?? $orderData['pickup_warehouse_name'] ?? $defaultPickup['name'];
 
         // Use return location from database or default to pickup location
         $returnAddress = $orderData['return_location']['address'] ?? $orderData['return_address'] ?? $pickupAddress;
@@ -651,8 +651,8 @@ class EkartShipmentService
     protected function mapEkartStatusToCourierStatus($ekartStatus)
     {
         $statusMap = [
-            'shipment_created' => 0,      // Order Booked
-            'pickup_scheduled' => 1,      // Ready for Pickup
+            'shipment_created' => 1,      // Order Booked
+            'pickup_scheduled' => 3,      // Ready for Pickup
             'out_for_pickup' => 4,        // Picked Up
             'pickup_complete' => 4,       // Picked Up
             'in_transit' => 5,            // In Transit

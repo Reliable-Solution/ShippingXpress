@@ -7,6 +7,7 @@ use App\Models\Warehouse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
 use App\services;
 use DataTables;
 
@@ -64,6 +65,11 @@ class WarehouseController extends Controller
                 ->addColumn('action', function ($row) {
 
                     return '
+                    <a href="' . route('admin.warehouses.edit', $row->id) . '"
+                        class="btn-action btn-edit" title="Edit">
+                            <i class="bx bx-edit-alt "></i>
+                        </a>
+
                         <form action="' . route('admin.warehouses.destroy', $row->id) . '"
                             method="POST"
                             style="display:inline-block;">
@@ -77,10 +83,6 @@ class WarehouseController extends Controller
                         </form>
                     ';
                 })
-                        // <a href="' . route('admin.warehouses.edit', $row->id) . '"
-                        // class="btn-action btn-edit" title="Edit">
-                        //     <i class="bx bx-edit-alt "></i>
-                        // </a>
 
 
                 ->rawColumns(['status', 'is_default', 'contact', 'location', 'action'])
@@ -110,20 +112,41 @@ class WarehouseController extends Controller
         // Handle label_settings JSON
         $data['label_settings'] = $request->input('label_settings', []);
 
-        // If this warehouse is set as default, unset others
-        if ($data['is_default']) {
-            Warehouse::where('is_default', true)->update(['is_default' => false]);
+        DB::beginTransaction();
+        try {
+            // If this warehouse is set as default, unset others
+            if (isset($data['is_default']) && $data['is_default']) {
+                Warehouse::where('is_default', true)->update(['is_default' => false]);
+            }
+
+            $warehouse = Warehouse::create($data);
+
+            // Call logistics API based on selected logistics partner
+            if (!empty($warehouse->logisticsName)) {
+                $result = $this->addLogisticsAddress($warehouse);
+                
+                if ($result && isset($result['status']) && $result['status'] === false) {
+                    DB::rollBack();
+                    // Delete logo if created
+                    if (isset($data['label_logo']) && file_exists(public_path($data['label_logo']))) {
+                        unlink(public_path($data['label_logo']));
+                    }
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', 'Logistics API Error: ' . ($result['message'] ?? 'Unknown error'));
+                }
+            }
+
+            DB::commit();
+            return redirect()->route('admin.warehouses.index')
+                ->with('success', 'Warehouse created successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Warehouse Store Error: ' . $e->getMessage());
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Error creating warehouse: ' . $e->getMessage());
         }
-
-        $warehouse = Warehouse::create($data);
-
-        // Call logistics API based on selected logistics partner
-        if (!empty($warehouse->logisticsName)) {
-            $this->addLogisticsAddress($warehouse);
-        }
-
-        return redirect()->route('admin.warehouses.index')
-            ->with('success', 'Warehouse created successfully.');
     }
 
     public function edit($id)
@@ -138,34 +161,63 @@ class WarehouseController extends Controller
         $data = $request->validated();
 
         // Handle file upload
+        $oldLogo = $warehouse->label_logo;
+        $newLogo = null;
         if ($request->hasFile('label_logo')) {
-            // Delete old logo
-            if ($warehouse->label_logo && file_exists(public_path($warehouse->label_logo))) {
-                unlink(public_path($warehouse->label_logo));
-            }
             $file = $request->file('label_logo');
             $filename = $file->getClientOriginalName();
             $file->move(public_path('img'), $filename);
-            $data['label_logo'] = 'img/' . $filename;
+            $newLogo = 'img/' . $filename;
+            $data['label_logo'] = $newLogo;
         }
 
         // Handle label_settings JSON
         $data['label_settings'] = $request->input('label_settings', []);
 
-        // If this warehouse is set as default, unset others
-        if ($data['is_default'] && !$warehouse->is_default) {
-            Warehouse::where('is_default', true)->update(['is_default' => false]);
-        }
+        DB::beginTransaction();
+        try {
+            // If this warehouse is set as default, unset others
+            if (isset($data['is_default']) && $data['is_default'] && !$warehouse->is_default) {
+                Warehouse::where('is_default', true)->update(['is_default' => false]);
+            }
 
-        $warehouse->update($data);
-        // dd($warehouse->logisticsName);
-        // Call logistics API if logistics partner is selected
-        if (!empty($warehouse->logisticsName)) {
-            $this->addLogisticsAddress($warehouse);
-        }
+            $warehouse->update($data);
 
-        return redirect()->route('admin.warehouses.index')
-            ->with('success', 'Warehouse updated successfully.');
+            // Call logistics API if logistics partner is selected
+            if (!empty($warehouse->logisticsName)) {
+                $result = $this->addLogisticsAddress($warehouse);
+                
+                if ($result && isset($result['status']) && $result['status'] === false) {
+                    DB::rollBack();
+                    // Delete new logo if it was uploaded
+                    if ($newLogo && file_exists(public_path($newLogo))) {
+                        unlink(public_path($newLogo));
+                    }
+                    return redirect()->back()
+                        ->withInput()
+                        ->with('error', 'Logistics API Error: ' . ($result['message'] ?? 'Unknown error'));
+                }
+            }
+
+            // If success, delete old logo if new one was uploaded
+            if ($newLogo && $oldLogo && file_exists(public_path($oldLogo))) {
+                unlink(public_path($oldLogo));
+            }
+
+            DB::commit();
+            return redirect()->route('admin.warehouses.index')
+                ->with('success', 'Warehouse updated successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            // Delete new logo if it was uploaded
+            if ($newLogo && file_exists(public_path($newLogo))) {
+                unlink(public_path($newLogo));
+            }
+            Log::error('Warehouse Update Error: ' . $e->getMessage());
+            return redirect()->back()
+                ->withInput()
+                ->with('error', 'Error updating warehouse: ' . $e->getMessage());
+        }
     }
 
     public function destroy($id)

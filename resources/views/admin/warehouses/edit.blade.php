@@ -3,8 +3,21 @@
 @section('title', 'Edit Warehouse')
 
 @section('content')
+@if (\Session::has('success') && !\Session::has('error'))
+<div class="alert alert-success alert-dismissible" role="alert">
+    {!! \Session::get('success') !!}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+@endif
+
+@if (\Session::has('error'))
+<div class="alert alert-danger alert-dismissible" role="alert">
+    {!! \Session::get('error') !!}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+@endif
 <div class="row">
-  <div class="col-lg-10 mx-auto">
+  <div class="col-lg-8">
     <div class="card">
       <div class="card-header">
         <h5 class="mb-0">Edit Warehouse</h5>
@@ -20,7 +33,7 @@
               <div class="mb-3">
                 <label for="CompanyName" class="form-label">Company Name *</label>
                 <input type="text" name="CompanyName" id="CompanyName" class="form-control form-control-lg"
-                       value="{{ old('CompanyName', $warehouse->CompanyName) }}" required>
+                       value="{{ old('CompanyName', $warehouse->CompanyName) }}" required readonly>
                 @error('CompanyName')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
@@ -30,7 +43,7 @@
               <div class="mb-3">
                 <label for="warehouse_name" class="form-label">Warehouse Name *</label>
                 <input type="text" name="warehouse_name" id="warehouse_name" class="form-control form-control-lg"
-                       value="{{ old('warehouse_name', $warehouse->warehouse_name) }}" required>
+                       value="{{ old('warehouse_name', $warehouse->warehouse_name) }}" required readonly>
                 @error('warehouse_name')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
@@ -42,37 +55,50 @@
             <div class="col-md-6">
               <div class="mb-3">
                 <label for="logisticsName" class="form-label">Logistics Partner</label>
-                <select name="logisticsName" id="logisticsName" class="form-control form-control-lg">
+
+                {{-- Hidden input to submit the value --}}
+                <input type="hidden" name="logisticsName" value="{{ old('logisticsName', $warehouse->logisticsName) }}">
+
+                {{-- Disabled select for display only --}}
+                <select id="logisticsName" class="form-control form-control-lg" disabled style="background-color: #e9ecef; cursor: not-allowed; opacity: 1;">
                   <option value="">Select Logistics Partner</option>
                   <option value="xpressbees" {{ old('logisticsName', $warehouse->logisticsName) == 'xpressbees' ? 'selected' : '' }}>Xpressbees</option>
                   <option value="ekart" {{ old('logisticsName', $warehouse->logisticsName) == 'ekart' ? 'selected' : '' }}>Ekart</option>
                   <option value="delhivery" {{ old('logisticsName', $warehouse->logisticsName) == 'delhivery' ? 'selected' : '' }}>Delhivery</option>
                   <option value="dtdc" {{ old('logisticsName', $warehouse->logisticsName) == 'dtdc' ? 'selected' : '' }}>DTDC</option>
                 </select>
+
                 @error('logisticsName')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
               </div>
             </div>
           </div>
-
           {{-- Contact Information --}}
           <div class="row mb-4">
             @if(auth()->user()->type == 0 || auth()->user()->type == 2)
-            <div class="col-md-6">
-              <div class="mb-3">
-                <label for="contact_name" class="form-label">Select Vendor</label>
-                <select name="contact_name" id="contact_name" class="form-control form-control-lg">
-                  <option value="">Select Vendor</option>
-                  @foreach(\App\Models\User::where('type', 1)->get() as $vendor)
-                    <option value="{{ $vendor->id }}" {{ old('contact_name', $warehouse->contact_name ?? '') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }}</option>
-                  @endforeach
-                </select>
-                @error('contact_name')
-                  <div class="text-danger mt-1">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="contact_name" class="form-label">Select Vendor</label>
+
+                  {{-- Hidden input to actually submit the value --}}
+                  <input type="hidden" name="contact_name" value="{{ old('contact_name', $warehouse->contact_name ?? '') }}">
+
+                  {{-- Disabled select for display only --}}
+                  <select id="contact_name" class="form-control form-control-lg" disabled>
+                    <option value="">Select Vendor</option>
+                    @foreach(\App\Models\User::where('type', 1)->get() as $vendor)
+                      <option value="{{ $vendor->id }}" {{ old('contact_name', $warehouse->contact_name ?? '') == $vendor->id ? 'selected' : '' }}>
+                        {{ $vendor->name }}
+                      </option>
+                    @endforeach
+                  </select>
+
+                  @error('contact_name')
+                    <div class="text-danger mt-1">{{ $message }}</div>
+                  @enderror
+                </div>
+              </div>           
             @else
             <div class="col-md-6">
               <div class="mb-3">
@@ -103,7 +129,7 @@
             <div class="col-12">
               <div class="mb-3">
                 <label for="address" class="form-label">Address</label>
-                <textarea name="address" id="address" class="form-control" rows="3">{{ old('address', $warehouse->address) }}</textarea>
+                <textarea name="address" id="address" class="form-control" rows="3" readonly>{{ old('address', $warehouse->address) }}</textarea>
                 @error('address')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
@@ -116,7 +142,7 @@
               <div class="mb-3">
                 <label for="zip_code" class="form-label">Zip Code</label>
                 <input type="text" name="zip_code" id="zip_code" class="form-control form-control-lg"
-                       value="{{ old('zip_code', $warehouse->zip_code) }}">
+                       value="{{ old('zip_code', $warehouse->zip_code) }}" readonly>
                 @error('zip_code')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
@@ -126,7 +152,7 @@
               <div class="mb-3">
                 <label for="city" class="form-label">City</label>
                 <input type="text" name="city" id="city" class="form-control form-control-lg"
-                       value="{{ old('city', $warehouse->city) }}">
+                       value="{{ old('city', $warehouse->city) }}" readonly>
                 @error('city')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
@@ -136,7 +162,7 @@
               <div class="mb-3">
                 <label for="state" class="form-label">State</label>
                 <input type="text" name="state" id="state" class="form-control form-control-lg"
-                       value="{{ old('state', $warehouse->state) }}">
+                       value="{{ old('state', $warehouse->state) }}" readonly>
                 @error('state')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
@@ -146,7 +172,7 @@
               <div class="mb-3">
                 <label for="country" class="form-label">Country *</label>
                 <input type="text" name="country" id="country" class="form-control form-control-lg"
-                       value="{{ old('country', $warehouse->country) }}" required>
+                       value="{{ old('country', $warehouse->country) }}" required readonly>
                 @error('country')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
@@ -192,7 +218,7 @@
               <div class="row">
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_end_customer_contact_number]"
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_end_customer_contact_number]"
                            id="Hide_end_customer_contact_number" value="1"
                            {{ old('label_settings.Hide_end_customer_contact_number', isset($warehouse->label_settings['Hide_end_customer_contact_number']) ? $warehouse->label_settings['Hide_end_customer_contact_number'] : 0) ? 'checked' : '' }}>
                     <label class="form-check-label" for="Hide_end_customer_contact_number">Hide End Customer Contact Number in Label</label>
@@ -200,7 +226,7 @@
                 </div>
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_warehouse_address]"
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_warehouse_address]"
                            id="Hide_warehouse_address" value="1"
                            {{ old('label_settings.Hide_warehouse_address', isset($warehouse->label_settings['Hide_warehouse_address']) ? $warehouse->label_settings['Hide_warehouse_address'] : 0) ? 'checked' : '' }}>
                     <label class="form-check-label" for="Hide_warehouse_address">Hide Warehouse Address in Label</label>
@@ -208,23 +234,15 @@
                 </div>
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_warehouse_mobile_number]"
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_warehouse_mobile_number]"
                            id="Hide_warehouse_mobile_number" value="1"
                            {{ old('label_settings.Hide_warehouse_mobile_number', isset($warehouse->label_settings['Hide_warehouse_mobile_number']) ? $warehouse->label_settings['Hide_warehouse_mobile_number'] : 0) ? 'checked' : '' }}>
                     <label class="form-check-label" for="Hide_warehouse_mobile_number">Hide Warehouse Mobile Number in Label</label>
                   </div>
                 </div>
-                {{-- <div class="col-md-12">
-                  <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[show_qr_code]"
-                           id="hide_qr_code" value="1"
-                           {{ old('label_settings.hide_qr_code', $warehouse->label_settings['hide_qr_code'] ?? false) ? 'checked' : '' }}>
-                    <label class="form-check-label" for="hide_qr_code">Hide QR Code in Label</label>
-                  </div>
-                </div> --}}
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_product_details]"
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_product_details]"
                            id="Hide_product_details" value="1"
                            {{ old('label_settings.Hide_product_details', isset($warehouse->label_settings['Hide_product_details']) ? $warehouse->label_settings['Hide_product_details'] : 0) ? 'checked' : '' }}>
                     <label class="form-check-label" for="Hide_product_details">Hide Product Details in Label</label>
@@ -232,7 +250,7 @@
                 </div>
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_amount]"
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_amount]"
                            id="Hide_amount" value="1"
                            {{ old('label_settings.Hide_amount', isset($warehouse->label_settings['Hide_amount']) ? $warehouse->label_settings['Hide_amount'] : 0) ? 'checked' : '' }}>
                     <label class="form-check-label" for="Hide_amount">Hide Amount in Label</label>
@@ -240,7 +258,7 @@
                 </div>
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_dimensions]"
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_dimensions]"
                            id="Hide_dimensions" value="1"
                            {{ old('label_settings.Hide_dimensions', isset($warehouse->label_settings['Hide_dimensions']) ? $warehouse->label_settings['Hide_dimensions'] : 0) ? 'checked' : '' }}>
                     <label class="form-check-label" for="Hide_dimensions">Hide Weight in Label</label>
@@ -248,7 +266,7 @@
                 </div>
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_logo]"
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_logo]"
                            id="Hide_logo" value="1"
                            {{ old('label_settings.Hide_logo', isset($warehouse->label_settings['Hide_logo']) ? $warehouse->label_settings['Hide_logo'] : 0) ? 'checked' : '' }}>
                     <label class="form-check-label" for="Hide_logo">Hide Logo in Label</label>
@@ -300,5 +318,85 @@
       </div>
     </div>
   </div>
+  <div class="col-lg-4">
+    @include('admin.warehouses._label_preview', ['warehouse' => $warehouse])
+  </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const previewFields = {
+        'label_note': 'preview-note-text',
+        'warehouse_name': 'preview-warehouse-name-val',
+        'address': 'preview-warehouse-address-val',
+        'city': 'preview-warehouse-city-val',
+        'state': 'preview-warehouse-state-val',
+        'zip_code': 'preview-warehouse-pin-val',
+        'contact_number': 'preview-warehouse-phone-val'
+    };
+
+    const settingChecks = {
+        'Hide_end_customer_contact_number': 'preview-customer-contact',
+        'Hide_warehouse_address': 'preview-warehouse-address',
+        'Hide_warehouse_mobile_number': 'preview-warehouse-mobile',
+        'Hide_product_details': 'preview-product-section',
+        'Hide_amount': 'preview-amount-box',
+        'Hide_dimensions': 'preview-weight-box',
+        'Hide_logo': 'preview-logo-box'
+    };
+
+    // Update text fields
+    Object.keys(previewFields).forEach(fieldId => {
+        const input = document.getElementById(fieldId);
+        const previewEl = document.getElementById(previewFields[fieldId]);
+        if (input && previewEl) {
+            input.addEventListener('input', function() {
+                previewEl.textContent = this.value;
+                if (fieldId === 'label_note') {
+                    document.getElementById('preview-note-section').style.display = this.value ? 'table-row' : 'none';
+                }
+            });
+        }
+    });
+
+    // Update checkboxes
+    Object.keys(settingChecks).forEach(checkId => {
+        const checkbox = document.getElementById(checkId);
+        const previewSection = document.getElementById(settingChecks[checkId]);
+        if (checkbox && previewSection) {
+            const updatePreview = () => {
+                if (checkId === 'Hide_product_details') {
+                    previewSection.style.display = checkbox.checked ? 'none' : 'table-row';
+                } else {
+                    previewSection.style.display = checkbox.checked ? 'none' : 'block';
+                }
+            };
+            checkbox.addEventListener('change', updatePreview);
+            updatePreview(); // Initial state
+        }
+    });
+
+    // Handle logo preview
+    const logoInput = document.getElementById('label_logo');
+    const previewLogoImg = document.getElementById('preview-logo-img');
+    if (logoInput && previewLogoImg) {
+        logoInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewLogoImg.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Initial check for label note
+    const labelNoteInput = document.getElementById('label_note');
+    if (labelNoteInput) {
+        document.getElementById('preview-note-section').style.display = labelNoteInput.value ? 'table-row' : 'none';
+    }
+});
+</script>
 @endsection

@@ -6,9 +6,22 @@ $moduleName = 'create Warehouse';
 
 @section('title', 'Add Warehouse')
 
-@section('content')w
+@section('content')
+@if (\Session::has('success') && !\Session::has('error'))
+<div class="alert alert-success alert-dismissible" role="alert">
+    {!! \Session::get('success') !!}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+@endif
+
+@if (\Session::has('error'))
+<div class="alert alert-danger alert-dismissible" role="alert">
+    {!! \Session::get('error') !!}
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+@endif
 <div class="row">
-  <div class="col-lg-10 mx-auto">
+  <div class="col-lg-8">
     <div class="card">
       <div class="card-header">
         <h5 class="mb-0">Add New Warehouse</h5>
@@ -189,51 +202,51 @@ $moduleName = 'create Warehouse';
               <div class="row">
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_end_customer_contact_number]"
-                           id="hide_end_customer_contact_number" value="1" {{ old('label_settings.Hide_end_customer_contact_number') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="hide_end_customer_contact_number">Hide End Customer Contact Number in Label</label>
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_end_customer_contact_number]"
+                           id="Hide_end_customer_contact_number" value="1" {{ old('label_settings.Hide_end_customer_contact_number') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_end_customer_contact_number">Hide End Customer Contact Number in Label</label>
                   </div>
                 </div>
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_warehouse_address]"
-                           id="hide_warehouse_address" value="1" {{ old('label_settings.Hide_warehouse_address') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="hide_warehouse_address">Hide Warehouse Address in Label</label>
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_warehouse_address]"
+                           id="Hide_warehouse_address" value="1" {{ old('label_settings.Hide_warehouse_address') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_warehouse_address">Hide Warehouse Address in Label</label>
                   </div>
                 </div>
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_warehouse_mobile_number]"
-                           id="hide_warehouse_mobile_number" value="1" {{ old('label_settings.Hide_warehouse_mobile_number') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="hide_warehouse_mobile_number">Hide Warehouse Mobile Number in Label</label>
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_warehouse_mobile_number]"
+                           id="Hide_warehouse_mobile_number" value="1" {{ old('label_settings.Hide_warehouse_mobile_number') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_warehouse_mobile_number">Hide Warehouse Mobile Number in Label</label>
                   </div>
                 </div>
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_product_details]"
-                           id="hide_product_details" value="1" {{ old('label_settings.Hide_product_details') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="hide_product_details">Hide Product Details in Label</label>
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_product_details]"
+                           id="Hide_product_details" value="1" {{ old('label_settings.Hide_product_details') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_product_details">Hide Product Details in Label</label>
                   </div>
                 </div>
                 <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_amount]"
-                           id="hide_amount" value="1" {{ old('label_settings.Hide_amount') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="hide_amount">Hide Amount in Label</label>
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_amount]"
+                           id="Hide_amount" value="1" {{ old('label_settings.Hide_amount') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_amount">Hide Amount in Label</label>
                   </div>
                 </div>
-                <div class="col-md-12w">
+                <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_dimensions]"
-                           id="hide_dimensions" value="1" {{ old('label_settings.Hide_dimensions') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="hide_dimensions">Hide Weight in Label</label>
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_dimensions]"
+                           id="Hide_dimensions" value="1" {{ old('label_settings.Hide_dimensions') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_dimensions">Hide Weight in Label</label>
                   </div>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-12">
                   <div class="form-check">
-                    <input class="form-check-input" type="checkbox" name="label_settings[Hide_logo]"
-                           id="hide_logo" value="1" {{ old('label_settings.Hide_logo') ? 'checked' : '' }}>
-                    <label class="form-check-label" for="hide_logo">Hide Logo in Label</label>
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_logo]"
+                           id="Hide_logo" value="1" {{ old('label_settings.Hide_logo') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_logo">Hide Logo in Label</label>
                   </div>
                 </div>
               </div>
@@ -282,5 +295,85 @@ $moduleName = 'create Warehouse';
       </div>
     </div>
   </div>
+  <div class="col-lg-4">
+    @include('admin.warehouses._label_preview', ['warehouse' => null])
+  </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const previewFields = {
+        'label_note': 'preview-note-text',
+        'warehouse_name': 'preview-warehouse-name-val',
+        'address': 'preview-warehouse-address-val',
+        'city': 'preview-warehouse-city-val',
+        'state': 'preview-warehouse-state-val',
+        'zip_code': 'preview-warehouse-pin-val',
+        'contact_number': 'preview-warehouse-phone-val'
+    };
+
+    const settingChecks = {
+        'Hide_end_customer_contact_number': 'preview-customer-contact',
+        'Hide_warehouse_address': 'preview-warehouse-address',
+        'Hide_warehouse_mobile_number': 'preview-warehouse-mobile',
+        'Hide_product_details': 'preview-product-section',
+        'Hide_amount': 'preview-amount-box',
+        'Hide_dimensions': 'preview-weight-box',
+        'Hide_logo': 'preview-logo-box'
+    };
+
+    // Update text fields
+    Object.keys(previewFields).forEach(fieldId => {
+        const input = document.getElementById(fieldId);
+        const previewEl = document.getElementById(previewFields[fieldId]);
+        if (input && previewEl) {
+            input.addEventListener('input', function() {
+                previewEl.textContent = this.value;
+                if (fieldId === 'label_note') {
+                    document.getElementById('preview-note-section').style.display = this.value ? 'table-row' : 'none';
+                }
+            });
+        }
+    });
+
+    // Update checkboxes
+    Object.keys(settingChecks).forEach(checkId => {
+        const checkbox = document.getElementById(checkId);
+        const previewSection = document.getElementById(settingChecks[checkId]);
+        if (checkbox && previewSection) {
+            const updatePreview = () => {
+                if (checkId === 'Hide_product_details') {
+                    previewSection.style.display = checkbox.checked ? 'none' : 'table-row';
+                } else {
+                    previewSection.style.display = checkbox.checked ? 'none' : 'block';
+                }
+            };
+            checkbox.addEventListener('change', updatePreview);
+            updatePreview(); // Initial state
+        }
+    });
+
+    // Handle logo preview
+    const logoInput = document.getElementById('label_logo');
+    const previewLogoImg = document.getElementById('preview-logo-img');
+    if (logoInput && previewLogoImg) {
+        logoInput.addEventListener('change', function() {
+            const file = this.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewLogoImg.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+
+    // Initial check for label note
+    const labelNoteInput = document.getElementById('label_note');
+    if (labelNoteInput) {
+        document.getElementById('preview-note-section').style.display = labelNoteInput.value ? 'table-row' : 'none';
+    }
+});
+</script>
 @endsection
