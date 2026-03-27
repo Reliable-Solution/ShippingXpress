@@ -12,12 +12,14 @@ use App\Http\Controllers\Admin\VendorPaymentRequestController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\ProductMasterController;
+use App\Http\Controllers\Admin\WeightDiscrepanciesController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TrackingController;
 use App\Models\Staff;
 use App\Http\Controllers\CodPlanController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\Admin\DemoVideoController;
 
 /*
 |--------------------------------------------------------------------------
@@ -204,4 +206,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     // Demo Video CRUD routes
     Route::resource('demo-videos', DemoVideoController::class);
     Route::resource('product-master', ProductMasterController::class);
+    Route::resource('weight-discrepancies', WeightDiscrepanciesController::class);
+    Route::get('weight-discrepancies-get-rate-card', [WeightDiscrepanciesController::class, 'getRateCard'])->name('weight-discrepancies.getRateCard');
+    Route::post('weight-discrepancies/{id}/status', [WeightDiscrepanciesController::class, 'updateStatus'])->name('weight-discrepancies.status');
 });

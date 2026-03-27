@@ -1868,7 +1868,37 @@ function toggleStatus(type) {
             </div>
         </div>
     </div>
+    
 </div>
+
+@if(Auth::user()->type == 1 && count($demoVideos) > 0)
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ __('Demo Videos') }}</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-4">
+                    @foreach($demoVideos as $video)
+                    <div class="col-md-4 col-sm-6 text-center">
+                        <div class="border rounded p-3 h-100 d-flex flex-column">
+                            <h6 class="mb-3">{{ $video->title }}</h6>
+                            <div class="mt-auto">
+                                <a href="{{ asset($video->video_url) }}" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                                    <i class="bx bx-play-circle me-1"></i> Watch Video
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@endif
+
 
 <!-- State Performance Section -->
 {{-- <div class="mb-4 bg-white rounded-lg shadow-sm">
@@ -2513,4 +2543,6 @@ function toggleStatus(type) {
     </div> --}}
 {{-- </div>
 @endif --}}
+
+
 @endsection

@@ -175,6 +175,12 @@
       "name": "Product Master",
       "icon": "menu-icon tf-icons bx bx-collection",
       "slug": "admin.product-master.*"
+    },
+    {
+      "url": "weight-discrepancies",
+      "name": "Weight Discrepancies",
+      "icon": "menu-icon tf-icons bx bx-tachometer",
+      "slug": "admin.weight-discrepancies.*"
     }
   ]
 }
