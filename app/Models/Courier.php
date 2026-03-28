@@ -139,4 +139,8 @@ class Courier extends Model
     {
         return $this->belongsTo(Warehouse::class, 'warehouse_id');
     }
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'vendor_id'); // if FK is vendor_id
+    }
 }

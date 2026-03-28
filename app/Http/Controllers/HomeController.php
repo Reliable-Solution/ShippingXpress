@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Models\TrackingHistory;
 use App\Models\VendorDetail;
 use App\Services\ClientCodeService;
+use App\Models\DemoVideo;
 
 class HomeController extends Controller
 {
@@ -313,7 +314,9 @@ class HomeController extends Controller
         $chartReturned[] = (int)$trend->returned ?? 0;
       }
 
-      return view('admin.dashboard',compact('chartDates','chartManifested','chartPicked','chartDelivered','chartReturned','priceDistribution','weightDistribution','totalWeightShipments','statePerformance','productStats','pendingCount','todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio', 'vendorTotalDue'));
+      $demoVideos = DemoVideo::where('status', '1')->get();
+
+      return view('admin.dashboard',compact('demoVideos','chartDates','chartManifested','chartPicked','chartDelivered','chartReturned','priceDistribution','weightDistribution','totalWeightShipments','statePerformance','productStats','pendingCount','todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio', 'vendorTotalDue'));
     }
     abort(403, 'You are not allowed to access this page.');
   }

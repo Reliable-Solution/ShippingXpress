@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = " Edit Demo Video";
+@endphp
+
 @section('title', 'Edit Demo Video')
 
 @section('content')

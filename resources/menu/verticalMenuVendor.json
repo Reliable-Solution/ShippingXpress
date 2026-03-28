@@ -119,6 +119,12 @@
           "slug": "admin.reports.billing-invoice"
         }
       ]
+    },
+    {
+      "url": "weight-discrepancies",
+      "name": "Weight Discrepancies",
+      "icon": "menu-icon tf-icons bx bx-tachometer",
+      "slug": "admin.weight-discrepancies.*"
     }
   ]
 }
