@@ -870,40 +870,51 @@ if (!function_exists('isDarkThemeEnabled')) {
 if (!function_exists('getCityState')) {
     function getCityState($pincode)
     {
+        // dd('here');
         try {
-            // $response = Http::get('https://api.postalpincode.in/pincode/' . $pincode);
-
             $response = Http::withHeaders([
                 'User-Agent' => 'Mozilla/5.0 (compatible; GlobalNetworkBot/1.0)'
-            ])->get('https://api.postalpincode.in/pincode/' . $pincode);
-
+            ])
+            ->withOptions([
+                'verify' => false,  // Disables SSL verification
+                'curl' => [
+                    CURLOPT_SSL_VERIFYPEER => false,
+                    CURLOPT_SSL_VERIFYHOST => false,
+                ]
+            ])
+            ->timeout(15)
+            ->get('https://api.postalpincode.in/pincode/' . $pincode);
+            // dd([
+            // 'status_code' => $response->status(),   // Check HTTP status (200, 404, 500)
+            // 'raw_body'    => $response->body(),      // Check raw API response
+            // 'json'        => $response->json(),      // Check parsed JSON
+            // ]);
             $res = $response->json();
-
             foreach ($res as $key => $value) {
                 $value = json_decode(json_encode($value));
                 if ($value->Status == "Success" && count($value->PostOffice) > 0) {
                     $postoffice = collect($value->PostOffice)->where('DeliveryStatus', 'Delivery')->flatten()->first();
                     if ($postoffice) {
-                        return response()->json([
-                            'city' => $postoffice->Division,
+                        return [
+                            'city'  => $postoffice->Division,
                             'state' => $postoffice->State
-                        ]);
+                        ];
                     }
                 }
             }
-            return response()->json([
-                'city' => '',
-                'state' => ''
-            ]);
+
+            return ['city' => '', 'state' => ''];
+
         } catch (\Exception $e) {
-            return response()->json([
-                'city' => '',
-                'state' => ''
+            dd([
+                'error_message' => $e->getMessage(),
+                'error_line'    => $e->getLine(),
+                'error_file'    => $e->getFile(),
             ]);
+            return ['city' => '', 'state' => ''];
         }
     }
 }
-
 if (!function_exists('gramToKg')) {
     function gramToKg($value, $decimal = 2) {
         return round((float)$value / 1000, $decimal);

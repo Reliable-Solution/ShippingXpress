@@ -22,6 +22,16 @@ class Kernel extends ConsoleKernel
         $schedule->command('tracking:update-status')
             ->everyThirtyMinutes()
             ->withoutOverlapping();
+
+        // Auto-accept weight discrepancies older than 7 days
+        $schedule->command('discrepancy:auto-accept')
+            ->daily()
+            ->withoutOverlapping();
+
+        // Generate COD Payouts daily
+        $schedule->command('payout:generate')
+            ->daily()
+            ->withoutOverlapping();
         
         // Fetch tracking status every 15 minutes
         $schedule->command('tracking:fetch-status')

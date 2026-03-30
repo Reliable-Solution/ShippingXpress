@@ -481,8 +481,27 @@ class CourierOrderController extends Controller
             $courier->height = $request->height;
             $courier->volumetric_weight = $request->volumetric_weight; // In Grams
             $courier->vol_weight = $request->vol_weight; // In KG
-            $courier->shipping_charges = $request->shipping_charges;
-            $courier->cod_charges = $request->cod_charges;
+            // Automatically calculate shipping charges if not provided or 0
+            $shippingCharges = $request->shipping_charges;
+            $calcCodCharge = 0;
+            if (empty($shippingCharges) || $shippingCharges == 0) {
+                $shippingCharges = VendorRateHelper::calculateShippingRate(
+                    $request->vendor_id, 
+                    (float)$request->weight * 1000, // weight is in kg in request, helper needs grams
+                    (float)$request->amount ?? 0, 
+                    $request->payment_method, 
+                    $request->transport_mode ?? 'Surface',
+                    null, // Origin (let helper find from warehouse)
+                    $request->shipping_pincode, // Dest
+                    $request->warehouse_id,
+                    null,
+                    $calcCodCharge
+                );
+            }
+            $courier->shipping_charges = $shippingCharges;
+
+            // Handle COD charges separately
+            $courier->cod_charges = ($request->payment_method === 'COD') ? $calcCodCharge : ($request->cod_charges ?? 0);
             $courier->tax_amount = $request->tax_amount;
             $courier->discount = $request->discount;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
@@ -1559,58 +1578,73 @@ class CourierOrderController extends Controller
     public function remittancesShow(Request $request)
     {
         $userType = Auth::user()->type;
-
+        
         if ($request->ajax()) {
             $vendorId = $request->input('vendor_id');
 
-            $query = Remittance::join('couriers', 'remittances.awb', '=', 'couriers.awb_number')
-                ->join('users', 'couriers.vendor_id', '=', 'users.id')
-                ->join('courier_products', 'courier_products.courier_id', '=', 'couriers.id')
+            $query = Courier::join('users', 'couriers.vendor_id', '=', 'users.id')
+                ->leftJoin('courier_products', 'courier_products.courier_id', '=', 'couriers.id')
                 ->select([
-                    'remittances.*',
+                    'couriers.id as courier_id',
                     'couriers.order_id',
-                    'couriers.vendor_id',
-                    'couriers.payment_method',
-                    'couriers.courier_company',
                     'couriers.awb_number',
+                    'couriers.courier_company',
                     'couriers.courier_status as courier_status_code',
+                    'couriers.updated_at',
                     'couriers.bank_transaction_id',
                     'couriers.remittances_status',
                     'couriers.transaction_image',
-                    'couriers.id as courier_id',
-                    'users.name as seller_name',
-                    'users.email as seller_email',
-                    'courier_products.amount as product_amount'
-                ])
+                    'couriers.created_at',
+                    'users.name as seller_name',                          
+                    'users.email as seller_email',                        
+                    DB::raw('SUM(courier_products.amount * courier_products.qty) as product_amount')
+                ])               
                 ->where('couriers.payment_method', 'COD')
                 ->where('couriers.is_deleted', 0)
-                ->where('couriers.courier_status', 8);
-            // dd($query);
+                ->whereIn('couriers.courier_status', [8, 13])
+                ->groupBy(
+                    'couriers.id', 
+                    'couriers.order_id', 
+                    'couriers.awb_number', 
+                    'couriers.courier_company', 
+                    'couriers.courier_status', 
+                    'couriers.updated_at', 
+                    'couriers.created_at',
+                    'couriers.bank_transaction_id', 
+                    'couriers.remittances_status', 
+                    'couriers.transaction_image', 
+                    'users.name', 
+                    'users.email'
+                );
+
             // Apply vendor filter based on user type
             if ($userType != 0 && $userType != 2) {
                 $query->where('couriers.vendor_id', Auth::id());
             } elseif (!empty($vendorId)) {
                 $query->where('couriers.vendor_id', $vendorId);
             }
-            // dd( $query->where('couriers.vendor_id', Auth::id()));
-            $query->latest('remittances.created_at');
-            // dd($query->get());
+
+            $query->latest('couriers.created_at');
+
             return DataTables::of($query)
                 ->addIndexColumn()
                 ->addColumn('order_id', fn($row) => $row->order_id ?? '')
                 ->addColumn('seller_name', fn($row) => $row->seller_name ?? '')
                 ->addColumn('seller_email', fn($row) => $row->seller_email ?? '')
                 ->addColumn('delivery_date', fn($row) =>
-                    $row->date ? \Carbon\Carbon::parse($row->date)->format('d-m-Y') : ''
+                    $row->updated_at ? \Carbon\Carbon::parse($row->updated_at)->format('d-m-Y') : ''
                 )
                 ->addColumn('product_amount', fn($row) => $row->product_amount ?? 0)
-                
                 ->addColumn('courier_details', fn($row) =>
                     ($row->courier_company ?? 'N/A') . '<br/>' . ($row->awb_number ?? 'N/A')
                 )
-                ->addColumn('courier_status', fn($row) =>
-                    '<span class="badge bg-success">Delivered</span>'
-                )
+                ->addColumn('courier_status', function ($row) {
+                    return match((int)$row->courier_status_code) {
+                        8  => '<span class="badge bg-success">Delivered</span>',
+                        13 => '<span class="badge bg-success">RTO Delivered</span>',
+                        default => '<span class="badge bg-secondary">Unknown</span>',
+                    };
+                })
                 ->addColumn('transaction_id', fn($row) => $row->bank_transaction_id ?? '')
                 ->addColumn('action', function ($row) {
                     if ($row->remittances_status === 'Pending') {
@@ -1628,7 +1662,7 @@ class CourierOrderController extends Controller
         $allVendorData = DB::table('users')->where('type', 1)->get();
 
         return view('admin.orders.remittances', compact('allVendorData'));
-    }    
+    }
     public function remittancesDetailVednorShow(Request $request)
     {
         // dd($date);
@@ -3417,7 +3451,19 @@ class CourierOrderController extends Controller
                 $courier->height = $orderData['height'];
                 $courier->volumetric_weight = $orderData['volumetric_weight'];
                 $courier->vol_weight = $orderData['vol_weight'];
-                $courier->shipping_charges = $orderData['shipping_charges'];
+                // Automatically calculate shipping charges during bulk import
+                $calcShippingCharges = VendorRateHelper::calculateShippingRate(
+                    $vendor ? $vendor->id : null, 
+                    (float)$orderData['weight'] * 1000, 
+                    (float)($orderData['Amount'] ?? 0), 
+                    $orderData['payment_method'], 
+                    'Surface',
+                    null, // Origin (let helper find from warehouse)
+                    $orderData['shipping_pincode'],
+                    $warehouseId
+                );
+                
+                $courier->shipping_charges = $calcShippingCharges > 0 ? $calcShippingCharges : $orderData['shipping_charges'];
                 $courier->cod_charges = $orderData['cod_charges'];
                 $courier->tax_amount = $orderData['tax_amount'];
                 $courier->discount = $orderData['discount'];
@@ -3710,6 +3756,32 @@ class CourierOrderController extends Controller
                 return (float)$product->qty * (float)$product->amount;
             });
 
+            // --- Recalculate Shipping Charges for the selected company ---
+            \Log::info("Recalculating shipment charges for Ekart", ['order_id' => $courier->order_id]);
+            $calcCodCharge = 0;
+            $newRate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id, 
+                $courier->weight, 
+                $grandTotal, 
+                $courier->payment_method, 
+                $courier->transport_mode ?? 'Surface',
+                null, 
+                $courier->shippingDetail->pin_code,
+                $courier->warehouse_id,
+                'Ekart Logistics',
+                $calcCodCharge
+            );
+
+            if ($newRate > 0) {
+                $courier->shipping_charges = $newRate;
+                $courier->cod_charges = $calcCodCharge;
+                $courier->save();
+                \Log::info("Shipment charge updated to: $newRate");
+            } else {
+                \Log::warning("Shipment charge calculation returned 0 for Ekart. Keeping old value: {$courier->shipping_charges}");
+            }
+            // -----------------------------------------------------------
+
             // Get first product for basic product info (can be extended for multiple products)
             $firstProduct = $courier->products->first();
             
@@ -3917,6 +3989,29 @@ class CourierOrderController extends Controller
                 return (float)$product->qty * (float)$product->amount;
             });
 
+            // --- Recalculate Shipping Charges for Xpressbees ---
+            \Log::info("Recalculating shipment charges for Xpressbees", ["order_id" => $courier->order_id]);
+            $calcCodCharge = 0;
+            $newRate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id, 
+                $courier->weight, 
+                $grandTotal, 
+                $courier->payment_method, 
+                $courier->transport_mode ?? 'Surface',
+                null, 
+                $courier->shippingDetail->pin_code,
+                $courier->warehouse_id,
+                'Xpressbees',
+                $calcCodCharge
+            );
+
+            if ($newRate > 0) {
+                $courier->shipping_charges = $newRate;
+                $courier->cod_charges = $calcCodCharge;
+                $courier->save();
+                \Log::info("Shipment charge updated to: " . $newRate);
+            }
+
             $orderData = [
                 'order_id' => $courier->order_id,
                 'payment_method' => $courier->payment_method,
@@ -4038,6 +4133,30 @@ class CourierOrderController extends Controller
             $grandTotal = $courier->products->sum(function($product) {
                 return (float)$product->qty * (float)$product->amount;
             });
+
+            // --- Recalculate Shipping Charges for Delhivery ---
+            \Log::info("Recalculating shipment charges for Delhivery", ["order_id" => $courier->order_id]);
+            $calcCodCharge = 0;
+            $newRate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id, 
+                $courier->weight, 
+                $grandTotal, 
+                $courier->payment_method, 
+                $courier->transport_mode ?? 'Surface',
+                null, 
+                $courier->shippingDetail->pin_code,
+                $courier->warehouse_id,
+                (strtolower($courier->transport_mode ?? 'Surface') == 'express' || strtolower($courier->transport_mode ?? 'Surface') == 'air') ? 'Delhivery Air' : 'Delhivery Surface',
+                $calcCodCharge
+            );
+
+            if ($newRate > 0) {
+                $courier->shipping_charges = $newRate;
+                $courier->cod_charges = $calcCodCharge;
+                $courier->save();
+                \Log::info("Shipment charge updated to: " . $newRate);
+            }
+            // ------------------------------------------------
 
             $orderData = [
                 'order_id' => $courier->order_id,

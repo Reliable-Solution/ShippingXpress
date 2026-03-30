@@ -559,7 +559,8 @@ $moduleName = 'Orders';
                             <option value="" disabled selected>Choose a Logistics Company</option>
                             <option value="xpressbees">Xpressbees Logistics</option>
                             <option value="ekart">Ekart Logistics</option>
-                            <option value="delhivery">Delhivery</option>
+                            <option value="delhivery">Delhivery Surface</option>
+                            <option value="delhivery_air">Delhivery Air</option>
                             <option value="dtdc_surface">DTDC Surface</option>
                             <option value="dtdc_air">DTDC Air</option>
                         </select>
@@ -1380,15 +1381,59 @@ $moduleName = 'Orders';
 
     $('#bulk-ship-btn').on('click', function() {
         var selectedIds = [];
+        var transportModes = new Set();
+        
         $('.row-checkbox:checked').each(function() {
-            selectedIds.push($(this).val());
+            var orderId = $(this).val();
+            selectedIds.push(orderId);
+            
+            // Get transport mode from DataTables row data
+            var rowData = dt_basic.row($(this).closest('tr')).data();
+            if (rowData && rowData.transport_mode) {
+                transportModes.add(rowData.transport_mode.toUpperCase());
+            }
         });
-
+        
         if (selectedIds.length === 0) {
             toastr.error('Please select at least one order');
             return;
         }
 
+        if (transportModes.size > 1) {
+            toastr.error('Selected orders have mixed transport modes. Please select orders with the same transport mode.');
+            return;
+        }
+
+        var commonMode = transportModes.values().next().value;
+        console.log('Common transport mode:', commonMode);
+
+        // Filter logistics company dropdown
+        $('#logistics-company option').each(function() {
+            var value = $(this).val();
+            if (value === "") {
+                $(this).show(); // "Choose a Logistics Company"
+                return;
+            }
+
+            if (commonMode === 'SURFACE') {
+                if (['xpressbees', 'ekart', 'delhivery', 'dtdc_surface'].includes(value)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            } else if (commonMode === 'AIR' || commonMode === 'EXPRESS') {
+                if (['delhivery_air', 'dtdc_air'].includes(value)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                }
+            } else {
+                $(this).show(); // Default behavior if mode is unknown
+            }
+        });
+
+        // Reset and show modal
+        $('#logistics-company').val("");
         $('.bulk-ship-modal').modal('show');
     });
 
@@ -1418,6 +1463,12 @@ $moduleName = 'Orders';
 
         // If Delhivery is selected, call createDelhiveryShipment
         if (logisticsCompany === 'delhivery') {
+            createDelhiveryShipment(selectedIds, logisticsCompany);
+            return;
+        }
+
+        // If Delhivery Air is selected, call createDelhiveryShipment
+        if (logisticsCompany === 'delhivery_air') {
             createDelhiveryShipment(selectedIds, logisticsCompany);
             return;
         }
