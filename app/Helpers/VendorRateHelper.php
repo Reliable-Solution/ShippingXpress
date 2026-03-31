@@ -5,7 +5,8 @@ namespace App\Helpers;
 use App\Models\VendorRateCart;
 use App\Models\VendorRateCartAssignment;
 use App\Models\RateCart;
-use App\Models\RateCartItem;
+use App\Models\RateCartItems;
+use App\Helpers\ShippingZoneHelper;
 
 class VendorRateHelper
 {
@@ -32,6 +33,7 @@ class VendorRateHelper
                 return $rateCart->items;
             }
         }
+
 
         // Return default/general rates if no rate cart assigned
         $defaultRateCart = RateCart::where('type', 'regular')->first();
@@ -70,118 +72,243 @@ class VendorRateHelper
      * @param string $shippingType (surface or air)
      * @return float
      */
-    public static function calculateShippingRate($vendorId, $weightInGrams, $price = 0, $courierType = 'prepaid', $shippingType = 'surface')
+    public static function calculateShippingRate($vendorId, $weightInGrams, $price = 0, $courierType = 'prepaid', $shippingType = 'surface', $originPincode = null, $destPincode = null, $warehouseId = null, $companyName = null, &$codChargeAmountOut = null)
     {
         $weight = $weightInGrams / 1000;
         $rateItem = null;
-        $codCharge = 0;
-        $codPercent = 0;
-        $codAmount = 0;
+        $codChargeAmount = 0; 
         $baseRate = 0;
 
-        // If vendor_id is null, use default rate cart
-        if ($vendorId === null) {
-            $defaultRateCart = RateCart::where('default', 1)->first();
-            if ($defaultRateCart) {
-                $rateItem = $defaultRateCart->items->where('weight', '>=', $weight)->sortBy('weight')->first();
-                if ($rateItem) {
-                    $codCharge = $rateItem->cod_charge ?? 0;
-                    $codPercent = $rateItem->cod_percent ?? 0;
-                    $codAmount = $defaultRateCart->cod_amount ?? 0;
+        \Log::info("Shipping Calculation Started", [
+            'vendor_id' => $vendorId,
+            'weight_grams' => $weightInGrams,
+            'price' => $price,
+            'courier_type' => $courierType,
+            'shipping_type' => $shippingType,
+            'origin' => $originPincode,
+            'dest' => $destPincode,
+            'warehouse_id' => $warehouseId,
+            'company_requested' => $companyName
+        ]);
 
-                    // Get base rate based on shipping type
-                    if (strtolower($shippingType) === 'air') {
-                        $baseRate = $rateItem->air_rate ?? 0;
-                    } else {
-                        $baseRate = $rateItem->surface_rate ?? 0;
-                    }
-                }
+        // Get origin pincode from warehouse if not provided
+        if (!$originPincode && isset($warehouseId)) {
+            $warehouse = \App\Models\Warehouse::find($warehouseId);
+            if ($warehouse && $warehouse->zip_code) {
+                $originPincode = $warehouse->zip_code;
             }
+        }
+
+        // Determine zone if pincodes are provided
+        $zone = 'roi'; 
+        if ($originPincode && $destPincode) {
+            $originResponse = getCityState($originPincode);
+            $destResponse = getCityState($destPincode); 
+
+            $originData = is_array($originResponse) ? $originResponse : (is_object($originResponse) && method_exists($originResponse, 'getData') ? $originResponse->getData(true) : []);
+            $destData = is_array($destResponse) ? $destResponse : (is_object($destResponse) && method_exists($destResponse, 'getData') ? $destResponse->getData(true) : []);
+
+            if (!empty($originData) && !empty($destData)) {
+                $zone = ShippingZoneHelper::determineZone(
+                    $originData['city'] ?? '', $originData['state'] ?? '',
+                    $destData['city'] ?? '', $destData['state'] ?? ''
+                );
+            }
+        }
+
+        // 1. Identify the Rate Cart
+        $rateCart = null;
+        if ($vendorId === null) {
+            $rateCart = RateCart::where('status', 1)->first();
         } else {
-            // First check if vendor has custom rate cart
             $vendorRateCarts = VendorRateCart::with('vendor')->where('vendor_id', $vendorId)->get();
             if ($vendorRateCarts->count() > 0) {
-                // Find the appropriate rate based on weight
-                $rateItem = $vendorRateCarts->where('weight', '>=', $weight)->sortBy('weight')->first();
-                if ($rateItem) {
-                    $codCharge = $rateItem->cod_charge ?? 0;
-                    $codPercent = $rateItem->cod_percent ?? 0;
-                    $codAmount = $rateItem->vendor->cod_amount ?? 0;
+                // OLD System (Column-based)
+                $rateItemModel = $vendorRateCarts->where('weight', '>=', $weight)->sortBy('weight')->first();
+                if ($rateItemModel) {
+                    $codCharge = $rateItemModel->cod_charge ?? 0;
+                    $codPercent = $rateItemModel->cod_percent ?? 0;
+                    $codAmount = $rateItemModel->vendor->cod_amount ?? 0;
 
-                    // Get base rate based on shipping type
-                    if (strtolower($shippingType) === 'air') {
-                        $baseRate = $rateItem->air_rate ?? 0;
+                    if (strtolower($shippingType) === 'air' || strtolower($shippingType) === 'express') {
+                        $baseRate = (float)$rateItemModel->air_rate ?? 0;
                     } else {
-                        $baseRate = $rateItem->surface_rate ?? 0;
+                        $baseRate = (float)$rateItemModel->surface_rate ?? 0;
                     }
+                    
+                    $finalRate = $baseRate;
+                    if (strtoupper($courierType) === 'COD') {
+                        $codChargeAmount = ($price <= $codAmount) ? $codCharge : ($codCharge + (($price - $codAmount) * $codPercent / 100));
+                        $finalRate += $codChargeAmount;
+                        if ($codChargeAmountOut !== null) $codChargeAmountOut = $codChargeAmount;
+                    }
+                    return (float)$finalRate;
                 }
             } else {
-                // Check if vendor has assigned rate cart
+                // NEW System (JSON-based)
                 $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
                 if ($assignment && !$assignment->is_custom) {
                     $rateCart = RateCart::find($assignment->rate_cart_id);
-                    if ($rateCart) {
-                        $rateItem = $rateCart->items->where('weight', '>=', $weight)->sortBy('weight')->first();
-                        if ($rateItem) {
-                            $codCharge = $rateItem->cod_charge ?? 0;
-                            $codPercent = $rateItem->cod_percent ?? 0;
-                            $codAmount = $rateCart->cod_amount ?? 0;
-
-                            // Get base rate based on shipping type
-                            if (strtolower($shippingType) === 'air') {
-                                $baseRate = $rateItem->air_rate ?? 0;
-                            } else {
-                                $baseRate = $rateItem->surface_rate ?? 0;
-                            }
-                        }
-                    }
                 } else {
-                    // Use default rate cart
-                    $defaultRateCart = RateCart::where('default', 1)->first();
-                    if ($defaultRateCart) {
-                        $rateItem = $defaultRateCart->items->where('weight', '>=', $weight)->sortBy('weight')->first();
-                        if ($rateItem) {
-                            $codCharge = $rateItem->cod_charge ?? 0;
-                            $codPercent = $rateItem->cod_percent ?? 0;
-                            $codAmount = $defaultRateCart->cod_amount ?? 0;
-
-                            // Get base rate based on shipping type
-                            if (strtolower($shippingType) === 'air') {
-                                $baseRate = $rateItem->air_rate ?? 0;
-                            } else {
-                                $baseRate = $rateItem->surface_rate ?? 0;
-                            }
-                        }
-                    }
+                    $rateCart = RateCart::where('status', 1)->first();
                 }
             }
         }
 
-        if (!$rateItem) {
-            return 0;
-        }
+        // 2. Find the specific company item in the Rate Cart
+        if ($rateCart) {
+            if ($companyName) {
+                $searchCompany = strtolower($companyName);
+                if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
+                if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
+                if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
+                else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
+                if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
+                else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
 
-        $totalRate = $baseRate;
-
-        // Calculate COD charges if courier type is COD
-        if (strtoupper($courierType) === 'COD') {
-            $codChargeAmount = 0;
-
-            // Check if order amount is less than or equal to COD Amount
-            if ($price <= $codAmount) {
-                // Fixed COD charge only
-                $codChargeAmount = $codCharge;
+                $rateItem = $rateCart->items()
+                    ->where('company_name', 'LIKE', "%$searchCompany%")
+                    ->first();
+                // dd($rateItem);
+                if (!$rateItem) $rateItem = $rateCart->items()->first();
             } else {
-                // Fixed COD charge + percentage on amount exceeding COD Amount
-                $excessAmount = $price - $codAmount;
-                $percentageCharge = ($excessAmount * $codPercent) / 100;
-                $codChargeAmount = $codCharge + $percentageCharge;
+                $rateItem = $rateCart->items()->first();
             }
 
-            $totalRate += $codChargeAmount;
+            if ($rateItem && $rateItem->rate_details) {
+                // Total shipping (base + extra slabs)
+                $shippingRate = self::calculateFinalRate($rateItem->rate_details, $weight, $zone);
+                
+                // NEW COD Calculation Logic
+                if (strtoupper($courierType) === 'COD') {
+                    // Try to find the correct weight slab for COD charges
+                    $details = $rateItem->rate_details;
+                    uksort($details, function($a, $b) {
+                        return (float)$a <=> (float)$b;
+                    });
+                    
+                    $codChargeStr = '0|0';
+                    foreach ($details as $slabWeight => $rates) {
+                        if ((float)$weight <= (float)$slabWeight) {
+                            $codChargeStr = $rates['cod_charges'] ?? '0|0';
+                            break;
+                        }
+                    }
+                    if ($codChargeStr == '0|0') {
+                        $lastSlab = end($details);
+                        $codChargeStr = $lastSlab['cod_charges'] ?? '0|0';
+                    }
+
+                    // Parse fixed|percent%
+                    $parts = explode('|', $codChargeStr);
+                    $fixedCharge = (float)preg_replace('/[^0-9.]/', '', $parts[0] ?? 0);
+                    $percentPart = $parts[1] ?? '0';
+                    $percentCharge = (float)preg_replace('/[^0-9.]/', '', $percentPart);
+                    $percentAmount = ($price * $percentCharge) / 100;
+
+                    // Take maximum of fixed and percent
+                    $codChargeAmount = max($fixedCharge, $percentAmount);
+                    $shippingRate += $codChargeAmount;
+                    
+                    \Log::info("Advanced COD Calculation", [
+                        'format' => $codChargeStr,
+                        'fixed' => $fixedCharge,
+                        'percent' => $percentCharge,
+                        'percent_amount' => $percentAmount,
+                        'chosen_cod' => $codChargeAmount
+                    ]);
+                    
+                    if ($codChargeAmountOut !== null) {
+                        $codChargeAmountOut = $codChargeAmount;
+                    }
+                }
+
+                \Log::info("Final Shipping Rate Result", [
+                    'total' => $shippingRate,
+                    'cod' => $codChargeAmount
+                ]);
+                return (float)$shippingRate;
+            }
         }
 
-        return $totalRate;
+        \Log::error("Shipping Calculation Failed: Could not identify Rate Item.");
+        return 0.0;
+    }
+
+
+    /**
+     * Helper to calculate the final rate using Base + Incremental logic.
+     * Logic: 20|10 means 20 is base price for the first slab (e.g. 0.5kg), 
+     * and 10 is the extra charge for every additional slab.
+     */
+    private static function calculateFinalRate($rateDetails, $weight, $zone)
+    {
+        if (empty($rateDetails)) return 0;
+
+        // Ensure keys are sorted numerically
+        uksort($rateDetails, function($a, $b) {
+            return (float)$a <=> (float)$b;
+        });
+
+        // 1. Find the first slab that is >= the actual weight
+        foreach ($rateDetails as $slabWeight => $rates) {
+            if ((float)$weight <= (float)$slabWeight) {
+                $rateValue = $rates[$zone] ?? $rates['roi'] ?? '0|0';
+                $parts = explode('|', $rateValue);
+                return (float)($parts[0] ?? 0);
+            }
+        }
+
+        // 2. If weight is beyond all slabs, use the last slab as base and add incremental
+        $lastSlabWeight = (float) array_key_last($rateDetails);
+        $lastSlabRates = end($rateDetails);
+        
+        $rateValue = $lastSlabRates[$zone] ?? $lastSlabRates['roi'] ?? '0|0';
+        $parts = explode('|', $rateValue);
+        $basePrice = (float)($parts[0] ?? 0);
+        $extraCharge = (float)($parts[1] ?? 0);
+
+        // Calculate extra charges for additional weight
+        $extraWeight = $weight - $lastSlabWeight;
+        
+        // Use the first slab's weight as the unit for incremental calculation (standard practice)
+        reset($rateDetails);
+        $firstSlabWeight = (float) key($rateDetails);
+        
+        if ($firstSlabWeight <= 0) $firstSlabWeight = 0.5; // Fallback to avoid division by zero
+        
+        $numExtraSlabs = ceil($extraWeight / $firstSlabWeight);
+        
+        return $basePrice + ($numExtraSlabs * $extraCharge);
+    }
+
+    /**
+     * Helper to retrieve the raw rate string from JSON details based on zone. (Not used anymore but kept for reference)
+     */
+    private static function getRateFromDetails($rateDetails, $weight, $zone)
+    {
+        if (empty($rateDetails)) return 0;
+
+        uksort($rateDetails, function($a, $b) {
+            return (float)$a <=> (float)$b;
+        });
+
+        foreach ($rateDetails as $slabWeight => $rates) {
+            if ((float)$weight <= (float)$slabWeight) {
+                $rateValue = $rates[$zone] ?? $rates['roi'] ?? 0;
+                if (is_string($rateValue) && str_contains($rateValue, '|')) {
+                    $rateValue = explode('|', $rateValue)[0];
+                }
+                return (float)$rateValue;
+            }
+        }
+
+        $lastSlab = end($rateDetails);
+        $rateValue = $lastSlab[$zone] ?? $lastSlab['roi'] ?? 0;
+        if (is_string($rateValue) && str_contains($rateValue, '|')) {
+            $rateValue = explode('|', $rateValue)[0];
+        }
+        return (float)$rateValue;
     }
 
     /**
@@ -200,13 +327,14 @@ class VendorRateHelper
      */
     public static function getVendorRateByWeight($vendorId, $weightInGrams)
     {
+        $weight = $weightInGrams / 1000;
+
         // First check if vendor has custom rate cart
         $vendorRateCarts = VendorRateCart::where('vendor_id', $vendorId)->get();
 
         if ($vendorRateCarts->count() > 0) {
-            // Find the appropriate rate based on weight in grams
-            $rateItem = $vendorRateCarts->where('weight', '>=', $weightInGrams)->sortBy('weight')->first();
-            return $rateItem;
+            // Find the appropriate rate based on weight (using standard weight column)
+            return $vendorRateCarts->where('weight', '>=', $weight)->sortBy('weight')->first();
         }
 
         // Check if vendor has assigned rate cart
@@ -214,14 +342,15 @@ class VendorRateHelper
         if ($assignment && !$assignment->is_custom) {
             $rateCart = RateCart::find($assignment->rate_cart_id);
             if ($rateCart) {
-                return $rateCart->items->where('weight', '>=', $weightInGrams)->sortBy('weight')->first();
+                // Return the first item (company), as this method usually expects a model or null
+                return $rateCart->items()->first();
             }
         }
 
-        // Use default rate cart
-        $defaultRateCart = RateCart::where('type', 'regular')->first();
+        // Use default rate cart (fallback to first active)
+        $defaultRateCart = RateCart::where('status', 1)->first();
         if ($defaultRateCart) {
-            return $defaultRateCart->items->where('weight', '>=', $weightInGrams)->sortBy('weight')->first();
+            return $defaultRateCart->items()->first();
         }
 
         return null;

@@ -92,7 +92,6 @@ $moduleName = ' NDR Shipments';
     </div>
     <!-- sjr end -->
 
-    <div class="table-responsive">
       <table class="datatables-basic admin-table table table-bordered admin-table border-top">
         <thead class="table-header">
           <tr>
@@ -110,7 +109,6 @@ $moduleName = ' NDR Shipments';
           </tr>
         </thead>
       </table>
-    </div>
   </div>
 </div>
 </div>

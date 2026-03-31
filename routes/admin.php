@@ -209,4 +209,9 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::resource('weight-discrepancies', WeightDiscrepanciesController::class);
     Route::get('weight-discrepancies-get-rate-card', [WeightDiscrepanciesController::class, 'getRateCard'])->name('weight-discrepancies.getRateCard');
     Route::post('weight-discrepancies/{id}/status', [WeightDiscrepanciesController::class, 'updateStatus'])->name('weight-discrepancies.status');
+
+    // COD Payout routes
+    Route::get('/cod-payout', [App\Http\Controllers\Admin\CodPayoutController::class, 'index'])->name('cod-payout.index');
+    Route::post('/cod-payout/update-status', [App\Http\Controllers\Admin\CodPayoutController::class, 'updateStatus'])->name('cod-payout.updateStatus');
+    Route::get('/cod-payout/download/{id}', [App\Http\Controllers\Admin\CodPayoutController::class, 'download'])->name('cod-payout.download');
 });

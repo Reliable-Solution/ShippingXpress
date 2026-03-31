@@ -22,7 +22,10 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use App\Models\Passbook;
 use App\Models\LostCourier;
+use App\Models\RateCart;
+use App\Models\VendorRateCartAssignment;
 use App\Helpers\VendorRateHelper;
 
 class CourierOrderController extends Controller
@@ -481,8 +484,27 @@ class CourierOrderController extends Controller
             $courier->height = $request->height;
             $courier->volumetric_weight = $request->volumetric_weight; // In Grams
             $courier->vol_weight = $request->vol_weight; // In KG
-            $courier->shipping_charges = $request->shipping_charges;
-            $courier->cod_charges = $request->cod_charges;
+            // Automatically calculate shipping charges if not provided or 0
+            $shippingCharges = $request->shipping_charges;
+            $calcCodCharge = 0;
+            if (empty($shippingCharges) || $shippingCharges == 0) {
+                $shippingCharges = VendorRateHelper::calculateShippingRate(
+                    $request->vendor_id, 
+                    (float)$request->weight * 1000, // weight is in kg in request, helper needs grams
+                    (float)$request->amount ?? 0, 
+                    $request->payment_method, 
+                    $request->transport_mode ?? 'Surface',
+                    null, // Origin (let helper find from warehouse)
+                    $request->shipping_pincode, // Dest
+                    $request->warehouse_id,
+                    null,
+                    $calcCodCharge
+                );
+            }
+            $courier->shipping_charges = $shippingCharges;
+
+            // Handle COD charges separately
+            $courier->cod_charges = ($request->payment_method === 'COD') ? $calcCodCharge : ($request->cod_charges ?? 0);
             $courier->tax_amount = $request->tax_amount;
             $courier->discount = $request->discount;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
@@ -1559,58 +1581,73 @@ class CourierOrderController extends Controller
     public function remittancesShow(Request $request)
     {
         $userType = Auth::user()->type;
-
+        
         if ($request->ajax()) {
             $vendorId = $request->input('vendor_id');
 
-            $query = Remittance::join('couriers', 'remittances.awb', '=', 'couriers.awb_number')
-                ->join('users', 'couriers.vendor_id', '=', 'users.id')
-                ->join('courier_products', 'courier_products.courier_id', '=', 'couriers.id')
+            $query = Courier::join('users', 'couriers.vendor_id', '=', 'users.id')
+                ->leftJoin('courier_products', 'courier_products.courier_id', '=', 'couriers.id')
                 ->select([
-                    'remittances.*',
+                    'couriers.id as courier_id',
                     'couriers.order_id',
-                    'couriers.vendor_id',
-                    'couriers.payment_method',
-                    'couriers.courier_company',
                     'couriers.awb_number',
+                    'couriers.courier_company',
                     'couriers.courier_status as courier_status_code',
+                    'couriers.updated_at',
                     'couriers.bank_transaction_id',
                     'couriers.remittances_status',
                     'couriers.transaction_image',
-                    'couriers.id as courier_id',
-                    'users.name as seller_name',
-                    'users.email as seller_email',
-                    'courier_products.amount as product_amount'
-                ])
+                    'couriers.created_at',
+                    'users.name as seller_name',                          
+                    'users.email as seller_email',                        
+                    DB::raw('SUM(courier_products.amount * courier_products.qty) as product_amount')
+                ])               
                 ->where('couriers.payment_method', 'COD')
                 ->where('couriers.is_deleted', 0)
-                ->where('couriers.courier_status', 8);
-            // dd($query);
+                ->whereIn('couriers.courier_status', [8, 13])
+                ->groupBy(
+                    'couriers.id', 
+                    'couriers.order_id', 
+                    'couriers.awb_number', 
+                    'couriers.courier_company', 
+                    'couriers.courier_status', 
+                    'couriers.updated_at', 
+                    'couriers.created_at',
+                    'couriers.bank_transaction_id', 
+                    'couriers.remittances_status', 
+                    'couriers.transaction_image', 
+                    'users.name', 
+                    'users.email'
+                );
+
             // Apply vendor filter based on user type
             if ($userType != 0 && $userType != 2) {
                 $query->where('couriers.vendor_id', Auth::id());
             } elseif (!empty($vendorId)) {
                 $query->where('couriers.vendor_id', $vendorId);
             }
-            // dd( $query->where('couriers.vendor_id', Auth::id()));
-            $query->latest('remittances.created_at');
-            // dd($query->get());
+
+            $query->latest('couriers.created_at');
+
             return DataTables::of($query)
                 ->addIndexColumn()
                 ->addColumn('order_id', fn($row) => $row->order_id ?? '')
                 ->addColumn('seller_name', fn($row) => $row->seller_name ?? '')
                 ->addColumn('seller_email', fn($row) => $row->seller_email ?? '')
                 ->addColumn('delivery_date', fn($row) =>
-                    $row->date ? \Carbon\Carbon::parse($row->date)->format('d-m-Y') : ''
+                    $row->updated_at ? \Carbon\Carbon::parse($row->updated_at)->format('d-m-Y') : ''
                 )
                 ->addColumn('product_amount', fn($row) => $row->product_amount ?? 0)
-                
                 ->addColumn('courier_details', fn($row) =>
                     ($row->courier_company ?? 'N/A') . '<br/>' . ($row->awb_number ?? 'N/A')
                 )
-                ->addColumn('courier_status', fn($row) =>
-                    '<span class="badge bg-success">Delivered</span>'
-                )
+                ->addColumn('courier_status', function ($row) {
+                    return match((int)$row->courier_status_code) {
+                        8  => '<span class="badge bg-success">Delivered</span>',
+                        13 => '<span class="badge bg-success">RTO Delivered</span>',
+                        default => '<span class="badge bg-secondary">Unknown</span>',
+                    };
+                })
                 ->addColumn('transaction_id', fn($row) => $row->bank_transaction_id ?? '')
                 ->addColumn('action', function ($row) {
                     if ($row->remittances_status === 'Pending') {
@@ -1628,7 +1665,7 @@ class CourierOrderController extends Controller
         $allVendorData = DB::table('users')->where('type', 1)->get();
 
         return view('admin.orders.remittances', compact('allVendorData'));
-    }    
+    }
     public function remittancesDetailVednorShow(Request $request)
     {
         // dd($date);
@@ -2015,6 +2052,98 @@ class CourierOrderController extends Controller
 
                 // If cancel success OR no courier then soft delete
                 if ($result['status']) {
+                    $oldStatus = $courier->courier_status;
+                    
+                    // Refund shipping charges if status is 1, 3, or 4
+                    if (in_array($oldStatus, [1, 3, 4])) {
+                        $refundAmount = floatval($courier->shipping_charges);
+                        
+                        if ($refundAmount > 0) {
+                            $vendor = User::find($courier->vendor_id);
+                            if ($vendor) {
+                                // Update vendor balance
+                                $vendor->wallet_balance = ($vendor->wallet_balance ?? 0) + $refundAmount;
+                                $vendor->save();
+
+                                // Create Passbook Entry
+                                Passbook::create([
+                                    'user_id' => $vendor->id,
+                                    'description' => "Order Cancelled Refund (Order ID: {$courier->order_id})",
+                                    'credit' => $refundAmount,
+                                    'debit' => 0,
+                                    'balance' => $vendor->wallet_balance,
+                                    'courier_id' => $courier->id,
+                                ]);
+                                
+                                Log::info('Order Cancelled Refund processed', [
+                                    'order_id' => $courier->order_id,
+                                    'vendor_id' => $vendor->id,
+                                    'amount' => $refundAmount,
+                                    'old_status' => $oldStatus
+                                ]);
+                            }
+                        }
+                    }
+
+                    // Conditional COD refund for status 5 & 7
+                    if (in_array($oldStatus, [5, 7]) && strtoupper($courier->payment_method) === 'COD') {
+                        $vendorId = $courier->vendor_id;
+                        $companyName = $courier->courier_company;
+                        
+                        // Map company name as per VendorRateHelper logic
+                        $searchCompany = strtolower($companyName);
+                        if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
+                        if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
+                        if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
+                        else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
+                        if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
+                        else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
+
+                        // Get the vendor's assigned rate cart or fallback to default
+                        $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
+                        $rateCart = null;
+                        if ($assignment && !$assignment->is_custom) {
+                            $rateCart = RateCart::find($assignment->rate_cart_id);
+                        } else {
+                            $rateCart = RateCart::where('status', 1)->first();
+                        }
+
+                        if ($rateCart) {
+                            $rateItem = $rateCart->items()
+                                ->where('company_name', 'LIKE', "%$searchCompany%")
+                                ->first();
+                                                                                                           
+                            // If cod_disabled is 1, refund cod_charges
+                            if ($rateItem && $rateItem->cod_disabled == 1) {
+                                $refundCodAmount = floatval($courier->cod_charges);
+                                
+                                if ($refundCodAmount > 0) {
+                                    $vendor = User::find($vendorId);
+                                    if ($vendor) {
+                                        $vendor->wallet_balance = ($vendor->wallet_balance ?? 0) + $refundCodAmount;
+                                        $vendor->save();
+
+                                        Passbook::create([
+                                            'user_id' => $vendor->id,
+                                            'description' => "Order Cancelled COD Refund (Order ID: {$courier->order_id})",
+                                            'credit' => $refundCodAmount,
+                                            'debit' => 0,
+                                            'balance' => $vendor->wallet_balance,
+                                            'courier_id' => $courier->id,
+                                        ]);
+                                        
+                                        Log::info('Order COD Refund processed', [
+                                            'order_id' => $courier->order_id,
+                                            'vendor_id' => $vendor->id,
+                                            'amount' => $refundCodAmount,
+                                            'old_status' => $oldStatus
+                                        ]);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     $courier->courier_status = 2; // Set status to Cancelled
                     $courier->save();
                     return true;
@@ -3417,7 +3546,19 @@ class CourierOrderController extends Controller
                 $courier->height = $orderData['height'];
                 $courier->volumetric_weight = $orderData['volumetric_weight'];
                 $courier->vol_weight = $orderData['vol_weight'];
-                $courier->shipping_charges = $orderData['shipping_charges'];
+                // Automatically calculate shipping charges during bulk import
+                $calcShippingCharges = VendorRateHelper::calculateShippingRate(
+                    $vendor ? $vendor->id : null, 
+                    (float)$orderData['weight'] * 1000, 
+                    (float)($orderData['Amount'] ?? 0), 
+                    $orderData['payment_method'], 
+                    'Surface',
+                    null, // Origin (let helper find from warehouse)
+                    $orderData['shipping_pincode'],
+                    $warehouseId
+                );
+                
+                $courier->shipping_charges = $calcShippingCharges > 0 ? $calcShippingCharges : $orderData['shipping_charges'];
                 $courier->cod_charges = $orderData['cod_charges'];
                 $courier->tax_amount = $orderData['tax_amount'];
                 $courier->discount = $orderData['discount'];
@@ -3710,6 +3851,32 @@ class CourierOrderController extends Controller
                 return (float)$product->qty * (float)$product->amount;
             });
 
+            // --- Recalculate Shipping Charges for the selected company ---
+            \Log::info("Recalculating shipment charges for Ekart", ['order_id' => $courier->order_id]);
+            $calcCodCharge = 0;
+            $newRate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id, 
+                $courier->weight, 
+                $grandTotal, 
+                $courier->payment_method, 
+                $courier->transport_mode ?? 'Surface',
+                null, 
+                $courier->shippingDetail->pin_code,
+                $courier->warehouse_id,
+                'Ekart Logistics',
+                $calcCodCharge
+            );
+
+            if ($newRate > 0) {
+                $courier->shipping_charges = $newRate;
+                $courier->cod_charges = $calcCodCharge;
+                $courier->save();
+                \Log::info("Shipment charge updated to: $newRate");
+            } else {
+                \Log::warning("Shipment charge calculation returned 0 for Ekart. Keeping old value: {$courier->shipping_charges}");
+            }
+            // -----------------------------------------------------------
+
             // Get first product for basic product info (can be extended for multiple products)
             $firstProduct = $courier->products->first();
             
@@ -3849,6 +4016,18 @@ class CourierOrderController extends Controller
                     'pin' => $courier->warehouse->zip_code ?? ''
                 ],
             ];
+            // Check for sufficient wallet balance
+            $deductAmount = floatval($courier->shipping_charges);
+            $vendor = $courier->vendor;
+            
+            if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => 'Insufficient wallet balance'
+                ];
+                continue;
+            }
+
             // dd($orderData);
             $result = $ekartService->createShipment($orderData);
 
@@ -3857,6 +4036,29 @@ class CourierOrderController extends Controller
                 $courier->status = 1;
                 $courier->awb_number = $result['data']['barcodes']['wbn'] ?? $result['data']['tracking_id'] ?? null;
                 $courier->save();
+
+                // Deduct from wallet balance
+                if (isset($vendor)) {
+                    $vendor->wallet_balance -= $deductAmount;
+                    $vendor->save();
+
+                    // Create Passbook Entry
+                    Passbook::create([
+                        'user_id' => $vendor->id,
+                        'description' => "Shipment Created (AWB: {$courier->awb_number})",
+                        'credit' => 0,
+                        'debit' => $deductAmount,
+                        'balance' => $vendor->wallet_balance,
+                        'courier_id' => $courier->id,
+                    ]);
+
+                    \Log::info('Wallet balance deducted for Ekart shipment creation', [
+                        'order_id' => $courier->order_id,
+                        'vendor_id' => $vendor->id,
+                        'amount' => $deductAmount
+                    ]);
+                }
+
                 $successCount++;
             } else {
                 $failedOrders[] = [
@@ -3917,6 +4119,29 @@ class CourierOrderController extends Controller
                 return (float)$product->qty * (float)$product->amount;
             });
 
+            // --- Recalculate Shipping Charges for Xpressbees ---
+            \Log::info("Recalculating shipment charges for Xpressbees", ["order_id" => $courier->order_id]);
+            $calcCodCharge = 0;
+            $newRate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id, 
+                $courier->weight, 
+                $grandTotal, 
+                $courier->payment_method, 
+                $courier->transport_mode ?? 'Surface',
+                null, 
+                $courier->shippingDetail->pin_code,
+                $courier->warehouse_id,
+                'Xpressbees',
+                $calcCodCharge
+            );
+
+            if ($newRate > 0) {
+                $courier->shipping_charges = $newRate;
+                $courier->cod_charges = $calcCodCharge;
+                $courier->save();
+                \Log::info("Shipment charge updated to: " . $newRate);
+            }
+
             $orderData = [
                 'order_id' => $courier->order_id,
                 'payment_method' => $courier->payment_method,
@@ -3966,6 +4191,18 @@ class CourierOrderController extends Controller
                 })->toArray(),
             ];
 
+            // Check for sufficient wallet balance
+            $deductAmount = floatval($courier->shipping_charges);
+            $vendor = $courier->vendor;
+
+            if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => 'Insufficient wallet balance'
+                ];
+                continue;
+            }
+
             $result = $xpressbeeService->createShipment($orderData);
 
             if ($result['status']) {
@@ -3978,6 +4215,28 @@ class CourierOrderController extends Controller
                 $courier->awb_number = $awb;
                 $courier->shipping_id = $shipmentId; // new field
                 $courier->save();
+
+                // Deduct from wallet balance
+                if (isset($vendor)) {
+                    $vendor->wallet_balance -= $deductAmount;
+                    $vendor->save();
+
+                    // Create Passbook Entry
+                    Passbook::create([
+                        'user_id' => $vendor->id,
+                        'description' => "Shipment Created (AWB: {$courier->awb_number})",
+                        'credit' => 0,
+                        'debit' => $deductAmount,
+                        'balance' => $vendor->wallet_balance,
+                        'courier_id' => $courier->id,
+                    ]);
+
+                    \Log::info('Wallet balance deducted for Xpressbees shipment creation', [
+                        'order_id' => $courier->order_id,
+                        'vendor_id' => $vendor->id,
+                        'amount' => $deductAmount
+                    ]);
+                }
 
                 $successCount++;
 
@@ -4039,6 +4298,30 @@ class CourierOrderController extends Controller
                 return (float)$product->qty * (float)$product->amount;
             });
 
+            // --- Recalculate Shipping Charges for Delhivery ---
+            \Log::info("Recalculating shipment charges for Delhivery", ["order_id" => $courier->order_id]);
+            $calcCodCharge = 0;
+            $newRate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id, 
+                $courier->weight, 
+                $grandTotal, 
+                $courier->payment_method, 
+                $courier->transport_mode ?? 'Surface',
+                null, 
+                $courier->shippingDetail->pin_code,
+                $courier->warehouse_id,
+                (strtolower($courier->transport_mode ?? 'Surface') == 'express' || strtolower($courier->transport_mode ?? 'Surface') == 'air') ? 'Delhivery Air' : 'Delhivery Surface',
+                $calcCodCharge
+            );
+
+            if ($newRate > 0) {
+                $courier->shipping_charges = $newRate;
+                $courier->cod_charges = $calcCodCharge;
+                $courier->save();
+                \Log::info("Shipment charge updated to: " . $newRate);
+            }
+            // ------------------------------------------------
+
             $orderData = [
                 'order_id' => $courier->order_id,
                 'payment_method' => $courier->payment_method,
@@ -4072,6 +4355,18 @@ class CourierOrderController extends Controller
                 'invoice_number' => 'INV-' . $courier->order_id,
                 'seller_gst_tin' => $courier->vendor->vendorDetails->gst_no ?? '',
             ];
+            // Check for sufficient wallet balance
+            $deductAmount = floatval($courier->shipping_charges);
+            $vendor = $courier->vendor;
+
+            if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => 'Insufficient wallet balance'
+                ];
+                continue;
+            }
+
             $result = $delhiveryService->createShipment($orderData);
             // dd($result);
 
@@ -4080,6 +4375,29 @@ class CourierOrderController extends Controller
                 $courier->status = 1;
                 $courier->awb_number = $result['data']['packages'][0]['waybill'] ?? $result['data']['waybill'] ?? null;
                 $courier->save();
+
+                // Deduct from wallet balance
+                if (isset($vendor)) {
+                    $vendor->wallet_balance -= $deductAmount;
+                    $vendor->save();
+
+                    // Create Passbook Entry
+                    Passbook::create([
+                        'user_id' => $vendor->id,
+                        'description' => "Shipment Created (AWB: {$courier->awb_number})",
+                        'credit' => 0,
+                        'debit' => $deductAmount,
+                        'balance' => $vendor->wallet_balance,
+                        'courier_id' => $courier->id,
+                    ]);
+
+                    \Log::info('Wallet balance deducted for Delhivery shipment creation', [
+                        'order_id' => $courier->order_id,
+                        'vendor_id' => $vendor->id,
+                        'amount' => $deductAmount
+                    ]);
+                }
+
                 $successCount++;
             } else {
                 $failedOrders[] = [

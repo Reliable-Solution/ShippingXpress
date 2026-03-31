@@ -9,7 +9,7 @@ $moduleName = 'Edit Rate Card';
 @section('content')
 
 @php
-$companies = ['Xpressbees','Ekart Logistics','Delhivery', 'DTDC Surface', 'DTDC AIR'];
+$companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air', 'DTDC Surface', 'DTDC AIR'];
 @endphp
 
 <div class="row">
@@ -236,14 +236,17 @@ document.querySelectorAll('.add-row').forEach(button => {
   });
 });
 
-document.addEventListener('input', function (e) {
-  // Handle weight input changes
-  if (e.target.classList.contains('weight-input')) {
-    const row = e.target.closest('tr');
-    const companyIndex = row.closest('table').dataset.company;
-    const weight = e.target.value || 'temp_' + Date.now();
+let lastInputValues = {};
 
-    // Update all inputs in this row including the weight input itself
+document.addEventListener('input', function (e) {
+  const target = e.target;
+  
+  // Handle weight input changes
+  if (target.classList.contains('weight-input')) {
+    const row = target.closest('tr');
+    const companyIndex = row.closest('table').dataset.company;
+    const weight = target.value || 'temp_' + Date.now();
+
     row.querySelectorAll('input[name*="[rate_details]"]').forEach(input => {
       const nameMatch = input.name.match(/\[([^\]]+)\]$/);
       if (nameMatch) {
@@ -251,20 +254,29 @@ document.addEventListener('input', function (e) {
         input.name = `companies[${companyIndex}][rate_details][${weight}][${fieldName}]`;
       }
     });
+    return;
   }
 
   // Auto-format rate inputs with | separator
-  if (e.target.matches('input[name*="rate_details"][name*="[within_city]"], input[name*="rate_details"][name*="[within_state]"], input[name*="rate_details"][name*="[metro]"], input[name*="rate_details"][name*="[roi]"], input[name*="rate_details"][name*="[ne_jk]"], input[name*="rate_details"][name*="[cod_charges]"]')) {
-    let value = e.target.value.replace(/[^0-9]/g, ''); // Remove non-numeric characters
+  if (target.matches('input[name*="rate_details"][name*="[within_city]"], input[name*="rate_details"][name*="[within_state]"], input[name*="rate_details"][name*="[metro]"], input[name*="rate_details"][name*="[roi]"], input[name*="rate_details"][name*="[ne_jk]"], input[name*="rate_details"][name*="[cod_charges]"]')) {
+    let value = target.value;
+    const inputId = target.name;
+    const prevValue = lastInputValues[inputId] || '';
+    lastInputValues[inputId] = value;
 
-    if (value.length >= 2) {
-      let firstPart = value.slice(0, -2);
-      let lastTwo = value.slice(-2);
-      e.target.value = firstPart + (firstPart ? '|' : '') + lastTwo;
-    } else if (value.length === 1) {
-      e.target.value = value;
-    } else {
-      e.target.value = '';
+    // Determine if we are deleting
+    const isDeleting = value.length < prevValue.length;
+
+    if (!isDeleting) {
+      // 1. If user typed 2 digits and no | exists, append |
+      if (value.length === 2 && !value.includes('|') && /^\d+$/.test(value)) {
+        target.value = value + '|';
+      }
+      
+      // 2. Prevent multiple pipes
+      if ((value.match(/\|/g) || []).length > 1) {
+        target.value = value.replace(/\|$/, '');
+      }
     }
   }
 });

@@ -61,7 +61,8 @@
       "name": "Remittances",
       "icon": "menu-icon tf-icons fa fa-inr",
       "slug": [
-        "admin.remittances.*"
+        "admin.remittances.*",
+        "admin.cod-payout.*"
       ],
       "submenu": [
         {
@@ -70,9 +71,9 @@
           "slug": "admin.remittances.*"
         },
         {
-          "url": "remittances",
+          "url": "cod-payout",
           "name": "Cod Payout",
-          "slug": "admin.remittances.*"
+          "slug": "admin.cod-payout.*"
         },
         {
           "url": "codplan",

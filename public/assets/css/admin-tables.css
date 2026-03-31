@@ -15,13 +15,12 @@
 }
 
 .admin-table thead {
-    background: #ffffff;
-    color: white;
-    font-weight: 900;
+    background-color: #f8f9fa;
+    color: #495057;
+    font-weight: 700;
     text-transform: uppercase;
     font-size: 0.85rem;
     letter-spacing: 0.5px;
-    text-decoration: Bold;
 }
 
 .admin-table thead th {
@@ -39,9 +38,9 @@
 }
 
 .admin-table tbody tr:hover {
-    background-color: #f8f9ff;
+    background-color: #f8f9ff !important;
+    color: #495057 !important;
     box-shadow: inset 0 0 10px rgba(102, 126, 234, 0.05);
-    transform: scale(1.001);
 }
 
 .admin-table tbody tr:nth-child(even) {
@@ -263,21 +262,20 @@
     border-radius: 4px;
     margin: 0 2px;
     border: 1px solid #dee2e6;
-    color: #ffffff;
+    color: #495057 !important;
     background-color: white;
     transition: all 0.3s ease;
 }
 
 .dataTables_paginate .paginate_button:hover {
-    background-color: #ffffff;
-    color: white;
-    border-color: #ffffff;
+    background-color: #f8f9fa !important;
+    color: #495057 !important;
 }
 
 .dataTables_paginate .paginate_button.current {
-    background-color: #ffffff;
-    color: white;
-    border-color: #ffffff;
+    background-color: #ec1842 !important;
+    color: white !important;
+    border-color: #ec1842 !important;
 }
 
 .dataTables_paginate .paginate_button.disabled {
