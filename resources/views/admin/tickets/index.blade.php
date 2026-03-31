@@ -13,13 +13,25 @@ $moduleName = 'Ticket';
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+  .select2-container .select2-selection--single {
+    height: 38px !important;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 38px !important;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 38px !important;
+  }
+</style>
 @endsection
 
 @section('content')
 <div class="row">
   <div class="col-12">
     <div class="card">
-      <div class="card-header d-flex justify-content-between align-items-center">
+      <div class="card-header d-flex justify-content-between align-items-center border-bottom">
         <h5 class="mb-0">Tickets</h5>
         @if(auth()->user()->type == 1)
         <a href="{{ route('admin.tickets.create') }}" class="btn btn-primary">
@@ -27,6 +39,50 @@ $moduleName = 'Ticket';
         </a>
         @endif
       </div>
+
+      <!-- Filters Section -->
+      <div class="card-header border-bottom">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-2 col-sm-6">
+            <label for="from_date" class="form-label fw-semibold">From Date</label>
+            <input type="date" class="form-control" id="from_date" name="from_date" max="{{ date('Y-m-d') }}">
+          </div>
+          <div class="col-md-2 col-sm-6">
+            <label for="to_date" class="form-label fw-semibold">To Date</label>
+            <input type="date" class="form-control" id="to_date" name="to_date" max="{{ date('Y-m-d') }}">
+          </div>
+          @if(auth()->user()->type == 0 || auth()->user()->type == 2)
+          <div class="col-md-2 col-sm-6">
+            <label for="vendor_id" class="form-label fw-semibold">Vendor/Client</label>
+            <select class="form-select select2" id="vendor_id" name="vendor_id">
+              <option value="">All Clients</option>
+              @foreach($allVendorData as $vendor)
+              <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+              @endforeach
+            </select>
+          </div>
+          @endif
+          <div class="col-md-2 col-sm-6">
+            <label for="status_filter" class="form-label fw-semibold">Status</label>
+            <select class="form-select select2" id="status_filter" name="status_filter">
+              <option value="">All Statuses</option>
+              <option value="open">Open</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </div>
+          <div class="col-md-4 col-sm-12">
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
+                <i class="bx bx-search me-1"></i>Apply
+              </button>
+              <button type="button" class="btn btn-outline-secondary btn-sm" id="reset_filters">
+                <i class="bx bx-x me-1"></i>Reset
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="card-body">
         @if(session('success'))
           <div class="alert alert-success alert-dismissible" role="alert">
@@ -58,7 +114,13 @@ $moduleName = 'Ticket';
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+$(document).ready(function() {
+  $('.select2').select2({
+    width: '100%'
+  });
+});
 $(document).ready(function() {
   $('.datatables-basic').DataTable({
     processing: true,
@@ -68,6 +130,8 @@ $(document).ready(function() {
       data: function (d) {
         d.from_date = $('#from_date').val();
         d.to_date = $('#to_date').val();
+        d.vendor_id = $('#vendor_id').val();
+        d.status = $('#status_filter').val();
       }
     },
     columns: [
@@ -80,9 +144,9 @@ $(document).ready(function() {
       {data: 'action', name: 'action', orderable: false, searchable: false}
     ],
     responsive: true,
-    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
     displayLength: 25,
     lengthMenu: [25, 50, 100, 500, 1000],
+    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
     buttons: [],
     language: {
       paginate: {
@@ -90,6 +154,18 @@ $(document).ready(function() {
         next: 'next'
       }
     }
+  });
+
+  $('#apply_filters').on('click', function() {
+    $('.datatables-basic').DataTable().ajax.reload();
+  });
+
+  $('#reset_filters').on('click', function() {
+    $('#from_date').val('');
+    $('#to_date').val('');
+    $('#vendor_id').val('').trigger('change');
+    $('#status_filter').val('').trigger('change');
+    $('.datatables-basic').DataTable().ajax.reload();
   });
 });
 </script>

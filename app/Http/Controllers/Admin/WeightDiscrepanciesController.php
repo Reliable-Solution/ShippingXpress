@@ -101,11 +101,15 @@ class WeightDiscrepanciesController extends Controller
                 $query->whereDate('weight_discrepancies.created_at', '<=', $request->to_date);
             }
 
-            // Vendor Filter
             if (Auth::user()->type == 1) {
                 $query->where('weight_discrepancies.user_id', Auth::id());
             } elseif ($request->filled('vendor_id') && $request->vendor_id != 'all') {
                 $query->where('weight_discrepancies.user_id', $request->vendor_id);
+            }
+
+            // Status Filter
+            if ($request->filled('status') && $request->status != 'all') {
+                $query->where('weight_discrepancies.status', $request->status);
             }
 
             return DataTables::of($query)

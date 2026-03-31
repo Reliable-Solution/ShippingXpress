@@ -147,15 +147,15 @@ class CourierOrderController extends Controller
                 })
 
                 ->addColumn('shopify_id', function ($row) {
-                    return $row->shopify_id ?? 0 ;
+                    return $row->shopify_id ?? 0;
                 })
-                
+
                 ->addColumn('order_id', function ($row) {
                     $url = route('admin.orders.show', $row->id);
-                    return $row->order_id ?? 0 ;
+                    return $row->order_id ?? 0;
                 })
                 ->addColumn('awb_number', function ($row) {
-                    return $row->awb_number ?? 0 ;
+                    return $row->awb_number ?? 0;
                 })
 
                 ->addColumn('vendor_order_no', function ($row) {
@@ -207,7 +207,7 @@ class CourierOrderController extends Controller
                 })
                 ->addColumn('label', function ($row) {
                     $newUrl = route('admin.labelPrint', ['orderId' => $row->id]);
-                    if ($row->status >= 1 && in_array($row->courier_company, ['xpressbees', 'delhivery','ekart'])) {
+                    if ($row->status >= 1 && in_array($row->courier_company, ['xpressbees', 'delhivery', 'ekart'])) {
                         return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
                     }
                     return '';
@@ -224,18 +224,18 @@ class CourierOrderController extends Controller
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li>
-                                <a class="dropdown-item" href="'.$viewUrl.'">
+                                <a class="dropdown-item" href="' . $viewUrl . '">
                                     <i class="bx bx-show me-1"></i> View
                                 </a>
                             </li>
                             <li>
-                                <a class="dropdown-item" href="'.$editUrl.'">
+                                <a class="dropdown-item" href="' . $editUrl . '">
                                     <i class="bx bx-edit me-1"></i> Edit
                                 </a>
                             </li>
                             
                             <li>
-                                <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteOrder('.$row->id.')">
+                                <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')">
                                      Cancel
                                 </a>
                             </li>';
@@ -244,7 +244,7 @@ class CourierOrderController extends Controller
                     if ($row->status == 0) {
                         $actions .= '
                             <li>
-                                <a class="dropdown-item text-primary" href="javascript:void(0)" onclick="myAjax('.$row->id.')">
+                                <a class="dropdown-item text-primary" href="javascript:void(0)" onclick="myAjax(' . $row->id . ')">
                                     Update Weight
                                 </a>
                             </li>';
@@ -256,7 +256,7 @@ class CourierOrderController extends Controller
 
                     return $actions;
                 })
-            ->rawColumns(['order_id', 'vendor_order_no', 'label', 'action'])
+                ->rawColumns(['order_id', 'vendor_order_no', 'label', 'action'])
                 ->make(true);
         }
 
@@ -282,8 +282,7 @@ class CourierOrderController extends Controller
 
         return [
             'new' => (clone $query)->where('courier_status', 0)->count(),
-            'ready_to_ship' => (clone $query)->where('courier_status', 1)->count(),
-            'pending_pickup' => (clone $query)->whereIn('courier_status', [3, 4])->count(),
+            'ready_to_ship' => (clone $query)->whereIn('courier_status', [1, 3, 4])->count(),
             'in_transit' => (clone $query)->whereIn('courier_status', [5, 6])->count(),
             'out_for_delivery' => (clone $query)->where('courier_status', 7)->count(),
             'delivered' => (clone $query)->where('courier_status', 8)->count(),
@@ -397,37 +396,31 @@ class CourierOrderController extends Controller
     {
         $userType = Auth::user()->type;
 
-        if($userType == 1)
-        {
-            $vendorSql="SELECT * FROM `users` WHERE type=1 and id=".Auth::user()->id;
-        }
-        else
-        {
-            $vendorSql="SELECT * FROM `users` WHERE type=1";
+        if ($userType == 1) {
+            $vendorSql = "SELECT * FROM `users` WHERE type=1 and id=" . Auth::user()->id;
+        } else {
+            $vendorSql = "SELECT * FROM `users` WHERE type=1";
         }
 
         $vendorData = DB::select($vendorSql);
 
-        return view('admin.orders.create',compact('vendorData'));
+        return view('admin.orders.create', compact('vendorData'));
     }
 
     public function reverseQcOrderCreate()
     {
         $userType = Auth::user()->type;
 
-        if($userType == 1)
-        {
-            $vendorSql="SELECT * FROM `users` WHERE type=1 and id=".Auth::user()->id;
-        }
-        else
-        {
-            $vendorSql="SELECT * FROM `users` WHERE type=1";
+        if ($userType == 1) {
+            $vendorSql = "SELECT * FROM `users` WHERE type=1 and id=" . Auth::user()->id;
+        } else {
+            $vendorSql = "SELECT * FROM `users` WHERE type=1";
         }
 
         $vendorData = DB::select($vendorSql);
         $product_categories = DB::select("SELECT * FROM `product_categories`");
 
-        return view('admin.orders.reverseQcOrderCreate',compact('vendorData','product_categories'));
+        return view('admin.orders.reverseQcOrderCreate', compact('vendorData', 'product_categories'));
     }
 
     /**
@@ -474,7 +467,7 @@ class CourierOrderController extends Controller
             $courier = new Courier();
             $courier->order_id = $request->order_id;
             $courier->courier_category = $request->courier_category;
-            $courier->seller_name = $request->seller_name??'';
+            $courier->seller_name = $request->seller_name ?? '';
             $courier->courier_type = $request->courier_type;
             $courier->payment_method = $request->payment_method;
             // $courier->weight = $request->weight * 1000;
@@ -489,10 +482,10 @@ class CourierOrderController extends Controller
             $calcCodCharge = 0;
             if (empty($shippingCharges) || $shippingCharges == 0) {
                 $shippingCharges = VendorRateHelper::calculateShippingRate(
-                    $request->vendor_id, 
+                    $request->vendor_id,
                     (float)$request->weight * 1000, // weight is in kg in request, helper needs grams
-                    (float)$request->amount ?? 0, 
-                    $request->payment_method, 
+                    (float)$request->amount ?? 0,
+                    $request->payment_method,
                     $request->transport_mode ?? 'Surface',
                     null, // Origin (let helper find from warehouse)
                     $request->shipping_pincode, // Dest
@@ -525,7 +518,7 @@ class CourierOrderController extends Controller
             $courierShippingDetail->city = $request->shipping_city;
             $courierShippingDetail->state = $request->shipping_state;
             $courierShippingDetail->phone = $request->shipping_phone;
-            $courierShippingDetail->Alternative_phoneno= $request->shipping_Alternative_phoneno;
+            $courierShippingDetail->Alternative_phoneno = $request->shipping_Alternative_phoneno;
             $courierShippingDetail->save();
 
             $courierBillingDetail = new CourierBillingDetail();
@@ -560,12 +553,9 @@ class CourierOrderController extends Controller
         });
 
         if ($resonse == true) {
-            if(Auth::user()->type == 1)
-            {
+            if (Auth::user()->type == 1) {
                 return redirect()->route('admin.vendorOrder')->with('success', __('Order Created Successfully'));
-            }
-            else
-            {
+            } else {
                 return redirect()->route('admin.orders.index')->with('success', __('Order Created Successfully'));
             }
         }
@@ -576,37 +566,35 @@ class CourierOrderController extends Controller
     public function storeNew(Request $request)
     {
         // dd($request->all());die;
-        if($request->qccheck==1){
-            $this->validate($request,[
-            'order_id' => 'required|string|max:254|unique:couriers,order_id',
-            'payment_method' => 'required|in:COD,prepaid,reverse',
-            'shipping_name' => 'required|string|max:254',
-            'seller_name' => 'nullable|string|min:3',
-            'shipping_company_name' => 'nullable|string|max:254',
-            'shipping_address_1' => 'required',
-            'shipping_address_2' => 'nullable',
-            'shipping_pincode' => 'required',
-            'shipping_city' => 'required|string|max:254',
-            'shipping_state' => 'required|string|max:254',
-            'shipping_phone' => 'required|string|max:254',
-            'shipping_Alternative_phoneno' => 'required|string|max:254',
-            'order_category_id' => 'nullable',
-            'weight' => 'required|numeric|min:0',
-            'length' => 'required|numeric|min:0',
-            'breadth' => 'required|numeric|min:0',
-            'height' => 'required|numeric|min:0',
-            'volumetric_weight' => 'required|numeric|min:0',
-            'vol_weight' => 'required|numeric|min:0',
-            'product_usage' => 'nullable|string|min:0',
-            'brandname' => 'nullable|string|min:0',
-            'productsize' => 'nullable|string|min:0',
-            'productcolor' => 'nullable',
-            'product_img_1' => 'nullable',
-         ]);
-        }
-        else
-        {
-            $this->validate($request,[
+        if ($request->qccheck == 1) {
+            $this->validate($request, [
+                'order_id' => 'required|string|max:254|unique:couriers,order_id',
+                'payment_method' => 'required|in:COD,prepaid,reverse',
+                'shipping_name' => 'required|string|max:254',
+                'seller_name' => 'nullable|string|min:3',
+                'shipping_company_name' => 'nullable|string|max:254',
+                'shipping_address_1' => 'required',
+                'shipping_address_2' => 'nullable',
+                'shipping_pincode' => 'required',
+                'shipping_city' => 'required|string|max:254',
+                'shipping_state' => 'required|string|max:254',
+                'shipping_phone' => 'required|string|max:254',
+                'shipping_Alternative_phoneno' => 'required|string|max:254',
+                'order_category_id' => 'nullable',
+                'weight' => 'required|numeric|min:0',
+                'length' => 'required|numeric|min:0',
+                'breadth' => 'required|numeric|min:0',
+                'height' => 'required|numeric|min:0',
+                'volumetric_weight' => 'required|numeric|min:0',
+                'vol_weight' => 'required|numeric|min:0',
+                'product_usage' => 'nullable|string|min:0',
+                'brandname' => 'nullable|string|min:0',
+                'productsize' => 'nullable|string|min:0',
+                'productcolor' => 'nullable',
+                'product_img_1' => 'nullable',
+            ]);
+        } else {
+            $this->validate($request, [
                 'order_id' => 'required|string|max:254|unique:couriers,order_id',
                 'payment_method' => 'required|in:COD,prepaid,reverse',
                 'shipping_name' => 'required|string|max:254',
@@ -625,7 +613,7 @@ class CourierOrderController extends Controller
                 'breadth' => 'required|numeric|min:0',
                 'height' => 'required|numeric|min:0',
                 'vol_weight' => 'required|numeric|min:0',
-             ]);
+            ]);
         }
 
         $resonse = DB::transaction(function () use ($request) {
@@ -668,8 +656,8 @@ class CourierOrderController extends Controller
             $courier = new Courier();
             $courier->order_id = $request->order_id;
             $courier->courier_category = $request->courier_category ?? 'B2C';
-            $courier->seller_name = $request->seller_name??'';
-            $courier->courier_type = isset($_GET['ordertype'])?$_GET['ordertype']:'Forward';
+            $courier->seller_name = $request->seller_name ?? '';
+            $courier->courier_type = isset($_GET['ordertype']) ? $_GET['ordertype'] : 'Forward';
             $courier->payment_method = $request->payment_method;
             // $courier->weight = $request->weight * 1000;
             $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
@@ -726,33 +714,33 @@ class CourierOrderController extends Controller
             $courierProduct->amount = $request->product_price;
             $courierProduct->sku = $request->product_sku ?? NULL;
             $courierProduct->save();
-            if($request->qccheck == 1){
+            if ($request->qccheck == 1) {
                 if ($request->hasFile('product_img_1')) {
-                    $image=$request->product_img_1;
-                    $logo1=$image->getClientOriginalName();
+                    $image = $request->product_img_1;
+                    $logo1 = $image->getClientOriginalName();
                     $image->move(public_path('img'), $logo1);
-                    $request->product_img_1='img/'.$logo1;
+                    $request->product_img_1 = 'img/' . $logo1;
                 }
                 if ($request->hasFile('product_img_2')) {
-                    $image=$request->product_img_2;
-                    $logo2=$image->getClientOriginalName();
+                    $image = $request->product_img_2;
+                    $logo2 = $image->getClientOriginalName();
                     $image->move(public_path('img'), $logo2);
-                    $request->product_img_2='img/'.$logo2;
+                    $request->product_img_2 = 'img/' . $logo2;
                 }
                 if ($request->hasFile('product_img_3')) {
-                    $image=$request->product_img_3;
-                    $logo3=$image->getClientOriginalName();
+                    $image = $request->product_img_3;
+                    $logo3 = $image->getClientOriginalName();
                     $image->move(public_path('img'), $logo3);
-                    $request->product_img_3='img/'.$logo3;
+                    $request->product_img_3 = 'img/' . $logo3;
                 }
                 if ($request->hasFile('product_img_4')) {
-                    $image=$request->product_img_4;
-                    $logo4=$image->getClientOriginalName();
+                    $image = $request->product_img_4;
+                    $logo4 = $image->getClientOriginalName();
                     $image->move(public_path('img'), $logo4);
-                    $request->product_img_4='img/'.$logo4;
+                    $request->product_img_4 = 'img/' . $logo4;
                 }
 
-                $DateandTime=date("Y-m-d H:i:s");
+                $DateandTime = date("Y-m-d H:i:s");
                 $courier_qc_question = new courier_qc_question();
                 $courier_qc_question->courier_id = $courier->id;
                 $courier_qc_question->product_category_id = $request->order_category_id;
@@ -776,12 +764,9 @@ class CourierOrderController extends Controller
         });
 
         if ($resonse == true) {
-            if(Auth::user()->type == 1)
-            {
+            if (Auth::user()->type == 1) {
                 return redirect()->route('admin.vendorOrder')->with('success', __('Order Created Successfully'));
-            }
-            else
-            {
+            } else {
                 return redirect()->route('admin.orders.index')->with('success', __('Order Created Successfully'));
             }
         }
@@ -803,7 +788,7 @@ class CourierOrderController extends Controller
         }
 
         $settingData = DB::select("SELECT * FROM `general_settings` order by id DESC LIMIT 1");
-        return view('admin.orders.show', compact('courier','settingData'));
+        return view('admin.orders.show', compact('courier', 'settingData'));
     }
 
     /**
@@ -817,7 +802,7 @@ class CourierOrderController extends Controller
         $vendorData = \App\Models\User::where('type', 1)->get();
 
         // Check if ReverseQC order
-        if($courier->qccheck == 1 || $courier->courier_type == 'QCReverse') {
+        if ($courier->qccheck == 1 || $courier->courier_type == 'QCReverse') {
             $product_categories = DB::table('product_categories')->get();
             return view('admin.orders.edit', compact('courier', 'product_categories', 'vendorData'));
         }
@@ -834,13 +819,12 @@ class CourierOrderController extends Controller
         $userType = Auth::user()->type;
 
         $resonse = DB::transaction(function () use ($request) {
-            if($request->courier_type=='QCReverse')
-            {
+            if ($request->courier_type == 'QCReverse') {
                 // echo "<pre>";print_r($_POST);die;
                 $courier = new Courier();
                 $courier = Courier::find($request->couriersDataId);
                 $courier->courier_category = $request->courier_category;
-                $courier->seller_name = $request->seller_name??'';
+                $courier->seller_name = $request->seller_name ?? '';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
                 $courier->warehouse_id = $request->warehouse_id;
@@ -877,8 +861,7 @@ class CourierOrderController extends Controller
                 $courierProduct->amount = $request->product_price;
                 $courierProduct->save();
 
-                if($request->qcQuestionId !="")
-                {
+                if ($request->qcQuestionId != "") {
                     $courierQCQuestion = new courier_qc_question();
                     $courierQCQuestion = courier_qc_question::find($request->qcQuestionId);
                     $courierQCQuestion->product_category_id = $request->order_category_id;
@@ -888,45 +871,43 @@ class CourierOrderController extends Controller
                     $courierQCQuestion->match_product_size = $request->productsize;
                     $courierQCQuestion->match_product_color = $request->productcolor;
                     if ($request->hasFile('product_img_1')) {
-                        $image=$request->product_img_1;
-                        $logo1=$image->getClientOriginalName();
+                        $image = $request->product_img_1;
+                        $logo1 = $image->getClientOriginalName();
                         $image->move(public_path('img'), $logo1);
-                        $courierQCQuestion->image1='img/'.$logo1;
+                        $courierQCQuestion->image1 = 'img/' . $logo1;
                     }
                     if ($request->hasFile('product_img_2')) {
-                        $image=$request->product_img_2;
-                        $logo2=$image->getClientOriginalName();
+                        $image = $request->product_img_2;
+                        $logo2 = $image->getClientOriginalName();
                         $image->move(public_path('img'), $logo2);
-                        $courierQCQuestion->image2='img/'.$logo2;
+                        $courierQCQuestion->image2 = 'img/' . $logo2;
                     }
                     if ($request->hasFile('product_img_3')) {
-                        $image=$request->product_img_3;
-                        $logo3=$image->getClientOriginalName();
+                        $image = $request->product_img_3;
+                        $logo3 = $image->getClientOriginalName();
                         $image->move(public_path('img'), $logo3);
-                        $courierQCQuestion->image3='img/'.$logo3;
+                        $courierQCQuestion->image3 = 'img/' . $logo3;
                     }
                     if ($request->hasFile('product_img_4')) {
-                        $image=$request->product_img_4;
-                        $logo4=$image->getClientOriginalName();
+                        $image = $request->product_img_4;
+                        $logo4 = $image->getClientOriginalName();
                         $image->move(public_path('img'), $logo4);
-                        $courierQCQuestion->image4='img/'.$logo4;
+                        $courierQCQuestion->image4 = 'img/' . $logo4;
                     }
 
-                    if(isset($request->qccheck))
-                        $courierQCQuestion->courier_qc_status=0;
+                    if (isset($request->qccheck))
+                        $courierQCQuestion->courier_qc_status = 0;
                     else
-                        $courierQCQuestion->courier_qc_status=1;
+                        $courierQCQuestion->courier_qc_status = 1;
 
                     $courierQCQuestion->save();
                 }
                 return true;
-            }
-            else
-            {
+            } else {
                 $courier = new Courier();
                 $courier = Courier::find($request->couriersDataId);
                 $courier->courier_category = $request->courier_category;
-                $courier->seller_name = $request->seller_name??'';
+                $courier->seller_name = $request->seller_name ?? '';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
                 $courier->warehouse_id = $request->warehouse_id;
@@ -963,9 +944,7 @@ class CourierOrderController extends Controller
                 $courierBillingDetail->courier_id = $courier->id;
                 if ($request->toshipping_checkbox) {
                     $courierBillingDetail->same_as_shipping = "YES"; // enum
-                }
-                else
-                {
+                } else {
                     $courierBillingDetail->same_as_shipping = "NO"; // enum
                 }
                 $courierBillingDetail->first_name = $request->billing_name;
@@ -997,12 +976,9 @@ class CourierOrderController extends Controller
         });
 
         if ($resonse == true) {
-            if($userType == 0 || $userType == 2)
-            {
+            if ($userType == 0 || $userType == 2) {
                 return redirect()->route('admin.orders.index')->with('success', __('Order Updated Successfully'));
-            }
-            else
-            {
+            } else {
                 return redirect()->route('admin.vendorOrder')->with('success', __('Order Updated Successfully'));
             }
         }
@@ -1034,8 +1010,8 @@ class CourierOrderController extends Controller
     public function shipmentShowOld(Request $request)
     {
         if ($request->ajax()) {
-            $type=isset($request->type)?$request->type:'';
-            $awbno=isset($request->awbno)?$request->awbno:'';
+            $type = isset($request->type) ? $request->type : '';
+            $awbno = isset($request->awbno) ? $request->awbno : '';
 
             $query = Courier::with(['billingDetail', 'firstProduct'])->where('is_deleted', 0);
 
@@ -1068,13 +1044,13 @@ class CourierOrderController extends Controller
             $data = $query->latest()->get();
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function($row){
+                ->addColumn('action', function ($row) {
                     $viewUrl = route('admin.orders.show', $row->id);
                     $editUrl = route('admin.orders.edit', $row->id);
                     $btn = '<a href="' . $viewUrl . '" class="btn btn-sm btn-icon" title="View"><i class="bx bx-show"></i></a>';
                     $btn .= '<a href="' . $editUrl . '" class="btn btn-sm btn-icon" title="Edit"><i class="bx bx-edit"></i></a>';
                     $btn .= '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class="btn btn-sm btn-icon text-danger" title="Delete"><i class="bx bx-trash"></i></a>';
-                    if($row->courier_status == 0) {
+                    if ($row->courier_status == 0) {
                         $btn .= '<button type="button" onclick="myAjax(' . $row->order_id . ')" class="btn btn-sm btn-primary" data-order-id="' . $row->order_id . '">Ship</button>';
                     }
                     return $btn;
@@ -1082,23 +1058,23 @@ class CourierOrderController extends Controller
                 ->rawColumns(['action'])
                 ->make(true);
         }
-        $type=isset($_GET['type'])?$_GET['type']:'all';
+        $type = isset($_GET['type']) ? $_GET['type'] : 'all';
 
-        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('is_deleted','=',0)->latest()->count();
-        $pendingPickupCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('is_deleted','=',0)->latest()->count();
-        $inTransitCount = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('is_deleted','=',0)->latest()->count();
-        $outForDeliveryCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('is_deleted','=',0)->latest()->count();
-        $deliveredCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('is_deleted','=',0)->latest()->count();
-        $rtoCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',9)->where('is_deleted','=',0)->latest()->count();
-        $rtoInTransitCount = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[10,11,12])->where('is_deleted','=',0)->latest()->count();
-        $rtoDeliveredCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',13)->where('is_deleted','=',0)->latest()->count();
+        $nonShipCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 0)->where('is_deleted', '=', 0)->latest()->count();
+        $pendingPickupCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 1)->where('is_deleted', '=', 0)->latest()->count();
+        $inTransitCount = Courier::with(['billingDetail', 'firstProduct'])->whereIn('courier_status', [3, 4, 5, 6])->where('is_deleted', '=', 0)->latest()->count();
+        $outForDeliveryCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 7)->where('is_deleted', '=', 0)->latest()->count();
+        $deliveredCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 8)->where('is_deleted', '=', 0)->latest()->count();
+        $rtoCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 9)->where('is_deleted', '=', 0)->latest()->count();
+        $rtoInTransitCount = Courier::with(['billingDetail', 'firstProduct'])->whereIn('courier_status', [10, 11, 12])->where('is_deleted', '=', 0)->latest()->count();
+        $rtoDeliveredCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 13)->where('is_deleted', '=', 0)->latest()->count();
 
 
-        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('is_deleted','=',0)->latest()->count();
+        $cancelCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 2)->where('is_deleted', '=', 0)->latest()->count();
 
-        $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->latest()->where('is_deleted','=',0)->count();
+        $allCount = Courier::with(['billingDetail', 'firstProduct'])->latest()->where('is_deleted', '=', 0)->count();
 
-        return view('admin.orders.shipments',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount','rtoCount','rtoInTransitCount','rtoDeliveredCount'));
+        return view('admin.orders.shipments', compact('type', 'nonShipCount', 'cancelCount', 'allCount', 'pendingPickupCount', 'inTransitCount', 'outForDeliveryCount', 'deliveredCount', 'rtoCount', 'rtoInTransitCount', 'rtoDeliveredCount'));
     }
     public function shipmentShow(Request $request)
     {
@@ -1111,7 +1087,7 @@ class CourierOrderController extends Controller
             $awbno = $request->awbno ?? '';
             $search = $request->search['value'] ?? '';
 
-            $query = Courier::with(['billingDetail', 'firstProduct', 'vendor','lostCourier'])->where('is_deleted', 0);
+            $query = Courier::with(['billingDetail', 'firstProduct', 'vendor', 'lostCourier'])->where('is_deleted', 0);
 
             // Apply filters based on type
             if ($type == 'pendingPickup') {
@@ -1140,15 +1116,15 @@ class CourierOrderController extends Controller
             if (!empty($awbno)) {
                 $query->where(function ($q) use ($awbno) {
                     $q->where('order_id', 'like', "%$awbno%")
-                    ->orWhere('awb_number', 'like', "%$awbno%")
-                    ->orWhere('vendor_order_no', 'like', "%$awbno%")
-                    ->orWhereHas('billingDetail', function ($q2) use ($awbno) {
-                        $q2->where('first_name', 'like', "%$awbno%")
-                            ->orWhere('phone', 'like', "%$awbno%");
-                    })
-                    ->orWhereHas('products', function ($q3) use ($awbno) {
-                        $q3->where('name', 'like', "%$awbno%");
-                    });
+                        ->orWhere('awb_number', 'like', "%$awbno%")
+                        ->orWhere('vendor_order_no', 'like', "%$awbno%")
+                        ->orWhereHas('billingDetail', function ($q2) use ($awbno) {
+                            $q2->where('first_name', 'like', "%$awbno%")
+                                ->orWhere('phone', 'like', "%$awbno%");
+                        })
+                        ->orWhereHas('products', function ($q3) use ($awbno) {
+                            $q3->where('name', 'like', "%$awbno%");
+                        });
                 });
             }
 
@@ -1169,17 +1145,17 @@ class CourierOrderController extends Controller
                 }
                 if (!empty($filter['search_query'])) {
                     $search_query = $filter['search_query'];
-                    $query->where(function($q) use ($search_query) {
+                    $query->where(function ($q) use ($search_query) {
                         $q->where('order_id', 'like', "%$search_query%")
-                        ->orWhere('awb_number', 'like', "%$search_query%")
-                        ->orWhere('vendor_order_no', 'like', "%$search_query%")
-                          ->orWhereHas('billingDetail', function($q2) use ($search_query) {
-                            $q2->where('first_name', 'like', "%$search_query%")
-                                ->orWhere('phone', 'like', "%$search_query%");
-                        })
-                          ->orWhereHas('products', function($q3) use ($search_query) {
-                            $q3->where('name', 'like', "%$search_query%");
-                        });
+                            ->orWhere('awb_number', 'like', "%$search_query%")
+                            ->orWhere('vendor_order_no', 'like', "%$search_query%")
+                            ->orWhereHas('billingDetail', function ($q2) use ($search_query) {
+                                $q2->where('first_name', 'like', "%$search_query%")
+                                    ->orWhere('phone', 'like', "%$search_query%");
+                            })
+                            ->orWhereHas('products', function ($q3) use ($search_query) {
+                                $q3->where('name', 'like', "%$search_query%");
+                            });
                     });
                 }
                 if (!empty($filter['awb_nos'])) {
@@ -1249,21 +1225,21 @@ class CourierOrderController extends Controller
                     if ($search = $request->input('search.value')) {
                         $query->where(function ($q) use ($search) {
                             $q->where('order_id', 'like', "%{$search}%")
-                            ->orWhere('vendor_order_no', 'like', "%{$search}%")
-                            ->orWhere('created_at', 'like', "%{$search}%")
-                            ->orWhere(function ($q4) use ($search) {
-                                $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
-                            })
-                            ->orWhere('awb_number', 'like', "%{$search}%")
-                            ->orWhere('payment_method', 'like', "%{$search}%")
-                            ->orWhere('weight', 'like', "%{$search}%")
-                            ->orWhereHas('products', function ($q3) use ($search) {
-                                $q3->where('name', 'like', "%{$search}%");
-                            })
-                                  ->orWhereHas('billingDetail', function($q) use ($search) {
-                                $q->where('first_name', 'like', "%{$search}%")
-                                    ->orWhere('phone', 'like', "%{$search}%");
-                            });
+                                ->orWhere('vendor_order_no', 'like', "%{$search}%")
+                                ->orWhere('created_at', 'like', "%{$search}%")
+                                ->orWhere(function ($q4) use ($search) {
+                                    $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
+                                })
+                                ->orWhere('awb_number', 'like', "%{$search}%")
+                                ->orWhere('payment_method', 'like', "%{$search}%")
+                                ->orWhere('weight', 'like', "%{$search}%")
+                                ->orWhereHas('products', function ($q3) use ($search) {
+                                    $q3->where('name', 'like', "%{$search}%");
+                                })
+                                ->orWhereHas('billingDetail', function ($q) use ($search) {
+                                    $q->where('first_name', 'like', "%{$search}%")
+                                        ->orWhere('phone', 'like', "%{$search}%");
+                                });
                         });
                     }
                 })
@@ -1335,12 +1311,12 @@ class CourierOrderController extends Controller
         $cancelCount = Courier::where('courier_status', 2)->where('is_deleted', 0)->count();
         $lostCount = Courier::where('courier_status', 15)->where('is_deleted', 0)->count();
 
-        return view('admin.orders.shipments_new', compact('type', 'nonShipCount', 'cancelCount','lostCount', 'pendingPickupCount', 'inTransitCount', 'outForDeliveryCount', 'deliveredCount', 'rtoCount', 'rtoInTransitCount', 'rtoDeliveredCount'));
+        return view('admin.orders.shipments_new', compact('type', 'nonShipCount', 'cancelCount', 'lostCount', 'pendingPickupCount', 'inTransitCount', 'outForDeliveryCount', 'deliveredCount', 'rtoCount', 'rtoInTransitCount', 'rtoDeliveredCount'));
     }
 
     public function deleteShipment(Request $request)
     {
-        if(Auth::user()->type == 1){
+        if (Auth::user()->type == 1) {
             abort(403, "You don't have permission to access this page.");
         }
         if ($request->ajax()) {
@@ -1366,17 +1342,17 @@ class CourierOrderController extends Controller
                 }
                 if (!empty($filter['search_query'])) {
                     $search_query = $filter['search_query'];
-                    $query->where(function($q) use ($search_query) {
+                    $query->where(function ($q) use ($search_query) {
                         $q->where('order_id', 'like', "%$search_query%")
-                          ->orWhere('awb_number', 'like', "%$search_query%")
-                          ->orWhere('vendor_order_no', 'like', "%$search_query%")
-                          ->orWhereHas('billingDetail', function($q2) use ($search_query) {
-                              $q2->where('first_name', 'like', "%$search_query%")
-                                 ->orWhere('phone', 'like', "%$search_query%");
-                          })
-                          ->orWhereHas('products', function($q3) use ($search_query) {
-                              $q3->where('name', 'like', "%$search_query%");
-                          });
+                            ->orWhere('awb_number', 'like', "%$search_query%")
+                            ->orWhere('vendor_order_no', 'like', "%$search_query%")
+                            ->orWhereHas('billingDetail', function ($q2) use ($search_query) {
+                                $q2->where('first_name', 'like', "%$search_query%")
+                                    ->orWhere('phone', 'like', "%$search_query%");
+                            })
+                            ->orWhereHas('products', function ($q3) use ($search_query) {
+                                $q3->where('name', 'like', "%$search_query%");
+                            });
                     });
                 }
                 if (!empty($filter['awb_nos'])) {
@@ -1390,28 +1366,28 @@ class CourierOrderController extends Controller
 
             return DataTables::of($query)
                 ->addIndexColumn()
-                    ->filter(function ($query) use ($request) {
-                        if ($search = $request->input('search.value')) {
-                            $query->where(function($q) use ($search) {
-                                $q->where('order_id', 'like', "%{$search}%")
-                                  ->orWhere('vendor_order_no', 'like', "%{$search}%")
-                                  ->orWhere('created_at', 'like', "%{$search}%")
-                                  ->orWhere(function ($q4) use ($search) {
-                                        $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
-                                    })
-                                  ->orWhere('awb_number', 'like', "%{$search}%")
-                                  ->orWhere('payment_method', 'like', "%{$search}%")
-                                  ->orWhere('weight', 'like', "%{$search}%")
-                                  ->orWhereHas('products', function ($q3) use ($search) {
-                                        $q3->where('name', 'like', "%{$search}%"); // Make sure 'name' exists in your DB
-                                    })
-                                  ->orWhereHas('billingDetail', function($q) use ($search) {
-                                      $q->where('first_name', 'like', "%{$search}%")
+                ->filter(function ($query) use ($request) {
+                    if ($search = $request->input('search.value')) {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('order_id', 'like', "%{$search}%")
+                                ->orWhere('vendor_order_no', 'like', "%{$search}%")
+                                ->orWhere('created_at', 'like', "%{$search}%")
+                                ->orWhere(function ($q4) use ($search) {
+                                    $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
+                                })
+                                ->orWhere('awb_number', 'like', "%{$search}%")
+                                ->orWhere('payment_method', 'like', "%{$search}%")
+                                ->orWhere('weight', 'like', "%{$search}%")
+                                ->orWhereHas('products', function ($q3) use ($search) {
+                                    $q3->where('name', 'like', "%{$search}%"); // Make sure 'name' exists in your DB
+                                })
+                                ->orWhereHas('billingDetail', function ($q) use ($search) {
+                                    $q->where('first_name', 'like', "%{$search}%")
                                         ->orWhere('phone', 'like', "%{$search}%");
-                                  });
-                            });
-                        }
-                    })
+                                });
+                        });
+                    }
+                })
                 ->addColumn('order_id', function ($row) {
                     $url = route('admin.orders.show', $row->id);
                     return '<a href="' . $url . '">' . $row->order_id . '</a>';
@@ -1462,6 +1438,8 @@ class CourierOrderController extends Controller
     public function ndrShipmentShow(Request $request)
     {
         $userType = Auth::user()->type;
+        $courier_company = $request->courier_company ?? '';
+
         if ($request->ajax()) {
             $type = $request->type ?? '';
             $search = $request->search['value'] ?? '';
@@ -1471,36 +1449,40 @@ class CourierOrderController extends Controller
             $query = Courier::with(['billingDetail', 'firstProduct'])
                 ->where('is_deleted', 0);
 
-            if($userType != 0){
+            if ($userType != 0) {
                 $query->where('vendor_id', Auth::user()->id);
             }
 
+            if (!empty($courier_company)) {
+                $query->where('courier_company', $courier_company);
+            }
+
             // Apply filters based on type
-            if($type == 'inTransit') {
+            if ($type == 'inTransit') {
                 $query->where('ndr_status', 2)
-                      ->where('courier_status', 14);
-            } else if($type == 'delivered') {
+                    ->where('courier_status', 14);
+            } else if ($type == 'delivered') {
                 $query->whereIn('ndr_status', [1, 2, 3, 4])
-                      ->whereNotNull('ndr_type')
-                      ->where('courier_status', 8);
-            } else if($type == 'rto') {
+                    ->whereNotNull('ndr_type')
+                    ->where('courier_status', 8);
+            } else if ($type == 'rto') {
                 $query->whereIn('ndr_status', [1, 2, 3, 4])
-                      ->whereNotNull('ndr_type')
-                      ->whereIn('courier_status', [9,10,11,12,13]);
+                    ->whereNotNull('ndr_type')
+                    ->whereIn('courier_status', [9, 10, 11, 12, 13]);
             } else {
                 $query->where('ndr_status', 1)
-                      ->where('courier_status', 14);
+                    ->where('courier_status', 14);
             }
 
             // Apply search if provided
             if (!empty($search)) {
-                $query->where(function($q) use ($search) {
+                $query->where(function ($q) use ($search) {
                     $q->where('order_id', 'like', "%{$search}%")
-                      ->orWhere('awb_number', 'like', "%{$search}%")
-                      ->orWhereHas('billingDetail', function($q) use ($search) {
-                          $q->where('first_name', 'like', "%{$search}%")
-                            ->orWhere('phone', 'like', "%{$search}%");
-                      });
+                        ->orWhere('awb_number', 'like', "%{$search}%")
+                        ->orWhereHas('billingDetail', function ($q) use ($search) {
+                            $q->where('first_name', 'like', "%{$search}%")
+                                ->orWhere('phone', 'like', "%{$search}%");
+                        });
                 });
             }
 
@@ -1509,45 +1491,45 @@ class CourierOrderController extends Controller
 
             // Apply pagination
             $data = $query->skip($start)
-                         ->take($length)
-                         ->latest()
-                         ->get();
+                ->take($length)
+                ->latest()
+                ->get();
 
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function($row) {
+                ->addColumn('action', function ($row) {
                     $url = route('admin.orders.show', $row->id);
-                    if($row->courier_status == 0) {
-                        return '<button type="button" onclick="myAjax('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Ship</button>';
-                    } else if($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'.$row->order_id.'">Pickup Shipment</button>';
-                    } else if($row->courier_status == 1 && $row->courier_company == 'delhivery') {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>';
-                    } else if($row->courier_status == 1 && $row->courier_company == 'ekart') {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>';
-                    } else if($row->courier_status == 2) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
-                    } else if($row->courier_status == 3) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
-                    } else if($row->courier_status == 4) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
-                    } else if($row->courier_status == 5) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
-                    } else if($row->courier_status == 6) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
-                    } else if($row->courier_status == 7) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
-                    } else if($row->courier_status == 8) {
-                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="'.$row->order_id.'">RTO</button>&nbsp;&nbsp;<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>';
-                    } else if($row->courier_status == 9) {
+                    if ($row->courier_status == 0) {
+                        return '<button type="button" onclick="myAjax(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Ship</button>';
+                    } else if ($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>';
+                    } else if ($row->courier_status == 1 && $row->courier_company == 'delhivery') {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>';
+                    } else if ($row->courier_status == 1 && $row->courier_company == 'ekart') {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>';
+                    } else if ($row->courier_status == 2) {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
+                    } else if ($row->courier_status == 3) {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+                    } else if ($row->courier_status == 4) {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
+                    } else if ($row->courier_status == 5) {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
+                    } else if ($row->courier_status == 6) {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
+                    } else if ($row->courier_status == 7) {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+                    } else if ($row->courier_status == 8) {
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="' . $row->order_id . '">RTO</button>&nbsp;&nbsp;<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>';
+                    } else if ($row->courier_status == 9) {
                         return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order created</button>';
-                    } else if($row->courier_status == 10) {
+                    } else if ($row->courier_status == 10) {
                         return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
-                    } else if($row->courier_status == 11) {
+                    } else if ($row->courier_status == 11) {
                         return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
-                    } else if($row->courier_status == 12) {
+                    } else if ($row->courier_status == 12) {
                         return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
-                    } else if($row->courier_status == 13) {
+                    } else if ($row->courier_status == 13) {
                         return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
                     }
                     return '';
@@ -1560,19 +1542,27 @@ class CourierOrderController extends Controller
 
         $type = $request->query('type', 'all');
 
-        if($userType == 0 || $userType == 2){
-            $ActionRequiredCount = Courier::where('ndr_status', 1)->where('courier_status', 14)->where('is_deleted', 0)->count();
-            $ActionRequestedCount = Courier::where('ndr_status', 2)->where('courier_status', 14)->where('is_deleted', 0)->count();
-            $NDRDeliveredCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->where('courier_status', '=', 8)->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
-            $NDRRTOCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->whereIn('courier_status', [9,10,11,12,13])->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
-        }else{
-            $ActionRequiredCount = Courier::where('ndr_status', 1)->where('courier_status', 14)->where('is_deleted', 0)->where('vendor_id', Auth::user()->id)->count();
-            $ActionRequestedCount = Courier::where('ndr_status', 2)->where('courier_status', 14)->where('is_deleted', 0)->where('vendor_id', Auth::user()->id)->count();
-            $NDRDeliveredCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->where('courier_status', '=', 8)->where('vendor_id', Auth::user()->id)->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
-            $NDRRTOCount = Courier::whereIn('ndr_status', [1, 2, 3, 4])->whereIn('courier_status', [9,10,11,12,13])->where('vendor_id', Auth::user()->id)->whereNotNull('ndr_type')->where('is_deleted', 0)->count();
+        $countsQuery = Courier::where('is_deleted', 0);
+        if ($userType != 0 && $userType != 2) {
+            $countsQuery->where('vendor_id', Auth::user()->id);
+        }
+        if (!empty($courier_company)) {
+            $countsQuery->where('courier_company', $courier_company);
         }
 
-        return view('admin.orders.ndrShipments', compact('type', 'ActionRequiredCount', 'ActionRequestedCount', 'NDRDeliveredCount', 'NDRRTOCount'));
+        $ActionRequiredCount = (clone $countsQuery)->where('ndr_status', 1)->where('courier_status', 14)->count();
+        $ActionRequestedCount = (clone $countsQuery)->where('ndr_status', 2)->where('courier_status', 14)->count();
+        $NDRDeliveredCount = (clone $countsQuery)->whereIn('ndr_status', [1, 2, 3, 4])->where('courier_status', 8)->whereNotNull('ndr_type')->count();
+        $NDRRTOCount = (clone $countsQuery)->whereIn('ndr_status', [1, 2, 3, 4])->whereIn('courier_status', [9, 10, 11, 12, 13])->whereNotNull('ndr_type')->count();
+
+        // Get unique courier companies for the filter
+        $companiesQuery = Courier::where('is_deleted', 0)->whereNotNull('courier_company');
+        if ($userType != 0 && $userType != 2) {
+            $companiesQuery->where('vendor_id', Auth::user()->id);
+        }
+        $courierCompanies = $companiesQuery->distinct()->pluck('courier_company');
+
+        return view('admin.orders.ndrShipments', compact('type', 'ActionRequiredCount', 'ActionRequestedCount', 'NDRDeliveredCount', 'NDRRTOCount', 'courier_company', 'courierCompanies'));
     }
 
     /**
@@ -1581,9 +1571,12 @@ class CourierOrderController extends Controller
     public function remittancesShow(Request $request)
     {
         $userType = Auth::user()->type;
-        
+
         if ($request->ajax()) {
             $vendorId = $request->input('vendor_id');
+            $courier_company = $request->input('courier_company');
+            $from_date = $request->input('from_date');
+            $to_date = $request->input('to_date');
 
             $query = Courier::join('users', 'couriers.vendor_id', '=', 'users.id')
                 ->leftJoin('courier_products', 'courier_products.courier_id', '=', 'couriers.id')
@@ -1598,33 +1591,48 @@ class CourierOrderController extends Controller
                     'couriers.remittances_status',
                     'couriers.transaction_image',
                     'couriers.created_at',
-                    'users.name as seller_name',                          
-                    'users.email as seller_email',                        
+                    'users.name as seller_name',
+                    'users.email as seller_email',
                     DB::raw('SUM(courier_products.amount * courier_products.qty) as product_amount')
-                ])               
+                ])
                 ->where('couriers.payment_method', 'COD')
                 ->where('couriers.is_deleted', 0)
                 ->whereIn('couriers.courier_status', [8, 13])
                 ->groupBy(
-                    'couriers.id', 
-                    'couriers.order_id', 
-                    'couriers.awb_number', 
-                    'couriers.courier_company', 
-                    'couriers.courier_status', 
-                    'couriers.updated_at', 
+                    'couriers.id',
+                    'couriers.order_id',
+                    'couriers.awb_number',
+                    'couriers.courier_company',
+                    'couriers.courier_status',
+                    'couriers.updated_at',
                     'couriers.created_at',
-                    'couriers.bank_transaction_id', 
-                    'couriers.remittances_status', 
-                    'couriers.transaction_image', 
-                    'users.name', 
+                    'couriers.bank_transaction_id',
+                    'couriers.remittances_status',
+                    'couriers.transaction_image',
+                    'users.name',
                     'users.email'
                 );
 
-            // Apply vendor filter based on user type
+            // Apply filters
             if ($userType != 0 && $userType != 2) {
-                $query->where('couriers.vendor_id', Auth::id());
+                $query->where('couriers.vendor_id', Auth::user()->id);
             } elseif (!empty($vendorId)) {
                 $query->where('couriers.vendor_id', $vendorId);
+            }
+
+            if (!empty($courier_company)) {
+                $query->where('couriers.courier_company', $courier_company);
+            }
+
+            if (!empty($from_date) && !empty($to_date)) {
+                $query->whereBetween('couriers.updated_at', [
+                    \Carbon\Carbon::parse($from_date)->startOfDay(),
+                    \Carbon\Carbon::parse($to_date)->endOfDay()
+                ]);
+            } elseif (!empty($from_date)) {
+                $query->whereDate('couriers.updated_at', '>=', $from_date);
+            } elseif (!empty($to_date)) {
+                $query->whereDate('couriers.updated_at', '<=', $to_date);
             }
 
             $query->latest('couriers.created_at');
@@ -1634,15 +1642,18 @@ class CourierOrderController extends Controller
                 ->addColumn('order_id', fn($row) => $row->order_id ?? '')
                 ->addColumn('seller_name', fn($row) => $row->seller_name ?? '')
                 ->addColumn('seller_email', fn($row) => $row->seller_email ?? '')
-                ->addColumn('delivery_date', fn($row) =>
+                ->addColumn(
+                    'delivery_date',
+                    fn($row) =>
                     $row->updated_at ? \Carbon\Carbon::parse($row->updated_at)->format('d-m-Y') : ''
                 )
                 ->addColumn('product_amount', fn($row) => $row->product_amount ?? 0)
-                ->addColumn('courier_details', fn($row) =>
-                    ($row->courier_company ?? 'N/A') . '<br/>' . ($row->awb_number ?? 'N/A')
+                ->addColumn(
+                    'courier_details',
+                    fn($row) => ($row->courier_company ?? 'N/A') . '<br/>' . ($row->awb_number ?? 'N/A')
                 )
                 ->addColumn('courier_status', function ($row) {
-                    return match((int)$row->courier_status_code) {
+                    return match ((int)$row->courier_status_code) {
                         8  => '<span class="badge bg-success">Delivered</span>',
                         13 => '<span class="badge bg-success">RTO Delivered</span>',
                         default => '<span class="badge bg-secondary">Unknown</span>',
@@ -1663,20 +1674,26 @@ class CourierOrderController extends Controller
         }
 
         $allVendorData = DB::table('users')->where('type', 1)->get();
+        $courierCompanies = Courier::where('payment_method', 'COD')
+            ->where('is_deleted', 0)
+            ->whereIn('courier_status', [8, 13])
+            ->whereNotNull('courier_company')
+            ->distinct()
+            ->pluck('courier_company');
 
-        return view('admin.orders.remittances', compact('allVendorData'));
+        return view('admin.orders.remittances', compact('allVendorData', 'courierCompanies'));
     }
     public function remittancesDetailVednorShow(Request $request)
     {
         // dd($date);
         $userType = Auth::user()->type;
         if ($request->ajax()) {
-            $date=isset($request->date)?$request->date:'';
+            $date = isset($request->date) ? $request->date : '';
 
             $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct'])
                 ->whereHas('courier', function ($q) use ($date) {
                     $q->where('payment_method', 'COD')
-                    ->where('is_deleted', 0);
+                        ->where('is_deleted', 0);
 
                     $q->where('vendor_id', Auth::user()->id);
                     // $q->where('status', 'done');
@@ -1688,13 +1705,23 @@ class CourierOrderController extends Controller
 
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function($row){ $viewUrl = route('admin.orders.show', $row->id); $editUrl = route('admin.orders.edit', $row->id); $btn = '<a href="' . $viewUrl . '" class="btn btn-sm btn-icon" title="View"><i class="bx bx-show"></i></a>'; $btn .= '<a href="' . $editUrl . '" class="btn btn-sm btn-icon" title="Edit"><i class="bx bx-edit"></i></a>'; $btn .= '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class="btn btn-sm btn-icon text-danger" title="Delete"><i class="bx bx-trash"></i></a>'; if($row->courier_status == 0) { $btn .= '<button type="button" onclick="myAjax(' . $row->id . ')" class="btn btn-sm btn-primary" data-order-id="' . $row->id . '">Ship</button>'; } return $btn; })
+                ->addColumn('action', function ($row) {
+                    $viewUrl = route('admin.orders.show', $row->id);
+                    $editUrl = route('admin.orders.edit', $row->id);
+                    $btn = '<a href="' . $viewUrl . '" class="btn btn-sm btn-icon" title="View"><i class="bx bx-show"></i></a>';
+                    $btn .= '<a href="' . $editUrl . '" class="btn btn-sm btn-icon" title="Edit"><i class="bx bx-edit"></i></a>';
+                    $btn .= '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class="btn btn-sm btn-icon text-danger" title="Delete"><i class="bx bx-trash"></i></a>';
+                    if ($row->courier_status == 0) {
+                        $btn .= '<button type="button" onclick="myAjax(' . $row->id . ')" class="btn btn-sm btn-primary" data-order-id="' . $row->id . '">Ship</button>';
+                    }
+                    return $btn;
+                })
                 ->rawColumns(['action'])
                 ->make(true);
         }
-        $remittance_type=isset($_GET['date'])?$_GET['date']:'';
+        $remittance_type = isset($_GET['date']) ? $_GET['date'] : '';
 
-        return view('admin.orders.vendor_remittances',compact('remittance_type'));
+        return view('admin.orders.vendor_remittances', compact('remittance_type'));
     }
 
     /**
@@ -1702,71 +1729,70 @@ class CourierOrderController extends Controller
      */
     public function report(Request $request)
     {
-        $type=isset($_GET['type'])?$_GET['type']:'all';
+        $type = isset($_GET['type']) ? $_GET['type'] : 'all';
 
-        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->latest()->count();
-        $pendingPickupCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->latest()->count();
-        $inTransitCount = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->latest()->count();
-        $outForDeliveryCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->latest()->count();
-        $deliveredCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->latest()->count();
+        $nonShipCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 0)->latest()->count();
+        $pendingPickupCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 1)->latest()->count();
+        $inTransitCount = Courier::with(['billingDetail', 'firstProduct'])->whereIn('courier_status', [3, 4, 5, 6])->latest()->count();
+        $outForDeliveryCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 7)->latest()->count();
+        $deliveredCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 8)->latest()->count();
 
 
-        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->latest()->count();
-        $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->latest()->count();
+        $cancelCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 2)->latest()->count();
+        $allCount = Courier::with(['billingDetail', 'firstProduct'])->latest()->count();
 
-        return view('admin.orders.reports',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount'));
+        return view('admin.orders.reports', compact('type', 'nonShipCount', 'cancelCount', 'allCount', 'pendingPickupCount', 'inTransitCount', 'outForDeliveryCount', 'deliveredCount'));
     }
 
     public function dailyReport(Request $request)
     {
         if ($request->ajax()) {
-            $type=isset($request->type)?$request->type:'';
-            $getDate=isset($request->range)?$request->range:'';
-            $dateArray = explode('-',$getDate);
+            $type = isset($request->type) ? $request->type : '';
+            $getDate = isset($request->range) ? $request->range : '';
+            $dateArray = explode('-', $getDate);
             $startDate = date('Y-m-d');
             $endDate = date('Y-m-d', strtotime('-30 days'));
-            if(isset($dateArray[0]))
-            {
-                $dateArray1 = explode('/',$dateArray[0]);
-                $startDate = trim($dateArray1[2]).'-'.trim($dateArray1[1]).'-'.trim($dateArray1[0]);
+            if (isset($dateArray[0])) {
+                $dateArray1 = explode('/', $dateArray[0]);
+                $startDate = trim($dateArray1[2]) . '-' . trim($dateArray1[1]) . '-' . trim($dateArray1[0]);
             }
 
-            if(isset($dateArray[1]))
-            {
-                $dateArray2 = explode('/',$dateArray[1]);
-                $endDate = trim($dateArray2[2]).'-'.trim($dateArray2[1]).'-'.trim($dateArray2[0]);
+            if (isset($dateArray[1])) {
+                $dateArray2 = explode('/', $dateArray[1]);
+                $endDate = trim($dateArray2[2]) . '-' . trim($dateArray2[1]) . '-' . trim($dateArray2[0]);
             }
-        //     echo $startDate.' = '.$endDate;
-        //     $period = new DatePeriod(
-        //         new DateTime('2010-10-01'),
-        //         new DateInterval('P1D'),
-        //         new DateTime('2010-10-05')
-        //    );
-        //     echo "<pre>";print_r($dateArray);die;
+            //     echo $startDate.' = '.$endDate;
+            //     $period = new DatePeriod(
+            //         new DateTime('2010-10-01'),
+            //         new DateInterval('P1D'),
+            //         new DateTime('2010-10-05')
+            //    );
+            //     echo "<pre>";print_r($dateArray);die;
 
-            if($type=='pendingPickup')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->latest()->get();
-            }
-            else if($type=='inTransit')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->latest()->get();
-            }
-            else if($type=='outForDelivery')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->latest()->get();
-            }
-            else if($type=='delivered')
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->latest()->get();
-            }
-            else
-            {
-                $data = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->latest()->get();
+            if ($type == 'pendingPickup') {
+                $data = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 1)->latest()->get();
+            } else if ($type == 'inTransit') {
+                $data = Courier::with(['billingDetail', 'firstProduct'])->whereIn('courier_status', [3, 4, 5, 6])->latest()->get();
+            } else if ($type == 'outForDelivery') {
+                $data = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 7)->latest()->get();
+            } else if ($type == 'delivered') {
+                $data = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 8)->latest()->get();
+            } else {
+                $data = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 0)->latest()->get();
             }
             return DataTables::of($data)
                 ->addIndexColumn()
-                ->addColumn('action', function($row){ $viewUrl = route('admin.orders.show', $row->id); $editUrl = route('admin.orders.edit', $row->id); $btn = '<a href="' . $viewUrl . '" class="btn btn-sm btn-icon" title="View"><i class="bx bx-show"></i></a>'; $btn .= '<a href="' . $editUrl . '" class="btn btn-sm btn-icon" title="Edit"><i class="bx bx-edit"></i></a>'; $btn .= '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class="btn btn-sm btn-icon text-danger" title="Delete"><i class="bx bx-trash"></i></a>'; if($row->courier_status == 0) { $btn .= '<button type="button" onclick="myAjax(' . $row->id . ')" class="btn btn-sm btn-primary" data-order-id="' . $row->id . '">Ship</button>'; } return $btn; })
+                ->addColumn('action', function ($row) {
+                    $viewUrl = route('admin.orders.show', $row->id);
+                    $editUrl = route('admin.orders.edit', $row->id);
+                    $btn = '<a href="' . $viewUrl . '" class="btn btn-sm btn-icon" title="View"><i class="bx bx-show"></i></a>';
+                    $btn .= '<a href="' . $editUrl . '" class="btn btn-sm btn-icon" title="Edit"><i class="bx bx-edit"></i></a>';
+                    $btn .= '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class="btn btn-sm btn-icon text-danger" title="Delete"><i class="bx bx-trash"></i></a>';
+                    if ($row->courier_status == 0) {
+                        $btn .= '<button type="button" onclick="myAjax(' . $row->id . ')" class="btn btn-sm btn-primary" data-order-id="' . $row->id . '">Ship</button>';
+                    }
+                    return $btn;
+                })
                 ->rawColumns(['action'])
                 ->make(true);
         }
@@ -1777,27 +1803,21 @@ class CourierOrderController extends Controller
     {
         $userType = Auth::user()->type;
 
-        if($userType == 0)
-        {
-            $courierDetailSql="SELECT id FROM `couriers` WHERE courier_status=1 AND courier_company='delhivery'";
-        }
-        else
-        {
-            $courierDetailSql="SELECT id FROM `couriers` WHERE courier_status=1 AND courier_company='delhivery' AND vendor_id=".Auth::user()->id;
+        if ($userType == 0) {
+            $courierDetailSql = "SELECT id FROM `couriers` WHERE courier_status=1 AND courier_company='delhivery'";
+        } else {
+            $courierDetailSql = "SELECT id FROM `couriers` WHERE courier_status=1 AND courier_company='delhivery' AND vendor_id=" . Auth::user()->id;
         }
 
         $courierDetails = DB::select($courierDetailSql);
         // echo "<pre>";print_r($courierDetails);die;
-        if(empty($courierDetails))
-        {
+        if (empty($courierDetails)) {
             $reponse = array(
                 'status' => false,
                 'data' => array(),
                 'message' => "Data Not Found"
             );
-        }
-        else
-        {
+        } else {
             $reponse = array(
                 'status' => true,
                 'data' => array(
@@ -1871,17 +1891,17 @@ class CourierOrderController extends Controller
                 }
                 if (!empty($filter['search_query'])) {
                     $search_query = $filter['search_query'];
-                    $query->where(function($q) use ($search_query) {
+                    $query->where(function ($q) use ($search_query) {
                         $q->where('order_id', 'like', "%$search_query%")
-                          ->orWhere('awb_number', 'like', "%$search_query%")
-                          ->orWhere('vendor_order_no', 'like', "%$search_query%")
-                          ->orWhereHas('billingDetail', function($q2) use ($search_query) {
-                              $q2->where('first_name', 'like', "%$search_query%")
-                                 ->orWhere('phone', 'like', "%$search_query%");
-                          })
-                          ->orWhereHas('products', function($q3) use ($search_query) {
-                              $q3->where('name', 'like', "%$search_query%");
-                          });
+                            ->orWhere('awb_number', 'like', "%$search_query%")
+                            ->orWhere('vendor_order_no', 'like', "%$search_query%")
+                            ->orWhereHas('billingDetail', function ($q2) use ($search_query) {
+                                $q2->where('first_name', 'like', "%$search_query%")
+                                    ->orWhere('phone', 'like', "%$search_query%");
+                            })
+                            ->orWhereHas('products', function ($q3) use ($search_query) {
+                                $q3->where('name', 'like', "%$search_query%");
+                            });
                     });
                 }
                 if (!empty($filter['awb_nos'])) {
@@ -1890,9 +1910,9 @@ class CourierOrderController extends Controller
                 }
             }
 
-            if($type == 'delivered'){
+            if ($type == 'delivered') {
                 $query->orderByDesc('courier_status_date')->orderByDesc('created_at');
-            }else{
+            } else {
                 $query->orderBy('id', 'desc');
             }
 
@@ -1900,23 +1920,23 @@ class CourierOrderController extends Controller
                 ->addIndexColumn()
                 ->filter(function ($query) use ($request) {
                     if ($search = $request->input('search.value')) {
-                        $query->where(function($q) use ($search) {
+                        $query->where(function ($q) use ($search) {
                             $q->where('order_id', 'like', "%{$search}%")
-                              ->orWhere('vendor_order_no', 'like', "%{$search}%")
-                              ->orWhere('created_at', 'like', "%{$search}%")
-                              ->orWhere(function ($q4) use ($search) {
+                                ->orWhere('vendor_order_no', 'like', "%{$search}%")
+                                ->orWhere('created_at', 'like', "%{$search}%")
+                                ->orWhere(function ($q4) use ($search) {
                                     $q4->whereRaw("CAST((SELECT SUM(qty*amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"]);
                                 })
-                              ->orWhere('awb_number', 'like', "%{$search}%")
-                              ->orWhere('payment_method', 'like', "%{$search}%")
-                              ->orWhere('weight', 'like', "%{$search}%")
-                              ->orWhereHas('products', function ($q3) use ($search) {
+                                ->orWhere('awb_number', 'like', "%{$search}%")
+                                ->orWhere('payment_method', 'like', "%{$search}%")
+                                ->orWhere('weight', 'like', "%{$search}%")
+                                ->orWhereHas('products', function ($q3) use ($search) {
                                     $q3->where('name', 'like', "%{$search}%");
                                 })
-                              ->orWhereHas('billingDetail', function($q) use ($search) {
-                                  $q->where('first_name', 'like', "%{$search}%")
-                                    ->orWhere('phone', 'like', "%{$search}%");
-                              });
+                                ->orWhereHas('billingDetail', function ($q) use ($search) {
+                                    $q->where('first_name', 'like', "%{$search}%")
+                                        ->orWhere('phone', 'like', "%{$search}%");
+                                });
                         });
                     }
                 })
@@ -1958,25 +1978,25 @@ class CourierOrderController extends Controller
                 ->addColumn('action', function ($row) {
                     $url = route('admin.orders.show', $row->id);
                     if ($row->courier_status == 0) {
-                        return '<button type="button" onclick="myAjax('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Ship</button>';
+                        return '<button type="button" onclick="myAjax(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Ship</button>';
                     } else if ($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="'.$row->order_id.'">Pickup Shipment</button>';
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>';
                     } else if ($row->courier_status == 1 && $row->courier_company == 'delhivery') {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="'.$row->order_id.'">Cancel</button>';
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>';
                     } else if ($row->courier_status == 2) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>';
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>';
                     } else if ($row->courier_status == 3) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
                     } else if ($row->courier_status == 4) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
                     } else if ($row->courier_status == 5) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
                     } else if ($row->courier_status == 6) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
                     } else if ($row->courier_status == 7) {
-                        return '<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
                     } else if ($row->courier_status == 8) {
-                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment('.$row->order_id.')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="'.$row->order_id.'">RTO</button>&nbsp;&nbsp;<a href="'.$url.'"><i class="fa fa-print" aria-hidden="true"></i></a>';
+                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="' . $row->order_id . '">RTO</button>&nbsp;&nbsp;<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>';
                     } else if ($row->courier_status == 9) {
                         return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order created</button>';
                     } else if ($row->courier_status == 10) {
@@ -1993,22 +2013,22 @@ class CourierOrderController extends Controller
                 ->rawColumns(['order_id', 'awb_number', 'vendor_order_no', 'action', 'normal_order_id'])
                 ->make(true);
         }
-        $type=isset($_GET['type'])?$_GET['type']:'all';
+        $type = isset($_GET['type']) ? $_GET['type'] : 'all';
 
-        $nonShipCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',0)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
-        $pendingPickupCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',1)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
-        $inTransitCount = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[3,4,5,6])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
-        $outForDeliveryCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',7)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
-        $deliveredCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',8)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
-        $rtoCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',9)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
-        $rtoInTransitCount = Courier::with([ 'billingDetail', 'firstProduct' ])->whereIn('courier_status',[10,11,12])->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
-        $rtoDeliveredCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',13)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
+        $nonShipCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 0)->where('vendor_id', '=', $userId)->where('is_deleted', '=', 0)->latest()->count();
+        $pendingPickupCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 1)->where('vendor_id', '=', $userId)->where('is_deleted', '=', 0)->latest()->count();
+        $inTransitCount = Courier::with(['billingDetail', 'firstProduct'])->whereIn('courier_status', [3, 4, 5, 6])->where('vendor_id', '=', $userId)->where('is_deleted', '=', 0)->latest()->count();
+        $outForDeliveryCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 7)->where('vendor_id', '=', $userId)->where('is_deleted', '=', 0)->latest()->count();
+        $deliveredCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 8)->where('vendor_id', '=', $userId)->where('is_deleted', '=', 0)->latest()->count();
+        $rtoCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 9)->where('vendor_id', '=', $userId)->where('is_deleted', '=', 0)->latest()->count();
+        $rtoInTransitCount = Courier::with(['billingDetail', 'firstProduct'])->whereIn('courier_status', [10, 11, 12])->where('vendor_id', '=', $userId)->where('is_deleted', '=', 0)->latest()->count();
+        $rtoDeliveredCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 13)->where('vendor_id', '=', $userId)->where('is_deleted', '=', 0)->latest()->count();
 
-        $cancelCount = Courier::with([ 'billingDetail', 'firstProduct' ])->where('courier_status','=',2)->where('vendor_id','=',$userId)->where('is_deleted','=',0)->latest()->count();
+        $cancelCount = Courier::with(['billingDetail', 'firstProduct'])->where('courier_status', '=', 2)->where('vendor_id', '=', $userId)->where('is_deleted', '=', 0)->latest()->count();
 
-        $allCount = Courier::with([ 'billingDetail', 'firstProduct' ])->latest()->where('vendor_id','=',$userId)->where('is_deleted','=',0)->count();
+        $allCount = Courier::with(['billingDetail', 'firstProduct'])->latest()->where('vendor_id', '=', $userId)->where('is_deleted', '=', 0)->count();
 
-        return view('admin.orders.vendorShipments',compact('type','nonShipCount','cancelCount','allCount','pendingPickupCount','inTransitCount','outForDeliveryCount','deliveredCount','rtoCount','rtoInTransitCount','rtoDeliveredCount'));
+        return view('admin.orders.vendorShipments', compact('type', 'nonShipCount', 'cancelCount', 'allCount', 'pendingPickupCount', 'inTransitCount', 'outForDeliveryCount', 'deliveredCount', 'rtoCount', 'rtoInTransitCount', 'rtoDeliveredCount'));
     }
 
     public function deleteOrder(Request $request)
@@ -2053,11 +2073,11 @@ class CourierOrderController extends Controller
                 // If cancel success OR no courier then soft delete
                 if ($result['status']) {
                     $oldStatus = $courier->courier_status;
-                    
+
                     // Refund shipping charges if status is 1, 3, or 4
                     if (in_array($oldStatus, [1, 3, 4])) {
                         $refundAmount = floatval($courier->shipping_charges);
-                        
+
                         if ($refundAmount > 0) {
                             $vendor = User::find($courier->vendor_id);
                             if ($vendor) {
@@ -2074,7 +2094,7 @@ class CourierOrderController extends Controller
                                     'balance' => $vendor->wallet_balance,
                                     'courier_id' => $courier->id,
                                 ]);
-                                
+
                                 Log::info('Order Cancelled Refund processed', [
                                     'order_id' => $courier->order_id,
                                     'vendor_id' => $vendor->id,
@@ -2089,7 +2109,7 @@ class CourierOrderController extends Controller
                     if (in_array($oldStatus, [5, 7]) && strtoupper($courier->payment_method) === 'COD') {
                         $vendorId = $courier->vendor_id;
                         $companyName = $courier->courier_company;
-                        
+
                         // Map company name as per VendorRateHelper logic
                         $searchCompany = strtolower($companyName);
                         if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
@@ -2112,11 +2132,11 @@ class CourierOrderController extends Controller
                             $rateItem = $rateCart->items()
                                 ->where('company_name', 'LIKE', "%$searchCompany%")
                                 ->first();
-                                                                                                           
+
                             // If cod_disabled is 1, refund cod_charges
                             if ($rateItem && $rateItem->cod_disabled == 1) {
                                 $refundCodAmount = floatval($courier->cod_charges);
-                                
+
                                 if ($refundCodAmount > 0) {
                                     $vendor = User::find($vendorId);
                                     if ($vendor) {
@@ -2131,7 +2151,7 @@ class CourierOrderController extends Controller
                                             'balance' => $vendor->wallet_balance,
                                             'courier_id' => $courier->id,
                                         ]);
-                                        
+
                                         Log::info('Order COD Refund processed', [
                                             'order_id' => $courier->order_id,
                                             'vendor_id' => $vendor->id,
@@ -2177,22 +2197,17 @@ class CourierOrderController extends Controller
 
     public function deleteMultipleOrder(Request $request)
     {
-        $resonse = DB::transaction(function () use ($request)
-        {
+        $resonse = DB::transaction(function () use ($request) {
             $ids = '';
-            for($i=0;$i<count($request->id);$i++)
-            {
-                if($i == count($request->id)-1)
-                {
-                    $ids .=$request->id[$i];
-                }
-                else
-                {
-                    $ids .=$request->id[$i].',';
+            for ($i = 0; $i < count($request->id); $i++) {
+                if ($i == count($request->id) - 1) {
+                    $ids .= $request->id[$i];
+                } else {
+                    $ids .= $request->id[$i] . ',';
                 }
             }
 
-            $delhiveryOrderSql = "update `couriers` set is_deleted=1 WHERE couriers.id IN (".$ids.")";
+            $delhiveryOrderSql = "update `couriers` set is_deleted=1 WHERE couriers.id IN (" . $ids . ")";
             $delhiveryCourier = DB::select($delhiveryOrderSql);
             return true;
         });
@@ -2207,22 +2222,17 @@ class CourierOrderController extends Controller
     // parameter delete
     public function parameterDeleteMultipleOrder(Request $request)
     {
-        $resonse = DB::transaction(function () use ($request)
-        {
+        $resonse = DB::transaction(function () use ($request) {
             $ids = '';
-            for($i=0;$i<count($request->id);$i++)
-            {
-                if($i == count($request->id)-1)
-                {
-                    $ids .=$request->id[$i];
-                }
-                else
-                {
-                    $ids .=$request->id[$i].',';
+            for ($i = 0; $i < count($request->id); $i++) {
+                if ($i == count($request->id) - 1) {
+                    $ids .= $request->id[$i];
+                } else {
+                    $ids .= $request->id[$i] . ',';
                 }
             }
 
-            $delhiveryOrderSql = "DELETE FROM `couriers` WHERE couriers.id IN (".$ids.")";
+            $delhiveryOrderSql = "DELETE FROM `couriers` WHERE couriers.id IN (" . $ids . ")";
             $delhiveryCourier = DB::select($delhiveryOrderSql);
             return true;
         });
@@ -2238,22 +2248,17 @@ class CourierOrderController extends Controller
     // restore delete multiple order
     public function restoreDeleteMultipleOrder(Request $request)
     {
-        $resonse = DB::transaction(function () use ($request)
-        {
+        $resonse = DB::transaction(function () use ($request) {
             $ids = '';
-            for($i=0;$i<count($request->id);$i++)
-            {
-                if($i == count($request->id)-1)
-                {
-                    $ids .=$request->id[$i];
-                }
-                else
-                {
-                    $ids .=$request->id[$i].',';
+            for ($i = 0; $i < count($request->id); $i++) {
+                if ($i == count($request->id) - 1) {
+                    $ids .= $request->id[$i];
+                } else {
+                    $ids .= $request->id[$i] . ',';
                 }
             }
 
-            $delhiveryOrderSql = "UPDATE `couriers` SET is_deleted=0 WHERE couriers.id IN (".$ids.")";
+            $delhiveryOrderSql = "UPDATE `couriers` SET is_deleted=0 WHERE couriers.id IN (" . $ids . ")";
             $delhiveryCourier = DB::select($delhiveryOrderSql);
             return true;
         });
@@ -2270,12 +2275,12 @@ class CourierOrderController extends Controller
     {
         $orderId = $_GET['orderId'];
 
-        $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id IN (".$orderId.")";
+        $courierDetailSqlNew = "SELECT * FROM `couriers` WHERE couriers.id IN (" . $orderId . ")";
         $courier = DB::select($courierDetailSqlNew);
 
         $settingData = DB::select("SELECT * FROM `general_settings` order by id DESC LIMIT 1");
         // echo "<pre>";print_r($courier);die;
-        return view('admin.orders.showAllInvoice', compact('courier','settingData'));
+        return view('admin.orders.showAllInvoice', compact('courier', 'settingData'));
     }
     // sjr end
 
@@ -2285,12 +2290,12 @@ class CourierOrderController extends Controller
         $orderId = $_GET['orderId'];
 
         // $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id IN (".$orderId.")";
-        $courierDetailSqlNew="SELECT *,SUM(qty) as total_qty FROM `courier_products` WHERE courier_id IN(".$orderId.") GROUP BY name";
+        $courierDetailSqlNew = "SELECT *,SUM(qty) as total_qty FROM `courier_products` WHERE courier_id IN(" . $orderId . ") GROUP BY name";
         $courier = DB::select($courierDetailSqlNew);
 
         $settingData = DB::select("SELECT * FROM `general_settings` order by id DESC LIMIT 1");
         // echo "<pre>";print_r($courier);die;
-        return view('admin.orders.showPickupList', compact('courier','settingData'));
+        return view('admin.orders.showPickupList', compact('courier', 'settingData'));
     }
     // sjr end
 
@@ -2392,8 +2397,7 @@ class CourierOrderController extends Controller
     public function shipmentSummaryReport(Request $request)
     {
         $data = array();
-        if ($request->isMethod('post'))
-        {
+        if ($request->isMethod('post')) {
             $selectedFields = $request->input('fields', []);
 
             // Fetch your data based on ShipmentType or other filters
@@ -2493,29 +2497,25 @@ class CourierOrderController extends Controller
     // sjr add for Add Remittances
     public function addRemittances(Request $request)
     {
-        $this->validate($request,[
+        $this->validate($request, [
             'transactionId' => 'required',
         ]);
 
-        $resonse = DB::transaction(function () use ($request)
-        {
+        $resonse = DB::transaction(function () use ($request) {
             if ($request->hasFile('transactionSlipImage')) {
-                $image=$request->transactionSlipImage;
-                $logo1=$image->getClientOriginalName();
+                $image = $request->transactionSlipImage;
+                $logo1 = $image->getClientOriginalName();
                 $image->storeAs('public/remittances_img', $logo1);
-                $request->transactionSlipImage=$logo1;
-            }
-            else
-            {
+                $request->transactionSlipImage = $logo1;
+            } else {
                 $request->transactionSlipImage = "NULL";
             }
 
-            if($request->remittancesType == 'all')
-            {
-                if($request->next_remittance == 'today')
-                    $delhiveryOrderSql = "update `couriers` set transaction_image='".$request->transactionSlipImage."',remittances_status='Completed',bank_transaction_id='".$request->transactionId."',remittances_payment_date='".date('Y-m-d H:i:s')."',next_remittance=2 WHERE couriers.id IN (".$request->remittancesOrderId.")";
+            if ($request->remittancesType == 'all') {
+                if ($request->next_remittance == 'today')
+                    $delhiveryOrderSql = "update `couriers` set transaction_image='" . $request->transactionSlipImage . "',remittances_status='Completed',bank_transaction_id='" . $request->transactionId . "',remittances_payment_date='" . date('Y-m-d H:i:s') . "',next_remittance=2 WHERE couriers.id IN (" . $request->remittancesOrderId . ")";
                 else
-                    $delhiveryOrderSql = "update `couriers` set transaction_image='".$request->transactionSlipImage."',remittances_status='Completed',bank_transaction_id='".$request->transactionId."',remittances_payment_date='".date('Y-m-d H:i:s')."',next_remittance=2 WHERE couriers.id IN (".$request->remittancesOrderId.")";
+                    $delhiveryOrderSql = "update `couriers` set transaction_image='" . $request->transactionSlipImage . "',remittances_status='Completed',bank_transaction_id='" . $request->transactionId . "',remittances_payment_date='" . date('Y-m-d H:i:s') . "',next_remittance=2 WHERE couriers.id IN (" . $request->remittancesOrderId . ")";
                 $delhiveryCourier = DB::select($delhiveryOrderSql);
 
                 // Get the awb_number for this orderId
@@ -2529,9 +2529,7 @@ class CourierOrderController extends Controller
                     }
                 }
                 // Get the awb_number for this orderId
-            }
-            else
-            {
+            } else {
                 $courier = new Courier();
                 $courier = Courier::find($request->remittancesOrderId);
                 $courier->transaction_image = $request->transactionSlipImage;
@@ -2539,7 +2537,7 @@ class CourierOrderController extends Controller
                 $courier->bank_transaction_id = $request->transactionId;
 
                 // if($request->next_remittance == 'today')
-                    $courier->next_remittance = '2';
+                $courier->next_remittance = '2';
 
                 $courier->remittances_payment_date = date('Y-m-d H:i:s');
                 $courier->save();
@@ -2563,9 +2561,7 @@ class CourierOrderController extends Controller
                 'data' => array(),
                 'message' => "Remittances detail added successfully."
             );
-        }
-        else
-        {
+        } else {
             $reponse = array(
                 'status' => false,
                 'data' => array(),
@@ -2584,13 +2580,12 @@ class CourierOrderController extends Controller
             '*' => 'integer|exists:couriers,id',
         ]);
 
-        $resonse = DB::transaction(function () use ($request)
-        {
+        $resonse = DB::transaction(function () use ($request) {
             $orderIds = $request->json()->all();
             foreach ($orderIds as $orderId) {
                 $order = Courier::find($orderId);
                 if ($order) {
-                    $delhiveryOrderSql = "update `couriers` set next_remittance='1' WHERE id = ".$orderId;
+                    $delhiveryOrderSql = "update `couriers` set next_remittance='1' WHERE id = " . $orderId;
                     $delhiveryCourier = DB::select($delhiveryOrderSql);
 
                     // Get the awb_number for this orderId
@@ -2613,9 +2608,7 @@ class CourierOrderController extends Controller
                 'data' => array(),
                 'message' => "Today Expected Remittance added successfully."
             );
-        }
-        else
-        {
+        } else {
             $reponse = array(
                 'status' => false,
                 'data' => array(),
@@ -2652,7 +2645,7 @@ class CourierOrderController extends Controller
         $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct'])
             ->whereHas('courier', function ($q) use ($remittance_type) {
                 $q->where('payment_method', 'COD')
-                ->where('is_deleted', 0);
+                    ->where('is_deleted', 0);
 
                 $q->where('vendor_id', Auth::user()->id);
                 $q->where('status', 'done');
@@ -2671,7 +2664,7 @@ class CourierOrderController extends Controller
         $query = Remittance::with(['courier.billingDetail', 'courier.firstProduct'])
             ->whereHas('courier', function ($q) use ($date) {
                 $q->where('payment_method', 'COD')
-                ->where('is_deleted', 0);
+                    ->where('is_deleted', 0);
 
                 $q->where('vendor_id', Auth::user()->id);
                 $q->where('status', 'done');
@@ -2709,8 +2702,7 @@ class CourierOrderController extends Controller
                 ]);
                 $totalCodAmount += (int) $item->courier->grand_total;
                 $totalCourierChargeDelivered += (int) $item->shipping_charge;
-
-            } elseif (in_array($item->courier->courier_status, [9,10,11,12,13,14])) {
+            } elseif (in_array($item->courier->courier_status, [9, 10, 11, 12, 13, 14])) {
                 // Returned/rejected
                 $returned[] = array_merge($commonData, [
                     'return_charge' => 0,
@@ -2880,7 +2872,7 @@ class CourierOrderController extends Controller
             return response()->json($response);
         }
 
-         // Check if number is in unavailable range
+        // Check if number is in unavailable range
         if (!empty($vendorRange->unavailable_range)) {
             $unavailableNumbers = explode(',', $vendorRange->unavailable_range);
             if (in_array($vendorOrderNo, $unavailableNumbers)) {
@@ -3006,7 +2998,7 @@ class CourierOrderController extends Controller
             'Content-Disposition' => 'attachment; filename="bulk_order_sample.csv"',
         ];
 
-        $callback = function() {
+        $callback = function () {
             $file = fopen('php://output', 'w');
 
             // Add CSV headers
@@ -3229,7 +3221,7 @@ class CourierOrderController extends Controller
         $csv_data = array_map('str_getcsv', file($file_path));
         $header = array_shift($csv_data);
         // Normalize headers: trim spaces, remove quotes, standardize spacing
-        $header = array_map(function($h) {
+        $header = array_map(function ($h) {
             $h = trim($h, " \t\n\r\0\x0B\"'");
             $h = preg_replace('/\s+/', ' ', $h);
             return $h;
@@ -3548,22 +3540,22 @@ class CourierOrderController extends Controller
                 $courier->vol_weight = $orderData['vol_weight'];
                 // Automatically calculate shipping charges during bulk import
                 $calcShippingCharges = VendorRateHelper::calculateShippingRate(
-                    $vendor ? $vendor->id : null, 
-                    (float)$orderData['weight'] * 1000, 
-                    (float)($orderData['Amount'] ?? 0), 
-                    $orderData['payment_method'], 
+                    $vendor ? $vendor->id : null,
+                    (float)$orderData['weight'] * 1000,
+                    (float)($orderData['Amount'] ?? 0),
+                    $orderData['payment_method'],
                     'Surface',
                     null, // Origin (let helper find from warehouse)
                     $orderData['shipping_pincode'],
                     $warehouseId
                 );
-                
+
                 $courier->shipping_charges = $calcShippingCharges > 0 ? $calcShippingCharges : $orderData['shipping_charges'];
                 $courier->cod_charges = $orderData['cod_charges'];
                 $courier->tax_amount = $orderData['tax_amount'];
                 $courier->discount = $orderData['discount'];
                 $courier->status = 0;
-                if($vendor) {
+                if ($vendor) {
                     $courier->vendor_id = $vendor->id;
                 }
                 $courier->vendor_order_no = $vendor_order_no;
@@ -3735,7 +3727,8 @@ class CourierOrderController extends Controller
         return response()->json([]);
     }
 
-    public function showLost($courier_id) {
+    public function showLost($courier_id)
+    {
         $lostCourier = LostCourier::where('courier_id', $courier_id)->first();
         return response()->json(['lost_courier' => $lostCourier]);
     }
@@ -3783,12 +3776,12 @@ class CourierOrderController extends Controller
 
         return response()->json([
             'status' => true,
-            'message' => count($ids) > 1 
+            'message' => count($ids) > 1
                 ? __(':count shipment details updated successfully.', ['count' => $updateCount])
                 : __('Shipment details updated successfully.'),
         ]);
     }
-        public function bulkUpdateCourierCompany(Request $request)
+    public function bulkUpdateCourierCompany(Request $request)
     {
         $request->validate([
             'order_ids' => 'required|array',
@@ -3821,20 +3814,20 @@ class CourierOrderController extends Controller
         $courierCompany = $request->input('courier_company', 'Ekart');
 
         $ekartService = new \App\Services\EkartShipmentService();
-        
+
         // Set courier name dynamically to get correct credentials from database
         $ekartService->setCourierName($courierCompany);
-        
+
         $successCount = 0;
         $failedOrders = [];
 
         foreach ($request->order_ids as $orderId) {
             // Fetch data from multiple databases: couriers, courier_shipping_details, courier_billing_details, courier_products, users, warehouses
             $courier = Courier::with([
-                'billingDetail', 
-                'shippingDetail', 
-                'products', 
-                'vendor', 
+                'billingDetail',
+                'shippingDetail',
+                'products',
+                'vendor',
                 'warehouse.user'
             ])->find($orderId);
 
@@ -3847,7 +3840,7 @@ class CourierOrderController extends Controller
             }
 
             // Calculate grand total from products
-            $grandTotal = $courier->products->sum(function($product) {
+            $grandTotal = $courier->products->sum(function ($product) {
                 return (float)$product->qty * (float)$product->amount;
             });
 
@@ -3855,12 +3848,12 @@ class CourierOrderController extends Controller
             \Log::info("Recalculating shipment charges for Ekart", ['order_id' => $courier->order_id]);
             $calcCodCharge = 0;
             $newRate = VendorRateHelper::calculateShippingRate(
-                $courier->vendor_id, 
-                $courier->weight, 
-                $grandTotal, 
-                $courier->payment_method, 
+                $courier->vendor_id,
+                $courier->weight,
+                $grandTotal,
+                $courier->payment_method,
                 $courier->transport_mode ?? 'Surface',
-                null, 
+                null,
                 $courier->shippingDetail->pin_code,
                 $courier->warehouse_id,
                 'Ekart Logistics',
@@ -3879,7 +3872,7 @@ class CourierOrderController extends Controller
 
             // Get first product for basic product info (can be extended for multiple products)
             $firstProduct = $courier->products->first();
-            
+
             // Prepare order data for Ekart from multiple database tables
             $orderData = [
                 // From couriers table
@@ -3897,7 +3890,7 @@ class CourierOrderController extends Controller
                 'tax_amount' => $courier->tax_amount,
                 'discount' => $courier->discount,
                 'seller_name' => $courier->seller_name,
-                
+
                 // From courier_shipping_details table (consignee/customer info)
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
                 'customer_phone' => $courier->shippingDetail->phone,
@@ -3909,7 +3902,7 @@ class CourierOrderController extends Controller
                 'customer_state' => $courier->shippingDetail->state,
                 'customer_pincode' => $courier->shippingDetail->pin_code,
                 'customer_company_name' => $courier->shippingDetail->company_name ?? '',
-                
+
                 // From courier_billing_details table
                 'billing_name' => $courier->billingDetail->first_name . ' ' . ($courier->billingDetail->last_name ?? ''),
                 'billing_address' => $courier->billingDetail->address_1 . ($courier->billingDetail->address_2 ? ', ' . $courier->billingDetail->address_2 : ''),
@@ -3918,12 +3911,12 @@ class CourierOrderController extends Controller
                 'billing_pincode' => $courier->billingDetail->pin_code,
                 'billing_phone' => $courier->billingDetail->phone,
                 'billing_gst_number' => $courier->billingDetail->gst_number ?? '',
-                
+
                 // From courier_products table (product details)
                 'product_name' => $courier->products->pluck('name')->implode(', '),
                 'product_qty' => $courier->products->sum('qty'),
                 'product_amount' => $grandTotal,
-                'products' => $courier->products->map(function($product) {
+                'products' => $courier->products->map(function ($product) {
                     return [
                         'name' => $product->name,
                         'sku' => $product->sku,
@@ -3932,7 +3925,7 @@ class CourierOrderController extends Controller
                         'total' => (float)$product->qty * (float)$product->amount
                     ];
                 })->toArray(),
-                
+
                 // From users table (vendor/seller info)
                 'vendor_name' => $courier->vendor->name ?? '',
                 'vendor_email' => $courier->vendor->email ?? '',
@@ -3943,7 +3936,7 @@ class CourierOrderController extends Controller
                 'vendor_zip_code' => $courier->vendor->zip_code ?? '',
                 'vendor_gst_number' => $courier->vendor->vendorDetails->gst_no ?? '',
                 'seller_address' => $courier->vendor->address . ',' . $courier->vendor->city . ',' . $courier->vendor->state ?? '0',
-                
+
                 // From warehouses table (pickup/return location)
                 'pickup_warehouse_name' => $courier->warehouse->warehouse_name ?? '',
                 'pickup_address' => $courier->warehouse->address ?? '',
@@ -3952,7 +3945,7 @@ class CourierOrderController extends Controller
                 'pickup_pin' => $courier->warehouse->pin_code ?? '',
                 'pickup_phone' => $courier->warehouse->phone ?? '',
                 'pickup_contact_name' => $courier->warehouse->user->name ?? $courier->warehouse->contact_name ?? '',
-                
+
                 // Return location (same as pickup warehouse)
                 'return_address' => $courier->warehouse->address ?? '',
                 'return_city' => $courier->warehouse->city ?? '',
@@ -3960,26 +3953,26 @@ class CourierOrderController extends Controller
                 'return_pin' => $courier->warehouse->pin_code ?? '',
                 'return_phone' => $courier->warehouse->phone ?? '',
                 'return_contact_name' => $courier->warehouse->user->name ?? $courier->warehouse->contact_name ?? '',
-                
+
                 // COD and financial details
                 'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
                 'total_amount' => $grandTotal,
                 'taxable_amount' => $grandTotal - ($courier->tax_amount ?? 0),
                 'commodity_value' => $grandTotal,
                 'tax_value' => $courier->tax_amount ?? 0,
-                
+
                 // Invoice details
                 'invoice_number' => 'INV-' . $courier->order_id,
                 'invoice_date' => $courier->created_at->format('d-m-Y'),
-                
+
                 // GST details
                 'seller_gst_tin' => $courier->vendor->vendorDetails->gst_no ?? '',
                 'consignee_gst_amount' => $courier->billingDetail->gst_number ? $grandTotal : 0,
-                
+
                 // Category and return reason
                 'category_of_goods' => $courier->courier_category ?? 'General',
                 'return_reason' => '',
-                
+
                 // Drop Location (Consignee Address)
                 'drop_location' => [
                     'location_type' => 'Home',
@@ -3991,7 +3984,7 @@ class CourierOrderController extends Controller
                     'phone' => $courier->shippingDetail->phone,
                     'pin' => $courier->shippingDetail->pin_code
                 ],
-                
+
                 // Pickup Location (Warehouse)
                 'pickup_location' => [
                     'location_type' => 'Office',
@@ -4003,7 +3996,7 @@ class CourierOrderController extends Controller
                     'phone' => $courier->warehouse->contact_number ?? '',
                     'pin' => $courier->warehouse->zip_code ?? ''
                 ],
-                
+
                 // Return Location (Same as Warehouse)
                 'return_location' => [
                     'location_type' => 'Office',
@@ -4019,7 +4012,7 @@ class CourierOrderController extends Controller
             // Check for sufficient wallet balance
             $deductAmount = floatval($courier->shipping_charges);
             $vendor = $courier->vendor;
-            
+
             if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
                 $failedOrders[] = [
                     'order_id' => $courier->order_id,
@@ -4072,12 +4065,12 @@ class CourierOrderController extends Controller
 
         return response()->json([
             'status' => $status,
-            'message' => $status 
+            'message' => $status
                 ? "Successfully created $successCount shipments"
                 : "Some shipments failed",
             'success_count' => $successCount,
             'failed_orders' => $failedOrders
-        ]); 
+        ]);
     }
 
     /**
@@ -4094,16 +4087,16 @@ class CourierOrderController extends Controller
         $courierCompany = $request->input('courier_company', 'xpressbees');
         $xpressbeeService = new \App\Services\XpressbeeShipmentService();
         $xpressbeeService->setCourierName($courierCompany);
-        
+
         $successCount = 0;
         $failedOrders = [];
 
         foreach ($request->order_ids as $orderId) {
             $courier = Courier::with([
-                'billingDetail', 
-                'shippingDetail', 
-                'products', 
-                'vendor', 
+                'billingDetail',
+                'shippingDetail',
+                'products',
+                'vendor',
                 'warehouse.user'
             ])->find($orderId);
 
@@ -4115,7 +4108,7 @@ class CourierOrderController extends Controller
                 continue;
             }
 
-            $grandTotal = $courier->products->sum(function($product) {
+            $grandTotal = $courier->products->sum(function ($product) {
                 return (float)$product->qty * (float)$product->amount;
             });
 
@@ -4123,12 +4116,12 @@ class CourierOrderController extends Controller
             \Log::info("Recalculating shipment charges for Xpressbees", ["order_id" => $courier->order_id]);
             $calcCodCharge = 0;
             $newRate = VendorRateHelper::calculateShippingRate(
-                $courier->vendor_id, 
-                $courier->weight, 
-                $grandTotal, 
-                $courier->payment_method, 
+                $courier->vendor_id,
+                $courier->weight,
+                $grandTotal,
+                $courier->payment_method,
                 $courier->transport_mode ?? 'Surface',
-                null, 
+                null,
                 $courier->shippingDetail->pin_code,
                 $courier->warehouse_id,
                 'Xpressbees',
@@ -4154,7 +4147,7 @@ class CourierOrderController extends Controller
                 'discount' => $courier->discount,
                 'total_amount' => $grandTotal,
                 'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
-                
+
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
                 'customer_phone' => $courier->shippingDetail->phone,
                 'customer_address_1' => $courier->shippingDetail->address_1 ?? '',
@@ -4162,7 +4155,7 @@ class CourierOrderController extends Controller
                 'customer_city' => $courier->shippingDetail->city,
                 'customer_state' => $courier->shippingDetail->state,
                 'customer_pincode' => $courier->shippingDetail->pin_code,
-                
+
                 'pickup_warehouse_name' => $courier->warehouse->warehouse_name ?? '',
                 'pickup_contact_name' => $courier->warehouse->user->name ?? '',
                 'pickup_address' => $courier->warehouse->address ?? '',
@@ -4171,7 +4164,7 @@ class CourierOrderController extends Controller
                 'pickup_state' => $courier->warehouse->state ?? '',
                 'pickup_pin' => $courier->warehouse->zip_code ?? '',
                 'pickup_phone' => $courier->warehouse->contact_number ?? '',
-                
+
                 'return_warehouse_name' => $courier->warehouse->warehouse_name ?? '',
                 'return_contact_name' => $courier->warehouse->user->name ?? '',
                 'return_address' => $courier->warehouse->address ?? '',
@@ -4180,8 +4173,8 @@ class CourierOrderController extends Controller
                 'return_state' => $courier->warehouse->state ?? '',
                 'return_pin' => $courier->warehouse->zip_code ?? '',
                 'return_phone' => $courier->warehouse->contact_number ?? '',
-                
-                'products' => $courier->products->map(function($product) {
+
+                'products' => $courier->products->map(function ($product) {
                     return [
                         'name' => $product->name,
                         'sku' => $product->sku,
@@ -4239,26 +4232,25 @@ class CourierOrderController extends Controller
                 }
 
                 $successCount++;
-
             } else {
 
                 $failedOrders[] = [
                     'order_id' => $courier->order_id,
                     'message' => $result['message']
                 ];
-            }       
+            }
         }
 
         $status = empty($failedOrders); // true only if no failed orders
 
         return response()->json([
             'status' => $status,
-            'message' => $status 
+            'message' => $status
                 ? "Successfully created $successCount shipments"
                 : "Some shipments failed",
             'success_count' => $successCount,
             'failed_orders' => $failedOrders
-        ]); 
+        ]);
     }
 
     /**
@@ -4273,16 +4265,16 @@ class CourierOrderController extends Controller
         ]);
 
         $delhiveryService = new \App\Services\DelhiveryShipmentService();
-        
+
         $successCount = 0;
         $failedOrders = [];
 
         foreach ($request->order_ids as $orderId) {
             $courier = Courier::with([
-                'billingDetail', 
-                'shippingDetail', 
-                'products', 
-                'vendor', 
+                'billingDetail',
+                'shippingDetail',
+                'products',
+                'vendor',
                 'warehouse.user'
             ])->find($orderId);
 
@@ -4294,7 +4286,7 @@ class CourierOrderController extends Controller
                 continue;
             }
 
-            $grandTotal = $courier->products->sum(function($product) {
+            $grandTotal = $courier->products->sum(function ($product) {
                 return (float)$product->qty * (float)$product->amount;
             });
 
@@ -4302,12 +4294,12 @@ class CourierOrderController extends Controller
             \Log::info("Recalculating shipment charges for Delhivery", ["order_id" => $courier->order_id]);
             $calcCodCharge = 0;
             $newRate = VendorRateHelper::calculateShippingRate(
-                $courier->vendor_id, 
-                $courier->weight, 
-                $grandTotal, 
-                $courier->payment_method, 
+                $courier->vendor_id,
+                $courier->weight,
+                $grandTotal,
+                $courier->payment_method,
                 $courier->transport_mode ?? 'Surface',
-                null, 
+                null,
                 $courier->shippingDetail->pin_code,
                 $courier->warehouse_id,
                 (strtolower($courier->transport_mode ?? 'Surface') == 'express' || strtolower($courier->transport_mode ?? 'Surface') == 'air') ? 'Delhivery Air' : 'Delhivery Surface',
@@ -4331,25 +4323,25 @@ class CourierOrderController extends Controller
                 'total_amount' => $grandTotal,
                 'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
                 'transport_mode' => $courier->transport_mode ?? 'Surface',
-                
+
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
                 'customer_phone' => $courier->shippingDetail->phone,
                 'customer_address' => $courier->shippingDetail->address_1 . ' ' . ($courier->shippingDetail->address_2 ?? ''),
                 'customer_city' => $courier->shippingDetail->city,
                 'customer_state' => $courier->shippingDetail->state,
                 'customer_pincode' => $courier->shippingDetail->pin_code,
-                
+
                 'pickup_contact_name' => $courier->warehouse->user->name ?? '',
                 'pickup_address' => $courier->warehouse->address ?? '',
                 'pickup_phone' => $courier->warehouse->phone ?? '',
                 'pickup_warehouse_name' => $courier->warehouse->warehouse_name ?? '',
-                
+
                 'return_address' => $courier->warehouse->address ?? '',
                 'return_city' => $courier->warehouse->city ?? '',
                 'return_state' => $courier->warehouse->state ?? '',
                 'return_pin' => $courier->warehouse->pin_code ?? '',
                 'return_phone' => $courier->warehouse->phone ?? '',
-                
+
                 'product_name' => $courier->products->pluck('name')->implode(', '),
                 'product_qty' => $courier->products->sum('qty'),
                 'invoice_number' => 'INV-' . $courier->order_id,
@@ -4411,14 +4403,14 @@ class CourierOrderController extends Controller
 
         return response()->json([
             'status' => $status,
-            'message' => $status 
+            'message' => $status
                 ? "Successfully created $successCount shipments"
                 : "Some shipments failed",
             'success_count' => $successCount,
             'failed_orders' => $failedOrders
-        ]); 
+        ]);
     }
-    
+
     /**
      * Dynamic update for inline editing
      */
@@ -4486,19 +4478,19 @@ class CourierOrderController extends Controller
     public function cancelOrder(Request $request)
     {
         $orderId = $request->input('id');
-        
+
         $courier = Courier::find($orderId);
-        
+
         if (!$courier) {
             return response()->json([
                 'status' => false,
                 'message' => 'Order not found'
             ]);
         }
-        
+
         $courierCompany = strtolower($courier->courier_company ?? '');
         $awbNumber = $courier->awb_number;
-        
+
         // If no courier company or AWB number, perform soft delete
         if (empty($courierCompany) || empty($awbNumber)) {
             $courier->delete();
@@ -4507,27 +4499,27 @@ class CourierOrderController extends Controller
                 'message' => 'Order cancelled successfully (soft deleted)'
             ]);
         }
-        
+
         $result = null;
-        
+
         // Call appropriate service based on courier company
         switch ($courierCompany) {
             case 'xpressbees':
                 $xpressbeeService = new \App\Services\XpressbeeShipmentService();
                 $result = $xpressbeeService->cancelShipment($awbNumber, $orderId);
                 break;
-                
+
             case 'delhivery':
                 $delhiveryService = new \App\Services\DelhiveryShipmentService();
                 $result = $delhiveryService->cancelShipment($awbNumber);
                 break;
-                
+
             case 'ekart':
                 $ekartService = new \App\Services\EkartShipmentService();
                 $ekartService->setCourierName('ekart');
                 $result = $ekartService->cancelShipment($awbNumber, $orderId);
                 break;
-                
+
             case 'dtdc':
             case 'dtdc_surface':
             case 'dtdc_air':
@@ -4536,7 +4528,7 @@ class CourierOrderController extends Controller
                     'message' => 'DTDC cancel API not implemented yet'
                 ];
                 break;
-                
+
             default:
                 $courier->delete();
                 return response()->json([
@@ -4544,7 +4536,7 @@ class CourierOrderController extends Controller
                     'message' => 'No courier company found. Order cancelled (soft deleted)'
                 ]);
         }
-        
+
         if ($result && $result['status']) {
             $courier->delete();
             return response()->json([
@@ -4552,11 +4544,10 @@ class CourierOrderController extends Controller
                 'message' => 'Order cancelled successfully'
             ]);
         }
-        
+
         return response()->json([
             'status' => false,
             'message' => $result['message'] ?? 'Failed to cancel order'
         ]);
     }
-
 }

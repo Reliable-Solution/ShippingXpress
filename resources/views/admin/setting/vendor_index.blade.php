@@ -1,10 +1,10 @@
 @extends('layouts/contentNavbarLayout')
 @php
-$moduleName = 'Client Management  ';
+$moduleName = 'Client Management ';
 @endphp
 
 
-@section('title', __('Client Management himanshu    '))
+@section('title', __('Client Management '))
 
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
@@ -14,8 +14,21 @@ $moduleName = 'Client Management  ';
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
 <style>
+  .select2-container .select2-selection--single {
+    height: 38px !important;
+  }
+
+  .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 38px !important;
+  }
+
+  .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 38px !important;
+  }
+
   /* Small screen button */
   @media (max-width: 360px) {
     .btn-add-vendor {
@@ -65,8 +78,8 @@ $moduleName = 'Client Management  ';
     opacity: 0.5;
   }
 
-  .form-check-input.custom-toggle:disabled ~ .form-check-label,
-  .form-check-input.custom-toggle[disabled] ~ .form-check-label {
+  .form-check-input.custom-toggle:disabled~.form-check-label,
+  .form-check-input.custom-toggle[disabled]~.form-check-label {
     opacity: 0.5;
   }
 </style>
@@ -112,10 +125,10 @@ $moduleName = 'Client Management  ';
         <div class="row mb-3">
           <div class="col-md-3">
             <label class="form-label">Client</label>
-            <select id="user_filter" class="form-select">
+            <select id="user_filter" class="form-select select2">
               <option value="">All Client</option>
               @foreach($vendors as $vendor)
-                <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+              <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
               @endforeach
             </select>
           </div>
@@ -200,7 +213,15 @@ $moduleName = 'Client Management  ';
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+<script>
+  $(document).ready(function() {
+    $('.select2').select2({
+      width: '100%'
+    });
+  });
+</script>
 <style>
   /* Apply only on small screens */
   @media (max-width: 576px) {
@@ -312,7 +333,7 @@ $moduleName = 'Client Management  ';
       dt_basic = dt_basic_table.DataTable({
         ajax: {
           url: "{{ route('admin.vendorIndex') }}",
-          data: function (d) {
+          data: function(d) {
             d.user_id = $('#user_filter').val();
             d.from_date = $('#from_date').val();
             d.to_date = $('#to_date').val();
@@ -346,11 +367,11 @@ $moduleName = 'Client Management  ';
             name: 'is_verify',
             render: function(data, type, row) {
               return '<div class="form-check form-switch">' +
-                     '<input class="form-check-input custom-toggle verification-toggle" type="checkbox" ' +
-                     (data == 1 ? 'checked' : '') +
-                     ' data-vendor-id="' + row.id + '" ' +
-                     '>' +
-                     '</div>';
+                '<input class="form-check-input custom-toggle verification-toggle" type="checkbox" ' +
+                (data == 1 ? 'checked' : '') +
+                ' data-vendor-id="' + row.id + '" ' +
+                '>' +
+                '</div>';
             }
           },
           {
@@ -367,11 +388,11 @@ $moduleName = 'Client Management  ';
               loginUrl = loginUrl.replace(':id', row.id);
               var editUrl = "{{ route('admin.vendorEdit', ':id') }}";
               editUrl = editUrl.replace(':id', row.id);
-                return '<div class="action-buttons">' +
-                   '<a href="' + editUrl + '" type="button" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit-alt "></i></a>' +
-                   '<a href="javascript:void(0)" onclick="deleteOrder(' + row.id + ')" type="button" class="btn-action btn-delete" title="Delete"><i class="bx bx-trash-alt"></i></a>' +
-                   '<a href="' + loginUrl + '"><button type="button" class="me-2 btn btn-outline-info btn-sm">Login as Client</button></a>' +
-                   '</div>';
+              return '<div class="action-buttons">' +
+                '<a href="' + editUrl + '" type="button" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit-alt "></i></a>' +
+                '<a href="javascript:void(0)" onclick="deleteOrder(' + row.id + ')" type="button" class="btn-action btn-delete" title="Delete"><i class="bx bx-trash-alt"></i></a>' +
+                '<a href="' + loginUrl + '"><button type="button" class="me-2 btn btn-outline-info btn-sm">Login as Client</button></a>' +
+                '</div>';
             }
           },
         ],
@@ -396,7 +417,7 @@ $moduleName = 'Client Management  ';
             _token: "{{ csrf_token() }}"
           },
           success: function(response) {
-            if(response.success) {
+            if (response.success) {
               toastr.success('Booking status updated successfully');
               // Refresh the table to get updated data
               dt_basic.ajax.reload(null, false);
@@ -428,7 +449,7 @@ $moduleName = 'Client Management  ';
             _token: "{{ csrf_token() }}"
           },
           success: function(response) {
-            if(response.success) {
+            if (response.success) {
               toastr.success('Verification status updated successfully');
               // Refresh the table to get updated data
               dt_basic.ajax.reload(null, false);
@@ -461,7 +482,7 @@ $moduleName = 'Client Management  ';
             _token: "{{ csrf_token() }}"
           },
           success: function(response) {
-            if(response.success) {
+            if (response.success) {
               toastr.success(response.message);
               // Refresh the table to get updated data
               dt_basic.ajax.reload(null, false);
@@ -512,45 +533,45 @@ $moduleName = 'Client Management  ';
   }
 
   // Delete order
-    function deleteOrder(orderId) {
-        if (confirm("Are you sure?")) {
-            $('.deleteOrder').prop('disabled', true);
-            $.ajax({
-                type: "GET",
-                url: "{{ route('admin.deleteVendor') }}",
-                data: {
-                    id: orderId,
-                },
-                dataType: "json",
-                beforeSend: function() {
-                    $('.deleteOrder').prop('disabled', true);
-                    $('.loader-main').show();
-                },
-                success: function(result) {
-                    $('.deleteOrder').prop('disabled', false);
-                    if (result == 1) {
-                        alert("Data Deleted Successfully.");
-                        dt_basic.ajax.reload(null, false);
-                    } else {
-                        alert("Data Not Deleted, Please Try Again.");
-                    }
-                    $('.loader-main').hide();
-                },
-                error: function(result) {
-                    $('.deleteOrder').prop('disabled', false);
-                    alert('Error occurred');
-                    $('.loader-main').hide();
-                }
-            });
+  function deleteOrder(orderId) {
+    if (confirm("Are you sure?")) {
+      $('.deleteOrder').prop('disabled', true);
+      $.ajax({
+        type: "GET",
+        url: "{{ route('admin.deleteVendor') }}",
+        data: {
+          id: orderId,
+        },
+        dataType: "json",
+        beforeSend: function() {
+          $('.deleteOrder').prop('disabled', true);
+          $('.loader-main').show();
+        },
+        success: function(result) {
+          $('.deleteOrder').prop('disabled', false);
+          if (result == 1) {
+            alert("Data Deleted Successfully.");
+            dt_basic.ajax.reload(null, false);
+          } else {
+            alert("Data Not Deleted, Please Try Again.");
+          }
+          $('.loader-main').hide();
+        },
+        error: function(result) {
+          $('.deleteOrder').prop('disabled', false);
+          alert('Error occurred');
+          $('.loader-main').hide();
         }
+      });
     }
+  }
 
   $('#filter_btn').on('click', function() {
     dt_basic.ajax.reload();
   });
 
   $('#clear_filter').on('click', function() {
-    $('#user_filter').val('');
+    $('#user_filter').val('').trigger('change');
     $('#from_date').val('');
     $('#to_date').val('');
     dt_basic.ajax.reload();
