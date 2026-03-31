@@ -4,6 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Models\Courier;
 use App\Models\TrackingHistory;
+use App\Models\User;
+use App\Models\Passbook;
+use App\Models\RateCart;
+use App\Models\VendorRateCartAssignment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -112,6 +116,87 @@ class TrackingController extends Controller
                         'courier_id' => $courier->id,
                         'awb' => $awbNumber
                     ]);
+                }
+                
+                // RTO Wallet Logic (Status 9, 10)
+                if (in_array($newStatus, [9, 10]) && !in_array($oldStatus, [9, 10])) {
+                    $vendorId = $courier->vendor_id;
+                    $companyName = $courier->courier_company;
+
+                    // Map company name as per VendorRateHelper logic
+                    $searchCompany = strtolower($companyName);
+                    if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
+                    if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
+                    if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
+                    else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
+                    if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
+                    else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
+
+                    // Get the vendor's assigned rate cart or fallback to default
+                    $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
+                    $rateCart = null;
+                    if ($assignment && !$assignment->is_custom) {
+                        $rateCart = RateCart::find($assignment->rate_cart_id);
+                    } else {
+                        $rateCart = RateCart::where('status', 1)->first();
+                    }
+
+                    if ($rateCart) {
+                        $rateItem = $rateCart->items()
+                            ->where('company_name', 'LIKE', "%$searchCompany%")
+                            ->first();
+
+                        if ($rateItem) {
+                            $vendor = User::find($vendorId);
+                            if ($vendor) {
+                                $paymentMethod = strtoupper($courier->payment_method);
+                                $codDisabled = $rateItem->cod_disabled;
+                                $rtoDisabled = $rateItem->rto_disabled;
+                                $shippingAmount = floatval($courier->shipping_charges);
+                                $codAmount = floatval($courier->cod_charges);
+
+                                // 1. Handle COD Refund (If COD and disabled=1)
+                                if ($paymentMethod === 'COD' && $codDisabled == 1 && $codAmount > 0) {
+                                    $vendor->wallet_balance += $codAmount;
+                                    $vendor->save();
+
+                                    Passbook::create([
+                                        'user_id' => $vendor->id,
+                                        'description' => "RTO COD Refund (Order ID: {$courier->order_id})",
+                                        'credit' => $codAmount,
+                                        'debit' => 0,
+                                        'balance' => $vendor->wallet_balance,
+                                        'courier_id' => $courier->id,
+                                    ]);
+                                    
+                                    Log::info('RTO COD Refund processed during tracking', [
+                                        'order_id' => $courier->id, 
+                                        'amount' => $codAmount
+                                    ]);
+                                }
+
+                                // 2. Handle RTO Deduction (If rto_disabled=1)
+                                if ($rtoDisabled == 1 && $shippingAmount > 0) {
+                                    $vendor->wallet_balance -= $shippingAmount;
+                                    $vendor->save();
+
+                                    Passbook::create([
+                                        'user_id' => $vendor->id,
+                                        'description' => "RTO Charge (Order ID: {$courier->order_id})",
+                                        'credit' => 0,
+                                        'debit' => $shippingAmount,
+                                        'balance' => $vendor->wallet_balance,
+                                        'courier_id' => $courier->id,
+                                    ]);
+                                    
+                                    Log::info('RTO Charge processed during tracking', [
+                                        'order_id' => $courier->id, 
+                                        'amount' => $shippingAmount
+                                    ]);
+                                }
+                            }
+                        }
+                    }
                 }
                 
                 $courier->update($updateData);

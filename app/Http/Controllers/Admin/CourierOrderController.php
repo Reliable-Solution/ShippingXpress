@@ -22,7 +22,10 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use App\Models\Passbook;
 use App\Models\LostCourier;
+use App\Models\RateCart;
+use App\Models\VendorRateCartAssignment;
 use App\Helpers\VendorRateHelper;
 
 class CourierOrderController extends Controller
@@ -2049,6 +2052,98 @@ class CourierOrderController extends Controller
 
                 // If cancel success OR no courier then soft delete
                 if ($result['status']) {
+                    $oldStatus = $courier->courier_status;
+                    
+                    // Refund shipping charges if status is 1, 3, or 4
+                    if (in_array($oldStatus, [1, 3, 4])) {
+                        $refundAmount = floatval($courier->shipping_charges);
+                        
+                        if ($refundAmount > 0) {
+                            $vendor = User::find($courier->vendor_id);
+                            if ($vendor) {
+                                // Update vendor balance
+                                $vendor->wallet_balance = ($vendor->wallet_balance ?? 0) + $refundAmount;
+                                $vendor->save();
+
+                                // Create Passbook Entry
+                                Passbook::create([
+                                    'user_id' => $vendor->id,
+                                    'description' => "Order Cancelled Refund (Order ID: {$courier->order_id})",
+                                    'credit' => $refundAmount,
+                                    'debit' => 0,
+                                    'balance' => $vendor->wallet_balance,
+                                    'courier_id' => $courier->id,
+                                ]);
+                                
+                                Log::info('Order Cancelled Refund processed', [
+                                    'order_id' => $courier->order_id,
+                                    'vendor_id' => $vendor->id,
+                                    'amount' => $refundAmount,
+                                    'old_status' => $oldStatus
+                                ]);
+                            }
+                        }
+                    }
+
+                    // Conditional COD refund for status 5 & 7
+                    if (in_array($oldStatus, [5, 7]) && strtoupper($courier->payment_method) === 'COD') {
+                        $vendorId = $courier->vendor_id;
+                        $companyName = $courier->courier_company;
+                        
+                        // Map company name as per VendorRateHelper logic
+                        $searchCompany = strtolower($companyName);
+                        if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
+                        if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
+                        if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
+                        else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
+                        if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
+                        else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
+
+                        // Get the vendor's assigned rate cart or fallback to default
+                        $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
+                        $rateCart = null;
+                        if ($assignment && !$assignment->is_custom) {
+                            $rateCart = RateCart::find($assignment->rate_cart_id);
+                        } else {
+                            $rateCart = RateCart::where('status', 1)->first();
+                        }
+
+                        if ($rateCart) {
+                            $rateItem = $rateCart->items()
+                                ->where('company_name', 'LIKE', "%$searchCompany%")
+                                ->first();
+                                                                                                           
+                            // If cod_disabled is 1, refund cod_charges
+                            if ($rateItem && $rateItem->cod_disabled == 1) {
+                                $refundCodAmount = floatval($courier->cod_charges);
+                                
+                                if ($refundCodAmount > 0) {
+                                    $vendor = User::find($vendorId);
+                                    if ($vendor) {
+                                        $vendor->wallet_balance = ($vendor->wallet_balance ?? 0) + $refundCodAmount;
+                                        $vendor->save();
+
+                                        Passbook::create([
+                                            'user_id' => $vendor->id,
+                                            'description' => "Order Cancelled COD Refund (Order ID: {$courier->order_id})",
+                                            'credit' => $refundCodAmount,
+                                            'debit' => 0,
+                                            'balance' => $vendor->wallet_balance,
+                                            'courier_id' => $courier->id,
+                                        ]);
+                                        
+                                        Log::info('Order COD Refund processed', [
+                                            'order_id' => $courier->order_id,
+                                            'vendor_id' => $vendor->id,
+                                            'amount' => $refundCodAmount,
+                                            'old_status' => $oldStatus
+                                        ]);
+                                    }
+                                }
+                            }
+                        }
+                    }
+
                     $courier->courier_status = 2; // Set status to Cancelled
                     $courier->save();
                     return true;
@@ -3921,6 +4016,18 @@ class CourierOrderController extends Controller
                     'pin' => $courier->warehouse->zip_code ?? ''
                 ],
             ];
+            // Check for sufficient wallet balance
+            $deductAmount = floatval($courier->shipping_charges);
+            $vendor = $courier->vendor;
+            
+            if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => 'Insufficient wallet balance'
+                ];
+                continue;
+            }
+
             // dd($orderData);
             $result = $ekartService->createShipment($orderData);
 
@@ -3929,6 +4036,29 @@ class CourierOrderController extends Controller
                 $courier->status = 1;
                 $courier->awb_number = $result['data']['barcodes']['wbn'] ?? $result['data']['tracking_id'] ?? null;
                 $courier->save();
+
+                // Deduct from wallet balance
+                if (isset($vendor)) {
+                    $vendor->wallet_balance -= $deductAmount;
+                    $vendor->save();
+
+                    // Create Passbook Entry
+                    Passbook::create([
+                        'user_id' => $vendor->id,
+                        'description' => "Shipment Created (AWB: {$courier->awb_number})",
+                        'credit' => 0,
+                        'debit' => $deductAmount,
+                        'balance' => $vendor->wallet_balance,
+                        'courier_id' => $courier->id,
+                    ]);
+
+                    \Log::info('Wallet balance deducted for Ekart shipment creation', [
+                        'order_id' => $courier->order_id,
+                        'vendor_id' => $vendor->id,
+                        'amount' => $deductAmount
+                    ]);
+                }
+
                 $successCount++;
             } else {
                 $failedOrders[] = [
@@ -4061,6 +4191,18 @@ class CourierOrderController extends Controller
                 })->toArray(),
             ];
 
+            // Check for sufficient wallet balance
+            $deductAmount = floatval($courier->shipping_charges);
+            $vendor = $courier->vendor;
+
+            if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => 'Insufficient wallet balance'
+                ];
+                continue;
+            }
+
             $result = $xpressbeeService->createShipment($orderData);
 
             if ($result['status']) {
@@ -4073,6 +4215,28 @@ class CourierOrderController extends Controller
                 $courier->awb_number = $awb;
                 $courier->shipping_id = $shipmentId; // new field
                 $courier->save();
+
+                // Deduct from wallet balance
+                if (isset($vendor)) {
+                    $vendor->wallet_balance -= $deductAmount;
+                    $vendor->save();
+
+                    // Create Passbook Entry
+                    Passbook::create([
+                        'user_id' => $vendor->id,
+                        'description' => "Shipment Created (AWB: {$courier->awb_number})",
+                        'credit' => 0,
+                        'debit' => $deductAmount,
+                        'balance' => $vendor->wallet_balance,
+                        'courier_id' => $courier->id,
+                    ]);
+
+                    \Log::info('Wallet balance deducted for Xpressbees shipment creation', [
+                        'order_id' => $courier->order_id,
+                        'vendor_id' => $vendor->id,
+                        'amount' => $deductAmount
+                    ]);
+                }
 
                 $successCount++;
 
@@ -4191,6 +4355,18 @@ class CourierOrderController extends Controller
                 'invoice_number' => 'INV-' . $courier->order_id,
                 'seller_gst_tin' => $courier->vendor->vendorDetails->gst_no ?? '',
             ];
+            // Check for sufficient wallet balance
+            $deductAmount = floatval($courier->shipping_charges);
+            $vendor = $courier->vendor;
+
+            if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => 'Insufficient wallet balance'
+                ];
+                continue;
+            }
+
             $result = $delhiveryService->createShipment($orderData);
             // dd($result);
 
@@ -4199,6 +4375,29 @@ class CourierOrderController extends Controller
                 $courier->status = 1;
                 $courier->awb_number = $result['data']['packages'][0]['waybill'] ?? $result['data']['waybill'] ?? null;
                 $courier->save();
+
+                // Deduct from wallet balance
+                if (isset($vendor)) {
+                    $vendor->wallet_balance -= $deductAmount;
+                    $vendor->save();
+
+                    // Create Passbook Entry
+                    Passbook::create([
+                        'user_id' => $vendor->id,
+                        'description' => "Shipment Created (AWB: {$courier->awb_number})",
+                        'credit' => 0,
+                        'debit' => $deductAmount,
+                        'balance' => $vendor->wallet_balance,
+                        'courier_id' => $courier->id,
+                    ]);
+
+                    \Log::info('Wallet balance deducted for Delhivery shipment creation', [
+                        'order_id' => $courier->order_id,
+                        'vendor_id' => $vendor->id,
+                        'amount' => $deductAmount
+                    ]);
+                }
+
                 $successCount++;
             } else {
                 $failedOrders[] = [

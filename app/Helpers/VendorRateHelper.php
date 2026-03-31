@@ -160,7 +160,7 @@ class VendorRateHelper
             if ($companyName) {
                 $searchCompany = strtolower($companyName);
                 if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
-                if (str_contains($searchCompany, 'xpressbee')) $searchCompany = 'Xpressbees';
+                if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
                 if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
                 else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
                 if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
@@ -169,7 +169,7 @@ class VendorRateHelper
                 $rateItem = $rateCart->items()
                     ->where('company_name', 'LIKE', "%$searchCompany%")
                     ->first();
-                
+                // dd($rateItem);
                 if (!$rateItem) $rateItem = $rateCart->items()->first();
             } else {
                 $rateItem = $rateCart->items()->first();
@@ -227,7 +227,6 @@ class VendorRateHelper
                     'total' => $shippingRate,
                     'cod' => $codChargeAmount
                 ]);
-                
                 return (float)$shippingRate;
             }
         }
@@ -251,23 +250,33 @@ class VendorRateHelper
             return (float)$a <=> (float)$b;
         });
 
-        // 1. Find the base slab (first one)
-        $firstSlabWeight = (float) key($rateDetails);
-        $firstSlabRates = reset($rateDetails);
+        // 1. Find the first slab that is >= the actual weight
+        foreach ($rateDetails as $slabWeight => $rates) {
+            if ((float)$weight <= (float)$slabWeight) {
+                $rateValue = $rates[$zone] ?? $rates['roi'] ?? '0|0';
+                $parts = explode('|', $rateValue);
+                return (float)($parts[0] ?? 0);
+            }
+        }
+
+        // 2. If weight is beyond all slabs, use the last slab as base and add incremental
+        $lastSlabWeight = (float) array_key_last($rateDetails);
+        $lastSlabRates = end($rateDetails);
         
-        $rateValue = $firstSlabRates[$zone] ?? $firstSlabRates['roi'] ?? '0|0';
+        $rateValue = $lastSlabRates[$zone] ?? $lastSlabRates['roi'] ?? '0|0';
         $parts = explode('|', $rateValue);
         $basePrice = (float)($parts[0] ?? 0);
         $extraCharge = (float)($parts[1] ?? 0);
 
-        if ($weight <= $firstSlabWeight) {
-            return $basePrice;
-        }
-
-        // 2. Calculate extra charges for additional weight
-        // Example: 0.5kg base, 0.7kg actual weight -> 1 extra slab
-        // slabs = ceil((weight - base_slab) / base_slab)
-        $extraWeight = $weight - $firstSlabWeight;
+        // Calculate extra charges for additional weight
+        $extraWeight = $weight - $lastSlabWeight;
+        
+        // Use the first slab's weight as the unit for incremental calculation (standard practice)
+        reset($rateDetails);
+        $firstSlabWeight = (float) key($rateDetails);
+        
+        if ($firstSlabWeight <= 0) $firstSlabWeight = 0.5; // Fallback to avoid division by zero
+        
         $numExtraSlabs = ceil($extraWeight / $firstSlabWeight);
         
         return $basePrice + ($numExtraSlabs * $extraCharge);
