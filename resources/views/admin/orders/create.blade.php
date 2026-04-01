@@ -81,7 +81,7 @@ $moduleName = 'Create Order';
                                 <select name="vendor_id" id="vendor_id" class="form-control js-example-basic-single">
                                     <option value="">Select</option>
                                     @foreach($vendorData as $key=>$value)
-                                    <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
+                                    <option value="{{$vendorData[$key]->id}}" {{ old('vendor_id') == $vendorData[$key]->id ? 'selected' : '' }}>{{$vendorData[$key]->name}}</option>
                                     @endforeach
                                 </select>
                             @else
@@ -93,17 +93,14 @@ $moduleName = 'Create Order';
                             <label>{{ __('Warehouse') }}</label>
                             <select name="warehouse_id" id="warehouse_id" class="form-control">
                                 <option value="">{{ __('Select Warehouse') }}</option>
+                                @if(old('warehouse_id'))
+                                    <option value="{{ old('warehouse_id') }}" selected>{{ __('Loading...') }}</option>
+                                @endif
                             </select>
                         </div>
-                        {{-- <div class="form-group col-lg-3">
-                            <label>{{ __('Next Client Order No') }}</label>
-                            <input type="text" id="next_vendor_order_no" name="vendor_order_no" class="form-control" value="">
-                            <span class="text-danger" id="vendor_range_error" style="font-weight: bold;"></span>
-                            <small class="form-text text-muted" id="vendor_range_info"></small>
-                        </div> --}}
                         <div class="form-group col-lg-3">
                             <label>{{ __('Seller Name') }}</label>
-                            <input type="text" id="seller_name" name="seller_name" class="form-control" value="">
+                            <input type="text" id="seller_name" name="seller_name" class="form-control" value="{{ old('seller_name') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
                         </div>
                     </div>
@@ -223,7 +220,7 @@ $moduleName = 'Create Order';
             <div class="card-header">
                 <h5 class="mb-0">{{ __('Billing Information') }}</h5>
                 <br>
-                <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" checked>
+                <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" {{ old('toshipping_checkbox', 'on') == 'on' ? 'checked' : '' }}>
                 <em>{{ __('Check this box if Shipping and Billing Information are the same.') }}</em>
             </div>
             <div class="card-body ">
@@ -317,6 +314,32 @@ $moduleName = 'Create Order';
                                 </tr>
                             </thead>
                             <tbody id="field_wrapper" class="product_table_tbody">
+                                @if(old('products'))
+                                    @foreach(old('products') as $index => $product)
+                                    <tr id="customerfield{{ $index }}">
+                                        <td>
+                                            <input type="text" autocomplete="nope" id="perproduct_ids{{ $index }}" name="products[{{ $index }}][product_name]" required="" class="form-control" placeholder="{{ __('Product Name') }}" value="{{ $product['product_name'] ?? '' }}">
+                                        </td>
+                                        <td>
+                                            <input type="text" autocomplete="nope" name="products[{{ $index }}][product_qty]" id="basic_unit{{ $index }}" class="form-control" required="" value="{{ $product['product_qty'] ?? '' }}">
+                                        </td>
+                                        <td>
+                                            <input type="text" autocomplete="nope" id="productrate{{ $index }}" name="products[{{ $index }}][product_price]" required="" class="form-control" placeholder="{{ __('Amount') }}" value="{{ $product['product_price'] ?? '' }}">
+                                        </td>
+                                        <td>
+                                            <input type="text" autocomplete="nope" id="productsku{{ $index }}" name="products[{{ $index }}][product_sku]" class="form-control" placeholder="{{ __('SKU') }}" value="{{ $product['product_sku'] ?? '' }}">
+                                            <input type="hidden" id="product_id{{ $index }}" name="products[{{ $index }}][product_id]" class="form-control" value="{{ $product['product_id'] ?? '' }}">
+                                        </td>
+                                        <td>
+                                            @if($index == 0)
+                                                <a class="btn btn-primary btn-sm btn-square" id="addmorefields" href="javascript:void(0);" title="Product"><i class="fas fa-plus"></i><i class="fas fa-1"></i></a>
+                                            @else
+                                                <a href="javascript:void(0);" class="btn btn-danger btn-sm btn-square" id="remove_button" onclick="removediv({{ $index }});" title="Remove Field"><i class="fas fa-minus"></i></a>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                    @endforeach
+                                @else
                                 <tr id="customerfield0">
                                     <td>
                                         <input type="text" autocomplete="nope" id="perproduct_ids0" name="products[0][product_name]" required="" class="form-control" placeholder="{{ __('Product Name') }}" value="">
@@ -335,6 +358,7 @@ $moduleName = 'Create Order';
                                         <a class="btn btn-primary btn-sm btn-square" id="addmorefields" href="javascript:void(0);" title="Product"><i class="fas fa-plus"></i><i class="fas fa-1"></i></a>
                                     </td>
                                 </tr>
+                                @endif
                             </tbody>
                         </table>
                     </div>
@@ -440,15 +464,16 @@ $moduleName = 'Create Order';
         $('#courier_category').on('change', function() {
             var category = $(this).val();
             var courierTypeSelect = $('#courier_type');
+            var selectedType = "{{ old('courier_type') }}";
 
             // Clear existing options
             courierTypeSelect.empty().append('<option value="">{{ __('Select Courier Type') }}</option>');
 
             if (category === 'B2C') {
-                courierTypeSelect.append('<option value="forward">{{ __('Forward') }}</option>');
-                courierTypeSelect.append('<option value="reverse">{{ __('Reverse') }}</option>');
+                courierTypeSelect.append('<option value="forward" ' + (selectedType == "forward" ? "selected" : "") + '>{{ __('Forward') }}</option>');
+                courierTypeSelect.append('<option value="reverse" ' + (selectedType == "reverse" ? "selected" : "") + '>{{ __('Reverse') }}</option>');
             } else if (category === 'B2B') {
-                courierTypeSelect.append('<option value="forward">{{ __('Forward') }}</option>');
+                courierTypeSelect.append('<option value="forward" ' + (selectedType == "forward" ? "selected" : "") + '>{{ __('Forward') }}</option>');
             }
         });
 
@@ -519,7 +544,8 @@ $moduleName = 'Create Order';
                         if (warehouses.length > 0) {
                             warehouses.forEach(function(warehouse) {
                                 var displayText = warehouse.warehouse_name + ', ' + warehouse.address + ', ' + warehouse.city + ', ' + warehouse.state;
-                                $warehouseSelect.append('<option value="' + warehouse.id + '">' + displayText + '</option>');
+                                var isSelected = (warehouse.id == "{{ old('warehouse_id') }}") ? 'selected' : '';
+                                $warehouseSelect.append('<option value="' + warehouse.id + '" ' + isSelected + '>' + displayText + '</option>');
                             });
                         }
                     },
@@ -534,6 +560,10 @@ $moduleName = 'Create Order';
         $(document).ready(function () {
             var vendor_id_exist = $('#vendor_id').val();
             if(vendor_id_exist != ""){
+                // We need to fetch warehouses and order no, but avoid wiping existing warehouse selection if it came from old()
+                var current_warehouse = "{{ old('warehouse_id') }}";
+                
+                // Trigger the vendor change but we'll need to handle the warehouse selection after it loads
                 $('#vendor_id').trigger('change');
             }
         });
@@ -867,7 +897,7 @@ $moduleName = 'Create Order';
     $(document).ready(function() {
         var addButton = $('#addmorefields');
         var wrapper = $('#field_wrapper');
-        var x = 1;
+        var x = {{ old('products') ? count(old('products')) : 1 }};
         // Prepare translated placeholders outside JS string
         var productNamePlaceholder = @json(__('Product Name'));
         var amountPlaceholder = @json(__('Amount'));
@@ -903,12 +933,19 @@ $moduleName = 'Create Order';
         element.parentNode.removeChild(element);
     }
 
-    $("#toshipping_checkbox").on("change", function() {
+    $("#toshipping_checkbox").on("change", function(e) {
         var biil = $(this).is(":checked");
-        $("[id^='billing_']").each(function() {
-            var tmpID = this.id.split('billing_')[1];
-            $(this).val(biil ? $("#" + tmpID).val() : "");
-        });
+        if (biil) {
+            $("[id^='billing_']").each(function() {
+                var tmpID = this.id.split('billing_')[1];
+                $(this).val($("#" + tmpID).val());
+            });
+        } else if (e.originalEvent) {
+            // Only clear if triggered by user click, not by script
+            $("[id^='billing_']").each(function() {
+                $(this).val("");
+            });
+        }
     });
 
     document.getElementById('shipping_phone').addEventListener('input', function() {

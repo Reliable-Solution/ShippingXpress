@@ -259,8 +259,6 @@ $moduleName = 'Orders';
                         <div class="col-12 d-none d-md-flex justify-content-between align-items-center flex-wrap">
                             <h5 class="card-title mb-0">{{ Auth::user()->type == 1 ? __('Vendor Orders') : __('Orders') }}</h5>
                             <div class="d-flex flex-wrap gap-2">
-                                <!-- @if(Auth::user()->type == 0 || (Auth::user()->type == 1 && Auth::user()->booking_enable == 1)) -->
-                                <!-- Create Order Dropdown -->
                                 <div class="dropdown">
                                     <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
                                         {{ __('Create Order') }}
@@ -278,7 +276,6 @@ $moduleName = 'Orders';
                                         </li>
                                     </ul>
                                 </div>
-                                <!-- @endif -->
                             </div>
                         </div>
 

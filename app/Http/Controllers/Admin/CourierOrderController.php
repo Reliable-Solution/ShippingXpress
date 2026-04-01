@@ -478,26 +478,10 @@ class CourierOrderController extends Controller
             $courier->volumetric_weight = $request->volumetric_weight; // In Grams
             $courier->vol_weight = $request->vol_weight; // In KG
             // Automatically calculate shipping charges if not provided or 0
-            $shippingCharges = $request->shipping_charges;
-            $calcCodCharge = 0;
-            if (empty($shippingCharges) || $shippingCharges == 0) {
-                $shippingCharges = VendorRateHelper::calculateShippingRate(
-                    $request->vendor_id,
-                    (float)$request->weight * 1000, // weight is in kg in request, helper needs grams
-                    (float)$request->amount ?? 0,
-                    $request->payment_method,
-                    $request->transport_mode ?? 'Surface',
-                    null, // Origin (let helper find from warehouse)
-                    $request->shipping_pincode, // Dest
-                    $request->warehouse_id,
-                    null,
-                    $calcCodCharge
-                );
-            }
-            $courier->shipping_charges = $shippingCharges;
+            $courier->shipping_charges = $request->shipping_charges ?? 0;
 
             // Handle COD charges separately
-            $courier->cod_charges = ($request->payment_method === 'COD') ? $calcCodCharge : ($request->cod_charges ?? 0);
+            $courier->cod_charges = $request->cod_charges ?? 0;
             $courier->tax_amount = $request->tax_amount;
             $courier->discount = $request->discount;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
@@ -560,7 +544,7 @@ class CourierOrderController extends Controller
             }
         }
 
-        return redirect()->back()->with('error', __('Something Went Wrong.'));
+        return redirect()->back()->withInput()->with('error', __('Something Went Wrong.'));
     }
 
     public function storeNew(Request $request)
@@ -771,7 +755,7 @@ class CourierOrderController extends Controller
             }
         }
 
-        return redirect()->back()->with('error', __('Something Went Wrong.'));
+        return redirect()->back()->withInput()->with('error', __('Something Went Wrong.'));
     }
 
     /**
@@ -2074,8 +2058,8 @@ class CourierOrderController extends Controller
                 if ($result['status']) {
                     $oldStatus = $courier->courier_status;
 
-                    // Refund shipping charges if status is 1, 3, or 4
-                    if (in_array($oldStatus, [1, 3, 4])) {
+                    // Refund shipping charges if status is 0, 1, 3, or 4
+                    if (in_array($oldStatus, [0, 1, 3, 4])) {
                         $refundAmount = floatval($courier->shipping_charges);
 
                         if ($refundAmount > 0) {
