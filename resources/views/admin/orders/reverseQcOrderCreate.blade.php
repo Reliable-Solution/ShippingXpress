@@ -267,7 +267,7 @@ $moduleName = 'Create Reverse QC Order';
                                 @endif
 
                                 @foreach($vendorData as $key=>$value)
-                                <option value="{{$vendorData[$key]->id}}">{{$vendorData[$key]->name}}</option>
+                                <option value="{{$vendorData[$key]->id}}" {{ old('vendor_id') == $vendorData[$key]->id ? 'selected' : '' }}>{{$vendorData[$key]->name}}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -279,7 +279,7 @@ $moduleName = 'Create Reverse QC Order';
                         </div> --}}
                         <div class="form-group col-lg-6">
                             <label>{{ __('Seller Name') }}</label>
-                            <input type="text" id="seller_name" name="seller_name" class="form-control" value="">
+                            <input type="text" id="seller_name" name="seller_name" class="form-control" value="{{ old('seller_name') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
                         </div>
                         <div class="form-group col-sm-6">
@@ -384,10 +384,10 @@ $moduleName = 'Create Reverse QC Order';
                                 <tbody id="field_wrapper" class="product_table_tbody">
                                     <tr id="customerfield0">
                                         <td>
-                                            <input type="text" autocomplete="nope" id="product_name" name="product_name" required="" class="form-control" placeholder="{{ __('Product Name') }}" value="">
+                                            <input type="text" autocomplete="nope" id="product_name" name="product_name" required="" class="form-control" placeholder="{{ __('Product Name') }}" value="{{ old('product_name') }}">
                                         </td>
                                         <td>
-                                            <input type="text" autocomplete="nope" id="product_price" name="product_price" required="" class="form-control" placeholder="{{ __('Amount') }}" value="">
+                                            <input type="text" autocomplete="nope" id="product_price" name="product_price" required="" class="form-control" placeholder="{{ __('Amount') }}" value="{{ old('product_price') }}">
                                         </td>
                                     </tr>
                                 </tbody>
@@ -493,7 +493,7 @@ $moduleName = 'Create Reverse QC Order';
                     @include('layouts.sections.input-error', [ 'field' => 'order_category_id' ])
                     @include('layouts.sections.input-error', [ 'field' => 'product_img_1' ])
                     <label class="cstm-switch" style="margin-bottom: 25px;font-weight: bold;">
-                        <input type="checkbox" onclick="toggleText()" name="qccheck" value='0' class="cstm-switch-input" id="qccheck">
+                        <input type="checkbox" onclick="toggleText()" name="qccheck" value='1' class="cstm-switch-input" id="qccheck" {{ old('qccheck', '1') == '1' ? 'checked' : '' }}>
                         <span class="cstm-switch-indicator"></span>
                         <span class="cstm-switch-description">QC Check Information</span>
                     </label>
@@ -514,7 +514,7 @@ $moduleName = 'Create Reverse QC Order';
                                                     <select name="order_category_id" class="form-control js-select2" style="width: 100% !important;">
                                                         <option value="">Select</option>
                                                         @for ($i = 0; $i < count($product_categories); $i++)
-                                                            <option value="{{$product_categories[$i]->id}}">{{$product_categories[$i]->name}}</option>
+                                                            <option value="{{$product_categories[$i]->id}}" {{ old('order_category_id') == $product_categories[$i]->id ? 'selected' : '' }}>{{$product_categories[$i]->name}}</option>
                                                             @endfor
                                                     </select>
                                                     @include('layouts.sections.input-error', [ 'field' => 'order_category_id' ])
@@ -875,6 +875,12 @@ $moduleName = 'Create Reverse QC Order';
     $(document).ready(function() {
         $('.calculate_vol_weight').trigger('change');
         $("#toshipping_checkbox").trigger('change');
+        
+        // Restore QC section if checked
+        if ($("#qccheck").is(":checked")) {
+            document.getElementById("qc").style.display = "flex";
+            $("#qccheck").val('1');
+        }
     });
 
     $('.calculate_vol_weight').on("keyup, change", function() {
@@ -994,12 +1000,18 @@ $moduleName = 'Create Reverse QC Order';
         element.parentNode.removeChild(element);
     }
 
-    $("#toshipping_checkbox").on("change", function() {
+    $("#toshipping_checkbox").on("change", function(e) {
         var biil = $(this).is(":checked");
-        $("[id^='billing_']").each(function() {
-            var tmpID = this.id.split('billing_')[1];
-            $(this).val(biil ? $("#" + tmpID).val() : "");
-        });
+        if (biil) {
+            $("[id^='billing_']").each(function() {
+                var tmpID = this.id.split('billing_')[1];
+                $(this).val($("#" + tmpID).val());
+            });
+        } else if (e.originalEvent) {
+             $("[id^='billing_']").each(function() {
+                $(this).val("");
+            });
+        }
     });
 
     function toggleText() {

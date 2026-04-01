@@ -14,8 +14,19 @@ $moduleName = "PassBook"
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
 <style>
+    .select2-container .select2-selection--single {
+        height: 38px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 38px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 38px !important;
+    }
+    
     /* Copy order-report mobile styles */
     @media (max-width: 767px) {
         .dt-card {
@@ -36,8 +47,33 @@ $moduleName = "PassBook"
 <div class="row">
     <div class="col-lg-12 mb-4">
         <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card-header d-flex justify-content-between align-items-center border-bottom">
                 <h5 class="card-title mb-0">Passbook</h5>
+            </div>
+
+            <!-- Filters Section -->
+            <div class="card-header border-bottom">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3 col-sm-6">
+                        <label for="vendor_id" class="form-label fw-semibold">Vendor/Client</label>
+                        <select class="form-select select2" id="vendor_id" name="vendor_id">
+                            <option value="">All Clients</option>
+                            @foreach($allVendorData as $vendor)
+                            <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-md-4 col-sm-12">
+                        <div class="d-flex gap-2">
+                            <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
+                                <i class="bx bx-search me-1"></i>Apply
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary btn-sm" id="reset_filters">
+                                <i class="bx bx-x me-1"></i>Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
                 <div class="card-datatable">
                 <div class="table-responsive" style="overflow-x: auto;">
@@ -61,7 +97,13 @@ $moduleName = "PassBook"
 
 @section('page-script')
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+$(document).ready(function() {
+    $('.select2').select2({
+        width: '100%'
+    });
+});
 $(function() {
     'use strict';
     
@@ -69,7 +111,10 @@ $(function() {
         processing: true,
         serverSide: true,
         ajax: {
-            url: "{{ route('admin.reports.passbook') }}"
+            url: "{{ route('admin.reports.passbook') }}",
+            data: function (d) {
+                d.vendor_id = $('#vendor_id').val();
+            }
         },
         columns: [
             { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
@@ -83,6 +128,15 @@ $(function() {
         language: {
             processing: '<i class="fa fa-spinner fa-spin"></i>'
         }
+    });
+
+    $('#apply_filters').on('click', function() {
+        $('.datatables-basic').DataTable().ajax.reload();
+    });
+
+    $('#reset_filters').on('click', function() {
+        $('#vendor_id').val('').trigger('change');
+        $('.datatables-basic').DataTable().ajax.reload();
     });
 });
 </script>

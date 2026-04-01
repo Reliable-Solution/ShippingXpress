@@ -22,7 +22,15 @@ class TicketController extends Controller
             }
             // Admins (type 0) see all tickets - no additional filter needed
 
-            // Apply date range filters
+            // Apply filters
+            if ($request->has('vendor_id') && !empty($request->vendor_id)) {
+                $query->where('user_id', $request->vendor_id);
+            }
+
+            if ($request->has('status') && !empty($request->status)) {
+                $query->where('status', $request->status);
+            }
+
             if ($request->has('from_date') && !empty($request->from_date)) {
                 $query->whereDate('created_at', '>=', $request->from_date);
             }
@@ -84,7 +92,12 @@ class TicketController extends Controller
                 ->make(true);
         }
 
-        return view('admin.tickets.index');
+        $allVendorData = [];
+        if (auth()->user()->type == 0 || auth()->user()->type == 2) {
+            $allVendorData = \App\Models\User::where('type', 1)->orderBy('name')->get(['id', 'name']);
+        }
+
+        return view('admin.tickets.index', compact('allVendorData'));
     }
 
     public function create()

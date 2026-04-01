@@ -10,6 +10,7 @@ $moduleName = "Client Management"
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 @endsection
 
 @section('content')
@@ -28,7 +29,7 @@ $moduleName = "Client Management"
     <div class="row mb-3">
       <div class="col-md-3">
         <label class="form-label">Client</label>
-        <select id="user_filter" class="form-select">
+        <select id="user_filter" class="form-select select2">
           <option value="">All Client</option>
           @foreach($vendors as $vendor)
             <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
@@ -77,8 +78,19 @@ $moduleName = "Client Management"
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 <style>
+  .select2-container .select2-selection--single {
+    height: 38px !important;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 38px !important;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 38px !important;
+  }
+
   .form-check-input.custom-toggle {
     width: 16em;
     height: 8em;
@@ -103,6 +115,9 @@ $moduleName = "Client Management"
 </style>
 <script>
 $(document).ready(function() {
+  $('.select2').select2({
+    width: '100%'
+  });
   toastr.options = {
     "closeButton": true,
     "progressBar": true,
@@ -220,7 +235,7 @@ $(document).ready(function() {
   });
 
   $('#clear_filter').on('click', function() {
-    $('#user_filter').val('');
+    $('#user_filter').val('').trigger('change');
     $('#from_date').val('');
     $('#to_date').val('');
     table.ajax.reload();

@@ -11,12 +11,26 @@ $moduleName = "COD Payouts";
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
   .card-datatable {
     /* overflow: visible !important; */
   }
+
   .table-responsive {
     /* overflow: visible !important; */
+  }
+
+  .select2-container .select2-selection--single {
+    height: 38px !important;
+  }
+
+  .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 38px !important;
+  }
+
+  .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 38px !important;
   }
 </style>
 @endsection
@@ -43,9 +57,9 @@ $moduleName = "COD Payouts";
             <input type="date" class="form-control" id="to_date" name="to_date" max="{{ date('Y-m-d') }}">
           </div>
           @if(Auth::user()->type == 0 || Auth::user()->type == 2)
-          <div class="col-md-3 col-sm-6">
+          <div class="col-md-3 col-sm-6 text-start">
             <label for="vendor_id" class="form-label fw-semibold">Vendor</label>
-            <select class="form-select" id="vendor_id" name="vendor_id">
+            <select class="form-select select2" id="vendor_id" name="vendor_id">
               <option value="">All Vendors</option>
               @foreach($allVendorData as $vendor)
               <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
@@ -53,6 +67,15 @@ $moduleName = "COD Payouts";
             </select>
           </div>
           @endif
+          <div class="col-md-3 col-sm-6 text-start">
+            <label for="courier_company_filter" class="form-label fw-semibold">Courier</label>
+            <select class="form-select select2" id="courier_company_filter" name="courier_company_filter">
+              <option value="">All Couriers</option>
+              @foreach($courierCompanies as $company)
+              <option value="{{ $company }}">{{ ucfirst($company) }}</option>
+              @endforeach
+            </select>
+          </div>
           <div class="col-md-3 col-sm-6">
             <div class="d-flex gap-2 mt-1">
               <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
@@ -71,9 +94,7 @@ $moduleName = "COD Payouts";
           <thead class="table-header">
             <tr>
               <th>{{ __('Sr No') }}</th>
-              @if(Auth::user()->type != 1)
               <th>{{ __('Seller Details') }}</th>
-              @endif
               <th>{{ __('Generate On') }}</th>
               <th>{{ __('Receive Amount') }}</th>
               <th>{{ __('Cod Charges') }}</th>
@@ -130,142 +151,205 @@ $moduleName = "COD Payouts";
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-var dt_payout;
-$(function() {
-  'use strict';
+  $(document).ready(function() {
+    $('.select2').select2({
+      width: '100%'
+    });
+  });
+  var dt_payout;
+  $(function() {
+    'use strict';
 
-  var dt_table = $('#payout-table');
+    var dt_table = $('#payout-table');
 
-  if (dt_table.length) {
-    dt_payout = dt_table.DataTable({
-      processing: true,
-      serverSide: true,
-      ajax: {
-        url: "{{ route('admin.cod-payout.index') }}",
-        data: function(d) {
-          d.vendor_id = $('#vendor_id').val();
-          d.from_date = $('#from_date').val();
-          d.to_date = $('#to_date').val();
+    if (dt_table.length) {
+      dt_payout = dt_table.DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+          url: "{{ route('admin.cod-payout.index') }}",
+          data: function(d) {
+            d.vendor_id = $('#vendor_id').val();
+            d.from_date = $('#from_date').val();
+            d.to_date = $('#to_date').val();
+            d.courier_company = $('#courier_company_filter').val();
+          }
+        },
+        columns: [{
+            data: 'DT_RowIndex',
+            name: 'DT_RowIndex',
+            orderable: false,
+            searchable: false
+          },
+
+          {
+            data: 'seller_details',
+            name: 'seller_details'
+          },
+          {
+            data: 'created_at',
+            name: 'created_at'
+          },
+          {
+            data: 'amount',
+            name: 'amount'
+          },
+          {
+            data: 'cod_charges',
+            name: 'cod_charges'
+          },
+          {
+            data: 'gst_amt',
+            name: 'gst_amt'
+          },
+          {
+            data: 'cod_balance_transfer_to_wallet',
+            name: 'cod_balance_transfer_to_wallet'
+          },
+          {
+            data: 'net_amount',
+            name: 'net_amount'
+          },
+          {
+            data: 'status',
+            name: 'status'
+          },
+          {
+            data: 'note',
+            name: 'note'
+          },
+          {
+            data: 'reference_no',
+            name: 'reference_no_col',
+            render: function(data) {
+              return data || '-';
+            }
+          },
+          {
+            data: 'payment_on',
+            name: 'payment_date',
+            render: function(data) {
+              return data || '-';
+            }
+          },
+          {
+            data: 'action',
+            name: 'action',
+            orderable: false,
+            searchable: false
+          }
+        ],
+        displayLength: 25,
+        lengthMenu: [25, 50, 100, 500, 1000],
+        dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        order: [
+          [2, 'desc']
+        ],
+        scrollX: false,
+        responsive: false,
+        language: {
+          processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
         }
-      },
-      columns: [
-        { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
-        @if(Auth::user()->type != 1)
-        { data: 'seller_details', name: 'seller_details' },
-        @endif
-        { data: 'created_at', name: 'created_at' },
-        { data: 'amount', name: 'amount' },
-        { data: 'cod_charges', name: 'cod_charges' },
-        { data: 'gst_amt', name: 'gst_amt' },
-        { data: 'cod_balance_transfer_to_wallet', name: 'cod_balance_transfer_to_wallet' },
-        { data: 'net_amount', name: 'net_amount' },
-        { data: 'status', name: 'status' },
-        { data: 'note', name: 'note' },
-        { data: 'reference_no', name: 'reference_no_col', render: function(data) { return data || '-'; } },
-        { data: 'payment_on', name: 'payment_date', render: function(data) { return data || '-'; } },
-        { data: 'action', name: 'action', orderable: false, searchable: false }
-      ],
-      displayLength: 25,
-      lengthMenu: [25, 50, 100, 500, 1000],
-      dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-      order: [[2, 'desc']],
-      scrollX: false,
-      responsive: false,
-      language: {
-        processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
-      }
-    });
+      });
 
-    $('#apply_filters').on('click', function() {
-      dt_payout.ajax.reload();
-    });
+      $('#apply_filters').on('click', function() {
+        dt_payout.ajax.reload();
+      });
 
-    $('#clear_filters').on('click', function() {
-      $('#from_date').val('');
-      $('#to_date').val('');
-      if($('#vendor_id').length) $('#vendor_id').val('');
-      dt_payout.ajax.reload();
-    });
+      $('#clear_filters').on('click', function() {
+        $('#from_date').val('');
+        $('#to_date').val('');
+        if ($('#vendor_id').length) $('#vendor_id').val('').trigger('change');
+        if ($('#courier_company_filter').length) $('#courier_company_filter').val('').trigger('change');
+        dt_payout.ajax.reload();
+      });
 
-    // Sticky Horizontal Scrollbar Logic
-    $(function() {
+      // Sticky Horizontal Scrollbar Logic
+      $(function() {
         var $stickyContainer = $('#sticky-scrollbar-container');
         var $stickyInner = $('#sticky-scrollbar-inner');
 
         function updateStickyScrollbar() {
-            var $tableWrapper = $('.table-responsive');
-            if ($tableWrapper.length === 0) return;
+          var $tableWrapper = $('.table-responsive');
+          if ($tableWrapper.length === 0) return;
 
-            var scrollWidth = $tableWrapper[0].scrollWidth;
-            var clientWidth = $tableWrapper[0].clientWidth;
+          var scrollWidth = $tableWrapper[0].scrollWidth;
+          var clientWidth = $tableWrapper[0].clientWidth;
 
-            if (scrollWidth > clientWidth + 1) {
-                $stickyInner.css('width', scrollWidth + 'px');
-                var rect = $tableWrapper[0].getBoundingClientRect();
-                var viewportHeight = window.innerHeight;
-                
-                if (rect.top < viewportHeight && rect.bottom > 0) {
-                    $stickyContainer.css({
-                        'visibility': 'visible',
-                        'opacity': '1',
-                        'display': 'block',
-                        'left': rect.left + 'px',
-                        'width': clientWidth + 'px'
-                    });
-                    $stickyContainer.scrollLeft($tableWrapper.scrollLeft());
-                } else {
-                    $stickyContainer.css({'visibility': 'hidden', 'opacity': '0'});
-                }
+          if (scrollWidth > clientWidth + 1) {
+            $stickyInner.css('width', scrollWidth + 'px');
+            var rect = $tableWrapper[0].getBoundingClientRect();
+            var viewportHeight = window.innerHeight;
+
+            if (rect.top < viewportHeight && rect.bottom > 0) {
+              $stickyContainer.css({
+                'visibility': 'visible',
+                'opacity': '1',
+                'display': 'block',
+                'left': rect.left + 'px',
+                'width': clientWidth + 'px'
+              });
+              $stickyContainer.scrollLeft($tableWrapper.scrollLeft());
             } else {
-                $stickyContainer.css({'visibility': 'hidden', 'opacity': '0'});
+              $stickyContainer.css({
+                'visibility': 'hidden',
+                'opacity': '0'
+              });
             }
+          } else {
+            $stickyContainer.css({
+              'visibility': 'hidden',
+              'opacity': '0'
+            });
+          }
         }
 
         $stickyContainer.on('scroll', function() {
-            $('.table-responsive').scrollLeft($(this).scrollLeft());
+          $('.table-responsive').scrollLeft($(this).scrollLeft());
         });
 
         $('.table-responsive').on('scroll', function() {
-            $stickyContainer.scrollLeft($(this).scrollLeft());
+          $stickyContainer.scrollLeft($(this).scrollLeft());
         });
 
         $(window).on('scroll resize load', updateStickyScrollbar);
         dt_payout.on('draw', function() {
-            setTimeout(updateStickyScrollbar, 200);
+          setTimeout(updateStickyScrollbar, 200);
         });
-    });
-  }
+      });
+    }
 
-  window.payNow = function(id) {
-    $('#payout_id').val(id);
-    $('.payNowModal').modal('show');
-  };
+    window.payNow = function(id) {
+      $('#payout_id').val(id);
+      $('.payNowModal').modal('show');
+    };
 
-  $('#payNowForm').on('submit', function(e) {
-    e.preventDefault();
-    $('#btn_submit').prop('disabled', true);
-    
-    $.ajax({
-      url: "{{ route('admin.cod-payout.updateStatus') }}",
-      type: "POST",
-      data: $(this).serialize(),
-      success: function(res) {
-        if (res.status) {
-          $('.payNowModal').modal('hide');
-          dt_payout.ajax.reload();
-          alert(res.message);
-        } else {
-          alert(res.message);
+    $('#payNowForm').on('submit', function(e) {
+      e.preventDefault();
+      $('#btn_submit').prop('disabled', true);
+
+      $.ajax({
+        url: "{{ route('admin.cod-payout.updateStatus') }}",
+        type: "POST",
+        data: $(this).serialize(),
+        success: function(res) {
+          if (res.status) {
+            $('.payNowModal').modal('hide');
+            dt_payout.ajax.reload();
+            alert(res.message);
+          } else {
+            alert(res.message);
+          }
+          $('#btn_submit').prop('disabled', false);
+        },
+        error: function() {
+          alert('Something went wrong!');
+          $('#btn_submit').prop('disabled', false);
         }
-        $('#btn_submit').prop('disabled', false);
-      },
-      error: function() {
-        alert('Something went wrong!');
-        $('#btn_submit').prop('disabled', false);
-      }
+      });
     });
   });
-});
 </script>
 @endsection

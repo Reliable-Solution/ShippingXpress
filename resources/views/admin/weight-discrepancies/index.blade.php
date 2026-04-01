@@ -1,6 +1,6 @@
 @extends('layouts/contentNavbarLayout')
 
-@php 
+@php
 $moduleName = "Weight Discrepancies"
 @endphp
 
@@ -11,21 +11,33 @@ $moduleName = "Weight Discrepancies"
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
+    .select2-container .select2-selection--single {
+        height: 38px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 38px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 38px !important;
+    }
+
     /* Fix for dropdown clipping in responsive table */
     .card-datatable {
         overflow: visible !important;
-        padding-bottom: 20px !important; /* Minimal padding for comfort */
+        padding-bottom: 20px !important;
+        /* Minimal padding for comfort */
     }
-    
+
     .table-responsive {
         overflow: visible !important;
     }
-    
+
     .dataTables_wrapper .table-responsive {
         overflow: visible !important;
     }
-    
+
     /* Ensure the table itself doesn't have restrictive overflow */
     .admin-table.table-bordered {
         overflow: visible !important;
@@ -35,6 +47,7 @@ $moduleName = "Weight Discrepancies"
     .container-xxl {
         overflow: visible !important;
     }
+
     .admin-table thead th {
         font-size: 0.75rem !important;
         text-transform: uppercase !important;
@@ -44,14 +57,17 @@ $moduleName = "Weight Discrepancies"
         background-color: #f8f9fa !important;
         border-bottom: 1px solid #e9ecef !important;
     }
+
     .admin-table tbody td {
         font-size: 0.85rem !important;
         padding: 15px 10px !important;
         vertical-align: middle !important;
     }
+
     .admin-table tbody tr {
         border-bottom: 1px solid #f0f2f4 !important;
     }
+
     .badge.bg-label-success {
         background-color: #e8fadf !important;
         color: #71dd37 !important;
@@ -59,20 +75,22 @@ $moduleName = "Weight Discrepancies"
         border-radius: 20px !important;
         font-weight: 500 !important;
     }
-    
+
     /* Fix horizontal overflow */
     .table-responsive {
         overflow-x: auto !important;
         -webkit-overflow-scrolling: touch;
     }
+
     .card-datatable {
         width: 100% !important;
     }
-    
+
     /* Rate card table spacing */
     #rate-card-body td {
         padding: 12px 8px !important;
     }
+
     #rate-card-body tr:hover {
         background-color: #f8f9fa;
     }
@@ -92,23 +110,25 @@ $moduleName = "Weight Discrepancies"
     </div>
     <div class="card-body">
         <form id="filter-form" class="row g-3 mt-2">
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label class="form-label">From Date</label>
                 <input type="date" name="from_date" id="from_date" class="form-control">
             </div>
-            <div class="col-md-3">
+            <div class="col-md-2">
                 <label class="form-label">To Date</label>
                 <input type="date" name="to_date" id="to_date" class="form-control">
             </div>
+            @if(Auth::user()->type == 0 || Auth::user()->type == 2)
             <div class="col-md-2">
                 <label class="form-label">Vendor</label>
                 <select name="vendor_id" id="vendor_id" class="form-select select2">
                     <option value="all">All Vendors</option>
                     @foreach($vendors as $vendor)
-                        <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
+                    <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
                     @endforeach
                 </select>
             </div>
+            @endif
             <div class="col-md-2">
                 <label class="form-label">Status</label>
                 <select name="status" id="status" class="form-select">
@@ -122,9 +142,9 @@ $moduleName = "Weight Discrepancies"
                 <label class="form-label">AWB Number</label>
                 <input type="text" name="awb_number" id="awb_number" class="form-control" placeholder="Search AWB...">
             </div>
-            <div class="col-12 text-end">
-                <button type="button" id="reset-filter" class="btn btn-label-secondary me-2">Reset</button>
+            <div class="col-12 mt-3">
                 <button type="button" id="apply-filter" class="btn btn-primary">Apply Filters</button>
+                <button type="button" id="reset-filter" class="btn btn-label-secondary me-2">Reset</button>
             </div>
         </form>
     </div>
@@ -269,7 +289,13 @@ $moduleName = "Weight Discrepancies"
 
 @section('page-script')
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+$(document).ready(function() {
+    $('.select2').select2({
+        width: '100%'
+    });
+});
     $(function() {
         'use strict';
         var table = $('#weight-discrepancies-table').DataTable({
@@ -285,17 +311,54 @@ $moduleName = "Weight Discrepancies"
                     d.awb_number = $('#awb_number').val();
                 }
             },
-            columns: [
-                { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, class: 'text-center' },
-                { data: 'status_updated_on', name: 'created_at' },
-                { data: 'user_name', name: 'user.name' },
-                { data: 'shipping_details', name: 'courier.awb_number' },
-                { data: 'applied_weight', name: 'courier.weight' },
-                { data: 'charged_weight_display', name: 'chargeable_weight' },
-                { data: 'excess_weight_charges_display', name: 'excess_weight' },
-                { data: 'product_images', name: 'product_images', orderable: false, searchable: false },
-                { data: 'status_badge', name: 'status' },
-                { data: 'action', name: 'action', orderable: false, searchable: false, class: 'text-center' }
+            columns: [{
+                    data: 'DT_RowIndex',
+                    name: 'DT_RowIndex',
+                    orderable: false,
+                    searchable: false,
+                    class: 'text-center'
+                },
+                {
+                    data: 'status_updated_on',
+                    name: 'created_at'
+                },
+                {
+                    data: 'user_name',
+                    name: 'user.name'
+                },
+                {
+                    data: 'shipping_details',
+                    name: 'courier.awb_number'
+                },
+                {
+                    data: 'applied_weight',
+                    name: 'courier.weight'
+                },
+                {
+                    data: 'charged_weight_display',
+                    name: 'chargeable_weight'
+                },
+                {
+                    data: 'excess_weight_charges_display',
+                    name: 'excess_weight'
+                },
+                {
+                    data: 'product_images',
+                    name: 'product_images',
+                    orderable: false,
+                    searchable: false
+                },
+                {
+                    data: 'status_badge',
+                    name: 'status'
+                },
+                {
+                    data: 'action',
+                    name: 'action',
+                    orderable: false,
+                    searchable: false,
+                    class: 'text-center'
+                }
             ],
             displayLength: 10,
             lengthMenu: [10, 25, 50, 100],
@@ -312,6 +375,7 @@ $moduleName = "Weight Discrepancies"
 
         $('#reset-filter').on('click', function() {
             $('#filter-form')[0].reset();
+            $('#vendor_id').val('all').trigger('change');
             table.ajax.reload();
         });
 
@@ -319,7 +383,7 @@ $moduleName = "Weight Discrepancies"
         window.viewDiscrepancy = function(id) {
             $('#modal-content').html('<div class="text-center py-5"><div class="spinner-border text-primary"></div></div>');
             $('#viewModal').modal('show');
-            
+
             $.get("{{ route('admin.weight-discrepancies.index') }}/" + id, function(data) {
                 let html = `
                     <div class="row g-3">
@@ -374,7 +438,7 @@ $moduleName = "Weight Discrepancies"
             let formData = new FormData(this);
             formData.append('_token', "{{ csrf_token() }}");
             formData.append('status', 2);
-            
+
             $.ajax({
                 url: "{{ route('admin.weight-discrepancies.index') }}/" + id + "/status",
                 type: "POST",
@@ -404,7 +468,7 @@ $moduleName = "Weight Discrepancies"
             $('#modal_awb_number').val(awb);
             $('#modal_courier_id').val(courierId);
             $('#raise-ticket-form')[0].reset();
-            
+
             fetchRateCard(userId, '0.5');
             $('#raiseTicketModal').modal('show');
         });
@@ -417,7 +481,7 @@ $moduleName = "Weight Discrepancies"
 
         function fetchRateCard(userId, weight) {
             $('#rate-card-body').html('<tr><td colspan="8" class="text-center"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>');
-            
+
             $.get("{{ route('admin.weight-discrepancies.getRateCard') }}", {
                 vendor_id: userId,
                 weight: weight
@@ -463,7 +527,7 @@ $moduleName = "Weight Discrepancies"
         $('#raise-ticket-form').on('submit', function(e) {
             e.preventDefault();
             let formData = new FormData(this);
-            
+
             $.ajax({
                 url: "{{ route('admin.weight-discrepancies.store') }}",
                 type: "POST",

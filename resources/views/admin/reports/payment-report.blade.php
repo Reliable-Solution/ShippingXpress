@@ -13,8 +13,19 @@ $moduleName = 'Payment Report'
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
 <style>
+    .select2-container .select2-selection--single {
+        height: 38px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 38px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 38px !important;
+    }
+
     /* Copy order-report mobile styles */
     @media (max-width: 767px) {
         .dt-card {
@@ -76,7 +87,7 @@ $moduleName = 'Payment Report'
                     @if(auth()->user()->type == 0 || auth()->user()->type == 2)
                     <div class="col-md-2 col-sm-6">
                         <label for="vendor_filter" class="form-label fw-semibold">Client</label>
-                        <select class="form-select" id="vendor_filter" name="vendor_id">
+                        <select class="form-select select2" id="vendor_filter" name="vendor_id">
                             <option value="">All Clients</option>
                             @foreach($vendors as $vendor)
                                 <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
@@ -147,7 +158,13 @@ $moduleName = 'Payment Report'
 
 @section('page-script')
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
+$(document).ready(function() {
+    $('.select2').select2({
+        width: '100%'
+    });
+});
 var dt_basic;
 $(function() {
     'use strict';
@@ -221,7 +238,7 @@ $(function() {
     $('#clear_filters').on('click', function() {
         $('#from_date').val('');
         $('#to_date').val('');
-        $('#vendor_filter').val('');
+        $('#vendor_filter').val('').trigger('change');
         $('#courier_company_filter').val('');
         $('#date_type_filter').val('order_date');
         dt_basic.ajax.reload();

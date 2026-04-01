@@ -184,12 +184,20 @@ public function store(Request $request)
 
     public function compare(Request $request)
     {
-        $rateCarts = RateCart::where('status', 1)->get();
+        $vendors = \App\Models\User::where('type', 1)->where('status', 1)->get();
         $weights = [];
         $comparisonData = [];
+        $rate_cart_id = $request->rate_cart_id;
 
-        if ($request->rate_cart_id) {
-            $rateCart = RateCart::findOrFail($request->rate_cart_id);
+        if ($request->vendor_id) {
+            $assignment = \App\Models\VendorRateCartAssignment::where('vendor_id', $request->vendor_id)->first();
+            if ($assignment) {
+                $rate_cart_id = $assignment->rate_cart_id;
+            }
+        }
+
+        if ($rate_cart_id) {
+            $rateCart = RateCart::findOrFail($rate_cart_id);
             $items = $rateCart->items;
 
             // Get all unique weights from all companies
@@ -215,6 +223,6 @@ public function store(Request $request)
             }
         }
 
-        return view('admin.rate_carts.compare', compact('rateCarts', 'weights', 'comparisonData', 'request'));
+        return view('admin.rate_carts.compare', compact('vendors', 'weights', 'comparisonData', 'request', 'rate_cart_id'));
     }
 }

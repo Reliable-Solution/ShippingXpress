@@ -11,6 +11,18 @@ $moduleName = 'Client Management';
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+  .select2-container .select2-selection--single {
+    height: 38px !important;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__rendered {
+    line-height: 38px !important;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 38px !important;
+  }
+</style>
 @endsection
 
 @section('content')
@@ -30,7 +42,7 @@ $moduleName = 'Client Management';
     <div class="row mb-3">
       <div class="col-md-3">
         <label class="form-label">Client</label>
-        <select class="form-control" id="clientFilter">
+        <select class="form-control select2" id="clientFilter">
           <option value="">All Clients</option>
           @foreach($vendors as $vendor)
             <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
@@ -51,7 +63,10 @@ $moduleName = 'Client Management';
       </div>
       <div class="col-md-2">
         <label class="form-label">&nbsp;</label>
-        <button type="button" class="btn btn-primary w-100" id="applyFilters">Apply Filters</button>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-primary w-100" id="applyFilters">Apply</button>
+            <button type="button" class="btn btn-outline-secondary w-100" id="clearFilters">Clear</button>
+        </div>
       </div>
     </div>
 
@@ -233,10 +248,16 @@ $moduleName = 'Client Management';
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/momentjs/latest/moment.min.js"></script>
 <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
 <script>
 $(document).ready(function() {
+  // Initialize Select2
+  $('.select2').select2({
+    width: '100%'
+  });
+
   // Initialize date range picker
   $('#dateRange').daterangepicker({
     autoUpdateInput: false,
@@ -323,6 +344,14 @@ $(document).ready(function() {
 
   // Apply filters
   $('#applyFilters').on('click', function() {
+    table.ajax.reload();
+  });
+
+  // Clear filters
+  $('#clearFilters').on('click', function() {
+    $('#clientFilter').val('').trigger('change');
+    $('#kycStatusFilter').val('');
+    $('#dateRange').val('');
     table.ajax.reload();
   });
 

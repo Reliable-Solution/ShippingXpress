@@ -62,6 +62,14 @@ $moduleName = ' NDR Shipments';
           {{-- <button class="btn btn-primary me-2 fetch-ndr-btn mt-2">
             <i class="bx bx-refresh me-1"></i>{{ __('Fetch NDR') }}
           </button> --}}
+          <div class="d-inline-block mt-2" style="min-width: 200px; text-align: left;">
+            <select name="courier_company" id="courier_company_filter" class="form-select select2">
+              <option value="">All Couriers</option>
+              @foreach($courierCompanies as $company)
+                <option value="{{ $company }}" {{ $courier_company == $company ? 'selected' : '' }}>{{ ucfirst($company) }}</option>
+              @endforeach
+            </select>
+          </div>
         </div>
       </div>
     </div>
@@ -69,10 +77,10 @@ $moduleName = ' NDR Shipments';
     <div class="card-header border-bottom order-type dataTables_custom_header tab-1">
       <div class="head-label text-center" style="overflow-x: auto; padding-left: 1rem; padding-right: 1rem; max-width: 100%;">
         <div class="btn-group" role="group">
-          <a href="{{ route('admin.ndrShipments',['type' => 'actionRequired']) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='actionRequired'?'btn-dark':'btn-outline-dark'}}">Action Required ({{$ActionRequiredCount}})</a>
-          <a href="{{ route('admin.ndrShipments',['type' => 'inTransit']) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}">Action Requested ({{$ActionRequestedCount}})</a>
-          <a href="{{ route('admin.ndrShipments',['type' => 'delivered']) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$NDRDeliveredCount}})</a>
-          <a href="{{ route('admin.ndrShipments',['type' => 'rto']) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$NDRRTOCount}})</a>
+          <a href="{{ route('admin.ndrShipments',['type' => 'actionRequired', 'courier_company' => $courier_company]) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='actionRequired'?'btn-dark':'btn-outline-dark'}}">Action Required ({{$ActionRequiredCount}})</a>
+          <a href="{{ route('admin.ndrShipments',['type' => 'inTransit', 'courier_company' => $courier_company]) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='inTransit'?'btn-dark':'btn-outline-dark'}}">Action Requested ({{$ActionRequestedCount}})</a>
+          <a href="{{ route('admin.ndrShipments',['type' => 'delivered', 'courier_company' => $courier_company]) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='delivered'?'btn-dark':'btn-outline-dark'}}">Delivered ({{$NDRDeliveredCount}})</a>
+          <a href="{{ route('admin.ndrShipments',['type' => 'rto', 'courier_company' => $courier_company]) }}" class="ndr_shipments btn {{ isset($_GET['type']) && $_GET['type']=='rto'?'btn-dark':'btn-outline-dark'}}">RTO ({{$NDRRTOCount}})</a>
         </div>
       </div>
     </div>
@@ -260,7 +268,10 @@ $moduleName = ' NDR Shipments';
         serverSide: true,
         ajax: {
           url: "{{ route('admin.ndrShipments',['type' => $type]) }}",
-          type: 'GET'
+          type: 'GET',
+          data: function(d) {
+            d.courier_company = '{{ $courier_company }}';
+          }
         },
         columns: [{
             data: "",
@@ -651,6 +662,11 @@ $moduleName = ' NDR Shipments';
           $('#remarkField').removeClass('d-none');
         }
       }
+    });
+    // Handle Courier Filter Change
+    $('#courier_company_filter').on('change', function() {
+      var company = $(this).val();
+      window.location.href = "{{ route('admin.ndrShipments') }}?type={{ $type }}&courier_company=" + company;
     });
   });
 </script>

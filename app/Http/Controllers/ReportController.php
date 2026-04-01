@@ -178,6 +178,10 @@ class ReportController extends Controller
             $query = \App\Models\User::where('type', 1)
                 ->select('id', 'name', 'email', 'wallet_balance');
             
+            if ($request->filled('vendor_id')) {
+                $query->where('id', $request->vendor_id);
+            }
+            
             return datatables()->of($query)
                 ->addIndexColumn()
                 ->addColumn('wallet_balance_formatted', function ($row) {
@@ -190,7 +194,8 @@ class ReportController extends Controller
                 ->make(true);
         }
         
-        return view('admin.reports.passbook');
+        $allVendorData = \App\Models\User::where('type', 1)->orderBy('name')->get(['id', 'name']);
+        return view('admin.reports.passbook', compact('allVendorData'));
     }
 
     public function vendorPassbook(Request $request, $vendorId)

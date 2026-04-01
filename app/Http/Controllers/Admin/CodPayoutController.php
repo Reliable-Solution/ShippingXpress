@@ -40,6 +40,17 @@ class CodPayoutController extends Controller
                 $query->whereDate('created_at', '<=', $request->to_date);
             }
 
+            // Courier Company Filter
+            if ($request->has('courier_company') && !empty($request->courier_company)) {
+                $courierCompany = $request->courier_company;
+                $query->whereExists(function ($q) use ($courierCompany) {
+                    $q->select(DB::raw(1))
+                        ->from('couriers')
+                        ->whereRaw("FIND_IN_SET(couriers.id, cod_payout.couriers_ids)")
+                        ->where('courier_company', $courierCompany);
+                });
+            }
+
             // Handle sorting
             if ($request->has('order')) {
                 $orderColumnIndex = $request->input('order.0.column');
@@ -114,8 +125,12 @@ class CodPayoutController extends Controller
         if ($userType == 0 || $userType == 2) {
             $allVendorData = User::where('type', 1)->orderBy('name')->get(['id', 'name']);
         }
-        
-        return view('admin.cod-payout.index', compact('allVendorData'));
+
+        $courierCompanies = Courier::whereNotNull('courier_company')
+            ->distinct()
+            ->pluck('courier_company');
+
+        return view('admin.cod-payout.index', compact('allVendorData', 'courierCompanies'));
     }
 
     /**
