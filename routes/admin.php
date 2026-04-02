@@ -41,40 +41,40 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/verify-vendor-order-no', [CourierOrderController::class, 'verifyVendorOrderNo'])->name('verifyVendorOrderNo');
     Route::get('/get-warehouses-by-vendor', [CourierOrderController::class, 'getWarehousesByVendor'])->name('getWarehousesByVendor');
     Route::post('/get-city-state', [CourierOrderController::class, 'getCityState'])->name('getCityState');
-    Route::get('/vendorOrder', [CourierOrderController::class,'vendorOrder'])->name('vendorOrder');
-    Route::get('/deleteOrder', [CourierOrderController::class,'deleteOrder'])->name('deleteOrder');
-    Route::get('/deleteMultipleOrder', [CourierOrderController::class,'deleteMultipleOrder'])->name('deleteMultipleOrder');
-    Route::get('/labelPrint', [XpressbeeController::class,'labelPrint'])->name('labelPrint');
-    Route::get('/labelPrintAll', [XpressbeeController::class,'labelPrintAll'])->name('labelPrintAll');
-    Route::get('/invoicePrintAll', [CourierOrderController::class,'invoicePrintAll'])->name('invoicePrintAll');
-    Route::get('/printPickList', [CourierOrderController::class,'printPickList'])->name('printPickList');
-    Route::get('/alllabelPrint', [XpressbeeController::class,'alllabelPrint'])->name('alllabelPrint');
-    Route::get('/labelDownload', [XpressbeeController::class,'labelDownload'])->name('labelDownload');
-    Route::get('/cancelMultipleOrder', [XpressbeeController::class,'cancelMultipleOrder'])->name('cancelMultipleOrder');
-    Route::POST('/storeNew', [CourierOrderController::class,'storeNew'])->name('storeNew');
-    Route::get('vendorShipmentShow', [CourierOrderController::class,'vendorShipmentShow'])->name('vendorShipmentShow');
-    Route::get('shipments', [CourierOrderController::class,'shipmentShow'])->name('shipments');
-    Route::get('/report', [CourierOrderController::class,'report'])->name('report');
-    Route::get('/dailyReport', [CourierOrderController::class,'dailyReport'])->name('dailyReport');
-    Route::get('delete_order', [CourierOrderController::class,'deleteShipment'])->name('deleteShipments');
-    Route::get('/parameterDeleteMultipleOrder', [CourierOrderController::class,'parameterDeleteMultipleOrder'])->name('parameterDeleteMultipleOrder');
-    Route::get('/restoreDeleteMultipleOrder', [CourierOrderController::class,'restoreDeleteMultipleOrder'])->name('restoreDeleteMultipleOrder');
-    Route::get('/deliveryShipmentCount', [CourierOrderController::class,'deliveryShipmentCount'])->name('deliveryShipmentCount');
-    Route::POST('/shipment_create', [XpressbeeController::class,'xpressbee_order_create'])->name('shipment_create');
-    Route::POST('/ndr_action', [XpressbeeController::class,'ndr_action'])->name('ndr_action');
-    Route::get('/xpressbee-cancel-order', [XpressbeeController::class,'xpressbee_cancel_order'])->name('xpressbee.cancel_order');
-    Route::get('/pickup_shipment', [XpressbeeController::class,'xpressbee_pickup_shipment'])->name('pickup_shipment');
-    Route::get('/pickup_shipment_selected', [XpressbeeController::class,'xpressbee_pickup_shipment_selected'])->name('pickup_shipment_selected');
-    Route::get('/track_order', [XpressbeeController::class,'xpressbee_track_order'])->name('track_order');
-    Route::post('/track_order_ajax', [XpressbeeController::class,'xpressbee_track_order_ajax'])->name('track_order_ajax');
-    Route::post('/track_order_ajax_new', [XpressbeeController::class,'xpressbee_track_order_ajax_new'])->name('track_order_ajax_new');
-    Route::post('/delhivery_pickup_shipment_request', [XpressbeeController::class,'delhivery_pickup_shipment_request'])->name('delhivery_pickup_shipment_request');
-    Route::get('/rto_shipment', [XpressbeeController::class,'rto_shipment'])->name('rto_shipment');
-    Route::match(['get','post'],'/shipmentSummaryReport', [CourierOrderController::class,'shipmentSummaryReport'])->name('shipmentSummaryReport');
-    Route::get('remittances', [CourierOrderController::class,'remittancesShow'])->name('remittances');
-    Route::get('remittances_detail', [CourierOrderController::class,'remittancesDetailVednorShow'])->name('remittancesDetailVednorShow');
-    Route::POST('/todayExpectedRemittance', [CourierOrderController::class,'todayExpectedRemittance'])->name('todayExpectedRemittance');
-    Route::get('ndrShipments', [CourierOrderController::class,'ndrShipmentShow'])->name('ndrShipments');
+    Route::get('/vendorOrder', [CourierOrderController::class, 'vendorOrder'])->name('vendorOrder');
+    Route::get('/deleteOrder', [CourierOrderController::class, 'deleteOrder'])->name('deleteOrder');
+    Route::get('/deleteMultipleOrder', [CourierOrderController::class, 'deleteMultipleOrder'])->name('deleteMultipleOrder');
+    Route::get('/labelPrint', [XpressbeeController::class, 'labelPrint'])->name('labelPrint');
+    Route::get('/labelPrintAll', [XpressbeeController::class, 'labelPrintAll'])->name('labelPrintAll');
+    Route::get('/invoicePrintAll', [CourierOrderController::class, 'invoicePrintAll'])->name('invoicePrintAll');
+    Route::get('/printPickList', [CourierOrderController::class, 'printPickList'])->name('printPickList');
+    Route::get('/alllabelPrint', [XpressbeeController::class, 'alllabelPrint'])->name('alllabelPrint');
+    Route::get('/labelDownload', [XpressbeeController::class, 'labelDownload'])->name('labelDownload');
+    Route::get('/cancelMultipleOrder', [XpressbeeController::class, 'cancelMultipleOrder'])->name('cancelMultipleOrder');
+    Route::POST('/storeNew', [CourierOrderController::class, 'storeNew'])->name('storeNew');
+    Route::get('vendorShipmentShow', [CourierOrderController::class, 'vendorShipmentShow'])->name('vendorShipmentShow');
+    Route::get('shipments', [CourierOrderController::class, 'shipmentShow'])->name('shipments');
+    Route::get('/report', [CourierOrderController::class, 'report'])->name('report');
+    Route::get('/dailyReport', [CourierOrderController::class, 'dailyReport'])->name('dailyReport');
+    Route::get('delete_order', [CourierOrderController::class, 'deleteShipment'])->name('deleteShipments');
+    Route::get('/parameterDeleteMultipleOrder', [CourierOrderController::class, 'parameterDeleteMultipleOrder'])->name('parameterDeleteMultipleOrder');
+    Route::get('/restoreDeleteMultipleOrder', [CourierOrderController::class, 'restoreDeleteMultipleOrder'])->name('restoreDeleteMultipleOrder');
+    Route::get('/deliveryShipmentCount', [CourierOrderController::class, 'deliveryShipmentCount'])->name('deliveryShipmentCount');
+    Route::POST('/shipment_create', [XpressbeeController::class, 'xpressbee_order_create'])->name('shipment_create');
+    Route::POST('/ndr_action', [XpressbeeController::class, 'ndr_action'])->name('ndr_action');
+    Route::get('/xpressbee-cancel-order', [XpressbeeController::class, 'xpressbee_cancel_order'])->name('xpressbee.cancel_order');
+    Route::get('/pickup_shipment', [XpressbeeController::class, 'xpressbee_pickup_shipment'])->name('pickup_shipment');
+    Route::get('/pickup_shipment_selected', [XpressbeeController::class, 'xpressbee_pickup_shipment_selected'])->name('pickup_shipment_selected');
+    Route::get('/track_order', [XpressbeeController::class, 'xpressbee_track_order'])->name('track_order');
+    Route::post('/track_order_ajax', [XpressbeeController::class, 'xpressbee_track_order_ajax'])->name('track_order_ajax');
+    Route::post('/track_order_ajax_new', [XpressbeeController::class, 'xpressbee_track_order_ajax_new'])->name('track_order_ajax_new');
+    Route::post('/delhivery_pickup_shipment_request', [XpressbeeController::class, 'delhivery_pickup_shipment_request'])->name('delhivery_pickup_shipment_request');
+    Route::get('/rto_shipment', [XpressbeeController::class, 'rto_shipment'])->name('rto_shipment');
+    Route::match(['get', 'post'], '/shipmentSummaryReport', [CourierOrderController::class, 'shipmentSummaryReport'])->name('shipmentSummaryReport');
+    Route::get('remittances', [CourierOrderController::class, 'remittancesShow'])->name('remittances');
+    Route::get('remittances_detail', [CourierOrderController::class, 'remittancesDetailVednorShow'])->name('remittancesDetailVednorShow');
+    Route::POST('/todayExpectedRemittance', [CourierOrderController::class, 'todayExpectedRemittance'])->name('todayExpectedRemittance');
+    Route::get('ndrShipments', [CourierOrderController::class, 'ndrShipmentShow'])->name('ndrShipments');
     Route::resource('warehouses', WarehouseController::class);
     Route::get('warehouses/bulk-order', [WarehouseController::class, 'getWarehousesForBulkOrder'])->name('warehouses.bulkOrder');
     Route::get('pickup-requests/get-warehouses', [\App\Http\Controllers\PickUpRequestController::class, 'getWarehousesByUser'])->name('pickup-requests.get-warehouses');
@@ -89,13 +89,14 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/create-ekart-shipment', [CourierOrderController::class, 'createEkartShipment'])->name('orders.createEkartShipment');
     Route::post('/create-xpressbee-shipment', [CourierOrderController::class, 'createXpressbeeShipment'])->name('orders.createXpressbeeShipment');
     Route::post('/create-delhivery-Shipment', [CourierOrderController::class, 'createDelhiveryShipment'])->name('orders.createDelhiveryShipment');
+    Route::post('/create-dtdc-shipment', [CourierOrderController::class, 'createDtdcShipment'])->name('orders.createDtdcShipment');
     Route::get('/cancel-order', [CourierOrderController::class, 'cancelOrder'])->name('cancel_order');
-    Route::get('rate_calculator', [XpressbeeController::class,'showRateCalculator'])->name('rate_calculator');
-    Route::post('rate_calculate', [XpressbeeController::class,'showRateCalculator2'])->name('rate_calculate');
-    Route::get('bulk-order', [CourierOrderController::class,'bulkOrder'])->name('bulkOrder');
-    Route::get('bulk-order/download-sample', [CourierOrderController::class,'downloadBulkOrderSample'])->name('bulkOrder.downloadSample');
-    Route::post('bulk-order/process-import', [CourierOrderController::class,'processBulkOrderForImport'])->name('bulkOrder.process');
-    Route::post('bulk-order/import-processed', [CourierOrderController::class,'importProcessedOrders'])->name('bulkOrder.import');
+    Route::get('rate_calculator', [XpressbeeController::class, 'showRateCalculator'])->name('rate_calculator');
+    Route::post('rate_calculate', [XpressbeeController::class, 'showRateCalculator2'])->name('rate_calculate');
+    Route::get('bulk-order', [CourierOrderController::class, 'bulkOrder'])->name('bulkOrder');
+    Route::get('bulk-order/download-sample', [CourierOrderController::class, 'downloadBulkOrderSample'])->name('bulkOrder.downloadSample');
+    Route::post('bulk-order/process-import', [CourierOrderController::class, 'processBulkOrderForImport'])->name('bulkOrder.process');
+    Route::post('bulk-order/import-processed', [CourierOrderController::class, 'importProcessedOrders'])->name('bulkOrder.import');
     Route::post('bulk-order-create', [XpressbeeController::class, 'xpressbee_bulk_order_create'])->name('xpressbee_bulk_order_create');
     Route::get('pincode-serviceability', [PincodeServiceabilityController::class, 'index'])->name('pincode.serviceability');
     Route::post('xpressbees/serviceability', [PincodeServiceabilityController::class, 'checkXpressbeesServiceability'])->name('xpressbees.serviceability');
@@ -110,27 +111,27 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::resource('tickets', TicketController::class)->names('tickets');
 
     // Admin-only routes (no vendor verification needed)
-    Route::get('/setting', [SettingController::class,'index'])->name('get_setting');
-    Route::POST('/add_setting', [SettingController::class,'addSetting'])->name('add_Setting');
+    Route::get('/setting', [SettingController::class, 'index'])->name('get_setting');
+    Route::POST('/add_setting', [SettingController::class, 'addSetting'])->name('add_Setting');
 
     // vendor route
-    Route::GET('/vendorIndex', [SettingController::class,'vendorIndex'])->name('vendorIndex');
-    Route::get('/deleteVendor', [SettingController::class,'deleteVendor'])->name('deleteVendor');
-    Route::get('deleteVendorListing', [SettingController::class,'deleteVendorListing'])->name('deleteVendorListing');
+    Route::GET('/vendorIndex', [SettingController::class, 'vendorIndex'])->name('vendorIndex');
+    Route::get('/deleteVendor', [SettingController::class, 'deleteVendor'])->name('deleteVendor');
+    Route::get('deleteVendorListing', [SettingController::class, 'deleteVendorListing'])->name('deleteVendorListing');
     Route::post('restore-vendor', [SettingController::class, 'restoreVendor'])->name('restoreVendor');
-    Route::GET('/vendorAdd', [SettingController::class,'vendorAdd'])->name('vendorAdd');
-    Route::POST('/storeVendor', [SettingController::class,'storeVendor'])->name('storeVendor');
-    Route::GET('/vendorEdit/{id}', [SettingController::class,'vendorEdit'])->name('vendorEdit');
-    Route::match(['POST', 'PUT', 'PATCH'], '/updateVendor/{id}', [SettingController::class,'updateVendor'])->name('updateVendor');
-    Route::POST('/storeVendorRange', [SettingController::class,'storeVendorRange'])->name('storeVendorRange');
-    Route::GET('/vendorRange', [SettingController::class,'vendorRange'])->name('vendorRange');
-    Route::GET('/vendorRangeShow', [SettingController::class,'vendorRangeShow'])->name('vendorRangeShow');
-    Route::GET('/loginAsVendor/{id}', [SettingController::class,'loginAsVendor'])->name('loginAsVendor');
-    Route::GET('/switchBackToAdmin', [SettingController::class,'switchBackToAdmin'])->name('switchBackToAdmin');
+    Route::GET('/vendorAdd', [SettingController::class, 'vendorAdd'])->name('vendorAdd');
+    Route::POST('/storeVendor', [SettingController::class, 'storeVendor'])->name('storeVendor');
+    Route::GET('/vendorEdit/{id}', [SettingController::class, 'vendorEdit'])->name('vendorEdit');
+    Route::match(['POST', 'PUT', 'PATCH'], '/updateVendor/{id}', [SettingController::class, 'updateVendor'])->name('updateVendor');
+    Route::POST('/storeVendorRange', [SettingController::class, 'storeVendorRange'])->name('storeVendorRange');
+    Route::GET('/vendorRange', [SettingController::class, 'vendorRange'])->name('vendorRange');
+    Route::GET('/vendorRangeShow', [SettingController::class, 'vendorRangeShow'])->name('vendorRangeShow');
+    Route::GET('/loginAsVendor/{id}', [SettingController::class, 'loginAsVendor'])->name('loginAsVendor');
+    Route::GET('/switchBackToAdmin', [SettingController::class, 'switchBackToAdmin'])->name('switchBackToAdmin');
 
     // Profile update route (accessible by both admin and vendor)
-    Route::GET('/profileUpdate', [SettingController::class,'profileUpdate'])->name('profileUpdate');
-    Route::POST('/updateProfile/{id}', [SettingController::class,'updateProfile'])->name('updateProfile');
+    Route::GET('/profileUpdate', [SettingController::class, 'profileUpdate'])->name('profileUpdate');
+    Route::POST('/updateProfile/{id}', [SettingController::class, 'updateProfile'])->name('updateProfile');
 
     // Vendor KYC Routes (accessible by vendor without verification)
     Route::get('/vendor/kyc', [SettingController::class, 'vendorKyc'])->name('vendor.kyc');
@@ -138,9 +139,9 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/vendor/kyc/update', [SettingController::class, 'vendorKycUpdate'])->name('vendor.kyc.update');
 
     // Xpressbee API route
-    Route::get('/token_generate', [XpressbeeController::class,'token_generate'])->name('token_generate');
+    Route::get('/token_generate', [XpressbeeController::class, 'token_generate'])->name('token_generate');
 
-    Route::get('/order_status_update_cron', [XpressbeeController::class,'order_status_update_cron'])->name('order_status_update_cron');
+    Route::get('/order_status_update_cron', [XpressbeeController::class, 'order_status_update_cron'])->name('order_status_update_cron');
 
     // report route start
     Route::get('/admin/orders/blank-page', [CourierOrderController::class, 'showBlankPage'])->name('orders.showBlankPage');
@@ -155,7 +156,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/kyc/update/{id}', [SettingController::class, 'updateKyc'])->name('kyc.update');
 
     // Admin remittance routes
-    Route::POST('/addRemittances', [CourierOrderController::class,'addRemittances'])->name('addRemittances');
+    Route::POST('/addRemittances', [CourierOrderController::class, 'addRemittances'])->name('addRemittances');
     Route::get('/remittances/import', [RemittanceImportController::class, 'show'])->name('remittances.import.show');
     Route::post('/remittances/import', [RemittanceImportController::class, 'import'])->name('remittances.import');
 

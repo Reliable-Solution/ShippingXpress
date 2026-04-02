@@ -74,6 +74,22 @@ class CheckVendorVerification
     {
         // Special route mappings
         $specialRoutes = [
+            'reports.orderReport.export' => 'order-report',
+            'reports.orderReport.filters' => 'order-report',
+            'reports.orderReport' => 'order-report',
+            'reports.rechargeHistory.vendor' => 'recharge-history',
+            'reports.rechargeHistory' => 'recharge-history',
+            'reports.updateRechargeStatus' => 'recharge-history',
+            'reports.myPassbook' => 'passbook',
+            'reports.vendorPassbook' => 'passbook',
+            'reports.passbook' => 'passbook',
+            'reports.paymentReport' => 'payment-report',
+            'reports.invoice.pdf' => 'billing-invoice',
+            'reports.invoice.excel' => 'billing-invoice',
+            'reports.billingInvoice' => 'billing-invoice',
+            'report' => 'reports',
+            'dailyReport' => 'reports',
+            'shipmentSummaryReport' => 'reports',
             'vendorIndex' => 'vendors',
             'vendorAdd' => 'vendors',
             'vendorEdit' => 'vendors',
@@ -93,19 +109,29 @@ class CheckVendorVerification
             'get_setting' => 'vendors',
             'add_Setting' => 'vendors',
             'vendorOrder' => 'orders',
-            'vendorShipmentShow' => 'shipments',
-            'ndrShipments' => 'shipments',
-            'shipments' => 'shipments',
+            'vendorShipmentShow' => 'orders',
+            'ndrShipments' => 'ndrShipments',
+            'shipments' => 'orders',
             'bulkOrder' => 'bulk_order',
+            'bulkOrder.process' => 'bulk_order',
+            'bulkOrder.import' => 'bulk_order',
+            'bulkOrder.downloadSample' => 'bulk_order',
             'rate_calculator' => 'rate_carts',
             'rate_calculate' => 'rate_carts',
             'vendorPaymentRequests' => 'vendor_payment_requests',
-            'report' => 'reports',
-            'dailyReport' => 'reports',
-            'shipmentSummaryReport' => 'reports',
             'kyc' => 'kyc',
             'remittances' => 'remittances',
-            'ndrShipments' => 'ndrShipments',
+            'weight-discrepancies.getRateCard' => 'weight-discrepancies',
+            'weight-discrepancies.status' => 'weight-discrepancies',
+            'weight-discrepancies' => 'weight-discrepancies',
+            'cod-payout.updateStatus' => 'cod-payout',
+            'cod-payout.download' => 'cod-payout',
+            'cod-payout' => 'cod-payout',
+            'demo-videos' => 'demo-videos',
+            'product-master' => 'product-master',
+            'roles' => 'roles',
+            'staff' => 'staff',
+            'vendor-payments' => 'vendor-payments',
         ];
 
         // Remove admin. prefix
@@ -143,31 +169,39 @@ class CheckVendorVerification
 
         // Check for specific action patterns in route name
         // Create actions
-        if (str_contains($route, 'Add') || str_contains($route, 'add') || 
+        if (
+            str_contains($route, 'Add') || str_contains($route, 'add') ||
             str_contains($route, 'store') || str_contains($route, 'Store') ||
-            str_contains($route, '.create') || str_contains($route, '.store')) {
+            str_contains($route, '.create') || str_contains($route, '.store')
+        ) {
             return 'create';
         }
 
         // Edit actions
-        if (str_contains($route, 'Edit') || str_contains($route, 'edit') || 
+        if (
+            str_contains($route, 'Edit') || str_contains($route, 'edit') ||
             str_contains($route, 'update') || str_contains($route, 'Update') ||
             str_contains($route, '.edit') || str_contains($route, '.update') ||
-            str_contains($route, 'toggle')) {
+            str_contains($route, 'toggle')
+        ) {
             return 'edit';
         }
 
         // Delete actions
-        if (str_contains($route, 'delete') || str_contains($route, 'Delete') ||
-            str_contains($route, 'destroy') || str_contains($route, '.destroy')) {
+        if (
+            str_contains($route, 'delete') || str_contains($route, 'Delete') ||
+            str_contains($route, 'destroy') || str_contains($route, '.destroy')
+        ) {
             return 'delete';
         }
 
         // View actions (index, show, listing, etc.)
-        if (str_contains($route, 'Index') || str_contains($route, 'index') ||
+        if (
+            str_contains($route, 'Index') || str_contains($route, 'index') ||
             str_contains($route, 'Show') || str_contains($route, 'show') ||
             str_contains($route, 'Listing') || str_contains($route, 'listing') ||
-            str_contains($route, '.index') || str_contains($route, '.show')) {
+            str_contains($route, '.index') || str_contains($route, '.show')
+        ) {
             return 'view';
         }
 

@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = " Create Roles"
+@endphp
+
 @section('title', 'Create Role')
 
 @section('content')
@@ -17,7 +21,7 @@
             <label for="name" class="form-label">Role Name <span class="text-danger">*</span></label>
             <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name') }}" required>
             @error('name')
-              <div class="invalid-feedback">{{ $message }}</div>
+            <div class="invalid-feedback">{{ $message }}</div>
             @enderror
           </div>
 
@@ -74,44 +78,44 @@
 
 @section('page-script')
 <script>
-$(document).ready(function() {
-  // Check all for specific permission type
-  $('#check_all_all').on('change', function() {
-    $('.module-all').prop('checked', $(this).prop('checked'));
-    if($(this).prop('checked')) {
-      $('.permission-checkbox').prop('checked', true);
-    }
-  });
+  $(document).ready(function() {
+    // Check all for specific permission type
+    $('#check_all_all').on('change', function() {
+      $('.module-all').prop('checked', $(this).prop('checked'));
+      if ($(this).prop('checked')) {
+        $('.permission-checkbox').prop('checked', true);
+      }
+    });
 
-  $('#check_all_view').on('change', function() {
-    $('.permission-view').prop('checked', $(this).prop('checked'));
-  });
+    $('#check_all_view').on('change', function() {
+      $('.permission-view').prop('checked', $(this).prop('checked'));
+    });
 
-  $('#check_all_create').on('change', function() {
-    $('.permission-create').prop('checked', $(this).prop('checked'));
-  });
+    $('#check_all_create').on('change', function() {
+      $('.permission-create').prop('checked', $(this).prop('checked'));
+    });
 
-  $('#check_all_edit').on('change', function() {
-    $('.permission-edit').prop('checked', $(this).prop('checked'));
-  });
+    $('#check_all_edit').on('change', function() {
+      $('.permission-edit').prop('checked', $(this).prop('checked'));
+    });
 
-  $('#check_all_delete').on('change', function() {
-    $('.permission-delete').prop('checked', $(this).prop('checked'));
-  });
+    $('#check_all_delete').on('change', function() {
+      $('.permission-delete').prop('checked', $(this).prop('checked'));
+    });
 
-  // When "All" checkbox is checked for a module, check all permissions for that module
-  $('.module-all').on('change', function() {
-    var module = $(this).data('module');
-    var isChecked = $(this).prop('checked');
-    $('input[data-module="' + module + '"].permission-checkbox').prop('checked', isChecked);
-  });
+    // When "All" checkbox is checked for a module, check all permissions for that module
+    $('.module-all').on('change', function() {
+      var module = $(this).data('module');
+      var isChecked = $(this).prop('checked');
+      $('input[data-module="' + module + '"].permission-checkbox').prop('checked', isChecked);
+    });
 
-  // When any individual permission is unchecked, uncheck the "All" checkbox for that module
-  $('.permission-checkbox').on('change', function() {
-    var module = $(this).data('module');
-    var allChecked = $('input[data-module="' + module + '"].permission-checkbox:checked').length === 4;
-    $('input[data-module="' + module + '"].module-all').prop('checked', allChecked);
+    // When any individual permission is unchecked, uncheck the "All" checkbox for that module
+    $('.permission-checkbox').on('change', function() {
+      var module = $(this).data('module');
+      var allChecked = $('input[data-module="' + module + '"].permission-checkbox:checked').length === 4;
+      $('input[data-module="' + module + '"].module-all').prop('checked', allChecked);
+    });
   });
-});
 </script>
 @endsection

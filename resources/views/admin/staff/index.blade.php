@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Staff Management";
+@endphp
+
 @section('title', 'Staff Management')
 
 @section('vendor-style')
@@ -19,10 +23,10 @@
       </div>
       <div class="card-body">
         @if(session('success'))
-          <div class="alert alert-success alert-dismissible" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-          </div>
+        <div class="alert alert-success alert-dismissible" role="alert">
+          {{ session('success') }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
         @endif
 
         <!-- Date Range Filter -->
@@ -74,16 +78,16 @@
                 <td>{{ $member->email }}</td>
                 <td>
                   @if($member->role)
-                    <span class="status-badge badge-primary">{{ $member->role->name }}</span>
+                  <span class="status-badge badge-primary">{{ $member->role->name }}</span>
                   @else
-                    <span class="status-badge badge-info">No Role</span>
+                  <span class="status-badge badge-info">No Role</span>
                   @endif
                 </td>
                 <td>
                   @if($member->status == 1)
-                    <span class="status-badge badge-success">Active</span>
+                  <span class="status-badge badge-success">Active</span>
                   @else
-                    <span class="status-badge badge-danger">Inactive</span>
+                  <span class="status-badge badge-danger">Inactive</span>
                   @endif
                 </td>
                 <td>{{ $member->created_at->format('d M Y') }}</td>
@@ -115,13 +119,13 @@
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
-$(document).ready(function() {
-  $('#staffTable').DataTable({
-    responsive: true,
-    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-    displayLength: 25,
-    lengthMenu: [25, 50, 100, 500, 1000],
+  $(document).ready(function() {
+    $('#staffTable').DataTable({
+      responsive: true,
+      dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      displayLength: 25,
+      lengthMenu: [25, 50, 100, 500, 1000],
+    });
   });
-});
 </script>
 @endsection

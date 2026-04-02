@@ -2049,6 +2049,10 @@ class CourierOrderController extends Controller
                             $ekartService->setCourierName('ekart');
                             $result = $ekartService->cancelShipment($awbNumber, $courier->id);
                             break;
+                        case 'dtdc':
+                            $dtdcService = new \App\Services\DTDCShipmentService();
+                            $result = $dtdcService->cancelShipment($awbNumber, $courier->id);
+                            break;
                         default:
                             $result = ['status' => true];
                     }
@@ -2998,6 +3002,7 @@ class CourierOrderController extends Controller
                 'City',
                 'State',
                 'Phone',
+                'Alternative_phoneno',
                 'GST Number',
                 'Product',
                 'Quantity',
@@ -3023,6 +3028,7 @@ class CourierOrderController extends Controller
                 'Mumbai',
                 'Maharashtra',
                 '9876543210',
+                '9876543211',
                 '22AAAAA0000A1Z5',
                 'Sample Product',
                 '1',
@@ -3048,6 +3054,7 @@ class CourierOrderController extends Controller
                 'Delhi',
                 'Delhi',
                 '9876543211',
+                '9876543212',
                 '33BBBBB0000B2Z6',
                 'Another Product',
                 '2',
@@ -3190,16 +3197,18 @@ class CourierOrderController extends Controller
 
     public function processBulkOrderForImport(Request $request)
     {
+        // Accept both 'csv_file' (custom) and 'file' (Dropzone default)
+        $fileField = $request->hasFile('csv_file') ? 'csv_file' : 'file';
 
         $validator = Validator::make($request->all(), [
-            'csv_file' => 'required|mimes:csv,txt|max:2048',
+            $fileField => 'required|mimes:csv,txt|max:2048',
         ]);
 
         if ($validator->fails()) {
             return response()->json(['error' => $validator->errors()->first()], 422);
         }
 
-        $file = $request->file('csv_file');
+        $file = $request->file($fileField);
         $file_path = $file->getRealPath();
 
         $csv_data = array_map('str_getcsv', file($file_path));
@@ -3225,6 +3234,7 @@ class CourierOrderController extends Controller
             'City' => 'nullable|string|max:255',
             'State' => 'nullable|string|max:255',
             'Phone' => 'required|string|max:15',
+            'Alternative_phoneno' => 'required|string|max:15',
             'GST Number' => 'nullable|string|max:100',
             'Product' => 'required|string',
             'Quantity' => 'required|numeric|min:1',
@@ -3345,6 +3355,7 @@ class CourierOrderController extends Controller
             'shipping_city' => 'required|string|max:254',
             'shipping_state' => 'required|string|max:254',
             'shipping_phone' => 'required|string|regex:/^[0-9]{10}$/|max:10',
+            'shipping_alternative_phoneno' => 'required|string|regex:/^[0-9]{10}$/|max:10',
             'billing_name' => 'required|string|max:254',
             'billing_company_name' => 'nullable|string|max:254',
             'billing_address_1' => 'required',
@@ -3353,6 +3364,7 @@ class CourierOrderController extends Controller
             'billing_city' => 'required|string|max:254',
             'billing_state' => 'required|string|max:254',
             'billing_phone' => 'required|string|regex:/^[0-9]{10}$/|max:10',
+            'billing_alternative_phoneno' => 'required|string|regex:/^[0-9]{10}$/|max:10',
             'billing_gst_number' => 'nullable|string|max:100',
             'weight' => 'required|numeric|min:0',
             'length' => 'required|numeric|min:0',
@@ -3399,6 +3411,7 @@ class CourierOrderController extends Controller
             $orderData['shipping_city'] = $orderData['City'] ?? '';
             $orderData['shipping_state'] = $orderData['State'] ?? '';
             $orderData['shipping_phone'] = $orderData['Phone'] ?? '';
+            $orderData['shipping_alternative_phoneno'] = $orderData['Alternative_phoneno'] ?? '';
             $orderData['billing_name'] = $orderData['First Name'] ?? '';
             $orderData['billing_company_name'] = $orderData['Company Name'] ?? '';
             $orderData['billing_address_1'] = $orderData['Address'] ?? '';
@@ -3406,6 +3419,7 @@ class CourierOrderController extends Controller
             $orderData['billing_city'] = $orderData['City'] ?? '';
             $orderData['billing_state'] = $orderData['State'] ?? '';
             $orderData['billing_phone'] = $orderData['Phone'] ?? '';
+            $orderData['billing_alternative_phoneno'] = $orderData['Alternative_phoneno'] ?? '';
             $orderData['billing_gst_number'] = $orderData['GST Number'] ?? null;
             $orderData['weight'] = $orderData['Weight(in KG)'] ?? 0;
             $orderData['length'] = $orderData['Length'] ?? 0;
@@ -3557,6 +3571,7 @@ class CourierOrderController extends Controller
                 $billing->city = $orderData['billing_city'];
                 $billing->state = $orderData['billing_state'];
                 $billing->phone = $orderData['billing_phone'];
+                $billing->Alternative_phoneno = $orderData['billing_alternative_phoneno'];
                 $billing->gst_number = $orderData['billing_gst_number'];
                 $billing->save();
 
@@ -3579,6 +3594,7 @@ class CourierOrderController extends Controller
                 $shipping->city = $orderData['shipping_city'];
                 $shipping->state = $orderData['shipping_state'];
                 $shipping->phone = $orderData['shipping_phone'];
+                $shipping->Alternative_phoneno = $orderData['shipping_alternative_phoneno'];
                 $shipping->save();
 
                 DB::commit();
@@ -4368,6 +4384,179 @@ class CourierOrderController extends Controller
                     ]);
 
                     \Log::info('Wallet balance deducted for Delhivery shipment creation', [
+                        'order_id' => $courier->order_id,
+                        'vendor_id' => $vendor->id,
+                        'amount' => $deductAmount
+                    ]);
+                }
+
+                $successCount++;
+            } else {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => $result['message']
+                ];
+            }
+        }
+
+        $status = empty($failedOrders); // true only if no failed orders
+
+        return response()->json([
+            'status' => $status,
+            'message' => $status
+                ? "Successfully created $successCount shipments"
+                : "Some shipments failed",
+            'success_count' => $successCount,
+            'failed_orders' => $failedOrders
+        ]);
+    }
+
+    /**
+     * Create DTDC shipment for bulk orders
+     */
+    public function createDtdcShipment(Request $request)
+    {
+        $request->validate([
+            'order_ids' => 'required|array',
+            'order_ids.*' => 'exists:couriers,id',
+            'courier_company' => 'nullable|string',
+        ]);
+
+        $dtdcService = new \App\Services\DTDCShipmentService();
+
+        $successCount = 0;
+        $failedOrders = [];
+
+        foreach ($request->order_ids as $orderId) {
+            $courier = Courier::with([
+                'billingDetail',
+                'shippingDetail',
+                'products',
+                'vendor',
+                'warehouse.user'
+            ])->find($orderId);
+
+            if (!$courier) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Order not found'
+                ];
+                continue;
+            }
+
+            $grandTotal = $courier->products->sum(function ($product) {
+                return (float)$product->qty * (float)$product->amount;
+            });
+
+            // --- Recalculate Shipping Charges for DTDC ---
+            \Log::info("Recalculating shipment charges for DTDC", ["order_id" => $courier->order_id]);
+            $calcCodCharge = 0;
+            $newRate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id,
+                $courier->weight,
+                $grandTotal,
+                $courier->payment_method,
+                $courier->transport_mode ?? 'Surface',
+                null,
+                $courier->shippingDetail->pin_code,
+                $courier->warehouse_id,
+                (strtolower($courier->transport_mode ?? 'Surface') == 'express' || strtolower($courier->transport_mode ?? 'Surface') == 'air') ? 'DTDC AIR' : 'DTDC Surface',
+                $calcCodCharge
+            );
+
+            if ($newRate > 0) {
+                $courier->shipping_charges = $newRate;
+                $courier->cod_charges = $calcCodCharge;
+                $courier->save();
+                \Log::info("Shipment charge updated to: " . $newRate);
+            }
+
+            $orderData = [
+                'order_id' => $courier->order_id,
+                'payment_method' => $courier->payment_method,
+                'weight' => $courier->weight / 1000,
+                'length' => $courier->length,
+                'breadth' => $courier->breadth,
+                'height' => $courier->height,
+                'total_amount' => $grandTotal,
+                'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
+                'transport_mode' => $courier->transport_mode ?? 'Surface',
+                'consigment_type' => $courier->courier_type ?? 'forward',
+                // 'Service_type' => $courier->courier_category ?? 'B2C',
+
+                'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
+                'customer_phone' => $courier->shippingDetail->phone,
+                'customer_address' => $courier->shippingDetail->address_1 . ' ' . ($courier->shippingDetail->address_2 ?? ''),
+                'customer_city' => $courier->shippingDetail->city,
+                'customer_state' => $courier->shippingDetail->state,
+                'customer_pincode' => $courier->shippingDetail->pin_code,
+                'customer_code' => $courier->shippingDetail->id,
+                'customer_alternative_phone' => $courier->shippingDetail->Alternative_phoneno ?? '',
+
+                'pickup_contact_name' => $courier->warehouse->user->name ?? '',
+                'pickup_address' => $courier->warehouse->address ?? '',
+                'pickup_phone' => $courier->warehouse->contact_number ?? '',
+                'pickup_warehouse_name' => $courier->warehouse->warehouse_name ?? '',
+                'pickup_city' => $courier->warehouse->city ?? '',
+                'pickup_state' => $courier->warehouse->state ?? '',
+                'pickup_pin' => $courier->warehouse->zip_code ?? '',
+
+                'return_address' => $courier->warehouse->address ?? '',
+                'return_city' => $courier->warehouse->city ?? '',
+                'return_state' => $courier->warehouse->state ?? '',
+                'return_pin' => $courier->warehouse->zip_code ?? '',
+                'return_phone' => $courier->warehouse->contact_number ?? '',
+
+                'products' => $courier->products->map(function ($product) {
+                    return [
+                        'name' => $product->name,
+                        'sku' => $product->sku,
+                        'qty' => $product->qty,
+                        'amount' => $product->amount,
+                    ];
+                })->toArray(),
+                'product_name' => $courier->products->pluck('name')->implode(', '),
+                'product_qty' => $courier->products->sum('qty'),
+                'invoice_number' => 'INV-' . $courier->order_id,
+                'seller_gst_tin' => $courier->vendor->vendorDetails->gst_no ?? '',
+            ];
+
+            // Check for sufficient wallet balance
+            $deductAmount = floatval($courier->shipping_charges);
+            $vendor = $courier->vendor;
+
+            if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => 'Insufficient wallet balance'
+                ];
+                continue;
+            }
+
+            $result = $dtdcService->createShipment($orderData);
+
+            if ($result['status']) {
+                $courier->courier_company = 'dtdc';
+                $courier->status = 1;
+                $courier->awb_number = $result['awb'] ?? $result['data']['awb'] ?? null;
+                $courier->save();
+
+                // Deduct from wallet balance
+                if (isset($vendor)) {
+                    $vendor->wallet_balance -= $deductAmount;
+                    $vendor->save();
+
+                    // Create Passbook Entry
+                    Passbook::create([
+                        'user_id' => $vendor->id,
+                        'description' => "Shipment Created (AWB: {$courier->awb_number})",
+                        'credit' => 0,
+                        'debit' => $deductAmount,
+                        'balance' => $vendor->wallet_balance,
+                        'courier_id' => $courier->id,
+                    ]);
+
+                    \Log::info('Wallet balance deducted for DTDC shipment creation', [
                         'order_id' => $courier->order_id,
                         'vendor_id' => $vendor->id,
                         'amount' => $deductAmount
