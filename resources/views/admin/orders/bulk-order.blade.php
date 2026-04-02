@@ -1,6 +1,8 @@
 @extends('layouts/contentNavbarLayout')
 @php
 $moduleName = 'Bulk Order Import';
+$is_admin_or_staff = Auth::user()->type == 0 || Auth::user()->type == 2;
+$auth_user_id = Auth::user()->id;
 @endphp
 
 
@@ -12,6 +14,7 @@ $moduleName = 'Bulk Order Import';
     .has-error {
         border-color: red;
     }
+
     .error-message {
         color: red;
         font-size: 0.8em;
@@ -37,14 +40,14 @@ $moduleName = 'Bulk Order Import';
             </div>
             <div class="card-body">
                 @if (session('success'))
-                    <div class="alert alert-success">
-                        {{ session('success') }}
-                    </div>
+                <div class="alert alert-success">
+                    {{ session('success') }}
+                </div>
                 @endif
-                 @if (session('error'))
-                    <div class="alert alert-danger">
-                       {{ session('error') }}
-                    </div>
+                @if (session('error'))
+                <div class="alert alert-danger">
+                    {{ session('error') }}
+                </div>
                 @endif
 
                 <div class="row">
@@ -78,7 +81,7 @@ $moduleName = 'Bulk Order Import';
                                 <h6 class="card-title">{{ __('Upload CSV File') }}</h6>
                             </div>
                             <div class="card-body">
-                                <form action="{{ route('admin.bulkOrder.process') }}" class="dropzone" id="csv-upload">
+                                <form action="{{ route('admin.bulkOrder.process') }}" class="dropzone" id="csvUpload">
                                     @csrf
                                     <div class="dz-message needsclick">
                                         Drop CSV file here or click to upload.
@@ -133,81 +136,101 @@ $moduleName = 'Bulk Order Import';
 
 @section('page-script')
 <script>
-Dropzone.options.csvUpload = {
-    paramName: "csv_file",
-    maxFilesize: 2, // MB
-    acceptedFiles: ".csv",
-    addRemoveLinks: true,
-    init: function() {
-        this.on("success", function(file, response) {
-            $('#preview-container').show();
-            const tableHead = $('#preview-table thead');
-            const tableBody = $('#preview-table tbody');
-            tableHead.empty();
-            tableBody.empty();
-
-            let headerRow = '<tr>';
-            response.header.forEach(h => headerRow += `<th>${h}</th>`);
-            headerRow += '<th>Errors</th></tr>';
-            tableHead.append(headerRow);
-
-            let hasErrors = false;
-            response.data.forEach((row, index) => {
-                let uniqueKey = row.data['order_id'] ? row.data['order_id'] : ('temp_' + index + '_' + Date.now());
-                let tableRow = `<tr data-order-id="${uniqueKey}" data-row-index="${index}" data-unique-key="${uniqueKey}" class="${row.errors ? 'table-danger' : ''}">`;
-                response.header.forEach(h => {
-                    if (h === 'Order Type') {
-                        const orderType = (row.data[h] && ['COD', 'cod', 'prepaid', 'Prepaid', 'PRIPAID'].includes(row.data[h])) ? row.data[h] : 'COD';
-                        tableRow += `<td><select class="form-control" name="orders[${index}][${h}]" style="min-width: 120px; width: 100%;">
-                            <option value="COD" ${orderType === 'COD' ? 'selected' : ''}>COD</option>
-                            <option value="prepaid" ${orderType === 'Prepaid' || orderType === 'PRIPAID' ? 'selected' : ''}>Prepaid</option>
-                        </select></td>`;
-                    } else if (h === 'Vendor Name') {
-                        tableRow += `<td><select class="form-control" name="orders[${index}][${h}]" style="min-width: 120px; width: 100%;">`;
-                        tableRow += `<option value="">Select</option>`;
-                        const currentValue = row.data[h] ? row.data[h].toLowerCase().trim() : '';
-                        response.vendors.forEach(vendor => {
-                            const vendorName = vendor.name.toLowerCase().trim();
-                            const selected = currentValue && vendorName.includes(currentValue) ? 'selected' : '';
-                            tableRow += `<option value="${vendor.name}" ${selected}>${vendor.name}</option>`;
-                        });
-                        tableRow += `</select></td>`;
-                    } else {
-                        tableRow += `<td><input type="text" class="form-control" name="orders[${index}][${h}]" value="${row.data[h] || ''}" style="min-width: 120px; width: 100%;" autocomplete="off"></td>`;
+    Dropzone.autoDiscover = false;
+    var csvUpload = new Dropzone("#csvUpload", {
+        paramName: "file",
+        maxFilesize: 2, // MB
+        acceptedFiles: ".csv",
+        addRemoveLinks: true,
+        dictDefaultMessage: "Drop CSV file here or click to upload.",
+        init: function() {
+            this.on("success", function(file, response) {
+                try {
+                    console.log('Upload success, response:', response);
+                    
+                    if (!response || !response.header || !response.data) {
+                        throw new Error("Invalid response format from server.");
                     }
-                });
-                tableRow += `<input type="hidden" name="orders[${index}][unique_key]" value="${uniqueKey}">`;
-                if (row.errors) {
-                    hasErrors = true;
-                    tableRow += `<td class="error-cell"><ul class="list-unstyled mb-0">`;
-                    row.errors.forEach(e => tableRow += `<li>${e}</li>`);
-                    tableRow += `</ul></td>`;
-                } else {
-                    tableRow += '<td class="error-cell"></td>';
+
+                    $('#preview-container').show();
+                    const tableHead = $('#preview-table thead');
+                    const tableBody = $('#preview-table tbody');
+                    tableHead.empty();
+                    tableBody.empty();
+
+                    let headerRow = '<tr>';
+                    response.header.forEach(h => headerRow += `<th>${h}</th>`);
+                    headerRow += '<th>Errors</th></tr>';
+                    tableHead.append(headerRow);
+
+                    let hasErrors = false;
+                    const vendors = response.vendors || [];
+
+                    response.data.forEach((row, index) => {
+                        let uniqueKey = (row.data && row.data['order_id']) ? row.data['order_id'] : ('temp_' + index + '_' + Date.now());
+                        let tableRow = `<tr data-order-id="${uniqueKey}" data-row-index="${index}" data-unique-key="${uniqueKey}" class="${row.errors ? 'table-danger' : ''}">`;
+                        
+                        response.header.forEach(h => {
+                            if (h === 'Order Type') {
+                                const orderType = (row.data[h] && ['COD', 'cod', 'prepaid', 'Prepaid', 'PRIPAID'].includes(row.data[h])) ? row.data[h] : 'COD';
+                                tableRow += `<td><select class="form-control" name="orders[${index}][${h}]" style="min-width: 120px; width: 100%;">
+                                <option value="COD" ${orderType === 'COD' ? 'selected' : ''}>COD</option>
+                                <option value="prepaid" ${orderType === 'Prepaid' || orderType === 'PRIPAID' ? 'selected' : ''}>Prepaid</option>
+                            </select></td>`;
+                            } else if (h === 'Vendor Name') {
+                                tableRow += `<td><select class="form-control" name="orders[${index}][${h}]" style="min-width: 120px; width: 100%;">`;
+                                tableRow += `<option value="">Select</option>`;
+                                const currentValue = (row.data && row.data[h]) ? row.data[h].toLowerCase().trim() : '';
+                                
+                                vendors.forEach(vendor => {
+                                    if (vendor && vendor.name) {
+                                        const vendorName = vendor.name.toLowerCase().trim();
+                                        const selected = (currentValue && vendorName.includes(currentValue)) ? 'selected' : '';
+                                        tableRow += `<option value="${vendor.name}" ${selected}>${vendor.name}</option>`;
+                                    }
+                                });
+                                tableRow += `</select></td>`;
+                            } else {
+                                tableRow += `<td><input type="text" class="form-control" name="orders[${index}][${h}]" value="${(row.data && row.data[h]) || ''}" style="min-width: 120px; width: 100%;" autocomplete="off"></td>`;
+                            }
+                        });
+
+                        tableRow += `<input type="hidden" name="orders[${index}][unique_key]" value="${uniqueKey}">`;
+                        if (row.errors && row.errors.length > 0) {
+                            hasErrors = true;
+                            tableRow += `<td class="error-cell"><ul class="list-unstyled mb-0">`;
+                            row.errors.forEach(e => tableRow += `<li>${e}</li>`);
+                            tableRow += `</ul></td>`;
+                        } else {
+                            tableRow += '<td class="error-cell"></td>';
+                        }
+                        tableRow += '</tr>';
+                        tableBody.append(tableRow);
+                    });
+
+                    $('#import-button').prop('disabled', false);
+
+                    // Load warehouses after populating current data
+                    loadWarehouses();
+                } catch (e) {
+                    console.error("Preview Rendering Error:", e);
+                    alert("A preview error occurred: " + e.message);
                 }
-                tableRow += '</tr>';
-                tableBody.append(tableRow);
             });
-            //$('#import-button').prop('disabled', hasErrors);
-            $('#import-button').prop('disabled', false);
 
-            // Load warehouses based on user type
-            loadWarehouses();
-        });
+            this.on("error", function(file, message) {
+                alert(message.error || "An error occurred during upload.");
+                this.removeFile(file);
+            });
+        }
+    });
 
-        this.on("error", function(file, message) {
-            alert(message.error || "An error occurred during upload.");
-            this.removeFile(file);
-        });
-    }
-};
+    // Function to load warehouses
+    function loadWarehouses() {
+        var warehouseSelect = $('#warehouse_id');
+        warehouseSelect.empty().append('<option value="">Loading...</option>');
 
-// Function to load warehouses
-function loadWarehouses() {
-    var warehouseSelect = $('#warehouse_id');
-    warehouseSelect.empty().append('<option value="">Loading...</option>');
-
-    @if(Auth::user()->type == 0 || Auth::user()->type == 2)
+        @if($is_admin_or_staff)
         // Admin - load all warehouses with vendor names
         $.ajax({
             url: '/warehouses',
@@ -228,14 +251,14 @@ function loadWarehouses() {
                 warehouseSelect.empty().append('<option value="">Error loading warehouses</option>');
             }
         });
-    @else
+        @else
         // Vendor - load only their warehouses
-        console.log('Loading warehouses for vendor, user_id:', {{ Auth::user()->id }});
+        console.log('Loading warehouses for vendor, user_id:', {{ $auth_user_id }});
         $.ajax({
             url: '/get-warehouses-by-vendor',
-            type: 'POST',
+            type: 'Get',
             data: {
-                user_id: {{ Auth::user()->id }},
+                user_id: {{ $auth_user_id }},
                 _token: '{{ csrf_token() }}'
             },
             success: function(warehouses) {
@@ -255,73 +278,73 @@ function loadWarehouses() {
                 warehouseSelect.empty().append('<option value="">Error loading warehouses</option>');
             }
         });
-    @endif
-}
+        @endif
+    }
 
-// AJAX submit for import form
-$(document).on('submit', '#import-form', function(e) {
-    e.preventDefault();
-    var $form = $(this);
-    var $button = $('#import-button');
-    $button.prop('disabled', true).text('Importing...');
-    var formData = $form.serialize();
-    $.ajax({
-        url: $form.attr('action'),
-        method: 'POST',
-        data: formData,
-        success: function(response) {
-            // Remove any previous alert
-            $('#bulk-order-success-message').empty();
+    // AJAX submit for import form
+    $(document).on('submit', '#import-form', function(e) {
+        e.preventDefault();
+        var $form = $(this);
+        var $button = $('#import-button');
+        $button.prop('disabled', true).text('Importing...');
+        var formData = $form.serialize();
+        $.ajax({
+            url: $form.attr('action'),
+            method: 'POST',
+            data: formData,
+            success: function(response) {
+                // Remove any previous alert
+                $('#bulk-order-success-message').empty();
 
-            let totalSuccess = response.success_orders ? response.success_orders.length : 0;
-            let totalFailed = response.failed_orders ? response.failed_orders.length : 0;
-            let total = totalSuccess + totalFailed;
+                let totalSuccess = response.success_orders ? response.success_orders.length : 0;
+                let totalFailed = response.failed_orders ? response.failed_orders.length : 0;
+                let total = totalSuccess + totalFailed;
 
-            if (totalSuccess > 0) {
-                let msg = totalSuccess + ' order' + (totalSuccess > 1 ? 's' : '') + ' imported successfully.';
-                $('#bulk-order-success-message').html(
-                    '<div class="alert alert-success alert-dismissible fade show" role="alert">' +
-                    msg +
-                    '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
-                    '</div>'
-                );
-            }
-
-            if (response.success_orders && response.success_orders.length > 0) {
-                response.success_orders.forEach(function(uniqueKey) {
-                    let $row = $("#preview-table tr[data-unique-key='" + uniqueKey + "']");
-                    $row.remove();
-                });
-            }
-            if (response.failed_orders && response.failed_orders.length > 0) {
-                response.failed_orders.forEach(function(order) {
-                    let $row = $("#preview-table tr").filter(function() {
-                        return $(this).attr('data-unique-key') === order.unique_key;
-                    });
-                    $row.addClass('table-danger');
-                    let $errorCell = $row.find('.error-cell');
-                    if ($errorCell.length === 0) {
-                        $row.append('<td class="error-cell"></td>');
-                        $errorCell = $row.find('.error-cell');
-                    }
-                    $errorCell.html('<ul>' + order.errors.map(e => '<li>'+e+'</li>').join('') + '</ul>');
-                });
-            }
-            // If all rows removed, hide preview and reset form/dropzone
-            if ($('#preview-table tbody tr').length === 0) {
-                $('#preview-container').hide();
-                $form[0].reset();
-                if (Dropzone.instances.length > 0) {
-                    Dropzone.instances[0].removeAllFiles(true);
+                if (totalSuccess > 0) {
+                    let msg = totalSuccess + ' order' + (totalSuccess > 1 ? 's' : '') + ' imported successfully.';
+                    $('#bulk-order-success-message').html(
+                        '<div class="alert alert-success alert-dismissible fade show" role="alert">' +
+                        msg +
+                        '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                        '</div>'
+                    );
                 }
+
+                if (response.success_orders && response.success_orders.length > 0) {
+                    response.success_orders.forEach(function(uniqueKey) {
+                        let $row = $("#preview-table tr[data-unique-key='" + uniqueKey + "']");
+                        $row.remove();
+                    });
+                }
+                if (response.failed_orders && response.failed_orders.length > 0) {
+                    response.failed_orders.forEach(function(order) {
+                        let $row = $("#preview-table tr").filter(function() {
+                            return $(this).attr('data-unique-key') === order.unique_key;
+                        });
+                        $row.addClass('table-danger');
+                        let $errorCell = $row.find('.error-cell');
+                        if ($errorCell.length === 0) {
+                            $row.append('<td class="error-cell"></td>');
+                            $errorCell = $row.find('.error-cell');
+                        }
+                        $errorCell.html('<ul>' + order.errors.map(e => '<li>' + e + '</li>').join('') + '</ul>');
+                    });
+                }
+                // If all rows removed, hide preview and reset form/dropzone
+                if ($('#preview-table tbody tr').length === 0) {
+                    $('#preview-container').hide();
+                    $form[0].reset();
+                    if (Dropzone.instances.length > 0) {
+                        Dropzone.instances[0].removeAllFiles(true);
+                    }
+                }
+                $button.prop('disabled', false).text('Import Verified Data');
+            },
+            error: function(xhr) {
+                alert('An error occurred. Please try again.');
+                $button.prop('disabled', false).text('Import Verified Data');
             }
-            $button.prop('disabled', false).text('Import Verified Data');
-        },
-        error: function(xhr) {
-            alert('An error occurred. Please try again.');
-            $button.prop('disabled', false).text('Import Verified Data');
-        }
+        });
     });
-});
 </script>
 @endsection

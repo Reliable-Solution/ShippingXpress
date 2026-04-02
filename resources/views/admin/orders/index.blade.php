@@ -1515,6 +1515,12 @@ $moduleName = 'Orders';
             return;
         }
 
+        // If DTDC Surface or Air is selected, call createDtdcShipment
+        if (logisticsCompany === 'dtdc_surface' || logisticsCompany === 'dtdc_air') {
+            createDtdcShipment(selectedIds, logisticsCompany);
+            return;
+        }
+
         // For other courier companies, update courier company
         $.ajax({
             url: "{{ route('admin.orders.bulkUpdateCourierCompany') }}",
@@ -1712,6 +1718,63 @@ $moduleName = 'Orders';
                 $('#update-courier-company-btn').prop('disabled', false);
 
                 var errorMsg = 'Failed to create Delhivery shipments';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                toastr.error(errorMsg);
+            }
+        });
+    }
+
+    // Create DTDC Shipment function
+    function createDtdcShipment(orderIds, courierCompany) {
+        $.ajax({
+            url: "{{ route('admin.orders.createDtdcShipment') }}",
+            type: 'POST',
+            data: {
+                order_ids: orderIds,
+                courier_company: courierCompany,
+                _token: '{{ csrf_token() }}'
+            },
+            beforeSend: function() {
+                $('.loader-main').show();
+                $('#update-courier-company-btn').prop('disabled', true);
+            },
+            success: function(response) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+
+                if (response.success_count > 0) {
+                    toastr.success(response.message);
+                }
+
+                // Always show failed orders if they exist
+                if (response.failed_orders && response.failed_orders.length > 0) {
+                    var failedMsg = 'Failed orders: ';
+                    response.failed_orders.forEach(function(order) {
+                        failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                    });
+                    toastr.error(failedMsg);
+                }
+
+                if (response.success_count > 0) {
+                    $('.bulk-ship-modal').modal('hide');
+                    $('#logistics-company').val('');
+                    $('.row-checkbox').prop('checked', false);
+                    $('#select-all').prop('checked', false);
+                    $('#bulk-actions').hide();
+                    dt_basic.ajax.reload(null, false);
+                }
+
+                if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
+                    toastr.error(response.message || 'Failed to create DTDC shipments');
+                }
+            },
+            error: function(xhr) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+
+                var errorMsg = 'Failed to create DTDC shipments';
                 if (xhr.responseJSON && xhr.responseJSON.message) {
                     errorMsg = xhr.responseJSON.message;
                 }

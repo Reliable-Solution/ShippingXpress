@@ -71,7 +71,7 @@ class RoleController extends Controller
         }
 
         $role->delete();
-       return redirect()->route('admin.roles.index')->with('success', 'Role deleted successfully');
+        return redirect()->route('admin.roles.index')->with('success', 'Role deleted successfully');
     }
 
     private function getModules()
@@ -80,7 +80,7 @@ class RoleController extends Controller
             'orders' => 'Orders',
             'warehouses' => 'Warehouses',
             // 'shipments' => 'Shipments',
-            // 'remittances' => 'Remittances',
+            'remittances' => 'Remittances',
             // 'reports' => 'Reports',
             'vendors' => 'Vendors',
             'rate_carts' => 'Rate Cart',
@@ -93,6 +93,16 @@ class RoleController extends Controller
             'staff' => 'Staff Management',
             'roles' => 'Roles Management',
             'ndrShipments' => 'ndrShipments',
+            'order-report' => 'Order Report',
+            'passbook' => 'Passbook',
+            'recharge-history' => 'Recharge History',
+            'payment-report' => 'Payment Report',
+            'billing-invoice' => 'Billing Invoice',
+            'demo-videos' => 'Demo Video',
+            'vendor-payments' => 'Vendor Payment',
+            'weight-discrepancies' => 'Weight Discrepancies',
+            'product-master' => 'Product Master',
+            'cod-payout' => 'COD Payout',
 
         ];
     }

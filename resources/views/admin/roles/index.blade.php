@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Roles"
+@endphp
+
 @section('title', 'Roles Management')
 
 @section('vendor-style')
@@ -19,16 +23,16 @@
       </div>
       <div class="card-body">
         @if(session('success'))
-          <div class="alert alert-success alert-dismissible" role="alert">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-          </div>
+        <div class="alert alert-success alert-dismissible" role="alert">
+          {{ session('success') }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
         @endif
         @if(session('error'))
-          <div class="alert alert-danger alert-dismissible" role="alert">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-          </div>
+        <div class="alert alert-danger alert-dismissible" role="alert">
+          {{ session('error') }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
         @endif
 
         <div class="table-responsive">
@@ -77,13 +81,13 @@
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
-$(document).ready(function() {
-  $('#rolesTable').DataTable({
-    responsive: true,
-    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-    displayLength: 25,
-    lengthMenu: [25, 50, 100, 500, 1000],
+  $(document).ready(function() {
+    $('#rolesTable').DataTable({
+      responsive: true,
+      dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+      displayLength: 25,
+      lengthMenu: [25, 50, 100, 500, 1000],
+    });
   });
-});
 </script>
 @endsection

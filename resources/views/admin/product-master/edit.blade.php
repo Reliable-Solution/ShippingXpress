@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Edit product"
+@endphp
+
 @section('title', 'Edit Product')
 
 @section('content')
@@ -127,7 +131,7 @@
                         <div class="col-md-4 mb-3 text-center">
                             <label class="form-label d-block" for="product_image">Product Image</label>
                             @if($product->product_image)
-                                <img src="{{ asset($product->product_image) }}" alt="current image" class="img-thumbnail mb-2" style="max-height: 100px;">
+                            <img src="{{ asset($product->product_image) }}" alt="current image" class="img-thumbnail mb-2" style="max-height: 100px;">
                             @endif
                             <input type="file" class="form-control @error('product_image') is-invalid @enderror" id="product_image" name="product_image">
                             @error('product_image') <div class="invalid-feedback">{{ $message }}</div> @enderror
@@ -145,21 +149,21 @@
 </div>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const virtualRadios = document.querySelectorAll('input[name="virtual_product"]');
-    const dimensionsSection = document.getElementById('dimensions-section');
+    document.addEventListener('DOMContentLoaded', function() {
+        const virtualRadios = document.querySelectorAll('input[name="virtual_product"]');
+        const dimensionsSection = document.getElementById('dimensions-section');
 
-    function toggleDimensions() {
-        if (this.value === '1') { // Virtual Product
-            dimensionsSection.style.display = 'none';
-        } else { // Physical Product
-            dimensionsSection.style.display = 'flex';
+        function toggleDimensions() {
+            if (this.value === '1') { // Virtual Product
+                dimensionsSection.style.display = 'none';
+            } else { // Physical Product
+                dimensionsSection.style.display = 'flex';
+            }
         }
-    }
 
-    virtualRadios.forEach(radio => {
-        radio.addEventListener('change', toggleDimensions);
+        virtualRadios.forEach(radio => {
+            radio.addEventListener('change', toggleDimensions);
+        });
     });
-});
 </script>
 @endsection
