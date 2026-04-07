@@ -102,14 +102,18 @@ class CodPayoutController extends Controller
                 ->addColumn('payment_on', function ($row) {
                     return $row->payment_no ?? 'N/A';
                 })
-                ->editColumn('created_at', function ($row) {
+            ->editColumn('created_at', function ($row) {
                     return $row->created_at ? $row->created_at->format('Y-m-d') : 'N/A';
                 })
                 ->editColumn('status', function ($row) {
-                    $class = $row->status == 'paid' ? 'bg-success' : 'bg-warning';
-                    return '<span class="badge ' . $class . '">' . ucfirst($row->status) . '</span>';
-                })
-                ->addColumn('action', function ($row) {
+                    if ($row->status == 'paid') {
+                        $class = 'badge bg-success';
+                    } else {
+                        $class = 'badge1 bg-warning';
+                    }
+                    return '<span class="' . $class . '">' . ucfirst($row->status) . '</span>';
+                })   
+             ->addColumn('action', function ($row) {
                     $btn = '';
                     if ($row->status == 'unpaid' && (Auth::user()->type == 0 || Auth::user()->type == 2)) {
                         $btn .= '<button type="button" onclick="payNow(' . $row->id . ')" class="btn btn-primary btn-sm me-1" style="margin-bottom: 5px;">Pay Now</button>';

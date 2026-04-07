@@ -274,7 +274,7 @@ class ReportController extends Controller
         
         if ($request->ajax()) {
             $query = \App\Models\RechargeHistory::with('user')
-                ->orderBy('date', 'desc');
+                ->orderBy('created_at', 'desc');
             // dd($user);
             if ($user->type == 1) {
                 $query->where('user_id', $user->id);

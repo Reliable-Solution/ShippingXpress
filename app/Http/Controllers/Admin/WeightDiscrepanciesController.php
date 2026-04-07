@@ -181,9 +181,9 @@ class WeightDiscrepanciesController extends Controller
                 })
                 ->addColumn('status_badge', function ($row) {
                     return match((int)$row->status) {
-                        0 => '<span class="badge bg-label-warning">New</span>',
-                        1 => '<span class="badge bg-label-success">Accepted</span>',
-                        2 => '<span class="badge bg-label-danger">Rejected</span>',
+                        0 => '<span class="badge bg-info">New</span>',
+                        1 => '<span class="badge bg-success">Accepted</span>',
+                        2 => '<span class="badge1 bg-warning">Rejected</span>',
                         default => 'N/A',
                     };
                 })

@@ -209,12 +209,12 @@ $navbarDetached = ($navbarDetached ?? '');
         <!-- Wallet Balance Pill (Vendors only) -->
         @if(auth()->user()->type == 1)
         <li class="nav-item me-3">
-          <div class="nav-pill-white wallet-pill" title="Current Wallet Balance">
+          <a href="{{ route('admin.vendorPaymentRequests') }}" class="nav-pill-white wallet-pill text-decoration-none" title="Recharge Wallet & View Balance">
             <div class="wallet-icon-box">
               <i class="bx bx-wallet fs-5"></i>
             </div>
             <span class="wallet-amount">₹{{ number_format(auth()->user()->wallet_balance ?? 0, 2) }}</span>
-          </div>
+          </a>
         </li>
         @endif
 

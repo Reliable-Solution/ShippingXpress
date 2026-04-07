@@ -42,7 +42,8 @@ class Courier extends Model
         'is_deleted',
         'shopify_id',
         'error',
-        'eway_no'
+        'eway_no',
+        'cod_utilize'
     ];
     
     protected $appends = [
