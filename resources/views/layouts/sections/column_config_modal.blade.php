@@ -7,10 +7,35 @@
                 <!-- <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button> -->
             </div>
             <div class="modal-body p-0">
-                <div id="column-list" class="list-group list-group-flush">
+                <div id="column-list" class="list-group list-group-flush sortable-list">
                     <!-- Column items will be dynamicly injected here -->
                 </div>
             </div>
+            <style>
+                .sortable-ghost {
+                    opacity: 0.4;
+                    background-color: #f8f9ff !important;
+                }
+                .sortable-chosen {
+                    background-color: #f0f2f4 !important;
+                }
+                .drag-handle {
+                    cursor: move !important;
+                    color: #d9dee3;
+                    padding-right: 10px;
+                    transition: all 0.2s ease;
+                }
+                .drag-handle:hover {
+                    transform: scale(1.2);
+                    color: #696cff !important;
+                }
+                .drag-handle:active {
+                    cursor: grabbing;
+                }
+                .column-item:hover .drag-handle {
+                    color: #696cff;
+                }
+            </style>
             <div class="modal-footer border-0 p-3">
                 <button type="button" class="btn btn-outline-secondary w-100 rounded-3" data-bs-dismiss="modal">Close</button>
             </div>

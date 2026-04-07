@@ -76,6 +76,11 @@ class TrackingController extends Controller
                     $trackingResult = $service->getTrackingStatus($awbNumber);
                     break;
 
+                case 'dtdc':
+                    $service = new \App\Services\DTDCShipmentService();
+                    $trackingResult = $service->getTrackingStatus($awbNumber);
+                    break;
+
                 default:
                     return [
                         'status' => false,
@@ -117,7 +122,7 @@ class TrackingController extends Controller
                         'awb' => $awbNumber
                     ]);
                 }
-                
+
                 // RTO Wallet Logic (Status 9, 10)
                 if (in_array($newStatus, [9, 10]) && !in_array($oldStatus, [9, 10])) {
                     $vendorId = $courier->vendor_id;
@@ -168,9 +173,9 @@ class TrackingController extends Controller
                                         'balance' => $vendor->wallet_balance,
                                         'courier_id' => $courier->id,
                                     ]);
-                                    
+
                                     Log::info('RTO COD Refund processed during tracking', [
-                                        'order_id' => $courier->id, 
+                                        'order_id' => $courier->id,
                                         'amount' => $codAmount
                                     ]);
                                 }
@@ -188,9 +193,9 @@ class TrackingController extends Controller
                                         'balance' => $vendor->wallet_balance,
                                         'courier_id' => $courier->id,
                                     ]);
-                                    
+
                                     Log::info('RTO Charge processed during tracking', [
-                                        'order_id' => $courier->id, 
+                                        'order_id' => $courier->id,
                                         'amount' => $shippingAmount
                                     ]);
                                 }
@@ -198,9 +203,9 @@ class TrackingController extends Controller
                         }
                     }
                 }
-                
+
                 $courier->update($updateData);
-                
+
                 Log::info('Courier status updated via manual tracking', [
                     'courier_id' => $courier->id,
                     'awb' => $awbNumber,
@@ -215,7 +220,6 @@ class TrackingController extends Controller
                 'message' => $trackingResult['message'],
                 'data' => $trackingResult['data'] ?? []
             ];
-
         } catch (\Exception $e) {
             Log::error('Manual tracking error', [
                 'courier_id' => $courier->id,

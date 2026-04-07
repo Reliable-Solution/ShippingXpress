@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,6 +21,7 @@
         }
     </style>
 </head>
+
 <body>
     <div style="min-height: 100vh; background: #F7F7F7; padding: 20px;">
         <div style="max-width: 1400px; margin: 0 auto; display: flex; min-height: calc(100vh - 40px); gap: 40px; flex-wrap: wrap;">
@@ -34,8 +36,8 @@
                         Experience The Next-level Logistics
                     </p>
 
-                    <div style="position: relative; margin-bottom: 30px;">
-                        <img style="width: 100%;" src="{{ asset('assets/img/backgrounds/global_register_image.png') }}" alt="">
+                    <div style="position: relative; margin-top:30px; margin-bottom: 30px;">
+                        <img style="width: 100%; height: 80%;" src="{{ asset('assets/img/backgrounds/global_register_image.png') }}" alt="">
                     </div>
                 </div>
             </div>
@@ -52,12 +54,12 @@
                                 Company Name<span style="color: #e74c3c;">*</span>
                             </label>
                             <input type="text" name="company" required
-                                   placeholder="Company Name" value="{{ old('company') }}"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                placeholder="Company Name" value="{{ old('company') }}"
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                             @error('company')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
                         <div>
@@ -65,12 +67,12 @@
                                 Name<span style="color: #e74c3c;">*</span>
                             </label>
                             <input type="text" name="name" required
-                                   placeholder="Name" value="{{ old('name') }}"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                placeholder="Name" value="{{ old('name') }}"
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                             @error('name')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
                     </div>
@@ -81,12 +83,12 @@
                                 Email ID<span style="color: #e74c3c;">*</span>
                             </label>
                             <input type="email" name="email" required
-                                   placeholder="Email ID" value="{{ old('email') }}"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                placeholder="Email ID" value="{{ old('email') }}"
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                             @error('email')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
 
@@ -95,12 +97,12 @@
                                 Contact No.<span style="color: #e74c3c;">*</span>
                             </label>
                             <input type="tel" name="mobile_no" required
-                                   placeholder="Contact No." value="{{ old('mobile_no') }}"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                placeholder="Contact No." value="{{ old('mobile_no') }}"
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                             @error('mobile_no')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
                         <div>
@@ -108,16 +110,16 @@
                                 Gender
                             </label>
                             <select name="gender"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                                 <option value="">Select Gender</option>
                                 <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>Male</option>
                                 <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>Female</option>
                                 <option value="other" {{ old('gender') == 'other' ? 'selected' : '' }}>Other</option>
                             </select>
                             @error('gender')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
                     </div>
@@ -127,12 +129,12 @@
                             Address
                         </label>
                         <textarea name="address" rows="2"
-                               placeholder="Address"
-                               style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa; resize: vertical;"
-                               onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                               onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">{{ old('address') }}</textarea>
+                            placeholder="Address"
+                            style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa; resize: vertical;"
+                            onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                            onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">{{ old('address') }}</textarea>
                         @error('address')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                        <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                         @enderror
                     </div>
 
@@ -142,12 +144,12 @@
                                 Zip Code
                             </label>
                             <input type="text" name="zip_code" id="zip_code"
-                                   placeholder="Zip Code" value="{{ old('zip_code') }}"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                placeholder="Zip Code" value="{{ old('zip_code') }}"
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                             @error('zip_code')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
                         <div>
@@ -155,12 +157,12 @@
                                 City
                             </label>
                             <input type="text" name="city" id="city"
-                                   placeholder="City" value="{{ old('city') }}"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                placeholder="City" value="{{ old('city') }}"
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                             @error('city')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
                     </div>
@@ -171,12 +173,12 @@
                                 State
                             </label>
                             <input type="text" name="state" id="state"
-                                   placeholder="State" value="{{ old('state') }}"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                placeholder="State" value="{{ old('state') }}"
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                             @error('state')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
                         <div>
@@ -184,12 +186,12 @@
                                 Country
                             </label>
                             <input type="text" name="country" id="country"
-                                   placeholder="Country" value="{{ old('country', 'India') }}"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                placeholder="Country" value="{{ old('country', 'India') }}"
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                             @error('country')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
                     </div>
@@ -200,12 +202,12 @@
                                 Password<span style="color: #e74c3c;">*</span>
                             </label>
                             <input type="password" name="password" required
-                                   placeholder="Password"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                placeholder="Password"
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                             @error('password')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
                         <div>
@@ -213,19 +215,34 @@
                                 Confirm Password<span style="color: #e74c3c;">*</span>
                             </label>
                             <input type="password" name="password_confirmation" required
-                                   placeholder="Confirm Password"
-                                   style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                   onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                   onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
+                                placeholder="Confirm Password"
+                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
+                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
+                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
                             @error('password_confirmation')
-                                <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
                             @enderror
                         </div>
                     </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                            Terms & Conditions<span style="color: #e74c3c;">*</span>
+                        </label>
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <input type="checkbox" name="terms_condition" value="1" required
+                                style="width: 20px; height: 20px; cursor: pointer;">
+                            <span style="font-size: 14px; color: #555;">
+                                I agree to the <a href="#" style="color: #3498db; text-decoration: none; font-weight: 500;">Terms & Conditions</a>
+                            </span>
+                        </div>
+                        @error('terms_condition')
+                        <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
+                        @enderror
+                    </div>
                     <button type="submit"
-                            style="width: 100%; padding: 15px; background: linear-gradient(45deg, #e74c3c, #c0392b); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 5px 15px rgba(231,76,60,0.3);"
-                            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 25px rgba(231,76,60,0.4)'"
-                            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(231,76,60,0.3)'">
+                        style="width: 100%; padding: 15px; background: linear-gradient(45deg, #e74c3c, #c0392b); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 5px 15px rgba(231,76,60,0.3);"
+                        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 25px rgba(231,76,60,0.4)'"
+                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(231,76,60,0.3)'">
                         Register
                     </button>
                 </form>
@@ -265,36 +282,36 @@
 
     <style>
         @media (max-width: 1024px) {
-            body > div {
+            body>div {
                 flex-direction: column;
                 align-items: stretch;
             }
 
-            body > div > div:first-child,
-            body > div > div:last-child {
+            body>div>div:first-child,
+            body>div>div:last-child {
                 flex: none;
                 max-width: none;
             }
         }
 
         @media (max-width: 768px) {
-            body > div {
+            body>div {
                 padding: 10px;
                 min-height: auto;
             }
 
-            body > div > div {
+            body>div>div {
                 padding: 20px;
                 margin-bottom: 20px;
             }
 
-            form > div {
+            form>div {
                 grid-template-columns: 1fr !important;
             }
         }
 
         @media (max-width: 480px) {
-            body > div > div {
+            body>div>div {
                 padding: 15px;
                 border-radius: 15px;
             }
@@ -304,7 +321,8 @@
             }
         }
 
-        input:focus, select:focus {
+        input:focus,
+        select:focus {
             outline: none;
         }
 
@@ -317,4 +335,5 @@
         }
     </style>
 </body>
+
 </html>

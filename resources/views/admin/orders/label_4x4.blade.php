@@ -138,6 +138,7 @@
                 $hideWarehouseAddress = isset($settings['Hide_warehouse_address']) && $settings['Hide_warehouse_address'] == 1;
                 $hideWarehouseMobile = isset($settings['Hide_warehouse_mobile_number']) && $settings['Hide_warehouse_mobile_number'] == 1;
                 $hideCustomerContact = isset($settings['Hide_end_customer_contact_number']) && $settings['Hide_end_customer_contact_number'] == 1;
+                $hideGst = isset($settings['Hide_GST']) && $settings['Hide_GST'] == 1;
             @endphp
 
             <div class="label-container">
@@ -239,6 +240,9 @@
                         @if(!$hideWarehouseAddress)
                             <p>Contact Name: {{ $order->vendor_name ?? $order->warehouse_name }}</p>
                             <p>Phone: {{ $order->warehouse_phone ?? '8690690690' }}</p>
+                            @if(!$hideGst && isset($order->vendor_gst_no) && $order->vendor_gst_no != '')
+                                <p>GST: {{ $order->vendor_gst_no }}</p>
+                            @endif
                         @endif
                     </div>
                     @if(isset($order->label_note) && $order->label_note != '')

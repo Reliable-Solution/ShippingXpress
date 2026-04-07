@@ -96,4 +96,3 @@ class CourierCredential extends Model
             ->first();
     }
 }
-

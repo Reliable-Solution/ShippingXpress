@@ -61,6 +61,7 @@ class CourierRequest extends FormRequest
             'vol_weight' => 'required|numeric|min:0',
             'shipping_charges' => 'required|numeric|min:0',
             'cod_charges' => 'required|numeric|min:0',
+            'cod_amt' => 'required|numeric|min:0',
             'tax_amount' => 'required|numeric|min:0',
             'discount' => 'required|numeric|min:0',
         ];

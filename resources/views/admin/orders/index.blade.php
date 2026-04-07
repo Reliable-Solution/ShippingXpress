@@ -9,9 +9,7 @@ $moduleName = 'Orders';
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
-<link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
@@ -217,6 +215,21 @@ $moduleName = 'Orders';
         z-index: 10;
         position: relative;
     }
+    
+    /* Completely disable column reordering */
+    .dataTables_wrapper .no-reorder {
+        cursor: default !important;
+    }
+    
+    .dataTables_wrapper th {
+        cursor: default !important;
+    }
+    
+    /* Disable any ColReorder styling */
+    .DTCR_clonedTable,
+    .DTCR_pointer {
+        display: none !important;
+    }
 </style>
 @endsection
 
@@ -259,6 +272,26 @@ $moduleName = 'Orders';
                         <div class="col-12 d-none d-md-flex justify-content-between align-items-center flex-wrap">
                             <h5 class="card-title mb-0">{{ Auth::user()->type == 1 ? __('Vendor Orders') : __('Orders') }}</h5>
                             <div class="d-flex flex-wrap gap-2">
+                                <!-- Export Buttons -->
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                                        <i class="bx bx-download me-1"></i>{{ __('Export') }}
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item" href="javascript:void(0)" id="exportPDFDesktop">
+                                                <i class="bx bxs-file-pdf me-1 text-danger"></i>{{ __('Export PDF') }}
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="javascript:void(0)" id="exportExcelDesktop">
+                                                <i class="bx bxs-file me-1 text-success"></i>{{ __('Export Excel') }}
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                
+                                <!-- Create Order Dropdown -->
                                 <div class="dropdown">
                                     <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
                                         {{ __('Create Order') }}
@@ -281,11 +314,24 @@ $moduleName = 'Orders';
 
                         <!-- Export and Create Order in Mobile View -->
                         <div class="col-12 d-md-none d-flex justify-content-between align-items-center mt-2">
-                            <!-- Export Button -->
-                            <button class="btn btn-primary d-flex align-items-center me-2 me-sm-0">
-                                <i class="bx bx-show me-1"></i>
-                                {{ __('Export') }}
-                            </button>
+                            <!-- Export Buttons -->
+                            <div class="dropdown">
+                                <button class="btn btn-outline-primary dropdown-toggle me-2" data-bs-toggle="dropdown">
+                                    <i class="bx bx-download me-1"></i>{{ __('Export') }}
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li>
+                                        <a class="dropdown-item" href="javascript:void(0)" id="exportPDF">
+                                            <i class="bx bxs-file-pdf me-1 text-danger"></i>{{ __('Export PDF') }}
+                                        </a>
+                                    </li>
+                                    <li>
+                                        <a class="dropdown-item" href="javascript:void(0)" id="exportExcel">
+                                            <i class="bx bxs-file me-1 text-success"></i>{{ __('Export Excel') }}
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
 
                             <!-- Create Order Dropdown -->
                             <div class="dropdown">
@@ -432,13 +478,15 @@ $moduleName = 'Orders';
                 <table id="orders-table" class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                     <thead class="table-header">
                         <tr>
-                            <th><input type="checkbox" id="select-all"></th>
+                            <th data-orderable="false"><input type="checkbox" id="select-all"></th>
                             <th>{{__('Sr')}}</th>
                             <th>{{ __('Shopify ID') }}</th>
                             <th>{{ __('Order ID') }}</th>
                             <th>{{ __('AWB Number') }}</th>
                             <th>{{ __('Order Date') }}</th>
+                            @if(Auth::user()->type != 1)
                             <th>{{ __('Client Name') }}</th>
+                            @endif
                             <th>{{ __('Product') }}</th>
                             <th>{{ __('SKU') }}</th>
                             <th>{{ __('Payment') }}</th>
@@ -446,9 +494,10 @@ $moduleName = 'Orders';
                             <th>{{ __('Method') }}</th>
                             <th>{{ __('Customer') }}</th>
                             <th>{{ __('Phone') }}</th>
+                            <th>{{ __('Address') }}</th>
                             <th>{{ __('Weight') }}</th>
-                            <th>{{ __('label') }}</th>
-                            <th>{{ __('Action') }}</th>
+                            <th data-orderable="false">{{ __('label') }}</th>
+                            <th data-orderable="false">{{ __('Action') }}</th>
                         </tr>
                     </thead>
                 </table>
@@ -592,6 +641,15 @@ $moduleName = 'Orders';
                         </select>
                     </div>
                 </div>
+                <div class="mb-4" id="eway-bill-container" style="display: none;">
+                    <label for="eway-no" class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">E-way Bill Number</label>
+                    <div class="input-group input-group-merge border rounded-3 p-1 bg-light" style="transition: all 0.3s ease;">
+                        <span class="input-group-text border-0 bg-transparent ps-3">
+                            <i class="bx bx-receipt text-primary fs-5"></i>
+                        </span>
+                        <input type="text" class="form-control border-0 shadow-none ps-2 py-2 bg-transparent" id="eway-no" placeholder="Enter E-way Bill Number" style="font-size: 1rem; font-weight: 500;">
+                    </div>
+                </div>
                 <div class="alert alert-primary d-flex align-items-start border-0 bg-label-primary p-3 mb-0" style="border-radius: 10px;">
                     <i class="bx bx-info-circle fs-4 me-3 mt-1"></i>
                     <div class="flex-grow-1">
@@ -688,6 +746,15 @@ $moduleName = 'Orders';
         $('.select2').select2({
             width: '100%'
         });
+        
+        // Completely disable ColReorder extension
+        if ($.fn.dataTable.ColReorder) {
+            $.fn.dataTable.ColReorder = undefined;
+        }
+        if ($.fn.DataTable.ColReorder) {
+            $.fn.DataTable.ColReorder = undefined;
+        }
+
     });
     var dt_basic;
     var currentStatus = '{{ request("courier_status", "0") }}';
@@ -697,11 +764,30 @@ $moduleName = 'Orders';
         var dt_basic_table = $('.datatables-basic');
 
         if (dt_basic_table.length) {
+            // Destroy existing DataTable if it exists
+            if ($.fn.DataTable.isDataTable(dt_basic_table)) {
+                dt_basic_table.DataTable().destroy();
+            }
+            
+            // Disable ColReorder globally before initialization
+            $.fn.dataTable.ColReorder = function() { return this; };
+            
             dt_basic = dt_basic_table.DataTable({
                 processing: true,
                 serverSide: true,
                 responsive: false,
                 fixedColumns: false,
+                colReorder: true, // Disable column reordering to prevent the error
+                stateSave: false, // Disable state saving
+                autoWidth: false, // Disable auto width calculation
+                retrieve: false, // Don't retrieve existing instance
+                destroy: true, // Destroy existing instance
+                initComplete: function() {
+                    // Ensure ColReorder is not initialized after table creation
+                    if (this.api().colReorder) {
+                        this.api().colReorder.disable();
+                    }
+                },
                 ajax: {
                     url: "{{ route('admin.orders.index') }}",
                     data: function(d) {
@@ -757,13 +843,23 @@ $moduleName = 'Orders';
                         data: 'created_date',
                         name: 'created_date',
                     },
+                    @if(Auth::user()->type != 1)
                     {
                         data: 'vendor_order_no',
                         name: 'vendor_order_no',
                         render: function(data, type, row, meta) {
-                            return row.vendor && row.vendor.name ? row.vendor.name : '-';
+                            var name = row.vendor && row.vendor.name ? row.vendor.name : '-';
+                            var mobile = row.vendor && row.vendor.mobile_no ? row.vendor.mobile_no : '';
+                            var company = row.vendor && row.vendor.company ? row.vendor.company : '';
+                            
+                            var result = '<strong>' + name + '</strong>';
+                            if (mobile) result += '<br><small class="text-muted">' + mobile + '</small>';
+                            if (company) result += '<br><small class="text-muted">' + company + '</small>';
+                            
+                            return result;
                         }
                     },
+                    @endif
                     {
                         data: 'products',
                         name: 'products',
@@ -811,12 +907,12 @@ $moduleName = 'Orders';
                         data: 'shipping_charges',
                         name: 'shipping_charges',
                         render: function(data, type, row, meta) {
-                            if (type === 'display') {
-                                return '<div class="editable-cell" data-id="' + row.id + '" data-field="shipping_charges" data-table="couriers">' +
-                                    '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
-                                    '<input type="number" class="form-control cell-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">' +
-                                    '</div>';
-                            }
+                            // if (type === 'display') {
+                            //     return '<div class="editable-cell" data-id="' + row.id + '" data-field="shipping_charges" data-table="couriers">' +
+                            //         '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
+                            //         '<input type="number" class="form-control cell-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">' +
+                            //         '</div>';
+                            // }
                             return data;
                         }
                     },
@@ -858,6 +954,18 @@ $moduleName = 'Orders';
                         }
                     },
                     {
+                        data: 'billing_detail.address_1',
+                        name: 'billingDetail.address_1',
+                        render: function(data, type, row, meta) {
+                            if (!data) return '';
+                            var addressVal = data;
+                            return '<div class="editable-cell" data-id="' + row.id + '" data-field="address_1" data-table="courier_billing_details">' +
+                                '<span class="cell-value" style="color: #000000; ">' + data + '</span>' +
+                                '<input type="text" class="form-control cell-input d-none" value="' + addressVal + '" style="width:120px;display:inline-block;">' +
+                                '</div>';
+                        }
+                    },
+                    {
                         data: 'weight',
                         name: 'weight',
                         render: function(data, type, row, meta) {
@@ -875,6 +983,12 @@ $moduleName = 'Orders';
                         data: 'label',
                         name: 'label',
                         orderable: false,
+                        searchable: false
+                    },
+                    {
+                        data: 'cod_amt',
+                        name: 'cod_amt',
+                        visible: false,
                         searchable: false
                     },
                     {
@@ -916,6 +1030,11 @@ $moduleName = 'Orders';
                 deferRender: true,
                 scrollX: false,
                 responsive: false,
+                columnDefs: [
+                    { "orderable": false, "targets": [0, 16, 17] }, // Disable ordering for checkbox, label, and action columns
+                    { "className": "no-reorder", "targets": "_all" }, // Add class to prevent reordering
+                    { "reorderable": false, "targets": "_all" } // Explicitly disable reordering for all columns
+                ],
                 language: {
                     processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
                 }
@@ -1275,6 +1394,32 @@ $moduleName = 'Orders';
         dt_basic.ajax.reload();
     });
 
+    // Export functionality
+    function exportOrders(format) {
+        var queryParams = $.param({
+            format: format,
+            courier_status: currentStatus,
+            from_date: $('#from_date').val(),
+            to_date: $('#to_date').val(),
+            vendor_id: $('#vendor_id').val(),
+            payment_method: $('#payment_method').val(),
+            courier_category: $('#courier_category').val(),
+            search: dt_basic.search(),
+            type: "{{ $type }}"
+        });
+
+        var url = "{{ route('admin.orders.export') }}?" + queryParams;
+        window.open(url, '_blank');
+    }
+
+    $('#exportPDF, #exportPDFDesktop').on('click', function() {
+        exportOrders('pdf');
+    });
+
+    $('#exportExcel, #exportExcelDesktop').on('click', function() {
+        exportOrders('excel');
+    });
+
     // Status Toggle Handlers
     $('.status-filter-card').on('click', function() {
         $('.status-filter-card').removeClass('active');
@@ -1424,15 +1569,27 @@ $moduleName = 'Orders';
     $('#bulk-ship-btn').on('click', function() {
         var selectedIds = [];
         var transportModes = new Set();
+        var totalValue = 0;
 
         $('.row-checkbox:checked').each(function() {
             var orderId = $(this).val();
             selectedIds.push(orderId);
 
-            // Get transport mode from DataTables row data
+            // Get transport mode and amount from DataTables row data
             var rowData = dt_basic.row($(this).closest('tr')).data();
-            if (rowData && rowData.transport_mode) {
-                transportModes.add(rowData.transport_mode.toUpperCase());
+            if (rowData) {
+                if (rowData.transport_mode) {
+                    transportModes.add(rowData.transport_mode.toUpperCase());
+                }
+                
+                // Calculate total value based on payment method
+                var amount = 0;
+                if (rowData.payment_method === 'COD') {
+                    amount = parseFloat(rowData.cod_amt) || 0;
+                } else {
+                    amount = parseFloat(rowData.grand_total) || 0;
+                }
+                totalValue += amount;
             }
         });
 
@@ -1447,7 +1604,15 @@ $moduleName = 'Orders';
         }
 
         var commonMode = transportModes.values().next().value;
-        console.log('Common transport mode:', commonMode);
+        console.log('Common transport mode:', commonMode, 'Total Value:', totalValue);
+
+        // Show/Hide E-way bill field based on total value
+        if (totalValue > 50000) {
+            $('#eway-bill-container').show();
+        } else {
+            $('#eway-bill-container').hide();
+        }
+        $('#eway-no').val(''); // Reset eway-no
 
         // Filter logistics company dropdown
         $('#logistics-company option').each(function() {
@@ -1486,38 +1651,45 @@ $moduleName = 'Orders';
         });
 
         var logisticsCompany = $('#logistics-company').val();
+        var ewayNo = $('#eway-no').val();
         if (!logisticsCompany) {
             toastr.error('Please select a logistics company');
             return;
         }
 
+        // Check if E-way bill is required
+        if ($('#eway-bill-container').is(':visible') && !ewayNo) {
+            toastr.error('Please enter the E-way bill number (Required for orders > ₹50,000)');
+            return;
+        }
+
         // If Ekart is selected, call createEkartShipment
         if (logisticsCompany === 'ekart') {
-            createEkartShipment(selectedIds, logisticsCompany);
+            createEkartShipment(selectedIds, logisticsCompany, ewayNo);
             return;
         }
 
         // If Xpressbees is selected, call createXpressbeeShipment
         if (logisticsCompany === 'xpressbees') {
-            createXpressbeeShipment(selectedIds, logisticsCompany);
+            createXpressbeeShipment(selectedIds, logisticsCompany, ewayNo);
             return;
         }
 
         // If Delhivery is selected, call createDelhiveryShipment
         if (logisticsCompany === 'delhivery') {
-            createDelhiveryShipment(selectedIds, logisticsCompany);
+            createDelhiveryShipment(selectedIds, logisticsCompany, ewayNo);
             return;
         }
 
         // If Delhivery Air is selected, call createDelhiveryShipment
         if (logisticsCompany === 'delhivery_air') {
-            createDelhiveryShipment(selectedIds, logisticsCompany);
+            createDelhiveryShipment(selectedIds, logisticsCompany, ewayNo);
             return;
         }
 
         // If DTDC Surface or Air is selected, call createDtdcShipment
         if (logisticsCompany === 'dtdc_surface' || logisticsCompany === 'dtdc_air') {
-            createDtdcShipment(selectedIds, logisticsCompany);
+            createDtdcShipment(selectedIds, logisticsCompany, ewayNo);
             return;
         }
 
@@ -1555,13 +1727,14 @@ $moduleName = 'Orders';
     });
 
     // Create Ekart Shipment function
-    function createEkartShipment(orderIds, courierCompany) {
+    function createEkartShipment(orderIds, courierCompany, ewayNo = '') {
         $.ajax({
             url: "{{ route('admin.orders.createEkartShipment') }}",
             type: 'POST',
             data: {
                 order_ids: orderIds,
                 courier_company: courierCompany,
+                eway_no: ewayNo,
                 _token: '{{ csrf_token() }}'
             },
             beforeSend: function() {
@@ -1611,13 +1784,14 @@ $moduleName = 'Orders';
         });
     }
 
-    function createXpressbeeShipment(orderIds, courierCompany) {
+    function createXpressbeeShipment(orderIds, courierCompany, ewayNo = '') {
         $.ajax({
             url: "{{ route('admin.orders.createXpressbeeShipment') }}",
             type: 'POST',
             data: {
                 order_ids: orderIds,
                 courier_company: courierCompany,
+                eway_no: ewayNo,
                 _token: '{{ csrf_token() }}'
             },
             beforeSend: function() {
@@ -1667,7 +1841,7 @@ $moduleName = 'Orders';
         });
     }
 
-    function createDelhiveryShipment(orderIds, courierCompany) {
+    function createDelhiveryShipment(orderIds, courierCompany, ewayNo = '') {
         var transportMode = courierCompany === 'delhivery' ? 'Air' : 'Surface';
 
         $.ajax({
@@ -1677,6 +1851,7 @@ $moduleName = 'Orders';
                 order_ids: orderIds,
                 courier_company: courierCompany,
                 transport_mode: transportMode,
+                eway_no: ewayNo,
                 _token: '{{ csrf_token() }}'
             },
             beforeSend: function() {
@@ -1727,13 +1902,14 @@ $moduleName = 'Orders';
     }
 
     // Create DTDC Shipment function
-    function createDtdcShipment(orderIds, courierCompany) {
+    function createDtdcShipment(orderIds, courierCompany, ewayNo = '') {
         $.ajax({
             url: "{{ route('admin.orders.createDtdcShipment') }}",
             type: 'POST',
             data: {
                 order_ids: orderIds,
                 courier_company: courierCompany,
+                eway_no: ewayNo,
                 _token: '{{ csrf_token() }}'
             },
             beforeSend: function() {
