@@ -103,6 +103,11 @@ $moduleName = 'Create Order';
                             <input type="text" id="seller_name" name="seller_name" class="form-control" value="{{ old('seller_name') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
                         </div>
+                        <div class="form-group col-lg-3">
+                            <label>{{ __('COD Amount') }}</label>
+                            <input type="text" id="cod_amt" name="cod_amt" class="form-control" value="{{ old('cod_amt') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'cod_amt' ])
+                        </div>
                     </div>
                 </div>
             </div>

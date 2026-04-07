@@ -48,7 +48,6 @@ class DTDCShipmentService
                     'error' => 'No token found'
                 ];
             }
-
             $payload = $this->preparePayload($orderData, $credential);
             // dd($payload);
 
@@ -57,13 +56,12 @@ class DTDCShipmentService
                 'order_id' => $orderData['order_id'],
                 'payload' => $payload
             ]);
-
             $response = Http::withHeaders([
                 'api-key' => $token,
                 'Content-Type' => 'application/json',
             ])->withoutVerifying()
                 ->post($apiUrl . '/api/customer/integration/consignment/softdata', $payload);
-            // dd($response);
+
             Log::info('DTDC Shipment Response', [
                 'order_id' => $orderData['order_id'],
                 'status' => $response->status(),
@@ -129,109 +127,116 @@ class DTDCShipmentService
         // Service type mapping
         $transportMode = strtolower($orderData['transport_mode'] ?? '');
         if ($transportMode === 'air' || $transportMode === 'express') {
-            $serviceTypeId = "P7X"; // B2C Priority (Air/Express)
+            $serviceTypeId = "B2C PRIORITY"; // B2C Priority (Air/Express)
         } elseif ($transportMode === 'surface') {
-            $serviceTypeId = "G71"; // B2C Ground Economy
+            $serviceTypeId = "B2C SMART EXPRESS"; // B2C Smart Express
         } else {
-            $serviceTypeId = "D71"; // B2C Smart Express (default)
+            $serviceTypeId = "B2C SMART EXPRESS"; // B2C Smart Express (default)
         }
+
         // Current date formatted for DTDC
         $invoiceDate = !empty($orderData['invoice_date']) ? date('d M Y', strtotime($orderData['invoice_date'])) : date('d M Y');
+
+        // ✅ COD / Prepaid logic
+        $isCod = strtolower($orderData['payment_method'] ?? '') === 'cod';
+        $codAmount          = $isCod ? (string)($orderData['cod_amount'] ?? '0') : '0';
+        $codFavorOf         = ''; // always blank for cash mode
+        $codCollectionMode  = $isCod ? 'cash' : '';
 
         $piecesDetail = [];
         if (isset($orderData['products']) && is_array($orderData['products'])) {
             foreach ($orderData['products'] as $product) {
                 $piecesDetail[] = [
-                    "description" => $product['name'] ?? "Products",
+                    "description"    => $product['name'] ?? "Products",
                     "declared_value" => (string)($product['amount'] ?? "0"),
-                    "weight" => (string)(($orderData['weight'] ?? 0) / count($orderData['products'])), // Simple split
-                    "height" => (string)($orderData['height'] ?? "0"),
-                    "length" => (string)($orderData['length'] ?? "0"),
-                    "width" => (string)($orderData['breadth'] ?? "0")
+                    "weight"         => (string)(($orderData['weight'] ?? 0) / count($orderData['products'])),
+                    "height"         => (string)($orderData['height'] ?? "0"),
+                    "length"         => (string)($orderData['length'] ?? "0"),
+                    "width"          => (string)($orderData['breadth'] ?? "0")
                 ];
             }
         } else {
             $piecesDetail[] = [
-                "description" => $orderData['product_name'] ?? "Products",
+                "description"    => $orderData['product_name'] ?? "Products",
                 "declared_value" => (string)($orderData['total_amount'] ?? "0"),
-                "weight" => (string)($orderData['weight'] ?? "0"),
-                "height" => (string)($orderData['height'] ?? "0"),
-                "length" => (string)($orderData['length'] ?? "0"),
-                "width" => (string)($orderData['breadth'] ?? "0")
+                "weight"         => (string)($orderData['weight'] ?? "0"),
+                "height"         => (string)($orderData['height'] ?? "0"),
+                "length"         => (string)($orderData['length'] ?? "0"),
+                "width"          => (string)($orderData['breadth'] ?? "0")
             ];
         }
 
         return [
             "consignments" => [
                 [
-                    "customer_code" => "GL10700",
-                    "reference_number" => "",
-                    "service_type_id" => $serviceTypeId,
-                    "load_type" => "NON-DOCUMENT",
-                    "description" => $orderData['product_name'] ?? "Shipment",
-                    "cod_amount" => (string)($orderData['cod_amount'] ?? "0"),
-                    "cod_favor_of" => $orderData['customer_name'] ?? "",
-                    "cod_collection_mode" => "cash",
-                    "num_pieces" => (string)($orderData['product_qty'] ?? "1"),
-                    "dimension_unit" => "cm",
-                    "length" => (string)($orderData['length'] ?? "0"),
-                    "width" => (string)($orderData['breadth'] ?? "0"),
-                    "height" => (string)($orderData['height'] ?? "0"),
-                    "weight_unit" => "kg",
-                    "weight" => (string)($orderData['weight'] ?? "0"),
-                    "declared_value" => (string)($orderData['total_amount'] ?? "0"),
-                    "invoice_number" => $orderData['invoice_number'] ?? "INV-" . ($orderData['order_id'] ?? ""),
-                    "invoice_date" => $invoiceDate,
+                    "customer_code"             => "GL10700",
+                    "reference_number"          => "",
+                    "service_type_id"           => $serviceTypeId,
+                    "load_type"                 => "NON-DOCUMENT",
+                    "description"               => $orderData['product_name'] ?? "Shipment",
+                    "cod_amount"                => $codAmount,           // ✅ 0 if prepaid
+                    "cod_favor_of"              => $codFavorOf,          // ✅ always blank for cash
+                    "cod_collection_mode"       => $codCollectionMode,   // ✅ blank if prepaid
+                    "num_pieces"                => (string)($orderData['product_qty'] ?? "1"),
+                    "dimension_unit"            => "cm",
+                    "length"                    => (string)($orderData['length'] ?? "0"),
+                    "width"                     => (string)($orderData['breadth'] ?? "0"),
+                    "height"                    => (string)($orderData['height'] ?? "0"),
+                    "weight_unit"               => "kg",
+                    "weight"                    => (string)($orderData['weight'] ?? "0"),
+                    "declared_value"            => (string)($orderData['total_amount'] ?? "0"),
+                    "invoice_number"            => $orderData['invoice_number'] ?? "INV-" . ($orderData['order_id'] ?? ""),
+                    "invoice_date"              => $invoiceDate,
                     "customer_reference_number" => $orderData['order_id'] ?? "",
-                    "commodity_id" => $commodityId,
-                    "consignment_type" => "Forward",
+                    "commodity_id"              => $commodityId,
+                    "consignment_type"          => $orderData['consignment_type'] ?? "Forward",
 
                     "origin_details" => [
-                        "name" => $orderData['pickup_contact_name'] ?? "",
-                        "phone" => $orderData['pickup_phone'] ?? "",
+                        "name"            => $orderData['pickup_contact_name'] ?? "",
+                        "phone"           => $orderData['pickup_phone'] ?? "",
                         "alternate_phone" => "",
-                        "address_line_1" => substr($orderData['pickup_address'] ?? "", 0, 100),
-                        "address_line_2" => substr($orderData['pickup_address'] ?? "", 100, 100),
-                        "pincode" => $orderData['pickup_pin'] ?? "",
-                        "city" => $orderData['pickup_city'] ?? "",
-                        "state" => $orderData['pickup_state'] ?? ""
+                        "address_line_1"  => substr($orderData['pickup_address'] ?? "", 0, 100),
+                        "address_line_2"  => substr($orderData['pickup_address'] ?? "", 100, 100),
+                        "pincode"         => trim($orderData['pickup_pin'] ?? ""),
+                        "city"            => $orderData['pickup_city'] ?? "",
+                        "state"           => $orderData['pickup_state'] ?? ""
                     ],
 
                     "destination_details" => [
-                        "name" => $orderData['customer_name'] ?? "",
-                        "phone" => $orderData['customer_phone'] ?? "",
+                        "name"            => $orderData['customer_name'] ?? "",
+                        "phone"           => $orderData['customer_phone'] ?? "",
                         "alternate_phone" => "",
-                        "address_line_1" => substr($orderData['customer_address'] ?? "", 0, 100),
-                        "address_line_2" => substr($orderData['customer_address'] ?? "", 100, 100),
-                        "pincode" => $orderData['customer_pincode'] ?? "",
-                        "city" => $orderData['customer_city'] ?? "",
-                        "state" => $orderData['customer_state'] ?? ""
+                        "address_line_1"  => substr($orderData['customer_address'] ?? "", 0, 100),
+                        "address_line_2"  => substr($orderData['customer_address'] ?? "", 100, 100),
+                        "pincode"         => trim($orderData['customer_pincode'] ?? ""),
+                        "city"            => $orderData['customer_city'] ?? "",
+                        "state"           => $orderData['customer_state'] ?? ""
                     ],
 
                     "return_details" => [
-                        "name" => $orderData['return_contact_name'] ?? $orderData['pickup_contact_name'] ?? "",
-                        "phone" => $orderData['return_phone'] ?? $orderData['pickup_phone'] ?? "",
+                        "name"            => $orderData['return_contact_name'] ?? $orderData['pickup_contact_name'] ?? "",
+                        "phone"           => $orderData['return_phone'] ?? $orderData['pickup_phone'] ?? "",
                         "alternate_phone" => "",
-                        "address_line_1" => substr($orderData['return_address'] ?? $orderData['pickup_address'] ?? "", 0, 100),
-                        "address_line_2" => substr($orderData['return_address'] ?? $orderData['pickup_address'] ?? "", 100, 100),
-                        "pincode" => $orderData['return_pin'] ?? $orderData['pickup_pin'] ?? "",
-                        "city" => $orderData['return_city'] ?? $orderData['pickup_city'] ?? "",
-                        "state" => $orderData['return_state'] ?? $orderData['pickup_state'] ?? "",
-                        "Country" => "India",
-                        "email" => $orderData['vendor_email'] ?? ""
+                        "address_line_1"  => substr($orderData['return_address'] ?? $orderData['pickup_address'] ?? "", 0, 100),
+                        "address_line_2"  => substr($orderData['return_address'] ?? $orderData['pickup_address'] ?? "", 100, 100),
+                        "pincode"         => trim($orderData['return_pin'] ?? $orderData['pickup_pin'] ?? ""),
+                        "city"            => $orderData['return_city'] ?? $orderData['pickup_city'] ?? "",
+                        "state"           => $orderData['return_state'] ?? $orderData['pickup_state'] ?? "",
+                        "Country"         => "India",
+                        "email"           => $orderData['vendor_email'] ?? ""
                     ],
 
                     "exceptional_return_details" => [
-                        "name" => $orderData['return_contact_name'] ?? $orderData['pickup_contact_name'] ?? "",
-                        "phone" => $orderData['return_phone'] ?? $orderData['pickup_phone'] ?? "",
+                        "name"            => $orderData['return_contact_name'] ?? $orderData['pickup_contact_name'] ?? "",
+                        "phone"           => $orderData['return_phone'] ?? $orderData['pickup_phone'] ?? "",
                         "alternate_phone" => "",
-                        "address_line_1" => substr($orderData['return_address'] ?? $orderData['pickup_address'] ?? "", 0, 100),
-                        "address_line_2" => substr($orderData['return_address'] ?? $orderData['pickup_address'] ?? "", 100, 100),
-                        "pincode" => $orderData['return_pin'] ?? $orderData['pickup_pin'] ?? "",
-                        "city" => $orderData['return_city'] ?? $orderData['pickup_city'] ?? "",
-                        "state" => $orderData['return_state'] ?? $orderData['pickup_state'] ?? "",
-                        "Country" => "India",
-                        "email" => $orderData['vendor_email'] ?? ""
+                        "address_line_1"  => substr($orderData['return_address'] ?? $orderData['pickup_address'] ?? "", 0, 100),
+                        "address_line_2"  => substr($orderData['return_address'] ?? $orderData['pickup_address'] ?? "", 100, 100),
+                        "pincode"         => trim($orderData['return_pin'] ?? $orderData['pickup_pin'] ?? ""),
+                        "city"            => $orderData['return_city'] ?? $orderData['pickup_city'] ?? "",
+                        "state"           => $orderData['return_state'] ?? $orderData['pickup_state'] ?? "",
+                        "Country"         => "India",
+                        "email"           => $orderData['vendor_email'] ?? ""
                     ],
 
                     "pieces_detail" => $piecesDetail
@@ -239,18 +244,86 @@ class DTDCShipmentService
             ]
         ];
     }
-
     /**
-     * Placeholder for shipment cancellation logic
+     * Cancel DTDC shipment via API
+     * 
+     * @param string $awbNumber
+     * @param string|int $orderId
+     * @return array
      */
     public function cancelShipment($awbNumber, $orderId)
     {
-        // DTDC cancellation logic should be implemented here
-        Log::info('DTDC Cancel Shipment reached', ['awb' => $awbNumber, 'order_id' => $orderId]);
-        return [
-            'status' => true,
-            'message' => 'DTDC Shipment cancellation requested (Placeholder)'
-        ];
+        try {
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            $token = $this->getValidToken();
+            $apiUrl = $credential->api_url ?? 'https://dtdcapi.shipsy.io';
+            $customerCode = $credential->username ?? 'GL10700';
+
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'DTDC: Authentication token is missing for cancellation.'
+                ];
+            }
+
+            if (empty($awbNumber)) {
+                return [
+                    'status' => false,
+                    'message' => 'DTDC: AWB number is required for cancellation.'
+                ];
+            }
+
+            $payload = [
+                "AWBNo" => [$awbNumber],
+                "customerCode" => $customerCode
+            ];
+
+            Log::info('DTDC Cancel Shipment Payload', [
+                'order_id' => $orderId,
+                'awb' => $awbNumber,
+                'payload' => $payload
+            ]);
+
+            $response = Http::withHeaders([
+                'api-key' => $token,
+                'Content-Type' => 'application/json',
+            ])->withoutVerifying()
+                ->post($apiUrl . '/api/customer/integration/consignment/cancel', $payload);
+
+            Log::info('DTDC Cancel Shipment Response', [
+                'order_id' => $orderId,
+                'awb' => $awbNumber,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            $responseData = $response->json();
+
+            if ($response->successful()) {
+                return [
+                    'status' => true,
+                    'message' => $responseData['message'] ?? 'DTDC Shipment cancelled successfully',
+                    'data' => $responseData
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $responseData['message'] ?? 'Failed to cancel DTDC shipment',
+                'error' => $responseData
+            ];
+        } catch (\Exception $e) {
+            Log::error('DTDC Cancel Shipment Error', [
+                'order_id' => $orderId,
+                'awb' => $awbNumber,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
     }
 
     /**
@@ -258,10 +331,59 @@ class DTDCShipmentService
      */
     public function getTrackingStatus($awbNumber)
     {
-        // DTDC tracking logic should be implemented here
-        return [
-            'status' => true,
-            'message' => 'DTDC Tracking (Placeholder)'
-        ];
+        try {
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            $token = $this->getValidToken();
+            $apiUrl = $credential->api_url ?? 'https://dtdcapi.shipsy.io';
+            $customerCode = $credential->username ?? 'GL10700';
+
+            $payload = [
+                "AWBNo" => [$awbNumber],
+                "customerCode" => $customerCode
+            ];
+
+            Log::info('DTDC Tracking Payload', [
+                'awb' => $awbNumber,
+                'payload' => $payload
+            ]);
+
+            $response = Http::withHeaders([
+                'api-key' => $token,
+                'Content-Type' => 'application/json',
+            ])->withoutVerifying()
+                ->post($apiUrl . '/api/customer/integration/consignment/track', $payload);
+
+            Log::info('DTDC Tracking Response', [
+                'awb' => $awbNumber,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            $responseData = $response->json();
+
+            if ($response->successful()) {
+                return [
+                    'status' => true,
+                    'message' => $responseData['message'] ?? 'DTDC Tracking (Placeholder)',
+                    'data' => $responseData
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $responseData['message'] ?? 'Failed to track DTDC shipment',
+                'error' => $responseData
+            ];
+        } catch (\Exception $e) {
+            Log::error('DTDC Tracking Error', [
+                'awb' => $awbNumber,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
     }
 }

@@ -97,7 +97,7 @@ class GenerateCodPayout extends Command
                     $orderIds = [];
 
                     foreach ($orders as $order) {
-                        $totalAmount += floatval($order->grand_total);
+                        $totalAmount += floatval($order->cod_amt);
                         $orderIds[] = $order->id;
                     }
 

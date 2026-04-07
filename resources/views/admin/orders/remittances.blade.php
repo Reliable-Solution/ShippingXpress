@@ -121,19 +121,16 @@ $moduleName = "Remittances";
               <th>{{ __('Order ID') }}</th>
               <th>{{ __('Seller Details') }}</th>
               <th>{{ __('Delivery Date') }}</th>
-              <th>{{ __('Product Amount') }}</th>
+              <th>{{ __('COD Amount') }}</th>
               <th>{{ __('Shipping Details') }}</th>
               <th>{{ __('Status') }}</th>
-              <!-- <th>{{ __('Transaction Id') }}</th>
-              <th>{{ __('Action') }}</th> -->
               @else
               <th>{{ __('Order ID') }}</th>
               <th>{{ __('Seller Details') }}</th>
               <th>{{ __('Delivery Date') }}</th>
-              <th>{{ __('Product Amount') }}</th>
+              <th>{{ __('COD Amount') }}</th>
               <th>{{ __('Shipping Details') }}</th>
               <th>{{ __('Status') }}</th>
-              <!-- <th>{{ __('Action') }}</th> -->
               @endif
             </tr>
           </thead>

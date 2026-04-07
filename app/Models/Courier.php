@@ -23,6 +23,7 @@ class Courier extends Model
         'vol_weight',
         'shipping_charges',
         'cod_charges',
+        'cod_amt',
         'tax_amount',
         'discount',
         'status',
@@ -39,7 +40,9 @@ class Courier extends Model
         'expected_tat',
         'seller_name',
         'is_deleted',
-        'shopify_id'
+        'shopify_id',
+        'error',
+        'eway_no'
     ];
     
     protected $appends = [

@@ -249,6 +249,13 @@ $moduleName = 'create Warehouse';
                     <label class="form-check-label" for="Hide_logo">Hide Logo in Label</label>
                   </div>
                 </div>
+                <div class="col-md-12">
+                  <div class="form-check">
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_GST]"
+                           id="Hide_GST" value="1" {{ old('label_settings.Hide_GST') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_GST">Hide GST in Label</label>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -319,7 +326,8 @@ document.addEventListener('DOMContentLoaded', function() {
         'Hide_product_details': 'preview-product-section',
         'Hide_amount': 'preview-amount-box',
         'Hide_dimensions': 'preview-weight-box',
-        'Hide_logo': 'preview-logo-box'
+        'Hide_logo': 'preview-logo-box',
+        'Hide_GST': 'preview-gst-box'
     };
 
     // Update text fields

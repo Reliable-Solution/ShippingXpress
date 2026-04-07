@@ -906,11 +906,11 @@ if (!function_exists('getCityState')) {
             return ['city' => '', 'state' => ''];
 
         } catch (\Exception $e) {
-            dd([
-                'error_message' => $e->getMessage(),
-                'error_line'    => $e->getLine(),
-                'error_file'    => $e->getFile(),
-            ]);
+            // dd([
+            //     'error_message' => $e->getMessage(),
+            //     'error_line'    => $e->getLine(),
+            //     'error_file'    => $e->getFile(),
+            // ]);
             return ['city' => '', 'state' => ''];
         }
     }

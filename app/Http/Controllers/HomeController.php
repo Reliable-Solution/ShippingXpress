@@ -1840,6 +1840,7 @@ class HomeController extends Controller
             'state' => ['nullable', 'string', 'max:100'],
             'country' => ['nullable', 'string', 'max:100'],
             'company' => ['nullable', 'string', 'max:100'],
+            'terms_condition' => ['accepted'],
         ]);
 
         return DB::transaction(function () use ($validated, $request) {
@@ -1861,6 +1862,7 @@ class HomeController extends Controller
                 'state' => $validated['state'] ?? null,
                 'country' => $validated['country'] ?? null,
                 'company' => $validated['company'] ?? null,
+                'terms_condition' => $validated['terms_condition'] ?? 0,
             ]);
             VendorDetail::create([
                 'user_id' => $user->id

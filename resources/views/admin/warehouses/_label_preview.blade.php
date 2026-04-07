@@ -43,6 +43,9 @@
                             <div id="preview-warehouse-mobile" style="display: block;">
                                 <p style="margin: 0; line-height: 1.2;">Phone: <span id="preview-warehouse-phone-val">{{ $warehouse->contact_number ?? '8690690690' }}</span></p>
                             </div>
+                            <div id="preview-gst-box" style="display: block;">
+                                <p style="margin: 0; line-height: 1.2;">GST: <span id="preview-warehouse-gst-val">24ARRPP0411G1ZZ</span></p>
+                            </div>
                         </td>
                         <td style="width: 30%; border: 1px solid #000; padding: 4px; vertical-align: top;">
                             <p style="margin: 0; line-height: 1.2;"><b>Order No:</b> GS-1001</p>

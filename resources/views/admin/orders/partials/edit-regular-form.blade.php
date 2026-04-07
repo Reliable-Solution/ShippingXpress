@@ -75,6 +75,11 @@ $moduleName = 'Edit Order';
                             <label>{{ __('Seller Name') }}</label>
                             <input type="text" name="seller_name" class="form-control" value="{{ $courier->seller_name }}">
                         </div>
+                        <div class="form-group col-lg-3">
+                            <label>{{ __('COD Amount') }}</label>
+                            <input type="text" id="cod_amt" name="cod_amt" class="form-control" value="{{ $courier->cod_amt }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'cod_amt' ])
+                        </div>
                     </div>
                 </div>
             </div>

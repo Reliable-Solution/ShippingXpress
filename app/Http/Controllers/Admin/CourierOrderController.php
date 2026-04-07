@@ -27,6 +27,7 @@ use App\Models\LostCourier;
 use App\Models\RateCart;
 use App\Models\VendorRateCartAssignment;
 use App\Helpers\VendorRateHelper;
+use App\Exports\OrderReportExport;
 
 class CourierOrderController extends Controller
 {
@@ -41,49 +42,9 @@ class CourierOrderController extends Controller
             $type = $request->input('type', '');
 
             // Base query with subquery for grand_total
-            $query = Courier::with(['billingDetail', 'firstProduct', 'products', 'vendor'])
-                ->where('is_deleted', 0)
-                ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total');
+            $query = $this->getFilteredOrdersQuery($request);
 
-            // Filter by vendor if user is vendor (type 1)
-            if ($userType == 1) {
-                $query->where('vendor_id', Auth::id());
-            }
-
-            // Apply filters based on type (Legacy support, only if courier_status is not active)
-            if (!$request->has('courier_status') || $request->courier_status == 'all') {
-                if ($type == 'not-ship') {
-                    $query->where('courier_status', 0);
-                } elseif ($type == 'cancel') {
-                    $query->where('courier_status', 2);
-                }
-            }
-
-            // Apply additional filters
-            if ($request->has('courier_status') && $request->courier_status !== 'all') {
-                $status = $request->courier_status;
-                if (str_contains($status, ',')) {
-                    $query->whereIn('courier_status', explode(',', $status));
-                } else {
-                    $query->where('courier_status', $status);
-                }
-            }
-
-            if ($request->has('from_date') && !empty($request->from_date)) {
-                $query->whereDate('created_at', '>=', $request->from_date);
-            }
-            if ($request->has('to_date') && !empty($request->to_date)) {
-                $query->whereDate('created_at', '<=', $request->to_date);
-            }
-            if ($request->has('vendor_id') && !empty($request->vendor_id)) {
-                $query->where('vendor_id', $request->vendor_id);
-            }
-            if ($request->has('payment_method') && !empty($request->payment_method)) {
-                $query->where('payment_method', $request->payment_method);
-            }
-            if ($request->has('courier_category') && !empty($request->courier_category)) {
-                $query->where('courier_category', $request->courier_category);
-            }
+            // Handle sorting
 
             // Handle sorting
             if ($request->has('order')) {
@@ -100,7 +61,8 @@ class CourierOrderController extends Controller
                     7 => 'payment_method',
                     8 => 'billingDetail.first_name',
                     9 => 'billingDetail.phone',
-                    10 => 'weight',
+                    10 => 'billingDetail.address_1',                  
+                    11 => 'weight',
                 ];
 
                 $column = $columns[$orderColumnIndex] ?? 'created_at';
@@ -135,6 +97,7 @@ class CourierOrderController extends Controller
                                 ->orWhereRaw("CAST((SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"])
                                 ->orWhere('payment_method', 'like', "%{$search}%")
                                 ->orWhere('weight', 'like', "%{$search}%")
+                                ->orWhere('error', 'like', "%{$search}%")
                                 ->orWhereHas('billingDetail', function ($q2) use ($search) {
                                     $q2->where('first_name', 'like', "%{$search}%")
                                         ->orWhere('phone', 'like', "%{$search}%");
@@ -151,8 +114,11 @@ class CourierOrderController extends Controller
                 })
 
                 ->addColumn('order_id', function ($row) {
-                    $url = route('admin.orders.show', $row->id);
-                    return $row->order_id ?? 0;
+                    $html = '<span>' . ($row->order_id ?? 0) . '</span>';
+                    if ($row->error) {
+                        $html .= '<div class="text-danger" style="font-size: 10px; line-height: 1.2; margin-top: 2px; display: block; white-space: normal; max-width: 150px;">' . e($row->error) . '</div>';
+                    }
+                    return $html;
                 })
                 ->addColumn('awb_number', function ($row) {
                     return $row->awb_number ?? 0;
@@ -200,6 +166,9 @@ class CourierOrderController extends Controller
                 })
                 ->addColumn('billing_detail.phone', function ($row) {
                     return $row->billingDetail->phone ?? '';
+                })
+                ->addColumn('billing_detail.address_1', function ($row) {
+                    return $row->billingDetail->address_1 ?? '';
                 })
                 ->addColumn('weight', function ($row) {
                     $weight = $row->weight / 1000; // Convert grams to kg
@@ -271,6 +240,115 @@ class CourierOrderController extends Controller
         }
 
         return view('admin.orders.index', compact('type', 'statusCounts', 'vendors'));
+    }
+
+    public function exportOrders(Request $request)
+    {
+        ini_set('memory_limit', '1024M');
+        set_time_limit(300);
+
+        $format = $request->get('format', 'excel');
+        $query = $this->getFilteredOrdersQuery($request);
+
+        // Apply same search as DataTables if present
+        if ($search = $request->input('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('order_id', 'like', "%{$search}%")
+                    ->orWhere('vendor_order_no', 'like', "%{$search}%")
+                    ->orWhere('created_at', 'like', "%{$search}%")
+                    ->orWhereRaw("CAST((SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$search}%"])
+                    ->orWhere('payment_method', 'like', "%{$search}%")
+                    ->orWhere('weight', 'like', "%{$search}%")
+                    ->orWhereHas('billingDetail', function ($q2) use ($search) {
+                        $q2->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('products', function ($q3) use ($search) {
+                        $q3->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        // Relationships needed for OrderReportExport
+        $query->with([
+            'shippingDetail:id,courier_id,first_name,last_name,phone,address_1,city,state,pin_code',
+            'warehouse:id,warehouse_name',
+            'vendor:id,name,email,mobile_no',
+            'products:id,courier_id,amount'
+        ])
+        ->withSum('products', 'amount')
+        ->withCount('products');
+
+        $orders = $query->get();
+
+        if ($format === 'pdf') {
+            $pdf = Pdf::loadView('admin.reports.order_report_pdf', compact('orders'))
+                ->setPaper('a4', 'landscape')
+                ->setOptions([
+                    'isHtml5ParserEnabled' => true,
+                    'isRemoteEnabled'      => true,
+                    'defaultFont'          => 'DejaVu Sans',
+                ]);
+
+            return $pdf->download('orders-' . date('Ymd-His') . '.pdf');
+        }
+
+        return Excel::download(
+            new OrderReportExport($query),
+            'orders-' . date('Ymd-His') . '.xlsx'
+        );
+    }
+
+    private function getFilteredOrdersQuery(Request $request)
+    {
+        $userType = Auth::user()->type;
+        $type = $request->input('type', '');
+
+        $query = Courier::with(['billingDetail', 'firstProduct', 'products', 'vendor'])
+            ->where('is_deleted', 0)
+            ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total');
+
+        // Filter by vendor if user is vendor (type 1)
+        if ($userType == 1) {
+            $query->where('vendor_id', Auth::id());
+        }
+
+        // Apply filters based on type (Legacy support)
+        if (!$request->has('courier_status') || $request->courier_status == 'all') {
+            if ($type == 'not-ship') {
+                $query->where('courier_status', 0);
+            } elseif ($type == 'cancel') {
+                $query->where('courier_status', 2);
+            }
+        }
+
+        // Apply additional filters
+        if ($request->has('courier_status') && $request->courier_status !== 'all') {
+            $status = $request->courier_status;
+            if (str_contains($status, ',')) {
+                $query->whereIn('courier_status', explode(',', $status));
+            } else {
+                $query->where('courier_status', $status);
+            }
+        }
+
+        if ($request->filled('from_date')) {
+            $query->whereDate('created_at', '>=', $request->from_date);
+        }
+        if ($request->filled('to_date')) {
+            $query->whereDate('created_at', '<=', $request->to_date);
+        }
+        if ($request->filled('vendor_id')) {
+            $query->where('vendor_id', $request->vendor_id);
+        }
+        if ($request->filled('payment_method')) {
+            $query->where('payment_method', $request->payment_method);
+        }
+        if ($request->filled('courier_category')) {
+            $query->where('courier_category', $request->courier_category);
+        }
+
+        return $query;
     }
 
     private function getStatusCounts($vendorId = null)
@@ -482,6 +560,7 @@ class CourierOrderController extends Controller
 
             // Handle COD charges separately
             $courier->cod_charges = $request->cod_charges ?? 0;
+            $courier->cod_amt = $request->cod_amt ?? 0;
             $courier->tax_amount = $request->tax_amount;
             $courier->discount = $request->discount;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
@@ -821,6 +900,7 @@ class CourierOrderController extends Controller
                 $courier->vol_weight = $request->vol_weight; // In KG
                 $courier->shipping_charges = $request->shipping_charges;
                 $courier->cod_charges = $request->cod_charges;
+                $courier->cod_amt = $request->cod_amt;
                 $courier->tax_amount = $request->tax_amount;
                 $courier->discount = $request->discount;
                 $courier->save();
@@ -904,6 +984,7 @@ class CourierOrderController extends Controller
                 $courier->vol_weight = $request->vol_weight; // In KG
                 $courier->shipping_charges = $request->shipping_charges;
                 $courier->cod_charges = $request->cod_charges;
+                $courier->cod_amt = $request->cod_amt;
                 $courier->tax_amount = $request->tax_amount;
                 $courier->discount = $request->discount;
                 $courier->transport_mode = $request->transport_mode ?? 'Surface';
@@ -1577,7 +1658,7 @@ class CourierOrderController extends Controller
                     'couriers.created_at',
                     'users.name as seller_name',
                     'users.email as seller_email',
-                    DB::raw('SUM(courier_products.amount * courier_products.qty) as product_amount')
+                    DB::raw('SUM(couriers.cod_amt * courier_products.qty) as product_amount')
                 ])
                 ->where('couriers.payment_method', 'COD')
                 ->where('couriers.is_deleted', 0)
@@ -3450,64 +3531,64 @@ class CourierOrderController extends Controller
             $vendor = null;
             if (!empty($orderData['Vendor Name'])) {
                 $vendor = \App\Models\User::where('name', $orderData['Vendor Name'])->first();
-                if ($vendor) {
-                    // Get the latest range for this vendor
-                    $vendorRange = \DB::table('vendor_ranges')
-                        ->where('user_id', $vendor->id)
-                        ->where('is_deleted', 0)
-                        ->orderByDesc('id')
-                        ->first();
-                    if ($vendorRange) {
-                        // Get all used vendor order numbers for this vendor
-                        $usedNumbers = \DB::table('couriers')
-                            ->where('vendor_id', $vendor->id)
-                            ->whereNotNull('vendor_order_no')
-                            ->pluck('vendor_order_no')
-                            ->toArray();
-                        // Handle not_use_range values
-                        $notUseRange = [];
-                        if (!empty($vendorRange->unavailable_range)) {
-                            $notUseRange = array_map('intval', explode(',', $vendorRange->unavailable_range));
-                        }
-                        $unavailableNumbers = array_unique(array_merge($usedNumbers, $notUseRange));
-                        $startRange = $vendorRange->start_range;
-                        $endRange = $vendorRange->end_range;
-                        $nextNumber = $startRange;
-                        while ($nextNumber <= $endRange) {
-                            if (!in_array($nextNumber, $unavailableNumbers)) {
-                                break;
-                            }
-                            $nextNumber++;
-                        }
-                        if ($nextNumber <= $endRange) {
-                            $vendor_order_no = $nextNumber;
-                        } else {
-                            $errorCount++;
-                            $failedOrders[] = [
-                                'unique_key' => $uniqueKey,
-                                'errors' => ['No available numbers in the current vendor range. Please add a new range.'],
-                                'row_data' => $orderData
-                            ];
-                            continue;
-                        }
-                    } else {
-                        $errorCount++;
-                        $failedOrders[] = [
-                            'unique_key' => $uniqueKey,
-                            'errors' => ['No Vendor Range Defined. Please Add a Range.'],
-                            'row_data' => $orderData
-                        ];
-                        continue;
-                    }
-                } else {
-                    $errorCount++;
-                    $failedOrders[] = [
-                        'unique_key' => $uniqueKey,
-                        'errors' => ['Vendor not found for Vendor Name: ' . $orderData['Vendor Name']],
-                        'row_data' => $orderData
-                    ];
-                    continue;
-                }
+                // if ($vendor) {
+                //     // Get the latest range for this vendor
+                //     $vendorRange = \DB::table('vendor_ranges')
+                //         ->where('user_id', $vendor->id)
+                //         ->where('is_deleted', 0)
+                //         ->orderByDesc('id')
+                //         ->first();
+                //     if ($vendorRange) {
+                //         // Get all used vendor order numbers for this vendor
+                //         $usedNumbers = \DB::table('couriers')
+                //             ->where('vendor_id', $vendor->id)
+                //             ->whereNotNull('vendor_order_no')
+                //             ->pluck('vendor_order_no')
+                //             ->toArray();
+                //         // Handle not_use_range values
+                //         $notUseRange = [];
+                //         if (!empty($vendorRange->unavailable_range)) {
+                //             $notUseRange = array_map('intval', explode(',', $vendorRange->unavailable_range));
+                //         }
+                //         $unavailableNumbers = array_unique(array_merge($usedNumbers, $notUseRange));
+                //         $startRange = $vendorRange->start_range;
+                //         $endRange = $vendorRange->end_range;
+                //         $nextNumber = $startRange;
+                //         while ($nextNumber <= $endRange) {
+                //             if (!in_array($nextNumber, $unavailableNumbers)) {
+                //                 break;
+                //             }
+                //             $nextNumber++;
+                //         }
+                //         if ($nextNumber <= $endRange) {
+                //             $vendor_order_no = $nextNumber;
+                //         } else {
+                //             $errorCount++;
+                //             $failedOrders[] = [
+                //                 'unique_key' => $uniqueKey,
+                //                 'errors' => ['No available numbers in the current vendor range. Please add a new range.'],
+                //                 'row_data' => $orderData
+                //             ];
+                //             continue;
+                //         }
+                //     } else {
+                //         $errorCount++;
+                //         $failedOrders[] = [
+                //             'unique_key' => $uniqueKey,
+                //             'errors' => ['No Vendor Range Defined. Please Add a Range.'],
+                //             'row_data' => $orderData
+                //         ];
+                //         continue;
+                //     }
+                // } else {
+                //     $errorCount++;
+                //     $failedOrders[] = [
+                //         'unique_key' => $uniqueKey,
+                //         'errors' => ['Vendor not found for Vendor Name: ' . $orderData['Vendor Name']],
+                //         'row_data' => $orderData
+                //     ];
+                //     continue;
+                // }
             }
             $orderData['vendor_order_no'] = $vendor_order_no;
 
@@ -3808,6 +3889,7 @@ class CourierOrderController extends Controller
             'order_ids' => 'required|array',
             'order_ids.*' => 'exists:couriers,id',
             'courier_company' => 'nullable|string',
+            'eway_no' => 'nullable|string'
         ]);
 
         // Get courier company from request or default to 'Ekart'
@@ -3844,13 +3926,16 @@ class CourierOrderController extends Controller
                 return (float)$product->qty * (float)$product->amount;
             });
 
+            // Use cod_amt for COD orders, otherwise use grandTotal
+            $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
             // --- Recalculate Shipping Charges for the selected company ---
             \Log::info("Recalculating shipment charges for Ekart", ['order_id' => $courier->order_id]);
             $calcCodCharge = 0;
             $newRate = VendorRateHelper::calculateShippingRate(
                 $courier->vendor_id,
                 $courier->weight,
-                $grandTotal,
+                $finalAmount,
                 $courier->payment_method,
                 $courier->transport_mode ?? 'Surface',
                 null,
@@ -3887,6 +3972,7 @@ class CourierOrderController extends Controller
                 'vol_weight' => $courier->vol_weight,
                 'shipping_charges' => $courier->shipping_charges,
                 'cod_charges' => $courier->cod_charges,
+                'cod_amt' => $courier->cod_amt,
                 'tax_amount' => $courier->tax_amount,
                 'discount' => $courier->discount,
                 'seller_name' => $courier->seller_name,
@@ -3915,7 +4001,7 @@ class CourierOrderController extends Controller
                 // From courier_products table (product details)
                 'product_name' => $courier->products->pluck('name')->implode(', '),
                 'product_qty' => $courier->products->sum('qty'),
-                'product_amount' => $grandTotal,
+                'product_amount' => $finalAmount,
                 'products' => $courier->products->map(function ($product) {
                     return [
                         'name' => $product->name,
@@ -3955,10 +4041,10 @@ class CourierOrderController extends Controller
                 'return_contact_name' => $courier->warehouse->user->name ?? $courier->warehouse->contact_name ?? '',
 
                 // COD and financial details
-                'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
-                'total_amount' => $grandTotal,
-                'taxable_amount' => $grandTotal - ($courier->tax_amount ?? 0),
-                'commodity_value' => $grandTotal,
+                'cod_amount' => $courier->payment_method == 'COD' ? $finalAmount : 0,
+                'total_amount' => $finalAmount,
+                'taxable_amount' => $finalAmount - ($courier->tax_amount ?? 0),
+                'commodity_value' => $finalAmount,
                 'tax_value' => $courier->tax_amount ?? 0,
 
                 // Invoice details
@@ -3967,7 +4053,7 @@ class CourierOrderController extends Controller
 
                 // GST details
                 'seller_gst_tin' => $courier->vendor->vendorDetails->gst_no ?? '',
-                'consignee_gst_amount' => $courier->billingDetail->gst_number ? $grandTotal : 0,
+                'consignee_gst_amount' => $courier->billingDetail->gst_number ? $finalAmount : 0,
 
                 // Category and return reason
                 'category_of_goods' => $courier->courier_category ?? 'General',
@@ -4014,10 +4100,13 @@ class CourierOrderController extends Controller
             $vendor = $courier->vendor;
 
             if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $msg = 'Insufficient wallet balance';
                 $failedOrders[] = [
                     'order_id' => $courier->order_id,
-                    'message' => 'Insufficient wallet balance'
+                    'message' => $msg
                 ];
+                $courier->error = $msg;
+                $courier->save();
                 continue;
             }
 
@@ -4028,6 +4117,8 @@ class CourierOrderController extends Controller
                 $courier->courier_company = 'ekart';
                 $courier->status = 1;
                 $courier->awb_number = $result['data']['barcodes']['wbn'] ?? $result['data']['tracking_id'] ?? null;
+                $courier->error = null;
+                $courier->eway_no = $request->eway_no;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -4058,6 +4149,8 @@ class CourierOrderController extends Controller
                     'order_id' => $courier->order_id,
                     'message' => $result['message']
                 ];
+                $courier->error = $result['message'];
+                $courier->save();
             }
         }
 
@@ -4082,6 +4175,7 @@ class CourierOrderController extends Controller
             'order_ids' => 'required|array',
             'order_ids.*' => 'exists:couriers,id',
             'courier_company' => 'nullable|string',
+            'eway_no' => 'nullable|string'
         ]);
 
         $courierCompany = $request->input('courier_company', 'xpressbees');
@@ -4112,13 +4206,17 @@ class CourierOrderController extends Controller
                 return (float)$product->qty * (float)$product->amount;
             });
 
+            // Use cod_amt for COD orders, otherwise use grandTotal
+            $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
+
             // --- Recalculate Shipping Charges for Xpressbees ---
             \Log::info("Recalculating shipment charges for Xpressbees", ["order_id" => $courier->order_id]);
             $calcCodCharge = 0;
             $newRate = VendorRateHelper::calculateShippingRate(
                 $courier->vendor_id,
                 $courier->weight,
-                $grandTotal,
+                $finalAmount,
                 $courier->payment_method,
                 $courier->transport_mode ?? 'Surface',
                 null,
@@ -4145,8 +4243,8 @@ class CourierOrderController extends Controller
                 'shipping_charges' => $courier->shipping_charges,
                 'cod_charges' => $courier->cod_charges,
                 'discount' => $courier->discount,
-                'total_amount' => $grandTotal,
-                'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
+                'total_amount' => $finalAmount,
+                'cod_amount' => $courier->payment_method == 'COD' ? $finalAmount : 0,
 
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
                 'customer_phone' => $courier->shippingDetail->phone,
@@ -4189,10 +4287,13 @@ class CourierOrderController extends Controller
             $vendor = $courier->vendor;
 
             if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $msg = 'Insufficient wallet balance';
                 $failedOrders[] = [
                     'order_id' => $courier->order_id,
-                    'message' => 'Insufficient wallet balance'
+                    'message' => $msg
                 ];
+                $courier->error = $msg;
+                $courier->save();
                 continue;
             }
 
@@ -4207,6 +4308,8 @@ class CourierOrderController extends Controller
                 $courier->status = 1;
                 $courier->awb_number = $awb;
                 $courier->shipping_id = $shipmentId; // new field
+                $courier->error = null;
+                $courier->eway_no = $request->eway_no;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -4232,12 +4335,16 @@ class CourierOrderController extends Controller
                 }
 
                 $successCount++;
+                $courier->error = null; // Clear any previous error
+                $courier->save();
             } else {
 
                 $failedOrders[] = [
                     'order_id' => $courier->order_id,
                     'message' => $result['message']
                 ];
+                $courier->error = $result['message'];
+                $courier->save();
             }
         }
 
@@ -4262,6 +4369,7 @@ class CourierOrderController extends Controller
             'order_ids' => 'required|array',
             'order_ids.*' => 'exists:couriers,id',
             'courier_company' => 'nullable|string',
+            'eway_no' => 'nullable|string'
         ]);
 
         $delhiveryService = new \App\Services\DelhiveryShipmentService();
@@ -4285,10 +4393,13 @@ class CourierOrderController extends Controller
                 ];
                 continue;
             }
-
             $grandTotal = $courier->products->sum(function ($product) {
                 return (float)$product->qty * (float)$product->amount;
             });
+
+            // Use cod_amt for COD orders, otherwise use grandTotal
+            $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
 
             // --- Recalculate Shipping Charges for Delhivery ---
             \Log::info("Recalculating shipment charges for Delhivery", ["order_id" => $courier->order_id]);
@@ -4296,7 +4407,7 @@ class CourierOrderController extends Controller
             $newRate = VendorRateHelper::calculateShippingRate(
                 $courier->vendor_id,
                 $courier->weight,
-                $grandTotal,
+                $finalAmount,
                 $courier->payment_method,
                 $courier->transport_mode ?? 'Surface',
                 null,
@@ -4320,8 +4431,8 @@ class CourierOrderController extends Controller
                 'weight' => $courier->weight / 1000,
                 'breadth' => $courier->breadth,
                 'height' => $courier->height,
-                'total_amount' => $grandTotal,
-                'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
+                'total_amount' => $finalAmount,
+                'cod_amount' => $courier->payment_method == 'COD' ? $finalAmount : 0,
                 'transport_mode' => $courier->transport_mode ?? 'Surface',
 
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
@@ -4352,10 +4463,13 @@ class CourierOrderController extends Controller
             $vendor = $courier->vendor;
 
             if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $msg = 'Insufficient wallet balance';
                 $failedOrders[] = [
                     'order_id' => $courier->order_id,
-                    'message' => 'Insufficient wallet balance'
+                    'message' => $msg
                 ];
+                $courier->error = $msg;
+                $courier->save();
                 continue;
             }
 
@@ -4366,6 +4480,8 @@ class CourierOrderController extends Controller
                 $courier->courier_company = 'delhivery';
                 $courier->status = 1;
                 $courier->awb_number = $result['data']['packages'][0]['waybill'] ?? $result['data']['waybill'] ?? null;
+                $courier->error = null;
+                $courier->eway_no = $request->eway_no;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -4396,6 +4512,8 @@ class CourierOrderController extends Controller
                     'order_id' => $courier->order_id,
                     'message' => $result['message']
                 ];
+                $courier->error = $result['message'];
+                $courier->save();
             }
         }
 
@@ -4420,6 +4538,7 @@ class CourierOrderController extends Controller
             'order_ids' => 'required|array',
             'order_ids.*' => 'exists:couriers,id',
             'courier_company' => 'nullable|string',
+            'eway_no' => 'nullable|string'
         ]);
 
         $dtdcService = new \App\Services\DTDCShipmentService();
@@ -4443,10 +4562,13 @@ class CourierOrderController extends Controller
                 ];
                 continue;
             }
-
             $grandTotal = $courier->products->sum(function ($product) {
                 return (float)$product->qty * (float)$product->amount;
             });
+
+            // Use cod_amt for COD orders, otherwise use grandTotal
+            $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
 
             // --- Recalculate Shipping Charges for DTDC ---
             \Log::info("Recalculating shipment charges for DTDC", ["order_id" => $courier->order_id]);
@@ -4454,7 +4576,7 @@ class CourierOrderController extends Controller
             $newRate = VendorRateHelper::calculateShippingRate(
                 $courier->vendor_id,
                 $courier->weight,
-                $grandTotal,
+                $finalAmount,
                 $courier->payment_method,
                 $courier->transport_mode ?? 'Surface',
                 null,
@@ -4478,8 +4600,8 @@ class CourierOrderController extends Controller
                 'length' => $courier->length,
                 'breadth' => $courier->breadth,
                 'height' => $courier->height,
-                'total_amount' => $grandTotal,
-                'cod_amount' => $courier->payment_method == 'COD' ? $grandTotal : 0,
+                'total_amount' => $finalAmount,
+                'cod_amount' => $courier->payment_method == 'COD' ? $finalAmount : 0,
                 'transport_mode' => $courier->transport_mode ?? 'Surface',
                 'consigment_type' => $courier->courier_type ?? 'forward',
                 // 'Service_type' => $courier->courier_category ?? 'B2C',
@@ -4526,10 +4648,13 @@ class CourierOrderController extends Controller
             $vendor = $courier->vendor;
 
             if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $msg = 'Insufficient wallet balance';
                 $failedOrders[] = [
                     'order_id' => $courier->order_id,
-                    'message' => 'Insufficient wallet balance'
+                    'message' => $msg
                 ];
+                $courier->error = $msg;
+                $courier->save();
                 continue;
             }
 
@@ -4539,6 +4664,8 @@ class CourierOrderController extends Controller
                 $courier->courier_company = 'dtdc';
                 $courier->status = 1;
                 $courier->awb_number = $result['awb'] ?? $result['data']['awb'] ?? null;
+                $courier->error = null;
+                $courier->eway_no = $request->eway_no;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -4696,10 +4823,8 @@ class CourierOrderController extends Controller
             case 'dtdc':
             case 'dtdc_surface':
             case 'dtdc_air':
-                $result = [
-                    'status' => true,
-                    'message' => 'DTDC cancel API not implemented yet'
-                ];
+                $dtdcService = new \App\Services\DTDCShipmentService();
+                $result = $dtdcService->cancelShipment($awbNumber, $orderId);
                 break;
 
             default:

@@ -17,20 +17,47 @@
     };
 </script>
 @yield('vendor-script')
-<!-- END: Page Vendor JS-->
+
 <!-- BEGIN: Theme JS-->
 <script src="{{ asset('assets/js/main.js') }}"></script>
 <!-- END: Theme JS-->
+
 <!-- CUstom -->
 <script src="{{ asset('assets/js/custom.js') }}"></script>
+
 <!-- Pricing Modal JS-->
 @stack('pricing-script')
 <!-- END: Pricing Modal JS-->
+
 <!-- BEGIN: Page JS-->
 @yield('page-script')
 <!-- END: Page JS-->
-<!-- Dynamic Column Visibility -->
-<script src="{{ asset('assets/js/column-visibility.js') }}"></script>
+
+<!-- Dynamic Column Visibility & Sortable (Late-loaded to respect theme constraints) -->
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+    function loadScript(src, onload) {
+        const script = document.createElement('script');
+        script.src = src;
+        if (onload) script.onload = onload;
+        document.head.appendChild(script);
+    }
+
+    if (typeof jQuery !== 'undefined' && typeof $.fn.dataTable !== 'undefined') {
+        // Only load ColReorder if not on orders page or if explicitly needed
+        if (!window.location.pathname.includes('/orders') || document.querySelector('[data-enable-colreorder="true"]')) {
+            loadScript(
+                'https://cdn.datatables.net/colreorder/1.5.4/js/dataTables.colReorder.min.js',
+                function () {
+                    loadScript('{{ asset("assets/js/column-visibility.js") }}');
+                }
+            );
+        } else {
+            // Load column-visibility.js without ColReorder for orders page
+            loadScript('{{ asset("assets/js/column-visibility.js") }}');
+        }
+    }
+</script>
 <!-- BEGIN: Custom Scripts -->
 @stack('scripts')
 <!-- END: Custom Scripts -->
