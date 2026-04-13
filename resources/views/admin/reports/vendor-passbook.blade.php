@@ -27,16 +27,37 @@ $moduleName = 'Client Passbook';
             </div>
             
             <div class="card-datatable">
+                    <!-- Hidden inputs for date filter -->
+                    <input type="hidden" id="from_date">
+                    <input type="hidden" id="to_date">
                     <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                         <thead class="table-header">
                             <tr>
                                 <th>{{__('Sr No')}}</th>
-                                <th>{{__('Date')}}</th>
-                                <th>{{__('Billing Details')}}</th>
-                                <th>{{__('Description')}}</th>
-                                <th>{{__('Credit')}}</th>
-                                <th>{{__('Debit')}}</th>
-                                <th>{{__('Balance')}}</th>
+                                <th>
+                                    {{__('Date')}}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-date-field="created_at" data-column="1" data-title="Transaction Date"></i>
+                                </th>
+                                <th>
+                                    {{__('Billing Details')}}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Billing Info"></i>
+                                </th>
+                                <th>
+                                    {{__('Description')}}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Description"></i>
+                                </th>
+                                <th>
+                                    {{__('Credit')}}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Credit"></i>
+                                </th>
+                                <th>
+                                    {{__('Debit')}}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Debit"></i>
+                                </th>
+                                <th>
+                                    {{__('Balance')}}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Balance"></i>
+                                </th>
                             </tr>
                         </thead>
                     </table>
@@ -47,7 +68,9 @@ $moduleName = 'Client Passbook';
 @endsection
 
 @section('page-script')
+<script src="{{ asset('assets/js/column-visibility.js') }}"></script>
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+@include('admin.partials._column_filters')
 <script>
 $(function() {
     'use strict';
@@ -58,6 +81,10 @@ $(function() {
         ajax: {
             url: "{{ route('admin.reports.passbook.vendor', $vendor->id) }}",
             type: 'GET',
+            data: function(d) {
+                d.from_date = $('#from_date').val();
+                d.to_date = $('#to_date').val();
+            },
             error: function (xhr, error, code) {
                 console.log('Response:', xhr.responseText);
             }
@@ -73,13 +100,13 @@ $(function() {
                 data: 'created_at',         
                 name: 'created_at',         
                 orderable: true,            
-                searchable: false            
+                searchable: true            
             },
             { 
                 data: 'billing_details',    
                 name: 'billing_details',    
                 orderable: false,           
-                searchable: false           
+                searchable: true           
             },
             { 
                 data: 'description',        
@@ -91,22 +118,23 @@ $(function() {
                 data: 'credit_formatted',   
                 name: 'credit_formatted',   
                 orderable: false,           
-                searchable: false           
+                searchable: true           
             },
             { 
                 data: 'debit_formatted',    
                 name: 'debit_formatted',    
                 orderable: false,           
-                searchable: false           
+                searchable: true           
             },
             { 
                 data: 'balance_formatted',  
                 name: 'balance_formatted',  
                 orderable: false,           
-                searchable: false           
+                searchable: true           
             }
         ],
-        order: [[1, 'desc']],
+        order: [],
+        ordering: false,
         displayLength: 25,
         lengthMenu: [25, 50, 100, 500, 1000],
         dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
@@ -115,6 +143,11 @@ $(function() {
         responsive: false,
         language: {
             processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span>'
+        },
+        initComplete: function() {
+            var dt = this.api();
+            initColumnFilters(dt);
+            initColumnVisibility(dt);
         }
     });
 });

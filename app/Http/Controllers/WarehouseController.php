@@ -33,7 +33,59 @@ class WarehouseController extends Controller
 
             return DataTables::of($query)
                 ->addIndexColumn()
-
+                ->filter(function ($query) use ($request) {
+                    $columns = $request->input('columns');
+                    if (is_array($columns)) {
+                        foreach ($columns as $column) {
+                            $searchValue = $column['search']['value'] ?? null;
+                            if ($searchValue && $searchValue !== '') {
+                                $colName = $column['name'] ?? null;
+                                switch ($colName) {
+                                    case 'client_code':
+                                        $query->whereHas('user', function ($q) use ($searchValue) {
+                                            $q->where('client_code', 'like', "%{$searchValue}%");
+                                        });
+                                        break;
+                                    case 'CompanyName':
+                                        $query->where('CompanyName', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'warehouse_name':
+                                        $query->where('warehouse_name', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'address':
+                                        $query->where('address', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'contact':
+                                        $query->where(function ($q) use ($searchValue) {
+                                            $q->whereHas('user', function ($q2) use ($searchValue) {
+                                                $q2->where('name', 'like', "%{$searchValue}%");
+                                            })->orWhere('contact_number', 'like', "%{$searchValue}%");
+                                        });
+                                        break;
+                                    case 'location':
+                                        $query->where(function ($q) use ($searchValue) {
+                                            $q->where('city', 'like', "%{$searchValue}%")
+                                                ->orWhere('state', 'like', "%{$searchValue}%")
+                                                ->orWhere('country', 'like', "%{$searchValue}%")
+                                                ->orWhere('zip_code', 'like', "%{$searchValue}%");
+                                        });
+                                        break;
+                                    case 'status':
+                                        $statusMap = ['active' => 1, 'inactive' => 0];
+                                        $searchLower = strtolower(trim($searchValue));
+                                        $mappedValue = $statusMap[$searchLower] ?? null;
+                                        if ($mappedValue !== null) {
+                                            $query->where('status', $mappedValue);
+                                        } else {
+                                            // Fallback for partial status search or numeric values
+                                            $query->where('status', 'like', "%{$searchValue}%");
+                                        }
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                })
                 ->addColumn('status', function ($row) {
                     return $row->status ?
                         '<span class="badge bg-success">Active</span>' :

@@ -20,6 +20,46 @@ class ProductMasterController extends Controller
             
             return DataTables::of($query)
                 ->addIndexColumn()
+                ->filter(function ($query) use ($request) {
+                    if ($search = $request->input('search.value')) {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('product_name', 'like', "%{$search}%")
+                                ->orWhere('product_sku', 'like', "%{$search}%")
+                                ->orWhere('product_category', 'like', "%{$search}%");
+                        });
+                    }
+
+                    // Column Specific Search
+                    $columns = $request->input('columns');
+                    if (is_array($columns)) {
+                        foreach ($columns as $column) {
+                            $searchValue = $column['search']['value'] ?? null;
+                            if ($searchValue && $searchValue !== '') {
+                                $colName = $column['name'] ?? null;
+                                switch ($colName) {
+                                    case 'product_name':
+                                        $query->where('product_name', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'product_sku':
+                                        $query->where('product_sku', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'product_category':
+                                        $query->where('product_category', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'product_price':
+                                        $query->where('product_price', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'virtual_product':
+                                        $query->where('virtual_product', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'status':
+                                        $query->where('status', 'like', "%{$searchValue}%");
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                })
                 ->addColumn('checkbox', function ($row) {
                     return '<input type="checkbox" class="row-checkbox" value="' . $row->id . '">';
                 })

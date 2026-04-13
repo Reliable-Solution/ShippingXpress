@@ -85,18 +85,19 @@ $moduleName = "Product Master"
                     <!-- <th style="width: 30px;"><input type="checkbox" id="select-all" class="form-check-input"></th> -->
                     <th>SR NO</th>
                     <th>Image</th>
-                    <th>Product Name</th>
-                    <th>SKU</th>
-                    <th>Category</th>
-                    <th>Price</th>
-                    <th>Type</th>
-                    <th>Status</th>
+                    <th>Product Name <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Product Name"></i></th>
+                    <th>SKU <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="SKU"></i></th>
+                    <th>Category <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Category"></i></th>
+                    <th>Price <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Price"></i></th>
+                    <th>Type <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Type"></i></th>
+                    <th>Status <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Status"></i></th>
                     <th>Actions</th>
                 </tr>
             </thead>
         </table>
     </div>
 </div>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
@@ -107,7 +108,7 @@ $moduleName = "Product Master"
         var dt_products_table = $('#products-table');
 
         if (dt_products_table.length) {
-            var dt_products = dt_products_table.DataTable({
+            dt_products = dt_products_table.DataTable({
                 processing: true,
                 serverSide: true,
                 ajax: {
@@ -125,10 +126,13 @@ $moduleName = "Product Master"
                     { data: 'status_badge', name: 'status' },
                     { data: 'action', name: 'action', orderable: false, searchable: false, class: 'text-center' }
                 ],
-                order: [[3, 'asc']],
+                order: [[2, 'asc']],
                 displayLength: 10,
                 lengthMenu: [10, 25, 50, 100],
                 dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 text-end"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+                columnDefs: [
+                    { "orderable": false, "targets": "_all" } // Disable header click sorting to prevent conflicts with filter icons
+                ],
                 language: {
                     search: "Search:",
                     searchPlaceholder: "Search products...",
@@ -136,11 +140,16 @@ $moduleName = "Product Master"
                 }
             });
 
+            // Initialize Column Filters with the current table instance
+            initColumnFilters(dt_products);
+
             // Select all functionality
             $('#select-all').on('change', function() {
                 $('.row-checkbox').prop('checked', this.checked);
             });
         }
     });
+
+    var dt_products;
 </script>
 @endsection

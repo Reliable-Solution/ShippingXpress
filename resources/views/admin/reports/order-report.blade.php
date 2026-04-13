@@ -133,7 +133,7 @@ $moduleName = "Order Report"
             </div>
 
             <!-- Filter Section (below title) -->
-            <div class="card-header border-bottom">
+            <!-- <div class="card-header border-bottom">
                 <div class="row g-3 align-items-end">
                     @if(Auth::user()->type == 0 || Auth::user()->type == 2)
                     <div class="col-md-2 col-sm-6">
@@ -186,28 +186,58 @@ $moduleName = "Order Report"
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
 
 
 
-            <div class="card-datatable">
+            <div class="card-datatable table-responsive">
+                    <!-- Hidden inputs for pop-over date filters -->
+                    <input type="hidden" id="from_date">
+                    <input type="hidden" id="to_date">
                     <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                         <thead class="table-header">
                             <tr>
                                 <th style="width:10px;">{{__('Sr No')}}</th>
-                                <th style="width:300px;">{{ __('Seller Details') }}</th>
-                                <th style="width:300px;">{{ __('Order Details') }}</th>
-                                <th style="width:300px;">{{ __('Customer Details') }}</th>
-                                <th style="width:300px;">{{ __('Address') }}</th>
-                                <th style="width:300px;">{{ __('City') }}</th>
-                                <th style="width:300px;">{{ __('State') }}</th>
-                                <th style="width:300px;">{{ __('Country') }}</th>
-                                <th style="width:300px;">{{ __('Pincode') }}</th>
-                                <th style="width:300px;">{{ __('Package Details') }}</th>
-                                <th style="width:300px;">{{ __('Payment') }}</th>
-                                <th style="width:300px;">{{ __('Pickup Address') }}</th>
-                                <th style="width:300px;">{{ __('Courier Status') }}</th>
-                                <th style="width:300px;">{{ __('Created At') }}</th>
+                                <th>
+                                    {{ __('Seller Details') }}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Seller"></i>
+                                </th>
+                                <th>
+                                    {{ __('Order Details') }}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Order/AWB"></i>
+                                </th>
+                                <th>
+                                    {{ __('Customer Details') }}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Customer"></i>
+                                </th>
+                                <th>
+                                    {{ __('Address') }}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Address"></i>
+                                </th>
+                                <th>
+                                    {{ __('City') }}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="City"></i>
+                                </th>
+                                <th>
+                                    {{ __('State') }}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="State"></i>
+                                </th>
+                                <th>{{ __('Country') }}</th>
+                                <th>
+                                    {{ __('Pincode') }}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="8" data-title="Pincode"></i>
+                                </th>
+                                <th>{{ __('Package Details')}}  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="9" data-title="Package Details"></i></th>
+                                <th>{{ __('Payment') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="10" data-title="Payment"></i></th>
+                                <th>{{ __('Pickup Address') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="11" data-title="Pickup Address"></i></th>
+                                <th>
+                                    {{ __('Courier Status') }}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="12" data-title="Status"></i>
+                                </th>
+                                <th>
+                                    {{ __('Created At') }}
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-date-field="created_at" data-column="13" data-title="Created Date"></i>
+                                </th>
                             </tr>
                         </thead>
                     </table>
@@ -218,7 +248,9 @@ $moduleName = "Order Report"
 @endsection
 
 @section('page-script')
+<script src="{{ asset('assets/js/column-visibility.js') }}"></script>
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+@include('admin.partials._column_filters')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
     $(document).ready(function() {
@@ -249,6 +281,10 @@ $moduleName = "Order Report"
                                 filterData[name] = value;
                             }
                         });
+                        // Ensure pop-over date filters are included
+                        filterData.from_date = $('#from_date').val();
+                        filterData.to_date = $('#to_date').val();
+
                         // console.log('Filter data being sent:', filterData); // Debug log
                         $.extend(d, filterData);
                     }
@@ -342,7 +378,8 @@ $moduleName = "Order Report"
                         }
                     }
                 },
-                order: [[12, 'desc']], // Sort by created_at column descending
+                order: [],
+                ordering: false,
                 displayLength: 25,
                 lengthMenu: [25, 50, 100, 500, 1000],
                 dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
@@ -351,6 +388,10 @@ $moduleName = "Order Report"
                 responsive: false,
                 language: {
                     processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
+                },
+                initComplete: function() {
+                    initColumnFilters(dt_basic);
+                    initColumnVisibility(dt_basic);
                 }
             });
 

@@ -77,7 +77,7 @@ $moduleName = 'Billing Invoice'
             </div>
 
             <!-- Filter Section -->
-            <div class="card-header border-bottom">
+            <!-- <div class="card-header border-bottom">
                 <div class="row g-3 align-items-end">
                     @if(auth()->user()->type == 0 || auth()->user()->type == 2)
                     <div class="col-md-3 col-sm-6">
@@ -90,10 +90,6 @@ $moduleName = 'Billing Invoice'
                         </select>
                     </div>
                     @endif
-                    <!-- <div class="col-md-3 col-sm-6">
-                        <label for="invoice_period_filter" class="form-label fw-semibold">Invoice Period</label>
-                        <input type="text" class="form-control" id="invoice_period_filter" name="invoice_period" placeholder="e.g. February 2026">
-                    </div> -->
                     <div class="col-md-3 col-sm-6">
                         <div class="d-flex gap-2 mt-1">
                             <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
@@ -105,20 +101,44 @@ $moduleName = 'Billing Invoice'
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
 
             <div class="card-datatable">
+                    <!-- Hidden inputs for pop-over date filters -->
+                    <input type="hidden" id="from_date">
+                    <input type="hidden" id="to_date">
                 <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                     <thead class="table-header">
                         <tr>
                             <th style="width:10px;">Sr No</th>
-                            <th>Client Name</th>
-                            <th>Client Email</th>
-                            <th>Invoice Number</th>
-                            <th>Invoice State</th>
-                            <th>Invoice Date</th>
-                            <th>Invoice Period</th>
-                            <th>Invoice Amount</th>
+                            <th>
+                                Client Name
+                                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Client"></i>
+                            </th>
+                            <th>
+                                Client Email
+                                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Email"></i>
+                            </th>
+                            <th>
+                                Invoice Number
+                                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Invoice #"></i>
+                            </th>
+                            <th>
+                                Invoice State
+                                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="State"></i>
+                            </th>
+                            <th>
+                                Invoice Date
+                                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-date-field="invoice_date" data-column="5" data-title="Date"></i>
+                            </th>
+                            <th>
+                                Invoice Period
+                                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Period"></i>
+                            </th>
+                            <th>
+                                Invoice Amount
+                                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Amount"></i>
+                            </th>
                             <th> Action </th>
                         </tr>
                     </thead>
@@ -131,7 +151,9 @@ $moduleName = 'Billing Invoice'
 
 
 @section('page-script')
+<script src="{{ asset('assets/js/column-visibility.js') }}"></script>
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+@include('admin.partials._column_filters')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
     $(document).ready(function() {
@@ -152,8 +174,8 @@ $moduleName = 'Billing Invoice'
                 ajax: {
                     url: "{{ route('admin.reports.billingInvoice') }}",
                     data: function(d) {
-                        d.vendor_id = $('#vendor_filter').val();
-                        d.invoice_period = $('#invoice_period_filter').val();
+                        d.from_date = $('#from_date').val();
+                        d.to_date = $('#to_date').val();
                     }
                 },
                 columns: [{
@@ -164,31 +186,38 @@ $moduleName = 'Billing Invoice'
                     },
                     {
                         data: 'vendor_name',
-                        name: 'vendor_name'
+                        name: 'vendor_name',
+                        searchable: true
                     },
                     {
                         data: 'vendor_email',
-                        name: 'vendor_email'
+                        name: 'vendor_email',
+                        searchable: true
                     },
                     {
                         data: 'invoice_number',
-                        name: 'invoice_number'
+                        name: 'invoice_number',
+                        searchable: true
                     },
                     {
                         data: 'invoice_state',
-                        name: 'invoice_state'
+                        name: 'invoice_state',
+                        searchable: true
                     },
                     {
                         data: 'invoice_date_formatted',
-                        name: 'invoice_date_formatted'
+                        name: 'invoice_date_formatted',
+                        searchable: true
                     },
                     {
                         data: 'invoice_period',
-                        name: 'invoice_period'
+                        name: 'invoice_period',
+                        searchable: true
                     },
                     {
                         data: 'invoice_amount_formatted',
-                        name: 'invoice_amount_formatted'
+                        name: 'invoice_amount_formatted',
+                        searchable: true
                     },
                     {
                         data: 'action',
@@ -219,9 +248,8 @@ $moduleName = 'Billing Invoice'
                         }
                     }
                 },
-                order: [
-                    [5, 'desc']
-                ],
+                order: [],
+                ordering: false,
                 pageLength: 25,
                 lengthMenu: [25, 50, 100, 500, 1000],
                 dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
@@ -230,6 +258,11 @@ $moduleName = 'Billing Invoice'
                 responsive: false,
                 language: {
                     processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span>'
+                },
+                initComplete: function() {
+                    var dt = this.api();
+                    initColumnFilters(dt);
+                    initColumnVisibility(dt);
                 }
             });
         }

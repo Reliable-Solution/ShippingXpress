@@ -34,41 +34,30 @@ $moduleName = "Roles"
           <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
         @endif
+        
+        <!-- Hidden Filter Persistence -->
+        <input type="hidden" id="date_field" name="date_field" value="created_at">
+        <input type="hidden" id="from_date" name="from_date" value="">
+        <input type="hidden" id="to_date" name="to_date" value="">
 
         <div class="table-responsive">
           <table class="admin-table table table-bordered table-hover border-top" id="rolesTable">
             <thead class="table-header">
               <tr>
                 <th>SR No</th>
-                <th>Role Name</th>
+                <th>
+                  Role Name
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Role Name"></i>
+                </th>
                 <th>Staff Count</th>
-                <th>Created At</th>
+                <th>
+                  Created At
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="3" data-date-field="created_at" data-title="Created At"></i>
+                </th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              @foreach($roles as $index => $role)
-              <tr>
-                <td>{{ $index + 1 }}</td>
-                <td>{{ $role->name }}</td>
-                <td>{{ $role->staff_count }}</td>
-                <td>{{ $role->created_at->format('d M Y') }}</td>
-                <td>
-                  <div class="action-buttons">
-                    <a href="{{ route('admin.roles.edit', $role->id) }}" class="btn-action btn-edit" title="Edit">
-                      <i class="bx bx-edit"></i>
-                    </a>
-                    <form action="{{ route('admin.roles.destroy', $role->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this role?');">
-                      @csrf
-                      @method('DELETE')
-                      <button type="submit" class="btn-action btn-delete" title="Delete">
-                        <i class="bx bx-trash"></i>
-                      </button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-              @endforeach
             </tbody>
           </table>
         </div>
@@ -76,18 +65,38 @@ $moduleName = "Roles"
     </div>
   </div>
 </div>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
   $(document).ready(function() {
-    $('#rolesTable').DataTable({
+    var table = $('#rolesTable').DataTable({
+      processing: true,
+      serverSide: true,
+      ajax: {
+        url: "{{ route('admin.roles.index') }}",
+        data: function(d) {
+          d.date_field = $('#date_field').val();
+          d.from_date = $('#from_date').val();
+          d.to_date = $('#to_date').val();
+        }
+      },
+      columns: [
+        { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+        { data: 'name', name: 'name' },
+        { data: 'staff_count', name: 'staff_count', orderable: false },
+        { data: 'created_at', name: 'created_at' },
+        { data: 'action', name: 'action', orderable: false, searchable: false }
+      ],
       responsive: true,
       dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 25,
       lengthMenu: [25, 50, 100, 500, 1000],
     });
+
+    initColumnFilters(table);
   });
 </script>
 @endsection

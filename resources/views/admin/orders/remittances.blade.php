@@ -13,6 +13,8 @@ $moduleName = "Remittances";
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
+
 <style>
   .dt-buttons {
     display: block !important;
@@ -67,7 +69,7 @@ $moduleName = "Remittances";
           <div class="col-md-12">
             <h5 class="card-title mb-3">{{ __('Remittances') }}</h5>
           </div>
-          @if(Auth::user()->type == 0 || Auth::user()->type == 2)
+          <!-- @if(Auth::user()->type == 0 || Auth::user()->type == 2)
           <div class="col-md-2 mb-3">
             <label for="vendor_id" class="form-label">Client</label>
             <select id="vendor_id" class="form-select select2">
@@ -95,10 +97,10 @@ $moduleName = "Remittances";
             <label for="to_date" class="form-label">To Date</label>
             <input type="date" id="to_date" class="form-control">
           </div>
-          <div class="col-md-4 mb-3 d-flex align-items-end gap-2">
+          <div class="col-md-6 mb-3 d-flex align-items-end gap-2">
             <button type="button" id="apply_filters" class="btn btn-primary">Apply Filters</button>
             <button type="button" id="reset_filters" class="btn btn-outline-secondary">Reset</button>
-          </div>
+          </div> -->
         </div>
       </div>
 
@@ -118,19 +120,55 @@ $moduleName = "Remittances";
             <tr>
               @if(Auth::user()->type ==0 || Auth::user()->type == 2)
               <!-- <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th> -->
-              <th>{{ __('Order ID') }}</th>
-              <th>{{ __('Seller Details') }}</th>
-              <th>{{ __('Delivery Date') }}</th>
-              <th>{{ __('COD Amount') }}</th>
-              <th>{{ __('Shipping Details') }}</th>
-              <th>{{ __('Status') }}</th>
+              <th>
+                {{ __('Order ID') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="0" data-title="Order ID"></i>
+              </th>
+              <th>
+                {{ __('Seller Details') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Seller"></i>
+              </th>
+              <th>
+                {{ __('Delivery Date') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="2" data-date-field="delivery_date" data-title="Delivery Date"></i>
+              </th>
+              <th>
+                {{ __('COD Amount') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="COD Amount"></i>
+              </th>
+              <th>
+                {{ __('Shipping Details') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="AWB"></i>
+              </th>
+              <th>
+                {{ __('Status') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Status"></i>
+              </th>
               @else
-              <th>{{ __('Order ID') }}</th>
-              <th>{{ __('Seller Details') }}</th>
-              <th>{{ __('Delivery Date') }}</th>
-              <th>{{ __('COD Amount') }}</th>
-              <th>{{ __('Shipping Details') }}</th>
-              <th>{{ __('Status') }}</th>
+              <th>
+                {{ __('Order ID') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="0" data-title="Order ID"></i>
+              </th>
+              <th>
+                {{ __('Seller Details') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Seller"></i>
+              </th>
+              <th>
+                {{ __('Delivery Date') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="2" data-date-field="delivery_date" data-title="Delivery Date"></i>
+              </th>
+              <th>
+                {{ __('COD Amount') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="COD Amount"></i>
+              </th>
+              <th>
+                {{ __('Shipping Details') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="AWB"></i>
+              </th>
+              <th>
+                {{ __('Status') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Status"></i>
+              </th>
               @endif
             </tr>
           </thead>
@@ -187,6 +225,7 @@ $moduleName = "Remittances";
   </div>
 </div>
 <!-- model end -->
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
@@ -244,7 +283,7 @@ $moduleName = "Remittances";
               name: 'order_id'
             },
             {
-              data: null,
+              data: 'seller_name',
               name: 'seller_details',
               render: function(data, type, row, meta) {
                 var name = row.seller_name || 'N/A';
@@ -261,8 +300,8 @@ $moduleName = "Remittances";
               name: 'product_amount'
             },
             {
-              data: null,
-              name: 'shipping_details',
+              data: 'courier_details',
+              name: 'awb_number',
               render: function(data, type, row, meta) {
                 var details = row.courier_details || '';
                 if (details.includes('<br/>')) {
@@ -286,9 +325,14 @@ $moduleName = "Remittances";
             //   searchable: false
             // }
           ],
+          ordering: false,
+          order: [],
           displayLength: 25,
           lengthMenu: [25, 50, 100, 500, 1000],
-          scrollX: true
+          scrollX: false,
+          initComplete: function() {
+            initColumnFilters(dt_basic);
+          }
         });
       }
 
@@ -326,7 +370,7 @@ $moduleName = "Remittances";
               name: 'order_id'
             },
             {
-              data: null,
+              data: 'seller_name',
               name: 'seller_details',
               render: function(data, type, row, meta) {
                 var name = row.seller_name || 'N/A';
@@ -343,8 +387,8 @@ $moduleName = "Remittances";
               name: 'product_amount'
             },
             {
-              data: null,
-              name: 'shipping_details',
+              data: 'courier_details',
+              name: 'awb_number',
               render: function(data, type, row, meta) {
                 var details = row.courier_details || '';
                 if (details.includes('<br/>')) {
@@ -358,9 +402,14 @@ $moduleName = "Remittances";
               name: 'courier_status'
             },
           ],
+          ordering: false,
+          order: [],
           displayLength: 10,
           lengthMenu: [10, 25, 50, 100],
-          scrollX: true
+          scrollX: true,
+          initComplete: function() {
+            initColumnFilters(dt_basic);
+          }
         });
 
         $('#apply_filters').on('click', function() {

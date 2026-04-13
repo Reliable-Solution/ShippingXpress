@@ -187,6 +187,14 @@ class WeightDiscrepanciesController extends Controller
                         default => 'N/A',
                     };
                 })
+                ->filterColumn('charged_weight_display', function ($query, $keyword) {
+                    $keyword = trim(str_replace(['kg', ' '], '', $keyword));
+                    if ($keyword !== '' && is_numeric($keyword)) {
+                        $query->where('chargeable_weight', '=', $keyword);
+                    } else if ($keyword !== '') {
+                        $query->where('chargeable_weight', 'like', "%{$keyword}%");
+                    }
+                })
                 ->addColumn('action', function ($row) {
                     $html = '<div class="dropdown">';
                     $html .= '<button type="button" class="btn btn-sm btn-icon border dropdown-toggle hide-arrow" data-bs-toggle="dropdown" data-bs-boundary="viewport"><i class="bx bx-dots-vertical-rounded"></i></button>';

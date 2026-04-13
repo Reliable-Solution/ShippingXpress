@@ -31,6 +31,7 @@
 
 <!-- BEGIN: Page JS-->
 @yield('page-script')
+@stack('page-script')
 <!-- END: Page JS-->
 
 <!-- Dynamic Column Visibility & Sortable (Late-loaded to respect theme constraints) -->

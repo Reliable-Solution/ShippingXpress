@@ -34,7 +34,7 @@ $moduleName = 'Pickup Request';
         @endif
 
         <!-- Date Range Filter Section -->
-        <div class="card-header border-bottom">
+        <!-- <div class="card-header border-bottom">
           <div class="row g-3 align-items-end">
             <div class="col-md-2 col-sm-6">
               <label for="date_field" class="form-label fw-semibold">Date Field</label>
@@ -64,21 +64,43 @@ $moduleName = 'Pickup Request';
               </div>
             </div>
           </div>
-        </div>
+        </div> -->
+        
+        <!-- Hidden Filter Persistence -->
+        <input type="hidden" id="date_field" name="date_field" value="created_at">
+        <input type="hidden" id="from_date" name="from_date" value="">
+        <input type="hidden" id="to_date" name="to_date" value="">
 
         <div class="table-responsive">
           <table class="datatables-basic admin-table table table-bordered table-hover border-top">
             <thead class="table-header">
               <tr>
-                <th></th>
+                <th>SR. No</th>
                 @if(auth()->user()->type == 0)
-                <th>Vendor</th>
+                <th>
+                  Vendor
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Vendor"></i>
+                </th>
                 @endif
-                <th>Shipping Company</th>
-                <th>Warehouse Location</th>
-                <th>Expected Packages</th>
-                <th>Pickup Date & Time</th>
-                <th>Status</th>
+                <th>
+                  Shipping Company
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ auth()->user()->type == 0 ? 2 : 1 }}" data-title="Shipping Company"></i>
+                </th>
+                <th>
+                  Warehouse Location
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ auth()->user()->type == 0 ? 3 : 2 }}" data-title="Warehouse Location"></i>
+                </th>
+                <th>
+                  Expected Packages
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ auth()->user()->type == 0 ? 4 : 3 }}" data-title="Expected Packages"></i>
+                </th>
+                <th>Pickup Date & Time
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="{{ auth()->user()->type == 0 ? 5 : 4 }}" data-date-field="pickup_date" data-title="Pickup Date & Time"></i>
+                </th>
+                <th>
+                  Status
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ auth()->user()->type == 0 ? 6 : 5 }}" data-title="Status"></i>
+                </th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -90,6 +112,7 @@ $moduleName = 'Pickup Request';
     </div>
   </div>
 </div>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
@@ -109,7 +132,7 @@ $(document).ready(function() {
     { data: 'shipping_company', name: 'shipping_company' },
     { data: 'warehouse_location', name: 'warehouse_location' },
     { data: 'expected_package', name: 'expected_package' },
-    { data: 'pickup_datetime', name: 'pickup_datetime', orderable: false, searchable: false },
+    { data: 'pickup_datetime', name: 'pickup_date', orderable: false, searchable: false },
     { data: 'status', name: 'status', orderable: false, searchable: false },
     { data: 'action', name: 'action', orderable: false, searchable: false }
   );
@@ -140,6 +163,7 @@ $(document).ready(function() {
   });
 
   dt_basic = $('.datatables-basic').DataTable();
+  initColumnFilters(dt_basic);
 });
 
 // Filter functionality

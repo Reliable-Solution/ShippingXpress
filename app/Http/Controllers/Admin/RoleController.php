@@ -6,12 +6,72 @@ use App\Http\Controllers\Controller;
 use App\Models\Role;
 use Illuminate\Http\Request;
 
+use DataTables;
+
 class RoleController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $roles = Role::withCount('staff')->latest()->get();
-        return view('admin.roles.index', compact('roles'));
+        if ($request->ajax()) {
+            $query = Role::withCount('staff');
+
+            // Apply date range filters
+            $dateField = $request->get('date_field', 'created_at');
+            if ($request->has('from_date') && !empty($request->from_date)) {
+                $query->whereDate($dateField, '>=', $request->from_date);
+            }
+            if ($request->has('to_date') && !empty($request->to_date)) {
+                $query->whereDate($dateField, '<=', $request->to_date);
+            }
+
+            return DataTables::of($query)
+                ->addIndexColumn()
+                ->filter(function ($query) use ($request) {
+                    $columns = $request->input('columns');
+                    if (is_array($columns)) {
+                        foreach ($columns as $column) {
+                            $searchValue = $column['search']['value'] ?? null;
+                            if ($searchValue && $searchValue !== '') {
+                                $colName = $column['name'] ?? null;
+                                switch ($colName) {
+                                    case 'name':
+                                        $query->where('name', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'created_at':
+                                        $query->whereDate('created_at', $searchValue);
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                })
+                ->addColumn('action', function ($row) {
+                    $editUrl = route('admin.roles.edit', $row->id);
+                    $deleteUrl = route('admin.roles.destroy', $row->id);
+                    $csrf = csrf_field();
+                    $method = method_field('DELETE');
+
+                    return '
+                    <div class="action-buttons">
+                        <a href="' . $editUrl . '" class="btn-action btn-edit" title="Edit">
+                            <i class="bx bx-edit"></i>
+                        </a>
+                        <form action="' . $deleteUrl . '" method="POST" style="display:inline;" onsubmit="return confirm(\'Are you sure you want to delete this role?\')">
+                            ' . $csrf . '
+                            ' . $method . '
+                            <button type="submit" class="btn-action btn-delete" title="Delete">
+                                <i class="bx bx-trash"></i>
+                            </button>
+                        </form>
+                    </div>';
+                })
+                ->editColumn('created_at', function ($row) {
+                    return $row->created_at->format('Y-m-d');
+                })
+                ->rawColumns(['action'])
+                ->make(true);
+        }
+        return view('admin.roles.index');
     }
 
     public function create()

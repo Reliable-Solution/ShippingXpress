@@ -81,7 +81,7 @@ $moduleName = 'Recharge History'
             </div>
             
             <!-- Filter Section -->
-            <div class="card-header border-bottom">
+            <!-- <div class="card-header border-bottom">
                 <div class="row g-3 align-items-end">
                     @if(Auth::user()->type == 0 || Auth::user()->type == 2)
                     <div class="col-md-2 col-sm-6">
@@ -132,20 +132,44 @@ $moduleName = 'Recharge History'
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
             
             <div class="card-datatable">
+                    <!-- Hidden inputs for pop-over date filters -->
+                    <input type="hidden" id="from_date">
+                    <input type="hidden" id="to_date">
                     <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                         <thead class="table-header">
                             <tr>
                                 <th style="width:10px;">Sr No</th>
-                                <th>Client Name</th>
-                                <th>Date</th>
-                                <th>Transaction Type </th>
-                                <th>Amount</th>
-                                <th>Payment Method </th>
-                                <th>Company Name</th>
-                                <th>Payment Status</th>
+                                <th>
+                                    Client Name
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Client"></i>
+                                </th>
+                                <th>
+                                    Date
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-date-field="date" data-column="2" data-title="Recharge Date"></i>
+                                </th>
+                                <th>
+                                    Transaction Type
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Type"></i>
+                                </th>
+                                <th>
+                                    Amount
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Amount"></i>
+                                </th>
+                                <th>
+                                    Payment Method
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Method"></i>
+                                </th>
+                                <th>
+                                    Company Name
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Company"></i>
+                                </th>
+                                <th>
+                                    Payment Status
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Status"></i>
+                                </th>
                                 <th>Notes </th>
                             @if(auth()->user()->type == 0 || auth()->user()->type == 2)
                                 <th>Action</th>
@@ -194,7 +218,9 @@ $moduleName = 'Recharge History'
 
 
 @section('page-script')
+<script src="{{ asset('assets/js/column-visibility.js') }}"></script>
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+@include('admin.partials._column_filters')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
@@ -224,18 +250,18 @@ $(function() {
             },
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
-                { data: 'vendor_name', name: 'vendor_name' },
-                { data: 'date_formatted', name: 'date_formatted' },
-                { data: 'transaction_type', name: 'transaction_type' },
-                { data: 'amount_formatted', name: 'amount_formatted' },
-                { data: 'payment_mode', name: 'payment_mode' },
-                { data: 'payment_company', name: 'payment_company' },
-                { data: 'payment_status_badge', name: 'payment_status_badge', orderable: false },
-                { data: 'notes', name: 'notes' },
+                { data: 'vendor_name', name: 'vendor_name', searchable: true },
+                { data: 'date_formatted', name: 'date_formatted', searchable: true },
+                { data: 'transaction_type', name: 'transaction_type', searchable: true },
+                { data: 'amount_formatted', name: 'amount_formatted', searchable: true },
+                { data: 'payment_mode', name: 'payment_mode', searchable: true },
+                { data: 'payment_company', name: 'payment_company', searchable: true },
+                { data: 'payment_status_badge', name: 'payment_status_badge', orderable: false, searchable: true },
+                { data: 'notes', name: 'notes', searchable: false },
                 @if(in_array(auth()->user()->type, [0, 2]))
                 { data: 'action', name: 'action', orderable: false, searchable: false },
                 @endif            
-                ],
+            ],
             responsive: {
                 details: {
                     display: $.fn.dataTable.Responsive.display.childRowImmediate,
@@ -259,7 +285,8 @@ $(function() {
                     }
                 }
             },
-            order: [[3, 'desc']], // Sort by date column descending
+            order: [], 
+            ordering: false,
             pageLength: 25,
             lengthMenu: [25, 50, 100, 500, 1000],
             dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
@@ -268,6 +295,11 @@ $(function() {
             responsive: false,
             language: {
                 processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span>'
+            },
+            initComplete: function() {
+                var dt = this.api();
+                initColumnFilters(dt);
+                initColumnVisibility(dt);
             }
         });
     }

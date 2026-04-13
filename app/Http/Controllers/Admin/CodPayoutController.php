@@ -74,18 +74,39 @@ class CodPayoutController extends Controller
 
             return DataTables::of($query)
                 ->addIndexColumn()
-                ->filter(function ($query) use ($request) {
-                    if ($search = $request->input('search.value')) {
-                        $query->where(function ($q) use ($search) {
-                            $q->where('status', 'like', "%{$search}%")
-                                ->orWhere('note', 'like', "%{$search}%")
-                                ->orWhere('reference_no', 'like', "%{$search}%")
-                                ->orWhereHas('user', function ($q2) use ($search) {
-                                    $q2->where('name', 'like', "%{$search}%")
-                                        ->orWhere('email', 'like', "%{$search}%");
-                                });
-                        });
-                    }
+                ->filterColumn('seller_details', function ($query, $keyword) {
+                    $query->whereHas('user', function ($q) use ($keyword) {
+                        $q->where('name', 'like', "%{$keyword}%")
+                            ->orWhere('email', 'like', "%{$keyword}%")
+                            ->orWhere('mobile_no', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('created_at', function ($query, $keyword) {
+                    $query->whereDate('cod_payout.created_at', $keyword);
+                })
+                ->filterColumn('status', function ($query, $keyword) {
+                    $query->where('status', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('reference_no_col', function ($query, $keyword) {
+                    $query->where('reference_no', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('payment_date', function ($query, $keyword) {
+                    $query->whereDate('payment_no', $keyword);
+                })
+                ->filterColumn('amount', function ($query, $keyword) {
+                    $query->where('amount', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('net_amount', function ($query, $keyword) {
+                    $query->where('net_amount', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('cod_charges', function ($query, $keyword) {
+                    $query->where('cod_charges', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('gst_amount', function ($query, $keyword) {
+                    $query->where('gst_amt', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('transfer_to_wallet', function ($query, $keyword) {
+                    $query->where('cod_balance_transfer_to_wallet', 'like', "%{$keyword}%");
                 })
                 ->addColumn('seller_details', function ($row) {
                     $name = $row->user->name ?? 'N/A';

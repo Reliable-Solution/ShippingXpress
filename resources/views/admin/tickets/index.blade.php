@@ -41,7 +41,7 @@ $moduleName = 'Ticket';
       </div>
 
       <!-- Filters Section -->
-      <div class="card-header border-bottom">
+      <!-- <div class="card-header border-bottom">
         <div class="row g-3 align-items-end">
           <div class="col-md-2 col-sm-6">
             <label for="from_date" class="form-label fw-semibold">From Date</label>
@@ -81,7 +81,12 @@ $moduleName = 'Ticket';
             </div>
           </div>
         </div>
-      </div>
+      </div> -->
+      
+      <!-- Hidden Filter Persistence -->
+      <input type="hidden" id="date_field" name="date_field" value="created_at">
+      <input type="hidden" id="from_date" name="from_date" value="">
+      <input type="hidden" id="to_date" name="to_date" value="">
 
       <div class="card-body">
         @if(session('success'))
@@ -96,11 +101,26 @@ $moduleName = 'Ticket';
             <thead class="table-header">
               <tr>
                 <th>Sr</th>
-                <th>AWB Number</th>
-                <th>Contact</th>
-                <th>Description</th>
-                <th>Status</th>
-                <th>Created At</th>
+                <th>
+                  AWB Number
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="AWB Number"></i>
+                </th>
+                <th>
+                  Contact
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Contact Name"></i>
+                </th>
+                <th>
+                  Description
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Description"></i>
+                </th>
+                <th>
+                  Status
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Status"></i>
+                </th>
+                <th>
+                  Created At
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="5" data-date-field="created_at" data-title="Created At"></i>
+                </th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -110,6 +130,7 @@ $moduleName = 'Ticket';
     </div>
   </div>
 </div>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
@@ -122,7 +143,7 @@ $(document).ready(function() {
   });
 });
 $(document).ready(function() {
-  $('.datatables-basic').DataTable({
+  var table = $('.datatables-basic').DataTable({
     processing: true,
     serverSide: true,
     ajax: {
@@ -155,6 +176,8 @@ $(document).ready(function() {
       }
     }
   });
+
+  initColumnFilters(table);
 
   $('#apply_filters').on('click', function() {
     $('.datatables-basic').DataTable().ajax.reload();

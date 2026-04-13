@@ -15,9 +15,81 @@ class ReportController extends Controller
     {
         if ($request->ajax()) {
             $query = $this->getOrderReportQuery($request);
-            
             return datatables()->of($query)
                 ->addIndexColumn()
+                ->filterColumn('seller_details', function ($query, $keyword) {
+                    $query->whereHas('vendor', function ($q) use ($keyword) {
+                        $q->where('name', 'like', "%{$keyword}%")
+                            ->orWhere('email', 'like', "%{$keyword}%")
+                            ->orWhere('mobile_no', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('order_details', function ($query, $keyword) {
+                    $query->where('order_id', 'like', "%{$keyword}%")
+                        ->orWhere('awb_number', 'like', "%{$keyword}%")
+                        ->orWhere('courier_company', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('customer_details', function ($query, $keyword) {
+                    $query->whereHas('shippingDetail', function ($q) use ($keyword) {
+                        $q->where('first_name', 'like', "%{$keyword}%")
+                            ->orWhere('last_name', 'like', "%{$keyword}%")
+                            ->orWhere('phone', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('address', function ($query, $keyword) {
+                    $query->whereHas('shippingDetail', function ($q) use ($keyword) {
+                        $q->where('address_1', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('city', function ($query, $keyword) {
+                    $query->whereHas('shippingDetail', function ($q) use ($keyword) {
+                        $q->where('city', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('state', function ($query, $keyword) {
+                    $query->whereHas('shippingDetail', function ($q) use ($keyword) {
+                        $q->where('state', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('pincode', function ($query, $keyword) {
+                    $query->whereHas('shippingDetail', function ($q) use ($keyword) {
+                        $q->where('pin_code', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('created_at', function ($query, $keyword) {
+                    $query->whereDate('created_at', $keyword);
+                })
+                ->filterColumn('package_details', function ($query, $keyword) {
+                    $query->whereHas('products', function ($q) use ($keyword) {
+                        $q->where('name', 'like', "%{$keyword}%")
+                            ->orWhere('sku', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('payment', function ($query, $keyword) {
+                    $query->where('payment_method', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('warehouse_name', function ($query, $keyword) {
+                    $query->whereHas('warehouse', function ($q) use ($keyword) {
+                        $q->where('warehouse_name', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('courier_status', function ($query, $keyword) {
+                    $statusLabels = $this->getCourierStatuses();
+                    $matchingIds = [];
+                    foreach ($statusLabels as $id => $label) {
+                        if (stripos($label, $keyword) !== false) {
+                            $matchingIds[] = $id;
+                        }
+                    }
+                    if (!empty($matchingIds)) {
+                        $query->whereIn('courier_status', $matchingIds);
+                    } else if (is_numeric($keyword)) {
+                        $query->where('courier_status', $keyword);
+                    } else {
+                        // Force no results if keyword doesn't match anything
+                        $query->whereRaw('1=0');
+                    }
+                })
                 ->addColumn('seller_details', function ($row) {
                     return '<strong>Name:</strong> ' . ($row->vendor->name ?? 'N/A') . '<br>' .
                            '<strong>Email:</strong> ' . ($row->vendor->email ?? 'N/A') . '<br>' .
@@ -184,6 +256,20 @@ class ReportController extends Controller
             
             return datatables()->of($query)
                 ->addIndexColumn()
+                ->filterColumn('name', function ($query, $keyword) {
+                    $query->where('name', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('email', function ($query, $keyword) {
+                    $query->where('email', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('wallet_balance_formatted', function ($query, $keyword) {
+                    $keyword = trim(str_replace(['₹', ',', ' '], '', $keyword));
+                    if ($keyword !== '' && is_numeric($keyword)) {
+                        $query->where('wallet_balance', '=', $keyword);
+                    } else if ($keyword !== '') {
+                        $query->where('wallet_balance', 'like', "%{$keyword}%");
+                    }
+                })
                 ->addColumn('wallet_balance_formatted', function ($row) {
                     return '₹' . number_format($row->wallet_balance, 2);
                 })
@@ -218,9 +304,53 @@ class ReportController extends Controller
             $query = \App\Models\Passbook::where('user_id', $vendorId)
                 ->with(['courier'])
                 ->orderBy('created_at', 'desc');
+
+            if ($request->filled('from_date') && $request->filled('to_date')) {
+                $query->whereBetween('created_at', [
+                    $request->from_date . ' 00:00:00',
+                    $request->to_date . ' 23:59:59'
+                ]);
+            }
             
             return datatables()->of($query)
                 ->addIndexColumn()
+                ->filterColumn('created_at', function ($query, $keyword) {
+                    $query->whereDate('created_at', $keyword);
+                })
+                ->filterColumn('billing_details', function ($query, $keyword) {
+                    $query->whereHas('courier', function ($q) use ($keyword) {
+                        $q->where('order_id', 'like', "%{$keyword}%")
+                            ->orWhere('awb_number', 'like', "%{$keyword}%")
+                            ->orWhere('courier_company', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('description', function ($query, $keyword) {
+                    $query->where('description', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('credit_formatted', function ($query, $keyword) {
+                    $keyword = trim(str_replace(['₹', ',', ' '], '', $keyword));
+                    if ($keyword !== '' && is_numeric($keyword)) {
+                        $query->where('credit', '=', $keyword);
+                    } else if ($keyword !== '') {
+                        $query->where('credit', 'like', "%{$keyword}%");
+                    }
+                })
+                ->filterColumn('debit_formatted', function ($query, $keyword) {
+                    $keyword = trim(str_replace(['₹', ',', ' '], '', $keyword));
+                    if ($keyword !== '' && is_numeric($keyword)) {
+                        $query->where('debit', '=', $keyword);
+                    } else if ($keyword !== '') {
+                        $query->where('debit', 'like', "%{$keyword}%");
+                    }
+                })
+                ->filterColumn('balance_formatted', function ($query, $keyword) {
+                    $keyword = trim(str_replace(['₹', ',', ' '], '', $keyword));
+                    if ($keyword !== '' && is_numeric($keyword)) {
+                        $query->where('balance', '=', $keyword);
+                    } else if ($keyword !== '') {
+                        $query->where('balance', 'like', "%{$keyword}%");
+                    }
+                })
                 ->addColumn('created_at', function ($row) {
                     return $row->created_at ? $row->created_at->format('d-m-Y H:i:s') : 'N/A';
                 })
@@ -303,11 +433,41 @@ class ReportController extends Controller
                 ]);
             } elseif ($request->filled('from_date')) {
                 $query->whereDate('date', '>=', $request->from_date);
-            } elseif ($request->filled('to_date')) {
+            }
+
+            if ($request->filled('to_date')) {
                 $query->whereDate('date', '<=', $request->to_date);
             }            
             return datatables()->of($query)
                 ->addIndexColumn()
+                ->filterColumn('vendor_name', function ($query, $keyword) {
+                    $query->whereHas('user', function ($q) use ($keyword) {
+                        $q->where('name', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('date_formatted', function ($query, $keyword) {
+                    $query->whereDate('date', $keyword);
+                })
+                ->filterColumn('amount_formatted', function ($query, $keyword) {
+                    $keyword = trim(str_replace(['₹', ',', ' '], '', $keyword));
+                    if ($keyword !== '' && is_numeric($keyword)) {
+                        $query->where('amount', '=', $keyword);
+                    } else if ($keyword !== '') {
+                        $query->where('amount', 'like', "%{$keyword}%");
+                    }
+                })
+                ->filterColumn('transaction_type', function ($query, $keyword) {
+                    $query->where('transaction_type', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('payment_mode', function ($query, $keyword) {
+                    $query->where('payment_mode', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('payment_company', function ($query, $keyword) {
+                    $query->where('payment_company', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('payment_status_badge', function ($query, $keyword) {
+                    $query->where('payment_status', 'like', "%{$keyword}%");
+                })
                 ->addColumn('vendor_name', function ($row) {
                     return $row->user->name ?? 'N/A';
                 })
@@ -420,6 +580,33 @@ class ReportController extends Controller
             
             return datatables()->of($query)
                 ->addIndexColumn()
+                ->filterColumn('seller_details', function ($query, $keyword) {
+                    $query->whereHas('vendor', function ($q) use ($keyword) {
+                        $q->where('name', 'like', "%{$keyword}%")
+                          ->orWhere('email', 'like', "%{$keyword}%")
+                          ->orWhere('mobile_no', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('order_details', function ($query, $keyword) {
+                    $query->where('order_id', 'like', "%{$keyword}%")
+                          ->orWhere('awb_number', 'like', "%{$keyword}%")
+                          ->orWhere('courier_company', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('order_date', function ($query, $keyword) {
+                    $query->whereDate('created_at', $keyword);
+                })
+                ->filterColumn('delivery_date', function ($query, $keyword) {
+                    $query->where('courier_status', 8)
+                          ->whereDate('courier_status_date', $keyword);
+                })
+                ->filterColumn('shipping_charges_formatted', function ($query, $keyword) {
+                    $keyword = trim(str_replace(['₹', ',', ' '], '', $keyword));
+                    if ($keyword !== '' && is_numeric($keyword)) {
+                        $query->where('shipping_charges', '=', $keyword);
+                    } else if ($keyword !== '') {
+                        $query->where('shipping_charges', 'like', "%{$keyword}%");
+                    }
+                })
                 ->addColumn('seller_details', function ($row) {
                     return '<strong>Name:</strong> ' . ($row->vendor->name ?? 'N/A') . '<br>' .
                            '<strong>Email:</strong> ' . ($row->vendor->email ?? 'N/A') . '<br>' .
@@ -490,8 +677,45 @@ class ReportController extends Controller
                 $query->where('invoice_period', $request->invoice_period);
             }
 
+            if ($request->filled('from_date') && $request->filled('to_date')) {
+                $query->whereBetween('invoice_date', [
+                    $request->from_date . ' 00:00:00',
+                    $request->to_date . ' 23:59:59'
+                ]);
+            }
+
             return datatables()->of($query)
                 ->addIndexColumn()
+                ->filterColumn('vendor_name', function ($query, $keyword) {
+                    $query->whereHas('user', function ($q) use ($keyword) {
+                        $q->where('name', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('vendor_email', function ($query, $keyword) {
+                    $query->whereHas('user', function ($q) use ($keyword) {
+                        $q->where('email', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('invoice_number', function ($query, $keyword) {
+                    $query->where('invoice_number', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('invoice_state', function ($query, $keyword) {
+                    $query->where('invoice_state', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('invoice_date_formatted', function ($query, $keyword) {
+                    $query->whereDate('invoice_date', $keyword);
+                })
+                ->filterColumn('invoice_period', function ($query, $keyword) {
+                    $query->where('invoice_period', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('invoice_amount_formatted', function ($query, $keyword) {
+                    $keyword = trim(str_replace(['₹', ',', ' '], '', $keyword));
+                    if ($keyword !== '' && is_numeric($keyword)) {
+                        $query->where('invoice_amount', '=', $keyword);
+                    } else if ($keyword !== '') {
+                        $query->where('invoice_amount', 'like', "%{$keyword}%");
+                    }
+                })
                 ->addColumn('vendor_name', function ($row) {
                     return $row->user->name ?? 'N/A';
                 })

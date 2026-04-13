@@ -10,6 +10,7 @@ $moduleName = 'Client Management';
 @section('vendor-style')
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables-responsive.bootstrap5.css') }}" />
+<link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
 <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
@@ -39,10 +40,10 @@ $moduleName = 'Client Management';
     @endif
 
     <!-- Filters -->
-    <div class="row mb-3">
+    <!-- <div class="row mb-3 align-items-end">
       <div class="col-md-3">
         <label class="form-label">Client</label>
-        <select class="form-control select2" id="clientFilter">
+        <select class="form-control select2" id="client_filter_hidden">
           <option value="">All Clients</option>
           @foreach($vendors as $vendor)
             <option value="{{ $vendor->id }}">{{ $vendor->name }}</option>
@@ -51,33 +52,46 @@ $moduleName = 'Client Management';
       </div>
       <div class="col-md-3">
         <label class="form-label">KYC Status</label>
-        <select class="form-control" id="kycStatusFilter">
-          <option value="">All Status</option>i
+        <select class="form-control" id="kyc_status_hidden">
+          <option value="">All Status</option>
           <option value="pending">Pending</option>
           <option value="approved">Approved</option>
         </select>
       </div>
-      <div class="col-md-4">
-        <label class="form-label">Date Range</label>
-        <input type="text" class="form-control" id="dateRange" />
-      </div>
-      <div class="col-md-2">
-        <label class="form-label">&nbsp;</label>
+      <div class="col-md-3">
         <div class="d-flex gap-2">
             <button type="button" class="btn btn-primary w-100" id="applyFilters">Apply</button>
             <button type="button" class="btn btn-outline-secondary w-100" id="clearFilters">Clear</button>
         </div>
       </div>
-    </div>
+    </div> -->
 
-    <div class="table-responsive">
-      <table class="datatables-kyc table table-bordered">
-        <thead>
+    <!-- Hidden Filter Persistence -->
+    <input type="hidden" id="date_field" name="date_field" value="created_at">
+    <input type="hidden" id="from_date" name="from_date" value="">
+    <input type="hidden" id="to_date" name="to_date" value="">
+
+    <div class="card-datatable table-responsive text-nowrap">
+      <table class="datatables-kyc admin-table table table-bordered border-top border-bottom">
+        <thead class="table-header">
           <tr>
-            <th>ID</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Mobile</th>
+            <th>SR No</th>
+            <th>
+              Name
+              <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Name"></i>
+            </th>
+            <th>
+              Email
+              <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Email"></i>
+            </th>
+            <th>
+              Mobile
+              <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Mobile"></i>
+            </th>
+            <th>
+              Registered Date
+              <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="4" data-date-field="created_at" data-title="Registered Date"></i>
+            </th>
             <th>PAN Verify</th>
             <th>Aadhaar Verify</th>
             <th>GST Verify</th>
@@ -91,6 +105,8 @@ $moduleName = 'Client Management';
     </div>
   </div>
 </div>
+
+@include('admin.partials._column_filters')
 
 <!-- KYC Edit Modal -->
 <div class="modal fade" id="kycModal" tabindex="-1" aria-hidden="true">
@@ -282,65 +298,62 @@ $(document).ready(function() {
       url: "{{ route('admin.kyc') }}",
       type: 'GET',
       data: function(d) {
-        var clientId = $('#clientFilter').val();
-        var kycStatus = $('#kycStatusFilter').val();
-        var dateRange = $('#dateRange').val();
-
-        if (clientId && clientId !== '') {
-          d.client_id = clientId;
-        }
-        if (kycStatus && kycStatus !== '') {
-          d.kyc_status = kycStatus;
-        }
-        if (dateRange && dateRange !== '') {
-          d.date_range = dateRange;
-        }
+        d.client_id = $('#client_filter_hidden').val();
+        d.kyc_status = $('#kyc_status_hidden').val();
+        d.from_date = $('#from_date').val();
+        d.to_date = $('#to_date').val();
+        d.date_field = $('#date_field').val();
       }
     },
     columns: [
-      { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, width: '5%' },
-      { data: 'name', name: 'name', width: '10%' },
-      { data: 'email', name: 'email', width: '10%' },
-      { data: 'mobile_no', name: 'mobile_no', width: '10%' },
+      { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+      { data: 'name', name: 'name' },
+      { data: 'email', name: 'email' },
+      { data: 'mobile_no', name: 'mobile_no' },
+      { data: 'created_at', name: 'created_at' },
       {
         data: 'pancard_verify',
         name: 'pancard_verify',
-        width: '10%',
         render: function(data) {
-          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge1 bg-warning">NOT VERIFIED</span>';
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-warning">NOT VERIFIED</span>';
         }
       },
       {
         data: 'Aadhar_verify',
         name: 'Aadhar_verify',
-        width: '10%',
         render: function(data) {
-          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge1 bg-warning">NOT VERIFIED</span>';
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-warning">NOT VERIFIED</span>';
         }
       },
       {
         data: 'gst_verify',
         name: 'gst_verify',
-        width: '10%',
         render: function(data) {
-          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge1 bg-warning">NOT VERIFIED</span>';
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-warning">NOT VERIFIED</span>';
         }
       },
       {
         data: 'bank_verify',
         name: 'bank_verify',
-        width: '10%',
         render: function(data) {
-          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge1 bg-warning">NOT VERIFIED</span>';
+          return data == '1' ? '<span class="badge bg-success">Verified</span>' : '<span class="badge bg-warning">NOT VERIFIED</span>';
         }
       },
-      { data: 'action', name: 'action', orderable: false, searchable: false, width: '15%' }
+      { data: 'action', name: 'action', orderable: false, searchable: false }
     ],
-    responsive: false,
-    scrollX: true,
+    responsive: true,
+    dom: '<"row p-2"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
     displayLength: 25,
-    lengthMenu: [25, 50, 100, 500, 1000]
+    lengthMenu: [25, 50, 100, 500, 1000],
+    language: {
+      paginate: {
+        previous: 'previous',
+        next: 'next'
+      }
+    }
   });
+
+  initColumnFilters(table);
 
   // Apply filters
   $('#applyFilters').on('click', function() {

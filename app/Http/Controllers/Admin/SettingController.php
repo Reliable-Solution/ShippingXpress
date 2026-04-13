@@ -124,41 +124,72 @@ class SettingController extends Controller
 
     public function vendorIndex(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
+        if (Auth::check() && (Auth::user()->type == 0 || Auth::user()->type == 2)) {
             $userId=Auth::id();
 
             if ($request->ajax()) {
-                // Use Eloquent instead of raw SQL to ensure only required columns are selected
-                $query = User::select('id', 'name', 'email', 'mobile_no', 'is_verify', 'created_at' , 'company')
-                    ->where('type', 1)
+                $query = User::where('type', 1)
                     ->where('is_verify', '1')
                     ->whereNull('deleted_at');
 
-                // Filter by user
+                // Filter by date range
+                $dateField = $request->get('date_field', 'created_at');
+                if ($request->has('from_date') && !empty($request->from_date)) {
+                    $query->whereDate($dateField, '>=', $request->from_date);
+                }
+                if ($request->has('to_date') && !empty($request->to_date)) {
+                    $query->whereDate($dateField, '<=', $request->to_date);
+                }
+
+                // Filter by specific user if provided from old dropdown
                 if ($request->has('user_id') && !empty($request->user_id)) {
                     $query->where('id', $request->user_id);
                 }
 
-                // Filter by date range
-                if ($request->has('from_date') && !empty($request->from_date)) {
-                    $query->whereDate('created_at', '>=', $request->from_date);
-                }
-                if ($request->has('to_date') && !empty($request->to_date)) {
-                    $query->whereDate('created_at', '<=', $request->to_date);
-                }
-
-                $data = $query->orderBy('id', 'DESC')->get();
-
-                return DataTables::of($data)
-                ->addIndexColumn()
-                ->addColumn('action', function($row){
-
-                        $btn = '<a href="javascript:void(0)" class="edit btn btn-primary btn-sm">View</a>';
-
-                        return $btn;
-                })
-                ->rawColumns(['action'])
-                ->make(true);
+                return DataTables::of($query)
+                    ->addIndexColumn()
+                    ->filter(function ($query) use ($request) {
+                        $columns = $request->input('columns');
+                        if (is_array($columns)) {
+                            foreach ($columns as $column) {
+                                $searchValue = $column['search']['value'] ?? null;
+                                if ($searchValue && $searchValue !== '') {
+                                    $colName = $column['name'] ?? null;
+                                    switch ($colName) {
+                                        case 'company':
+                                            $query->where('company', 'like', "%{$searchValue}%");
+                                            break;
+                                        case 'name':
+                                            $query->where('name', 'like', "%{$searchValue}%");
+                                            break;
+                                        case 'mobile_no':
+                                            $query->where('mobile_no', 'like', "%{$searchValue}%");
+                                            break;
+                                        case 'email':
+                                            $query->where('email', 'like', "%{$searchValue}%");
+                                            break;
+                                        case 'created_at':
+                                            $query->whereDate('created_at', $searchValue);
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                    })
+                    ->addColumn('action', function($row){
+                        $loginUrl = route('admin.loginAsVendor', $row->id);
+                        $editUrl = route('admin.vendorEdit', $row->id);
+                        return '<div class="action-buttons">' .
+                            '<a href="' . $editUrl . '" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit-alt"></i></a>' .
+                            '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class="btn-action btn-delete" title="Delete"><i class="bx bx-trash-alt"></i></a>' .
+                            '<a href="' . $loginUrl . '"><button type="button" class="ms-2 btn btn-outline-info btn-sm">Login as Client</button></a>' .
+                            '</div>';
+                    })
+                    ->editColumn('created_at', function ($row) {
+                        return $row->created_at->format('Y-m-d');
+                    })
+                    ->rawColumns(['action'])
+                    ->make(true);
             }
 
             $vendors = User::where('type', 1)->where('is_verify', '1')->whereNull('deleted_at')->get();
@@ -868,32 +899,63 @@ class SettingController extends Controller
 
     public function pendingClients(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
+        if (Auth::check() && (Auth::user()->type == 0 || Auth::user()->type == 2)) {
             if ($request->ajax()) {
-                $query = "SELECT * FROM `users` WHERE type=1 AND is_verify='0' AND deleted_at IS NULL";
-
-                // Filter by user
-                if ($request->has('user_id') && !empty($request->user_id)) {
-                    $query .= " AND id = '" . $request->user_id . "'";
-                }
+                $query = User::where('type', 1)
+                    ->where('is_verify', '0')
+                    ->whereNull('deleted_at');
 
                 // Filter by date range
+                $dateField = $request->get('date_field', 'created_at');
                 if ($request->has('from_date') && !empty($request->from_date)) {
-                    $query .= " AND DATE(created_at) >= '" . $request->from_date . "'";
+                    $query->whereDate($dateField, '>=', $request->from_date);
                 }
                 if ($request->has('to_date') && !empty($request->to_date)) {
-                    $query .= " AND DATE(created_at) <= '" . $request->to_date . "'";
+                    $query->whereDate($dateField, '<=', $request->to_date);
                 }
 
-                $query .= " ORDER BY id DESC";
-                $data = DB::select($query);
+                // Filter by user if provided
+                if ($request->has('user_id') && !empty($request->user_id)) {
+                    $query->where('id', $request->user_id);
+                }
 
-                return DataTables::of($data)
+                return DataTables::of($query)
                     ->addIndexColumn()
+                    ->filter(function ($query) use ($request) {
+                        $columns = $request->input('columns');
+                        if (is_array($columns)) {
+                            foreach ($columns as $column) {
+                                $searchValue = $column['search']['value'] ?? null;
+                                if ($searchValue && $searchValue !== '') {
+                                    $colName = $column['name'] ?? null;
+                                    switch ($colName) {
+                                        case 'company':
+                                            $query->where('company', 'like', "%{$searchValue}%");
+                                            break;
+                                        case 'name':
+                                            $query->where('name', 'like', "%{$searchValue}%");
+                                            break;
+                                        case 'mobile_no':
+                                            $query->where('mobile_no', 'like', "%{$searchValue}%");
+                                            break;
+                                        case 'email':
+                                            $query->where('email', 'like', "%{$searchValue}%");
+                                            break;
+                                        case 'created_at':
+                                            $query->whereDate('created_at', $searchValue);
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                    })
                     ->addColumn('action', function($row){
                         $editBtn = '<a href="'.route('admin.vendorEdit', $row->id).'" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit"></i></a>';
                         $deleteBtn = '<a href="javascript:void(0)" class="btn-action btn-delete delete-vendor" data-id="'.$row->id.'" title="Delete"><i class="bx bx-trash"></i></a>';
                         return '<div class="action-buttons">' . $editBtn . $deleteBtn . '</div>';
+                    })
+                    ->editColumn('created_at', function ($row) {
+                        return $row->created_at->format('Y-m-d');
                     })
                     ->rawColumns(['action'])
                     ->make(true);
@@ -907,39 +969,85 @@ class SettingController extends Controller
 
     public function kyc(Request $request)
     {
-        // if (Auth::check() && Auth::user()->type == 0) {
+        if (Auth::check() && (Auth::user()->type == 0 || Auth::user()->type == 2)) {
             if ($request->ajax()) {
-                $query = "SELECT users.*, vendor_details.pancard_verify, vendor_details.Aadhar_verify, vendor_details.gst_verify, vendor_details.bank_verify FROM `users` LEFT JOIN vendor_details ON users.id = vendor_details.user_id WHERE users.type=1 AND users.deleted_at IS NULL";
+                $query = User::where('users.type', 1)
+                    ->leftJoin('vendor_details', 'users.id', '=', 'vendor_details.user_id')
+                    ->select([
+                        'users.*',
+                        'vendor_details.pancard_verify',
+                        'vendor_details.Aadhar_verify',
+                        'vendor_details.gst_verify',
+                        'vendor_details.bank_verify'
+                    ])
+                    ->whereNull('users.deleted_at');
 
-                // Client filter
+                // Client filter from top dropdown
                 if ($request->has('client_id') && !empty($request->client_id)) {
-                    $query .= " AND users.id = '" . $request->client_id . "'";
+                    $query->where('users.id', $request->client_id);
                 }
 
-                // KYC Status filter
+                // KYC Status filter from top dropdown
                 if ($request->has('kyc_status') && !empty($request->kyc_status)) {
                     if ($request->kyc_status == 'pending') {
-                        $query .= " AND (vendor_details.pancard_verify = '0' OR vendor_details.Aadhar_verify = '0' OR vendor_details.gst_verify = '0' OR vendor_details.bank_verify = '0' OR vendor_details.pancard_verify IS NULL OR vendor_details.Aadhar_verify IS NULL OR vendor_details.gst_verify IS NULL OR vendor_details.bank_verify IS NULL)";
+                        $query->where(function ($q) {
+                            $q->where('vendor_details.pancard_verify', '0')
+                                ->orWhere('vendor_details.Aadhar_verify', '0')
+                                ->orWhere('vendor_details.gst_verify', '0')
+                                ->orWhere('vendor_details.bank_verify', '0')
+                                ->orWhereNull('vendor_details.pancard_verify')
+                                ->orWhereNull('vendor_details.Aadhar_verify')
+                                ->orWhereNull('vendor_details.gst_verify')
+                                ->orWhereNull('vendor_details.bank_verify');
+                        });
                     } elseif ($request->kyc_status == 'approved') {
-                        $query .= " AND vendor_details.pancard_verify = '1' AND vendor_details.Aadhar_verify = '1' AND vendor_details.gst_verify = '1' AND vendor_details.bank_verify = '1'";
+                        $query->where('vendor_details.pancard_verify', '1')
+                            ->where('vendor_details.Aadhar_verify', '1')
+                            ->where('vendor_details.gst_verify', '1')
+                            ->where('vendor_details.bank_verify', '1');
                     }
                 }
 
                 // Date range filter
-                if ($request->has('date_range') && !empty($request->date_range)) {
-                    $dates = explode(' - ', $request->date_range);
-                    if (count($dates) == 2) {
-                        $query .= " AND DATE(users.created_at) >= '" . $dates[0] . "' AND DATE(users.created_at) <= '" . $dates[1] . "'";
-                    }
+                $dateField = $request->get('date_field', 'created_at');
+                if ($request->has('from_date') && !empty($request->from_date)) {
+                    $query->whereDate('users.'.$dateField, '>=', $request->from_date);
+                }
+                if ($request->has('to_date') && !empty($request->to_date)) {
+                    $query->whereDate('users.'.$dateField, '<=', $request->to_date);
                 }
 
-                $query .= " ORDER BY users.id DESC";
-                $data = DB::select($query);
-
-                return DataTables::of($data)
+                return DataTables::of($query)
                     ->addIndexColumn()
+                    ->filter(function ($query) use ($request) {
+                        $columns = $request->input('columns');
+                        if (is_array($columns)) {
+                            foreach ($columns as $column) {
+                                $searchValue = $column['search']['value'] ?? null;
+                                if ($searchValue && $searchValue !== '') {
+                                    $colName = $column['name'] ?? null;
+                                    switch ($colName) {
+                                        case 'name':
+                                            $query->where('users.name', 'like', "%{$searchValue}%");
+                                            break;
+                                        case 'email':
+                                            $query->where('users.email', 'like', "%{$searchValue}%");
+                                            break;
+                                        case 'mobile_no':
+                                            $query->where('users.mobile_no', 'like', "%{$searchValue}%");
+                                            break;
+                                    }
+                                }
+                            }
+                        }
+                    })
+                    ->editColumn('created_at', function ($row) {
+                        return $row->created_at ? $row->created_at->format('d-m-Y') : 'N/A';
+                    })
                     ->addColumn('action', function($row){
-                        return '<a href="javascript:void(0)" class="btn btn-primary btn-sm edit-kyc" data-id="'.$row->id.'">Edit KYC</a>';
+                        return '<div class="action-buttons">
+                            <a href="javascript:void(0)" class="btn-action btn-edit edit-kyc" data-id="'.$row->id.'" title="Edit KYC"><i class="bx bx-edit"></i></a>
+                        </div>';
                     })
                     ->rawColumns(['action'])
                     ->make(true);
@@ -947,8 +1055,8 @@ class SettingController extends Controller
 
             $vendors = User::where('type', 1)->whereNull('deleted_at')->get();
             return view('admin.setting.kyc', compact('vendors'));
-
-        // abort(403, 'You are not allowed to access this page.');
+        }
+        abort(403, 'You are not allowed to access this page.');
     }
 
     public function getKycDetails($id)

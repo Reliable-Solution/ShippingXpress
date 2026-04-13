@@ -34,7 +34,7 @@ $moduleName = 'Warehouse';
         @endif
 
         <!-- Date Range Filter Section -->
-        <div class="card-header border-bottom">
+        <!-- <div class="card-header border-bottom">
           <div class="row g-3 align-items-end">
             <div class="col-md-3 col-sm-6">
               <label for="from_date" class="form-label fw-semibold">From Date</label>
@@ -57,20 +57,45 @@ $moduleName = 'Warehouse';
               </div>
             </div>
           </div>
-        </div>
+        </div> -->
+        
+        <!-- Hidden Filter Persistence -->
+        <input type="hidden" id="from_date" name="from_date" value="">
+        <input type="hidden" id="to_date" name="to_date" value="">
 
         <div class="table-responsive">
           <table class="datatables-basic admin-table table table-bordered table-hover border-top">
             <thead class="table-header">
               <tr>
-                <th></th>
-                <th>Client COde </th>
-                <th>Company Name</th>
-                <th>Warehouse Name</th>
-                <th>Address</th>
-                <th>Contact</th>
-                <th>Location</th>
-                <th>Status</th>
+                <th>SR. No</th>
+                <th>
+                  Client Code
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Client Code"></i>
+                </th>
+                <th>
+                  Company Name
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Company Name"></i>
+                </th>
+                <th>
+                  Warehouse Name
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Warehouse Name"></i>
+                </th>
+                <th>
+                  Address
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Address"></i>
+                </th>
+                <th>
+                  Contact
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Contact"></i>
+                </th>
+                <th>
+                  Location
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Location"></i>
+                </th>
+                <th>
+                  Status
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Status"></i>
+                </th>
                 <th>Default</th>
                 <th>Actions</th>
               </tr>
@@ -83,6 +108,7 @@ $moduleName = 'Warehouse';
     </div>
   </div>
 </div>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
@@ -107,9 +133,9 @@ $(document).ready(function() {
       { data: 'CompanyName', name: 'CompanyName' },
       { data: 'warehouse_name', name: 'warehouse_name' },
       { data: 'address', name: 'address' },
-      { data: 'contact', name: 'contact', orderable: false, searchable: false },
-      { data: 'location', name: 'location', orderable: false, searchable: false },
-      { data: 'status', name: 'status', orderable: false, searchable: false },
+      { data: 'contact', name: 'contact' },
+      { data: 'location', name: 'location' },
+      { data: 'status', name: 'status' },
       { data: 'is_default', name: 'is_default', orderable: false, searchable: false },
       { data: 'action', name: 'action', orderable: false, searchable: false }
     ],
@@ -127,6 +153,7 @@ $(document).ready(function() {
   });
 
   dt_basic = $('.datatables-basic').DataTable();
+  initColumnFilters(dt_basic);
 });
 
 // Filter functionality
