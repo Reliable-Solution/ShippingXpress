@@ -121,7 +121,7 @@ $moduleName = 'Client Management ';
       </div>
 
       <!-- sjr add 01 apr 2023 -->
-      <div class="card-body">
+      <!-- <div class="card-body">
         <div class="row mb-3">
           <div class="col-md-3">
             <label class="form-label">Client</label>
@@ -134,11 +134,11 @@ $moduleName = 'Client Management ';
           </div>
           <div class="col-md-3">
             <label class="form-label">From Date</label>
-            <input type="date" id="from_date" class="form-control">
+            <input type="date" id="from_date_old" class="form-control">
           </div>
           <div class="col-md-3">
             <label class="form-label">To Date</label>
-            <input type="date" id="to_date" class="form-control">
+            <input type="date" id="to_date_old" class="form-control">
           </div>
           <div class="col-md-3">
             <label class="form-label">&nbsp;</label>
@@ -148,20 +148,41 @@ $moduleName = 'Client Management ';
             </div>
           </div>
         </div>
-      </div>
+      </div> -->
       <!-- sjr end -->
+
+      <!-- Hidden Filter Persistence -->
+      <input type="hidden" id="date_field" name="date_field" value="created_at">
+      <input type="hidden" id="from_date" name="from_date" value="">
+      <input type="hidden" id="to_date" name="to_date" value="">
+      <input type="hidden" id="user_filter" name="user_id" value="">
 
       <div class="card-datatable table-responsive">
         <table class="datatables-basic admin-table table table-bordered border-top">
           <thead class="table-header">
             <tr>
               <th>{{ __('SR NO') }}</th>
-              <th>{{ __('Company Name') }}</th>
-              <th>{{ __('Name') }}</th>
-              <th>{{ __('Mobile No') }}</th>
-              <th>{{ __('Email') }}</th>
+              <th>
+                {{ __('Company Name') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Company Name"></i>
+              </th>
+              <th>
+                {{ __('Name') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Name"></i>
+              </th>
+              <th>
+                {{ __('Mobile No') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Mobile No"></i>
+              </th>
+              <th>
+                {{ __('Email') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Email"></i>
+              </th>
               <th>{{ __('Is Verified') }}</th>
-              <th>{{ __('Created At') }}</th>
+              <th>
+                {{ __('Created At') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="6" data-date-field="created_at" data-title="Created At"></i>
+              </th>
               <th>{{ __('Action') }}</th>
             </tr>
           </thead>
@@ -209,6 +230,7 @@ $moduleName = 'Client Management ';
     </div>
   </div>
 </div>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
@@ -331,15 +353,17 @@ $moduleName = 'Client Management ';
 
     if (dt_basic_table.length) {
       dt_basic = dt_basic_table.DataTable({
+        processing: true,
+        serverSide: true,
         ajax: {
           url: "{{ route('admin.vendorIndex') }}",
           data: function(d) {
             d.user_id = $('#user_filter').val();
             d.from_date = $('#from_date').val();
             d.to_date = $('#to_date').val();
+            d.date_field = $('#date_field').val();
           }
         },
-        deferRender: true,
         columns: [{
             data: 'DT_RowIndex',
             name: 'DT_RowIndex',
@@ -364,7 +388,7 @@ $moduleName = 'Client Management ';
           },
           {
             data: 'is_verify',
-            name: 'is_verify',
+            name: 'is_verified', // backend uses status-like logic usually but here it's binary
             render: function(data, type, row) {
               return '<div class="form-check form-switch">' +
                 '<input class="form-check-input custom-toggle verification-toggle" type="checkbox" ' +
@@ -379,21 +403,10 @@ $moduleName = 'Client Management ';
             name: 'created_at'
           },
           {
-            data: 'id',
-            name: 'id',
+            data: 'action',
+            name: 'action',
             orderable: false,
-            searchable: false,
-            "render": function(data, type, row, meta) {
-              var loginUrl = "{{ route('admin.loginAsVendor', ':id') }}";
-              loginUrl = loginUrl.replace(':id', row.id);
-              var editUrl = "{{ route('admin.vendorEdit', ':id') }}";
-              editUrl = editUrl.replace(':id', row.id);
-              return '<div class="action-buttons">' +
-                '<a href="' + editUrl + '" type="button" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit-alt "></i></a>' +
-                '<a href="javascript:void(0)" onclick="deleteOrder(' + row.id + ')" type="button" class="btn-action btn-delete" title="Delete"><i class="bx bx-trash-alt"></i></a>' +
-                '<a href="' + loginUrl + '"><button type="button" class="me-2 btn btn-outline-info btn-sm">Login as Client</button></a>' +
-                '</div>';
-            }
+            searchable: false
           },
         ],
         displayLength: 50,
@@ -401,6 +414,8 @@ $moduleName = 'Client Management ';
         dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
         scrollX: false
       });
+
+      initColumnFilters(dt_basic);
 
       // Add event listener for booking toggle
       $(document).on('change', '.booking-toggle', function() {

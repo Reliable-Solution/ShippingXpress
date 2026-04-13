@@ -42,6 +42,46 @@ class PickUpRequestController extends Controller
 
             return DataTables::of($query)
                 ->addIndexColumn()
+                ->filter(function ($query) use ($request) {
+                    $columns = $request->input('columns');
+                    if (is_array($columns)) {
+                        foreach ($columns as $column) {
+                            $searchValue = $column['search']['value'] ?? null;
+                            if ($searchValue && $searchValue !== '') {
+                                $colName = $column['name'] ?? null;
+                                switch ($colName) {
+                                    case 'user_name':
+                                        $query->whereHas('user', function ($q) use ($searchValue) {
+                                            $q->where('name', 'like', "%{$searchValue}%");
+                                        });
+                                        break;
+                                    case 'shipping_company':
+                                        $query->where('shipping_company', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'warehouse_location':
+                                        $query->where('warehouse_location', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'expected_package':
+                                        $query->where('expected_package', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'status':
+                                        $statusMap = ['open' => 'open', 'closed' => 'closed'];
+                                        $searchLower = strtolower(trim($searchValue));
+                                        $mappedValue = $statusMap[$searchLower] ?? null;
+                                        if ($mappedValue !== null) {
+                                            $query->where('status', $mappedValue);
+                                        } else {
+                                            $query->where('status', 'like', "%{$searchValue}%");
+                                        }
+                                        break;
+                                    case 'pickup_date':
+                                        $query->whereDate('pickup_date', $searchValue);
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                })
                 ->addColumn('user_name', function ($row) {
                     return $row->user ? $row->user->name : '-';
                 })
@@ -55,13 +95,11 @@ class PickUpRequestController extends Controller
                         '<span class="badge bg-success">Closed</span>';
                 })
         ->addColumn('action', function ($row) {
-
             return '
                 <a href="' . route('admin.pickup-requests.edit', $row->id) . '"
                 class="btn-action btn-edit" title="Edit">
                     <i class="bx bx-edit-alt"></i>
                 </a>
-
                 <form action="' . route('admin.pickup-requests.destroy', $row->id) . '"
                     method="POST"
                     style="display:inline-block;">

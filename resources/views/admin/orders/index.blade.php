@@ -405,60 +405,27 @@ $moduleName = 'Orders';
                     </div>
                 </div>
             </div>
-            <!-- Filter Section -->
-            <div class="card-header border-bottom">
-                <div class="row g-3 align-items-end">
-                    <div class="col-md-2 col-sm-6">
-                        <label for="from_date" class="form-label fw-semibold">From Date</label>
-                        <input type="date" class="form-control" id="from_date" name="from_date"
-                            value="{{ request('from_date') }}" max="{{ date('Y-m-d') }}">
-                    </div>
-                    <div class="col-md-2 col-sm-6">
-                        <label for="to_date" class="form-label fw-semibold">To Date</label>
-                        <input type="date" class="form-control" id="to_date" name="to_date"
-                            value="{{ request('to_date') }}" max="{{ date('Y-m-d') }}">
-                    </div>
-                    @if(Auth::user()->type == 0 || Auth::user()->type == 2)
-                    <div class="col-md-2 col-sm-6">
-                        <label for="vendor_id" class="form-label fw-semibold">Vendor</label>
-                        <select class="form-select select2" id="vendor_id" name="vendor_id">
-                            <option value="">All Vendors</option>
-                            @foreach($vendors ?? [] as $vendor)
-                            <option value="{{ $vendor->id }}" {{ request('vendor_id') == $vendor->id ? 'selected' : '' }}>
-                                {{ $vendor->name }}
-                            </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    @endif
-                    <div class="col-md-2 col-sm-6">
-                        <label for="payment_method" class="form-label fw-semibold">Payment Method</label>
-                        <select class="form-select" id="payment_method" name="payment_method">
-                            <option value="">All Methods</option>
-                            <option value="COD" {{ request('payment_method') == 'COD' ? 'selected' : '' }}>COD</option>
-                            <option value="Prepaid" {{ request('payment_method') == 'Prepaid' ? 'selected' : '' }}>Prepaid</option>
-                        </select>
-                    </div>
-                    <div class="col-md-2 col-sm-6">
-                        <label for="courier_category" class="form-label fw-semibold">Courier Category</label>
-                        <select class="form-select" id="courier_category" name="courier_category">
-                            <option value="">All Categories</option>
-                            <option value="B2B" {{ request('courier_category') == 'B2B' ? 'selected' : '' }}>B2B</option>
-                            <option value="B2C" {{ request('courier_category') == 'B2C' ? 'selected' : '' }}>B2C</option>
-                        </select>
-                    </div>
-                    <div class="col-md-3 col-sm-6">
-                        <div class="d-flex gap-2 mt-1">
-                            <button type="button" class="btn btn-primary btn-sm" id="apply_filters">
-                                <i class="bx bx-search me-1"></i>Apply Filters
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm" id="clear_filters">
-                                <i class="bx bx-x me-1"></i>Clear Filters
-                            </button>
-                        </div>
-                    </div>
+
+            <!-- Courier Sub-filters -->
+            <div class="card-header py-2 border-bottom courier-filter-header" style="display: none; background-color: #f8f9fa;">
+                <div class="d-flex align-items-center gap-2 overflow-auto courier-filter-container px-2">
+                    <span class="text-muted small fw-bold me-2">COURlER:</span>
+                    <button class="btn btn-sm btn-outline-primary courier-filter-btn active" data-courier="">All</button>
+                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn" data-courier="xpressbees">Xpressbees (<span class="count">0</span>)</button>
+                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn" data-courier="delhivery">Delhivery (<span class="count">0</span>)</button>
+                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn" data-courier="ekart">Ekart (<span class="count">0</span>)</button>
+                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn" data-courier="dtdc_surface">DTDC (<span class="count">0</span>)</button>
                 </div>
             </div>
+
+            <!-- Hidden Filter State -->
+            <input type="hidden" id="from_date" name="from_date" value="{{ request('from_date') }}">
+            <input type="hidden" id="to_date" name="to_date" value="{{ request('to_date') }}">
+            <input type="hidden" id="vendor_id" name="vendor_id" value="{{ request('vendor_id') }}">
+            <input type="hidden" id="payment_method" name="payment_method" value="{{ request('payment_method') }}">
+            <input type="hidden" id="courier_category" name="courier_category" value="{{ request('courier_category') }}">
+            <input type="hidden" id="courier_company" name="courier_company" value="">
+            <!-- Filter Section Removed - Now using Popovers -->
 
             <div class="card-datatable">
                 <div id="bulk-actions" class="mb-3 p-3" style="display: none;">
@@ -474,28 +441,31 @@ $moduleName = 'Orders';
                     <button type="button" class="btn btn-primary" id="bulk-update-btn">
                         <i class="bx bx-refresh me-1"></i>Bulk Update
                     </button>
+                    <button type="button" class="btn btn-primary" id="bulk-manifest-btn">
+                        <i class="bx bx-file me-1"></i>Download Manifest
+                    </button>
                 </div>
                 <table id="orders-table" class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                     <thead class="table-header">
                         <tr>
                             <th data-orderable="false"><input type="checkbox" id="select-all"></th>
                             <th>{{__('Sr')}}</th>
-                            <th>{{ __('Shopify ID') }}</th>
-                            <th>{{ __('Order ID') }}</th>
-                            <th>{{ __('AWB Number') }}</th>
-                            <th>{{ __('Order Date') }}</th>
+                            <th>{{ __('Shopify ID') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Shopify ID"></i></th>
+                            <th>{{ __('Order ID') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Order ID"></i></th>
+                            <th>{{ __('AWB Number') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="AWB Number"></i></th>
+                            <th>{{ __('Order Date') }} <i class="bx bx-calendar filter-icon ms-1" data-filter="date" data-column="5" data-title="Order Date"></i></th>
                             @if(Auth::user()->type != 1)
-                            <th>{{ __('Client Name') }}</th>
+                            <th>{{ __('Client Name') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Client Name"></i></th>
                             @endif
-                            <th>{{ __('Product') }}</th>
-                            <th>{{ __('SKU') }}</th>
-                            <th>{{ __('Payment') }}</th>
-                            <th>{{ __('Shipping Charges') }}</th>
-                            <th>{{ __('Method') }}</th>
-                            <th>{{ __('Customer') }}</th>
-                            <th>{{ __('Phone') }}</th>
-                            <th>{{ __('Address') }}</th>
-                            <th>{{ __('Weight') }}</th>
+                            <th>{{ __('Product') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 7 : 6 }}" data-title="Product"></i></th>
+                            <th>{{ __('SKU') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 8 : 7 }}" data-title="SKU"></i></th>
+                            <th>{{ __('Payment') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 9 : 8 }}" data-title="Payment"></i></th>
+                            <th>{{ __('Shipping Charges') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 10 : 9 }}" data-title="Shipping Charges"></i></th>
+                            <th>{{ __('Method') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 11 : 10 }}" data-title="Method"></i></th>
+                            <th>{{ __('Customer') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 12 : 11 }}" data-title="Customer"></i></th>
+                            <th>{{ __('Phone') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 13 : 12 }}" data-title="Phone"></i></th>
+                            <th>{{ __('Address') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 14 : 13 }}" data-title="Address"></i></th>
+                            <th>{{ __('Weight') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 15 : 14 }}" data-title="Weight"></i></th>
                             <th data-orderable="false">{{ __('label') }}</th>
                             <th data-orderable="false">{{ __('Action') }}</th>
                         </tr>
@@ -736,30 +706,22 @@ $moduleName = 'Orders';
         height: 1px;
     }
 </style>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
-    $(document).ready(function() {
+    var dt_basic;
+    var currentStatus = '{{ request("courier_status", "0") }}';
+
+    $(function() {
+        'use strict';
+        
         $('.select2').select2({
             width: '100%'
         });
-        
-        // Completely disable ColReorder extension
-        if ($.fn.dataTable.ColReorder) {
-            $.fn.dataTable.ColReorder = undefined;
-        }
-        if ($.fn.DataTable.ColReorder) {
-            $.fn.DataTable.ColReorder = undefined;
-        }
-
-    });
-    var dt_basic;
-    var currentStatus = '{{ request("courier_status", "0") }}';
-    $(function() {
-        'use strict';
 
         var dt_basic_table = $('.datatables-basic');
 
@@ -798,6 +760,7 @@ $moduleName = 'Orders';
                         d.vendor_id = $('#vendor_id').val();
                         d.payment_method = $('#payment_method').val();
                         d.courier_category = $('#courier_category').val();
+                        d.courier_company = $('#courier_company').val();
                     }
                 },
                 columns: [{
@@ -806,7 +769,7 @@ $moduleName = 'Orders';
                         orderable: false,
                         searchable: false,
                         render: function(data, type, row) {
-                            if (row.status == 0) {
+                            if (row.status == 0 || row.status == 1) {
                                 return '<input type="checkbox" class="row-checkbox" value="' + data + '">';
                             }
                             return '';
@@ -829,15 +792,6 @@ $moduleName = 'Orders';
                     {
                         data: 'awb_number',
                         name: 'awb_number',
-                        // render: function(data, type, row, meta) {
-                        //     if(type === 'display'){
-                        //         return '<div class="editable-cell" data-id="' + row.id + '" data-field="awb_number" data-table="couriers">' +
-                        //             '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
-                        //             '<input type="text" class="form-control cell-input d-none" value="' + data + '" style="width:100px;display:inline-block;">' +
-                        //             '</div>';
-                        //     }
-                        //     return data;
-                        // }
                     },
                     {
                         data: 'created_date',
@@ -907,12 +861,6 @@ $moduleName = 'Orders';
                         data: 'shipping_charges',
                         name: 'shipping_charges',
                         render: function(data, type, row, meta) {
-                            // if (type === 'display') {
-                            //     return '<div class="editable-cell" data-id="' + row.id + '" data-field="shipping_charges" data-table="couriers">' +
-                            //         '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
-                            //         '<input type="number" class="form-control cell-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">' +
-                            //         '</div>';
-                            // }
                             return data;
                         }
                     },
@@ -986,12 +934,6 @@ $moduleName = 'Orders';
                         searchable: false
                     },
                     {
-                        data: 'cod_amt',
-                        name: 'cod_amt',
-                        visible: false,
-                        searchable: false
-                    },
-                    {
                         data: 'action',
                         name: 'action',
                         orderable: false,
@@ -1010,10 +952,10 @@ $moduleName = 'Orders';
                             // For mobile → card layout
                             var data = $.map(columns, function(col, i) {
                                 return col.title ?
-                                    `<div class="dt-card-item">
-                                        <div class="dt-card-label">${col.title}</div>
-                                        <div class="dt-card-value">${col.data}</div>
-                                    </div>` :
+                                    '<div class="dt-card-item">' +
+                                        '<div class="dt-card-label">' + col.title + '</div>' +
+                                        '<div class="dt-card-value">' + col.data + '</div>' +
+                                    '</div>' :
                                     '';
                             }).join('');
 
@@ -1031,15 +973,136 @@ $moduleName = 'Orders';
                 scrollX: false,
                 responsive: false,
                 columnDefs: [
-                    { "orderable": false, "targets": [0, 16, 17] }, // Disable ordering for checkbox, label, and action columns
-                    { "className": "no-reorder", "targets": "_all" }, // Add class to prevent reordering
-                    { "reorderable": false, "targets": "_all" } // Explicitly disable reordering for all columns
+                    { "orderable": false, "targets": "_all" } // Disable header click sorting to prevent conflicts with filter icons
                 ],
                 language: {
                     processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
                 }
             });
+
+            // Initialize Column Filters with the current table instance
+            initColumnFilters(dt_basic);
         }
+
+        // --- Status Toggle Handlers ---
+        $('.status-filter-card').on('click', function() {
+            $('.status-filter-card').removeClass('active');
+            $('.status-filter-item').removeClass('active');
+            $(this).addClass('active');
+            currentStatus = $(this).data('status');
+            updateCourierFilters();
+            if (dt_basic) dt_basic.ajax.reload();
+        });
+
+        $('.status-filter-item').on('click', function() {
+            $('.status-filter-card').removeClass('active');
+            $('.status-filter-item').removeClass('active');
+            $(this).addClass('active');
+            currentStatus = $(this).data('status');
+            updateCourierFilters();
+            if (dt_basic) dt_basic.ajax.reload();
+        });
+
+        // Courier Filter Click
+        $(document).on('click', '.courier-filter-btn', function() {
+            $('.courier-filter-btn').removeClass('active btn-outline-primary').addClass('btn-outline-secondary');
+            $(this).addClass('active btn-outline-primary').removeClass('btn-outline-secondary');
+            $('#courier_company').val($(this).data('courier'));
+            if (dt_basic) dt_basic.ajax.reload();
+        });
+
+        function updateCourierFilters() {
+            // Hide courier filters for "New" (0) and "All" (all) potentially, but user said mostly based on stage
+            if (currentStatus == '0') {
+                $('.courier-filter-header').hide();
+                $('#courier_company').val('');
+                return;
+            }
+
+            $('.courier-filter-header').show();
+            
+            // Fetch counts
+            $.ajax({
+                url: "{{ route('admin.orders.getCourierCounts') }}",
+                type: 'GET',
+                data: {
+                    courier_status: currentStatus,
+                    vendor_id: $('#vendor_id').val()
+                },
+                success: function(counts) {
+                    $('.courier-filter-btn').each(function() {
+                        var courier = $(this).data('courier');
+                        if (courier) {
+                            var count = counts[courier] || 0;
+                            // Special case for DTDC which might be split in DB
+                            if (courier === 'dtdc_surface') {
+                                count = (counts['dtdc_surface'] || 0) + (counts['dtdc_air'] || 0);
+                            }
+                            // Special case for Delhivery
+                            if (courier === 'delhivery') {
+                                count = (counts['delhivery'] || 0) + (counts['delhivery_air'] || 0);
+                            }
+                            $(this).find('.count').text(count);
+                        }
+                    });
+                }
+            });
+        }
+        
+        // Initial call
+        updateCourierFilters();
+
+        // --- Filter Actions ---
+        $('#apply_filters').on('click', function() {
+            if (dt_basic) dt_basic.ajax.reload();
+        });
+
+        $('#clear_filters').on('click', function() {
+            $('#from_date').val('');
+            $('#to_date').val('');
+            $('#vendor_id, #payment_method, #courier_category').val('').trigger('change');
+            currentStatus = 'all';
+            $('.status-filter-card').removeClass('active');
+            $('.status-filter-card[data-status="all"]').addClass('active');
+            if (dt_basic) dt_basic.ajax.reload();
+        });
+
+        // --- Export Actions ---
+        function exportOrders(format) {
+            var queryParams = $.param({
+                format: format,
+                courier_status: currentStatus,
+                from_date: $('#from_date').val(),
+                to_date: $('#to_date').val(),
+                vendor_id: $('#vendor_id').val(),
+                payment_method: $('#payment_method').val(),
+                courier_category: $('#courier_category').val(),
+                search: dt_basic ? dt_basic.search() : '',
+                type: "{{ $type }}"
+            });
+            var url = "{{ route('admin.orders.export') }}?" + queryParams;
+            window.open(url, '_blank');
+        }
+
+        $('#exportPDF, #exportPDFDesktop').on('click', function() {
+            exportOrders('pdf');
+        });
+
+        $('#exportExcel, #exportExcelDesktop').on('click', function() {
+            exportOrders('excel');
+        });
+
+        // --- Checkbox/Bulk Actions ---
+        $(document).on('change', '#select-all', function() {
+            $('.row-checkbox').prop('checked', this.checked);
+            toggleBulkActions();
+        });
+
+        $(document).on('change', '.row-checkbox', function() {
+            var allChecked = $('.row-checkbox:checked').length === $('.row-checkbox').length;
+            $('#select-all').prop('checked', allChecked);
+            toggleBulkActions();
+        });
     });
 
     function formatDate(dateStr, timeSet = "") {
@@ -1374,91 +1437,29 @@ $moduleName = 'Orders';
             span.show();
         }
     });
-    // Filter functionality
-    $('#apply_filters').on('click', function() {
-        dt_basic.ajax.reload();
-    });
-
-    $('#clear_filters').on('click', function() {
-        $('#from_date').val('');
-        $('#to_date').val('');
-        $('#vendor_id').val('').trigger('change');
-        $('#payment_method').val('');
-        $('#courier_category').val('');
-
-        // Also reset status to all
-        currentStatus = 'all';
-        $('.status-filter-card').removeClass('active');
-        $('.status-filter-card[data-status="all"]').addClass('active');
-
-        dt_basic.ajax.reload();
-    });
-
-    // Export functionality
-    function exportOrders(format) {
-        var queryParams = $.param({
-            format: format,
-            courier_status: currentStatus,
-            from_date: $('#from_date').val(),
-            to_date: $('#to_date').val(),
-            vendor_id: $('#vendor_id').val(),
-            payment_method: $('#payment_method').val(),
-            courier_category: $('#courier_category').val(),
-            search: dt_basic.search(),
-            type: "{{ $type }}"
-        });
-
-        var url = "{{ route('admin.orders.export') }}?" + queryParams;
-        window.open(url, '_blank');
-    }
-
-    $('#exportPDF, #exportPDFDesktop').on('click', function() {
-        exportOrders('pdf');
-    });
-
-    $('#exportExcel, #exportExcelDesktop').on('click', function() {
-        exportOrders('excel');
-    });
-
-    // Status Toggle Handlers
-    $('.status-filter-card').on('click', function() {
-        $('.status-filter-card').removeClass('active');
-        $('.status-filter-item').removeClass('active');
-        $(this).addClass('active');
-        currentStatus = $(this).data('status');
-        dt_basic.ajax.reload();
-    });
-
-    $('.status-filter-item').on('click', function() {
-        $('.status-filter-card').removeClass('active');
-        $('.status-filter-item').removeClass('active');
-        $(this).addClass('active');
-        currentStatus = $(this).data('status');
-        dt_basic.ajax.reload();
-    });
-
-    // Auto-apply filters when date/vendor/payment method/courier category changes (optional)
-    $('#from_date, #to_date, #vendor_id, #payment_method, #courier_category').on('change', function() {
-        // Uncomment below line if you want auto-apply on change
-        // $('#apply_filters').click();
-    });
-
-    // Checkbox functionality
-    $(document).on('change', '#select-all', function() {
-        $('.row-checkbox').prop('checked', this.checked);
-        toggleBulkActions();
-    });
-
-    $(document).on('change', '.row-checkbox', function() {
-        var allChecked = $('.row-checkbox:checked').length === $('.row-checkbox').length;
-        $('#select-all').prop('checked', allChecked);
-        toggleBulkActions();
-    });
 
     function toggleBulkActions() {
-        var checkedCount = $('.row-checkbox:checked').length;
+        var checkedRows = $('.row-checkbox:checked');
+        var checkedCount = checkedRows.length;
+        
         if (checkedCount > 0) {
             $('#bulk-actions').show();
+            
+            // Manifest button should only show for status >= 1
+            var showManifest = true;
+            checkedRows.each(function() {
+                var rowData = dt_basic.row($(this).closest('tr')).data();
+                if (rowData && (rowData.courier_status === 0 || rowData.courier_status === "0")) {
+                    showManifest = false;
+                    return false; // Break
+                }
+            });
+            
+            if (showManifest) {
+                $('#bulk-manifest-btn').show();
+            } else {
+                $('#bulk-manifest-btn').hide();
+            }
         } else {
             $('#bulk-actions').hide();
         }
@@ -1500,6 +1501,38 @@ $moduleName = 'Orders';
             $('#bulkLabelModal').modal('hide');
             $btn.prop('disabled', false).html(originalHtml);
         }, 2000);
+    });
+
+    // Bulk Manifest Button Click
+    $('#bulk-manifest-btn').on('click', function() {
+        var selectedIds = [];
+        $('.row-checkbox:checked').each(function() {
+            selectedIds.push($(this).val());
+        });
+
+        if (selectedIds.length === 0) {
+            toastr.error('Please select at least one order');
+            return;
+        }
+
+        // Create a hidden form and submit it to trigger download
+        var form = $('<form>', {
+            action: "{{ route('admin.orders.downloadManifest') }}",
+            method: 'POST',
+            target: '_blank'
+        }).append($('<input>', {
+            type: 'hidden',
+            name: '_token',
+            value: '{{ csrf_token() }}'
+        })).append($('<input>', {
+            type: 'hidden',
+            name: 'ids',
+            value: selectedIds.join(',')
+        }));
+
+        $('body').append(form);
+        form.submit();
+        form.remove();
     });
 
     // Bulk Update Button Click

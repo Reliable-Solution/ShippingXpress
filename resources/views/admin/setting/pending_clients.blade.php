@@ -26,7 +26,7 @@ $moduleName = "Client Management"
       </div>
     @endif
 
-    <div class="row mb-3">
+    <!-- <div class="row mb-3">
       <div class="col-md-3">
         <label class="form-label">Client</label>
         <select id="user_filter" class="form-select select2">
@@ -38,11 +38,11 @@ $moduleName = "Client Management"
       </div>
       <div class="col-md-3">
         <label class="form-label">From Date</label>
-        <input type="date" id="from_date" class="form-control">
+        <input type="date" id="from_date_old" class="form-control">
       </div>
       <div class="col-md-3">
         <label class="form-label">To Date</label>
-        <input type="date" id="to_date" class="form-control">
+        <input type="date" id="to_date_old" class="form-control">
       </div>
       <div class="col-md-3">
         <label class="form-label">&nbsp;</label>
@@ -51,19 +51,40 @@ $moduleName = "Client Management"
           <button type="button" id="clear_filter" class="btn btn-secondary">Clear Filters</button>
         </div>
       </div>
-    </div>
+    </div> -->
 
-    <div class="table-responsive">
-      <table class="datatables-basic table table-bordered">
-        <thead>
+    <!-- Hidden Filter Persistence -->
+    <input type="hidden" id="date_field" name="date_field" value="created_at">
+    <input type="hidden" id="from_date" name="from_date" value="">
+    <input type="hidden" id="to_date" name="to_date" value="">
+    <input type="hidden" id="user_filter" name="user_id" value="">
+
+    <div class="card-datatable table-responsive">
+      <table class="datatables-basic admin-table table table-bordered border-top">
+        <thead class="table-header">
           <tr>
-            <th>ID</th>
-            <th>Company Name</th>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Mobile</th>
+            <th>SR No</th>
+            <th>
+              Company Name
+              <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Company Name"></i>
+            </th>
+            <th>
+              Name
+              <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Name"></i>
+            </th>
+            <th>
+              Email
+              <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Email"></i>
+            </th>
+            <th>
+              Mobile
+              <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Mobile"></i>
+            </th>
             <th>Is Verified</th>
-            <th>Registered Date</th>
+            <th>
+              Registered Date
+              <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="6" data-date-field="created_at" data-title="Registered Date"></i>
+            </th>
             <th>Actions</th>
           </tr>
         </thead>
@@ -73,6 +94,7 @@ $moduleName = "Client Management"
     </div>
   </div>
 </div>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
@@ -134,6 +156,7 @@ $(document).ready(function() {
         d.user_id = $('#user_filter').val();
         d.from_date = $('#from_date').val();
         d.to_date = $('#to_date').val();
+        d.date_field = $('#date_field').val();
       }
     },
     columns: [
@@ -154,15 +177,12 @@ $(document).ready(function() {
       },
       {
         data: 'created_at',
-        name: 'created_at',
-        render: function(data) {
-          return new Date(data).toLocaleDateString();
-        }
+        name: 'created_at'
       },
       { data: 'action', name: 'action', orderable: false, searchable: false }
     ],
     responsive: true,
-    dom: '<"card-header border-bottom p-1"<"head-label"><"dt-action-buttons text-end"B>><"d-flex justify-content-between align-items-center mx-0 row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"d-flex justify-content-between mx-0 row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+    dom: '<"row p-2"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
     displayLength: 25,
     lengthMenu: [25, 50, 100, 500, 1000],
     buttons: [],
@@ -173,6 +193,8 @@ $(document).ready(function() {
       }
     }
   });
+
+  initColumnFilters(table);
 
   $(document).on('change', '.verify-toggle', function() {
     var checkbox = $(this);

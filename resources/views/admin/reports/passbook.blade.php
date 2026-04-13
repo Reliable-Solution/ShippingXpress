@@ -52,7 +52,7 @@ $moduleName = "PassBook"
             </div>
 
             <!-- Filters Section -->
-            <div class="card-header border-bottom">
+            <!-- <div class="card-header border-bottom">
                 <div class="row g-3 align-items-end">
                     <div class="col-md-3 col-sm-6">
                         <label for="vendor_id" class="form-label fw-semibold">Vendor/Client</label>
@@ -74,16 +74,25 @@ $moduleName = "PassBook"
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
                 <div class="card-datatable">
                 <div class="table-responsive" style="overflow-x: auto;">
                     <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                         <thead class="table-header">
                             <tr>
                                 <th style="width:10px;">Sr No</th>
-                                <th>Vendor Name</th>
-                                <th>Email</th>
-                                <th>Wallet Balance</th>
+                                <th>
+                                    Vendor Name
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Vendor"></i>
+                                </th>
+                                <th>
+                                    Email
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Email"></i>
+                                </th>
+                                <th>
+                                    Wallet Balance
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Balance"></i>
+                                </th>
                                 <th style="width:150px;">Action</th>
                             </tr>
                         </thead>
@@ -96,7 +105,9 @@ $moduleName = "PassBook"
 @endsection
 
 @section('page-script')
+<script src="{{ asset('assets/js/column-visibility.js') }}"></script>
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+@include('admin.partials._column_filters')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
@@ -123,10 +134,18 @@ $(function() {
             { data: 'wallet_balance_formatted', name: 'wallet_balance_formatted' },
             { data: 'action', name: 'action', orderable: false, searchable: false }
         ],
-        pageLength: 10,
+        ordering: false,
+        order: [],
+        pageLength: 25,
+        lengthMenu: [10, 25, 50, 100],
         dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
         language: {
-            processing: '<i class="fa fa-spinner fa-spin"></i>'
+            processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i>'
+        },
+        initComplete: function() {
+            var dt = this.api();
+            initColumnFilters(dt);
+            initColumnVisibility(dt);
         }
     });
 

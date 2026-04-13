@@ -82,7 +82,7 @@ $moduleName = 'Payment Report'
             </div>
             
             <!-- Filter Section -->
-            <div class="card-header border-bottom">
+            <!-- <div class="card-header border-bottom">
                 <div class="row g-3 align-items-end">
                     @if(auth()->user()->type == 0 || auth()->user()->type == 2)
                     <div class="col-md-2 col-sm-6">
@@ -133,19 +133,40 @@ $moduleName = 'Payment Report'
                         </div>
                     </div>
                 </div>
-            </div>
+            </div> -->
             
             <div class="card-datatable">
+                    <!-- Hidden inputs for pop-over date filters -->
+                    <input type="hidden" id="from_date">
+                    <input type="hidden" id="to_date">
                     <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                         <thead class="table-header">
                             <tr>
                                 <th style="width:10px;">Sr No</th>
-                                <th>Seller Details</th>
-                                <th>Order Details</th>
-                                <th>Courier Company</th>
-                                <th>Order Date</th>
-                                <th>Delivery Date</th>
-                                <th>Shipping Charges</th>
+                                <th>
+                                    Seller Details
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Seller"></i>
+                                </th>
+                                <th>
+                                    Order Details
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Order/AWB"></i>
+                                </th>
+                                <th>
+                                    Courier Company
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Courier"></i>
+                                </th>
+                                <th>
+                                    Order Date
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="4" data-title="Order Date"></i>
+                                </th>
+                                <th>
+                                    Delivery Date
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="5" data-title="Delivery Date"></i>
+                                </th>
+                                <th>
+                                    Shipping Charges
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Charges"></i>
+                                </th>
                             </tr>
                         </thead>
                     </table>
@@ -157,7 +178,9 @@ $moduleName = 'Payment Report'
 
 
 @section('page-script')
+<script src="{{ asset('assets/js/column-visibility.js') }}"></script>
 <script src="{{ asset('assets/js/datatables-bootstrap5.js') }}"></script>
+@include('admin.partials._column_filters')
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
@@ -187,12 +210,12 @@ $(function() {
             },
             columns: [
                 { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
-                { data: 'seller_details', name: 'seller_details', orderable: false },
-                { data: 'order_details', name: 'order_details', orderable: false },
-                { data: 'courier_company', name: 'courier_company' },
-                { data: 'order_date', name: 'order_date' },
-                { data: 'delivery_date', name: 'delivery_date' },
-                { data: 'shipping_charges_formatted', name: 'shipping_charges_formatted' },
+                { data: 'seller_details', name: 'seller_details', orderable: false, searchable: true },
+                { data: 'order_details', name: 'order_details', orderable: false, searchable: true },
+                { data: 'courier_company', name: 'courier_company', searchable: true },
+                { data: 'order_date', name: 'order_date', searchable: true },
+                { data: 'delivery_date', name: 'delivery_date', searchable: true },
+                { data: 'shipping_charges_formatted', name: 'shipping_charges_formatted', searchable: true },
             ],
             responsive: {
                 details: {
@@ -217,7 +240,8 @@ $(function() {
                     }
                 }
             },
-            order: [[4, 'desc']], // Sort by order date column descending
+            order: [], 
+            ordering: false,
             pageLength: 25,
             lengthMenu: [25, 50, 100, 500, 1000],
             dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
@@ -226,6 +250,11 @@ $(function() {
             responsive: false,
             language: {
                 processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span>'
+            },
+            initComplete: function() {
+                var dt = this.api();
+                initColumnFilters(dt);
+                initColumnVisibility(dt);
             }
         });
     }

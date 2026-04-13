@@ -86,6 +86,8 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/update-shipment-details', [CourierOrderController::class, 'updateShipmentDetails'])->name('orders.updateShipmentDetails');
     Route::post('/dynamic-update', [CourierOrderController::class, 'dynamicUpdate'])->name('orders.dynamicUpdate');
     Route::post('/bulk-update-courier-company', [CourierOrderController::class, 'bulkUpdateCourierCompany'])->name('orders.bulkUpdateCourierCompany');
+    Route::post('/orders/download-manifest', [CourierOrderController::class, 'downloadManifest'])->name('orders.downloadManifest');
+    Route::get('/get-courier-counts', [CourierOrderController::class, 'getCourierCounts'])->name('orders.getCourierCounts');
     Route::post('/create-ekart-shipment', [CourierOrderController::class, 'createEkartShipment'])->name('orders.createEkartShipment');
     Route::post('/create-xpressbee-shipment', [CourierOrderController::class, 'createXpressbeeShipment'])->name('orders.createXpressbeeShipment');
     Route::post('/create-delhivery-Shipment', [CourierOrderController::class, 'createDelhiveryShipment'])->name('orders.createDelhiveryShipment');

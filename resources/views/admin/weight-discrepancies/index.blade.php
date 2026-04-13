@@ -160,14 +160,26 @@ $moduleName = "Weight Discrepancies"
             <thead class="table-header">
                 <tr>
                     <th>SR NO</th>
-                    <th>Status Updated On</th>
-                    <th>User Name</th>
-                    <th>Shipping Details</th>
+                    <th>
+                        Status Updated On
+                        <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="1" data-title="Updated Date"></i>
+                    </th>
+                    <th>
+                        User Name
+                        <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="User Name"></i>
+                    </th>
+                    <th>
+                        Shipping Details
+                        <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="AWB/Details"></i>
+                    </th>
                     <th>Applied Weight</th>
-                    <th>Charged Weight</th>
+                    <th>Charged Weight <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Charged Weight"></i></th>
                     <th>Excess Weight & Charges</th>
                     <th>Courier Images</th>
-                    <th>Status</th>
+                    <th>
+                        Status
+                        <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="8" data-title="Status"></i>
+                    </th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -285,6 +297,7 @@ $moduleName = "Weight Discrepancies"
         </div>
     </div>
 </div>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
@@ -368,6 +381,8 @@ $(document).ready(function() {
                 searchPlaceholder: "Search...",
             }
         });
+
+        initColumnFilters(table);
 
         $('#apply-filter').on('click', function() {
             table.ajax.reload();

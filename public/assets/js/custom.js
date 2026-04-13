@@ -2,6 +2,21 @@
  * You can use jquery here
  */
 
+// Globally disable DataTables sorting by default, except for the Orders page
+// We use a self-invoking function and a short interval to ensure this catches DataTables if it loads late
+(function() {
+    var checkDt = setInterval(function() {
+        if (typeof $ !== 'undefined' && $.fn && $.fn.dataTable) {
+            $.extend(true, $.fn.dataTable.defaults, {
+                ordering: window.location.pathname.includes('/admin/orders') ? true : false
+            });
+            clearInterval(checkDt);
+        }
+    }, 100);
+    // Safety clear after 5 seconds
+    setTimeout(function() { clearInterval(checkDt); }, 5000);
+})();
+
 $('.calculate_vol_weight').keyup(function() {
     $('#vol_weight').val('');
     var l = $("#length").val();

@@ -46,7 +46,7 @@ $moduleName = "COD Payouts";
       </div>
 
       <!-- Filter Section -->
-      <div class="card-header border-bottom">
+      <!-- <div class="card-header border-bottom">
         <div class="row g-3 align-items-end">
           <div class="col-md-3 col-sm-6">
             <label for="from_date" class="form-label fw-semibold">From Date</label>
@@ -87,24 +87,45 @@ $moduleName = "COD Payouts";
             </div>
           </div>
         </div>
-      </div>
+      </div> -->
 
       <div class="card-datatable">
         <table id="payout-table" class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
           <thead class="table-header">
             <tr>
               <th>{{ __('Sr No') }}</th>
-              <th>{{ __('Seller Details') }}</th>
-              <th>{{ __('Generate On') }}</th>
-              <th>{{ __('Receive Amount') }}</th>
-              <th>{{ __('Cod Charges') }}</th>
-              <th>{{ __('Gst Amount') }}</th>
-              <th>{{ __('Transfer To Wallet') }}</th>
-              <th>{{ __('Net Amount') }}</th>
-              <th>{{ __('Status') }}</th>
+              <th>
+                {{ __('Seller Details') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Seller"></i>
+              </th>
+              <th>
+                {{ __('Generate On') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-date-field="created_at" data-column="2" data-title="Date"></i>
+              </th>
+              <th>
+                {{ __('Receive Amount') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Amount"></i>
+              </th>
+              <th>{{ __('Cod Charges') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Cod Charges"></i></th>
+              <th>{{ __('Gst Amount') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Gst Amount"></i></th>
+              <th>{{ __('Transfer To Wallet') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Transfer To Wallet"></i></th>
+              <th>
+                {{ __('Net Amount') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Net Amount"></i>
+              </th>
+              <th>
+                {{ __('Status') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="8" data-title="Status"></i>
+              </th>
               <th>{{ __('Note') }}</th>
-              <th>{{ __('Reference No') }}</th>
-              <th>{{ __('Payment Date') }}</th>
+              <th>
+                {{ __('Reference No') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="10" data-title="Reference"></i>
+              </th>
+              <th>
+                {{ __('Payment Date') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-date-field="payment_date" data-column="11" data-title="Payment Date"></i>
+              </th>
               <th>{{ __('Action') }}</th>
             </tr>
           </thead>
@@ -146,10 +167,11 @@ $moduleName = "COD Payouts";
       </form>
     </div>
   </div>
-</div>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
+<script src="{{ asset('assets/js/column-visibility.js') }}"></script>
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
@@ -244,13 +266,16 @@ $moduleName = "COD Payouts";
         displayLength: 25,
         lengthMenu: [25, 50, 100, 500, 1000],
         dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-        order: [
-          [2, 'desc']
-        ],
+        ordering: false,
+        order: [],
         scrollX: false,
         responsive: false,
         language: {
           processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
+        },
+        initComplete: function() {
+          initColumnFilters(dt_payout);
+          initColumnVisibility(dt_payout);
         }
       });
 

@@ -31,25 +31,65 @@ class TicketController extends Controller
                 $query->where('status', $request->status);
             }
 
+            // Get date field selection (default to created_at)
+            $dateField = $request->get('date_field', 'created_at');
+
+            // Apply date range filters based on selected field
             if ($request->has('from_date') && !empty($request->from_date)) {
-                $query->whereDate('created_at', '>=', $request->from_date);
+                $query->whereDate($dateField, '>=', $request->from_date);
             }
             if ($request->has('to_date') && !empty($request->to_date)) {
-                $query->whereDate('created_at', '<=', $request->to_date);
+                $query->whereDate($dateField, '<=', $request->to_date);
             }
 
             return DataTables::of($query)
                 ->addIndexColumn()
+                ->filter(function ($query) use ($request) {
+                    $columns = $request->input('columns');
+                    if (is_array($columns)) {
+                        foreach ($columns as $column) {
+                            $searchValue = $column['search']['value'] ?? null;
+                            if ($searchValue && $searchValue !== '') {
+                                $colName = $column['name'] ?? null;
+                                switch ($colName) {
+                                    case 'awb_number':
+                                        $query->where('awb_number', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'user_name':
+                                        $query->where(function ($q) use ($searchValue) {
+                                            $q->whereHas('user', function ($q2) use ($searchValue) {
+                                                $q2->where('name', 'like', "%{$searchValue}%");
+                                            })
+                                            ->orWhere('contact_name', 'like', "%{$searchValue}%")
+                                            ->orWhere('contact_phone', 'like', "%{$searchValue}%");
+                                        });
+                                        break;
+                                    case 'description':
+                                        $query->where('description', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'status':
+                                        $statusMap = ['open' => 'open', 'resolved' => 'resolved'];
+                                        $mappedValue = $statusMap[strtolower(trim($searchValue))] ?? null;
+                                        if ($mappedValue) {
+                                            $query->where('status', $mappedValue);
+                                        } else {
+                                            $query->where('status', 'like', "%{$searchValue}%");
+                                        }
+                                        break;
+                                    case 'created_at':
+                                        $query->whereDate('created_at', $searchValue);
+                                        break;
+                                }
+                            }
+                        }
+                    }
+                })
                 ->addColumn('status', function ($row) {
-
                     $statusClasses = [
                         'open' => 'bg-warning',
                         'resolved' => 'bg-success',
                     ];
-
                     $statusClass = $statusClasses[$row->status] ?? 'bg-light text-dark';
-
-                    // Extra class condition
                     $badgeClass = ($row->status == 'resolved') ? 'badge' : 'badge1';
                     return '<span class="' . $badgeClass . ' ' . $statusClass . '">' . ucfirst($row->status) . '</span>';
                 })
@@ -65,15 +105,12 @@ class TicketController extends Controller
                         '<span class="text-muted">No description</span>';
                 })
                 ->addColumn('action', function ($row) {
-
                     return '
                         <div class="action-buttons">
-
                         <a href="' . route('admin.tickets.edit', $row->id) . '"
                         class="btn-action btn-edit" title="Edit">
                             <i class="bx bx-edit-alt"></i>
                         </a>
-
                         <form action="' . route('admin.tickets.destroy', $row->id) . '"
                             method="POST"
                             style="display:inline-block;">
@@ -87,6 +124,9 @@ class TicketController extends Controller
                         </form>
                         </div>
                     ';
+                })
+                ->editColumn('created_at', function ($row) {
+                    return $row->created_at->format('Y-m-d');
                 })
                 ->rawColumns(['status', 'contact', 'description', 'action'])
                 ->make(true);

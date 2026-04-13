@@ -30,7 +30,7 @@ $moduleName = "Staff Management";
         @endif
 
         <!-- Date Range Filter -->
-        <div class="card-header border-bottom">
+        <!-- <div class="card-header border-bottom">
           <form method="GET" action="{{ route('admin.staff.index') }}">
             <div class="row g-3 align-items-end">
               <div class="col-md-3 col-sm-6">
@@ -53,60 +53,46 @@ $moduleName = "Staff Management";
               </div>
             </div>
           </form>
-        </div>
+        </div> -->
+
+        <!-- Hidden Filter Persistence -->
+        <input type="hidden" id="date_field" name="date_field" value="created_at">
+        <input type="hidden" id="from_date" name="from_date" value="">
+        <input type="hidden" id="to_date" name="to_date" value="">
 
         <div class="table-responsive">
           <table class="admin-table table table-bordered table-hover border-top" id="staffTable">
             <thead class="table-header">
               <tr>
                 <th>SR No</th>
-                <th>Name</th>
-                <th>Mobile</th>
-                <th>Email</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Created At</th>
+                <th>
+                  Name
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Name"></i>
+                </th>
+                <th>
+                  Mobile
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Mobile"></i>
+                </th>
+                <th>
+                  Email
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Email"></i>
+                </th>
+                <th>
+                  Role
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Role"></i>
+                </th>
+                <th>
+                  Status
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Status"></i>
+                </th>
+                <th>
+                  Created At
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="6" data-date-field="created_at" data-title="Created Date"></i>
+                </th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              @foreach($staff as $index => $member)
-              <tr>
-                <td>{{ $index + 1 }}</td>
-                <td>{{ $member->name }}</td>
-                <td>{{ $member->mobile_no }}</td>
-                <td>{{ $member->email }}</td>
-                <td>
-                  @if($member->role)
-                  <span class="status-badge badge-primary">{{ $member->role->name }}</span>
-                  @else
-                  <span class="status-badge badge-info">No Role</span>
-                  @endif
-                </td>
-                <td>
-                  @if($member->status == 1)
-                  <span class="status-badge badge-success">Active</span>
-                  @else
-                  <span class="status-badge badge-danger">Inactive</span>
-                  @endif
-                </td>
-                <td>{{ $member->created_at->format('d M Y') }}</td>
-                <td>
-                  <div class="action-buttons">
-                    <a href="{{ route('admin.staff.edit', $member->id) }}" class="btn-action btn-edit" title="Edit">
-                      <i class="bx bx-edit"></i>
-                    </a>
-                    <form action="{{ route('admin.staff.destroy', $member->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this staff member?');">
-                      @csrf
-                      @method('DELETE')
-                      <button type="submit" class="btn-action btn-delete" title="Delete">
-                        <i class="bx bx-trash"></i>
-                      </button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-              @endforeach
             </tbody>
           </table>
         </div>
@@ -114,18 +100,40 @@ $moduleName = "Staff Management";
     </div>
   </div>
 </div>
+@include('admin.partials._column_filters')
 @endsection
 
 @section('page-script')
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
   $(document).ready(function() {
-    $('#staffTable').DataTable({
+    var table = $('#staffTable').DataTable({
+      processing: true,
+      serverSide: true,
+      ajax: {
+        url: "{{ route('admin.staff.index') }}",
+        data: function(d) {
+          d.date_field = $('#date_field').val();
+          d.from_date = $('#from_date').val();
+          d.to_date = $('#to_date').val();
+        }
+      },
+      columns: [
+        { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false },
+        { data: 'name', name: 'name' },
+        { data: 'mobile_no', name: 'mobile_no' },
+        { data: 'email', name: 'email' },
+        { data: 'role_name', name: 'role_name' },
+        { data: 'status', name: 'status' },
+        { data: 'created_at', name: 'created_at' },
+        { data: 'action', name: 'action', orderable: false, searchable: false }
+      ],
       responsive: true,
       dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
       displayLength: 25,
       lengthMenu: [25, 50, 100, 500, 1000],
     });
+    initColumnFilters(table);
   });
 </script>
 @endsection
