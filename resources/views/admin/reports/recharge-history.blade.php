@@ -95,8 +95,8 @@ $moduleName = 'Recharge History'
                     </div>
                     @endif
                     <div class="col-md-2 col-sm-6">
-                        <label for="payment_status" class="form-label fw-semibold">Payment Status</label>
-                        <select class="form-select" id="payment_status" name="payment_status">
+                        <label for="payment_status_filter" class="form-label fw-semibold">Payment Status</label>
+                        <select class="form-select" id="payment_status_filter" name="payment_status">
                             <option value="">Select Payment Status</option>
                             <option value="pending">Pending</option>
                             <option value="success">Approved</option>
@@ -169,8 +169,8 @@ $moduleName = 'Recharge History'
                 <div class="modal-body">
                     <input type="hidden" id="recharge_id" name="id">
                     <div class="mb-3">
-                        <label for="payment_status" class="form-label">Payment Status</label>
-                        <select class="form-select" id="payment_status" name="payment_status" required>
+                        <label for="modal_payment_status" class="form-label">Payment Status</label>
+                        <select class="form-select" id="modal_payment_status" name="payment_status" required>
                             <option value="pending">Pending</option>
                             <option value="success">Approved</option>
                             <option value="failed">Rejected</option>
@@ -218,7 +218,7 @@ $(function() {
                     d.from_date = $('#from_date').val();
                     d.to_date = $('#to_date').val();
                     d.vendor_id = $('#vendor_filter').val();
-                    d.payment_status = $('#payment_status').val();
+                    d.payment_status = $('#payment_status_filter').val();
                     d.payment_mode = $('#payment_mode').val();
                 }
             },
@@ -281,7 +281,7 @@ $(function() {
         $('#from_date').val('');
         $('#to_date').val('');
         $('#vendor_filter').val('').trigger('change');
-        $('#payment_status').val('');
+        $('#payment_status_filter').val('');
         $('#payment_mode').val('');
         dt_basic.ajax.reload();
     });
@@ -304,9 +304,10 @@ $(document).on('click', '.approve-btn', function(e) {
     e.stopPropagation();
     var id = $(this).data('id');
     var notes = $(this).data('notes');
+    var status = $(this).data('status');
 
     $('#recharge_id').val(id);
-    $('#payment_status').val('success');
+    $('#modal_payment_status').val(status || 'pending');
     $('#notes').val(notes || '');
     $('#approveModal').modal('show');
 });

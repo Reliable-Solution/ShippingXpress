@@ -109,6 +109,9 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('vendor-payment-requests', [VendorPaymentRequestController::class, 'store'])->name('vendorPaymentRequests.store');
     Route::post('vendor-payment-requests/{id}/update', [VendorPaymentRequestController::class, 'update'])->name('vendorPaymentRequests.update');
     Route::get('vendor-payment-requests-ajax', [VendorPaymentRequestController::class, 'vendorAjaxList'])->name('vendorPaymentRequests.vendorAjax');
+    Route::post('vendor-payment-requests/initiate-razorpay', [VendorPaymentRequestController::class, 'initiateRazorpay'])->name('vendorPaymentRequests.initiateRazorpay');
+    Route::post('vendor-payment-requests/verify-razorpay', [VendorPaymentRequestController::class, 'verifyRazorpay'])->name('vendorPaymentRequests.verifyRazorpay');
+    Route::post('vendor-payment-requests/utilize-cod', [VendorPaymentRequestController::class, 'utilizeCod'])->name('vendorPaymentRequests.utilizeCod');
     Route::resource('tickets', TicketController::class)->names('tickets');
 
     // Admin-only routes (no vendor verification needed)

@@ -46,9 +46,9 @@ class ProductMasterController extends Controller
                 })
                 ->addColumn('status_badge', function ($row) {
                     if ($row->status == '1') {
-                        return '<span class="badge bg-label-success">ACTIVE</span>';
+                        return '<span class="badge bg-success">ACTIVE</span>';
                     }
-                    return '<span class="badge bg-label-danger">INACTIVE</span>';
+                    return '<span class="badge1 bg-warning">INACTIVE</span>';
                 })
                 ->addColumn('action', function ($row) {
                     $editUrl = route('admin.product-master.edit', $row->id);

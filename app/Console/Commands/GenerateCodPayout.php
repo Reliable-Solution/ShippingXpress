@@ -94,17 +94,19 @@ class GenerateCodPayout extends Command
                     DB::beginTransaction();
 
                     $totalAmount = 0;
+                    $totalCodUtilize = 0;
                     $orderIds = [];
 
                     foreach ($orders as $order) {
                         $totalAmount += floatval($order->cod_amt);
+                        $totalCodUtilize += floatval($order->cod_utilize ?? 0);
                         $orderIds[] = $order->id;
                     }
 
                     $codPercentage = floatval($plan->percentage ?? 0);
                     $codCharges = ($totalAmount * $codPercentage) / 100;
                     $gstAmt = $codCharges * 0.18; // 18% GST
-                    $netAmount = $totalAmount - $codCharges - $gstAmt;
+                    $netAmount = $totalAmount - $codCharges - $gstAmt - $totalCodUtilize;
 
                     // Create aggregated payout entry
                     CodPayout::create([
@@ -112,7 +114,7 @@ class GenerateCodPayout extends Command
                         'amount' => $totalAmount,
                         'cod_charges' => $codCharges,
                         'gst_amt' => $gstAmt,
-                        'cod_balance_transfer_to_wallet' => 0,
+                        'cod_balance_transfer_to_wallet' => $totalCodUtilize,
                         'net_amount' => $netAmount,
                         'status' => 'unpaid',
                         'note' => null,
