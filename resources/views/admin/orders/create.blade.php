@@ -127,7 +127,7 @@ $moduleName = 'Create Order';
                         </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('Alternative Phone') }}</label>
-                            <input type="text" name="shipping_Alternative_phoneno" id="shipping_Alternative_phoneno" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_Alternative_phoneno') }}">
+                            <input type="text" name="shipping_Alternative_phoneno" id="shipping_Alternative_phoneno" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('shipping_Alternative_phoneno') }}">
                             <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_Alternative_phoneno' ])
                         </div>

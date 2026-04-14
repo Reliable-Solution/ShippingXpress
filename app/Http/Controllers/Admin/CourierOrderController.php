@@ -293,6 +293,17 @@ class CourierOrderController extends Controller
                             </li>';
                     }
 
+                    // Download POD Button for Delivered/RTO Delivered
+                    if (in_array($row->courier_status, [8, 13])) {
+                        $podUrl = route('admin.orders.downloadPOD', $row->id);
+                        $actions .= '
+                            <li>
+                                <a class="dropdown-item text-success" href="' . $podUrl . '">
+                                    <i class="bx bx-cloud-download me-1"></i> Download POD
+                                </a>
+                            </li>';
+                    }
+
                     $actions .= '
                         </ul>
                     </div>';
@@ -674,8 +685,8 @@ class CourierOrderController extends Controller
             // Handle COD charges separately
             $courier->cod_charges = $request->cod_charges ?? 0;
             $courier->cod_amt = $request->cod_amt ?? 0;
-            $courier->tax_amount = $request->tax_amount;
-            $courier->discount = $request->discount;
+            $courier->tax_amount = $request->tax_amount ?? 0;
+            $courier->discount = $request->discount ?? 0;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
             $courier->vendor_id = $request->vendor_id;
             $courier->vendor_order_no = $request->vendor_order_no;
@@ -849,6 +860,8 @@ class CourierOrderController extends Controller
             $courier->status = 0; // 0 = Orders, 1 = Shipments
             $courier->vendor_id = $request->vendor_id;
             $courier->vendor_order_no = $request->vendor_order_no;
+            $courier->return_reason = $request->return_reason;
+            $courier->transport_mode = $request->transport_mode ?? 'Surface';
             $courier->save();
 
             $courierShippingDetail = new CourierShippingDetail();
@@ -4085,6 +4098,8 @@ class CourierOrderController extends Controller
                 'shippingDetail',
                 'products',
                 'vendor',
+                'vendor.vendorDetails',
+                'qcQuestion',
                 'warehouse.user'
             ])->find($orderId);
 
@@ -4151,6 +4166,7 @@ class CourierOrderController extends Controller
                 'tax_amount' => $courier->tax_amount,
                 'discount' => $courier->discount,
                 'seller_name' => $courier->seller_name,
+                'return_reason' => $courier->return_reason,
 
                 // From courier_shipping_details table (consignee/customer info)
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
@@ -4175,6 +4191,13 @@ class CourierOrderController extends Controller
 
                 // From courier_products table (product details)
                 'product_name' => $courier->products->pluck('name')->implode(', '),
+                'product_sku' => $firstProduct->sku ?? '', // Added for QC details
+                'product_images' => array_filter([
+                    $courier->qcQuestion->image1 ?? null,
+                    $courier->qcQuestion->image2 ?? null,
+                    $courier->qcQuestion->image3 ?? null,
+                    $courier->qcQuestion->image4 ?? null,
+                ]), // Added for QC details
                 'product_qty' => $courier->products->sum('qty'),
                 'product_amount' => $finalAmount,
                 'products' => $courier->products->map(function ($product) {
@@ -4232,7 +4255,6 @@ class CourierOrderController extends Controller
 
                 // Category and return reason
                 'category_of_goods' => $courier->courier_category ?? 'General',
-                'return_reason' => '',
 
                 // Drop Location (Consignee Address)
                 'drop_location' => [
@@ -4286,7 +4308,11 @@ class CourierOrderController extends Controller
             }
 
             // dd($orderData);
-            $result = $ekartService->createShipment($orderData);
+            if ($courier->courier_type == 'QCReverse') {
+                $result = $ekartService->createReverseShipment($orderData);
+            } else {
+                $result = $ekartService->createShipment($orderData);
+            }
 
             if ($result['status']) {
                 $courier->courier_company = 'ekart';
@@ -4366,7 +4392,9 @@ class CourierOrderController extends Controller
                 'shippingDetail',
                 'products',
                 'vendor',
-                'warehouse.user'
+                'warehouse.user',
+                'vendor.vendorDetails',
+                'qcQuestion',
             ])->find($orderId);
 
             if (!$courier) {
@@ -4446,7 +4474,24 @@ class CourierOrderController extends Controller
                 'return_state' => $courier->warehouse->state ?? '',
                 'return_pin' => $courier->warehouse->zip_code ?? '',
                 'return_phone' => $courier->warehouse->contact_number ?? '',
-
+                
+                'uploadedimage' => $courier->qcQuestion->image1 ?? '',
+                'uploadedimage2' => $courier->qcQuestion->image2 ?? '',
+                'uploadedimage3' => $courier->qcQuestion->image3 ?? '',
+                'uploadedimage4' => $courier->qcQuestion->image4 ?? '',
+                'product_usage' => $courier->qcQuestion->used_product ?? '',
+                'product_damage' => $courier->qcQuestion->damaged_product ?? '',
+                'product_brand' => $courier->qcQuestion->match_brand_name ?? '',
+                'product_size' => $courier->qcQuestion->match_product_size ?? '',
+                'product_color' => $courier->qcQuestion->match_product_color ?? '',
+                'qccheck' => $courier->qcQuestion->courier_qc_status ?? '',
+                'product_name' => $courier->products->first()->name ?? '',
+                'product_sku' => $courier->products->first()->sku ?? '',
+                'product_qty' => $courier->products->first()->qty ?? '',
+                'product_amount' => $courier->products->first()->amount ?? '',
+                
+                
+                
                 'products' => $courier->products->map(function ($product) {
                     return [
                         'name' => $product->name,
@@ -4471,8 +4516,13 @@ class CourierOrderController extends Controller
                 $courier->save();
                 continue;
             }
-
-            $result = $xpressbeeService->createShipment($orderData);
+            // dd($courier->courier_type);
+            // $result = $xpressbeeService->createShipment($orderData);
+            if($courier->courier_type == 'QCReverse'){
+                $result = $xpressbeeService->createReverseShipment($orderData);
+            }else{
+                $result = $xpressbeeService->createShipment($orderData);
+            }
 
             if ($result['status']) {
 
@@ -5148,5 +5198,47 @@ class CourierOrderController extends Controller
         ]);
 
         return $pdf->download('Manifest_' . now()->format('Ymd_His') . '.pdf');
+    }
+
+    public function downloadPOD($id)
+    {
+        $courier = Courier::with(['shippingDetail', 'billingDetail', 'vendor', 'products',])->find($id);
+
+        if (!$courier) {
+            return back()->with('error', 'Order not found');
+        }
+
+        $delivery_time = $courier->courier_status_date;
+        $receiver_name = ($courier->shippingDetail->first_name ?? '') . ' ' . ($courier->shippingDetail->last_name ?? '');
+        $courier_name = $courier->courier_company;
+
+        // For Delhivery, try to get exact time from tracking
+        if ($courier->courier_company == 'delhivery' && $courier->awb_number) {
+            $delhiveryService = new \App\Services\DelhiveryShipmentService();
+            $tracking = $delhiveryService->getTrackingStatus($courier->awb_number);
+            
+            if ($tracking['status'] && isset($tracking['data']['ShipmentData'][0]['Shipment']['Scans'])) {
+                $scans = $tracking['data']['ShipmentData'][0]['Shipment']['Scans'];
+                foreach ($scans as $scan) {
+                    $status = $scan['ScanDetail']['Scan'] ?? '';
+                    if (stripos($status, 'Delivered') !== false) {
+                        $dateTime = $scan['ScanDetail']['StatusDateTime'] ?? '';
+                        if ($dateTime) {
+                            $delivery_time = \Carbon\Carbon::parse($dateTime)->format('d M Y, h:i a');
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        $pdf = Pdf::loadView('admin.orders.pod', [
+            'order' => $courier,
+            'delivery_time' => $delivery_time,
+            'receiver_name' => $receiver_name,
+            'courier_name' => $courier_name,
+        ]);
+
+        return $pdf->download('POD_' . ($courier->awb_number ?? $courier->id) . '.pdf');
     }
 }

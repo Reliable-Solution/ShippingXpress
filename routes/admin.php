@@ -95,6 +95,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/create-dtdc-shipment', [CourierOrderController::class, 'createDtdcShipment'])->name('orders.createDtdcShipment');
     Route::get('/orders-export', [CourierOrderController::class, 'exportOrders'])->name('orders.export');
     Route::get('/cancel-order', [CourierOrderController::class, 'cancelOrder'])->name('cancel_order');
+    Route::get('/download-pod/{id}', [CourierOrderController::class, 'downloadPOD'])->name('orders.downloadPOD');
     Route::get('rate_calculator', [XpressbeeController::class, 'showRateCalculator'])->name('rate_calculator');
     Route::post('rate_calculate', [XpressbeeController::class, 'showRateCalculator2'])->name('rate_calculate');
     Route::get('bulk-order', [CourierOrderController::class, 'bulkOrder'])->name('bulkOrder');
