@@ -70,7 +70,7 @@
     "delhiveryNDRUpdateUrlTest"       => "https://staging-express.delhivery.com/api/p/update",
     "delhiveryNDRUpdateUrlLive"       => "https://track.delhivery.com/api/p/update",
 
-    "delhiveryAPITokenTest"           => "0388d2d078528af6c514bc729b53cc5027fd6c27",
+    "delhiveryAPITokenTest"           => "f1f1e15c8576b8e95675189e9243312147ca6523",
     "delhiveryAPITokenLive"           => "f1f1e15c8576b8e95675189e9243312147ca6523",
 
     // Delhivery Expected TAT API

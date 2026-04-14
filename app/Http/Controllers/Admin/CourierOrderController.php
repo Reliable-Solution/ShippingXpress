@@ -271,6 +271,28 @@ class CourierOrderController extends Controller
                             </li>';
                     }
 
+                    // Delhivery Update Button
+                    if ($row->courier_company == 'delhivery' && !empty($row->awb_number) && in_array($row->courier_status, [1, 5, 14])) {
+                        $orderData = [
+                            'id' => $row->id,
+                            'awb' => $row->awb_number,
+                            'name' => ($row->shippingDetail->first_name ?? '') . ' ' . ($row->shippingDetail->last_name ?? ''),
+                            'phone' => $row->shippingDetail->phone ?? '',
+                            'add' => $row->shippingDetail->address_1 ?? '',
+                            'pt' => $row->payment_method ?? '',
+                            'weight' => $row->weight ?? 0,
+                            'height' => $row->height ?? 0,
+                            'width' => $row->breadth ?? 0,
+                            'length' => $row->length ?? 0
+                        ];
+                        $actions .= '
+                            <li>
+                                <a class="dropdown-item text-info" href="javascript:void(0)" onclick=\'openUpdateDelhiveryModal(' . json_encode($orderData) . ')\'>
+                                    <i class="bx bx-refresh me-1"></i> Update Delhivery
+                                </a>
+                            </li>';
+                    }
+
                     $actions .= '
                         </ul>
                     </div>';
@@ -4928,6 +4950,99 @@ class CourierOrderController extends Controller
     /**
      * Cancel order - checks courier_company and calls appropriate courier cancel API
      */
+    public function updateDelhiveryShipment(Request $request)
+    {
+        $request->validate([
+            'order_id'         => 'required|exists:couriers,id',
+            'waybill'          => 'required|string',
+            'name'             => 'nullable|string',
+            'phone'            => 'nullable|string',
+            'pt'               => 'nullable|string|in:Prepaid,COD,Reverse',
+            'add'              => 'nullable|string',
+            'products_desc'    => 'nullable|string',
+            'gm'               => 'nullable|numeric',
+            'shipment_height'  => 'nullable|numeric',
+            'shipment_width'   => 'nullable|numeric',
+            'shipment_length'  => 'nullable|numeric',
+        ]);
+
+        $courierId = $request->order_id;
+        $courier = Courier::with(['billingDetail', 'shippingDetail'])->find($courierId);
+
+        if (!$courier) {
+            return response()->json(['status' => false, 'message' => 'Order not found']);
+        }
+
+        // ✅ Payment type map — DB value => Delhivery API value
+        $paymentTypeMap = [
+            'Prepaid' => 'Pre-paid',
+            'COD'     => 'COD',
+            'Reverse' => 'Reverse',
+        ];
+
+        $delhiveryService = new \App\Services\DelhiveryShipmentService();
+
+        // Build payload for Delhivery API
+        $updateData = [
+            'waybill' => $request->waybill,
+        ];
+
+        if ($request->filled('name'))         $updateData['name']             = $request->name;
+        if ($request->filled('phone'))        $updateData['phone']            = $request->phone;
+        if ($request->filled('pt'))           $updateData['pt']               = $paymentTypeMap[$request->pt] ?? $request->pt; // ✅ "Pre-paid"
+        if ($request->filled('add'))          $updateData['add']              = $request->add;
+        if ($request->filled('products_desc'))$updateData['products_desc']    = $request->products_desc;
+        if ($request->filled('gm'))           $updateData['gm']               = (float) $request->gm;
+        if ($request->filled('shipment_height')) $updateData['shipment_height'] = (float) $request->shipment_height;
+        if ($request->filled('shipment_width'))  $updateData['shipment_width']  = (float) $request->shipment_width;
+        if ($request->filled('shipment_length')) $updateData['shipment_length'] = (float) $request->shipment_length;
+
+        $result = $delhiveryService->updateShipment($updateData);
+
+        if ($result['status']) {
+
+            // Update shipping details
+            if ($courier->shippingDetail) {
+                if ($request->filled('name')) {
+                    $names = explode(' ', $request->name, 2);
+                    $courier->shippingDetail->first_name = $names[0];
+                    $courier->shippingDetail->last_name  = $names[1] ?? '';
+                }
+                if ($request->filled('phone')) $courier->shippingDetail->phone     = $request->phone;
+                if ($request->filled('add'))   $courier->shippingDetail->address_1 = $request->add;
+                $courier->shippingDetail->save();
+            }
+
+            if($courier->billingDetail){
+                if ($request->filled('name')) {
+                    $names = explode(' ', $request->name, 2);
+                    $courier->billingDetail->first_name = $names[0];
+                    $courier->billingDetail->last_name  = $names[1] ?? '';
+                }
+                if ($request->filled('phone')) $courier->billingDetail->phone     = $request->phone;
+                if ($request->filled('add'))   $courier->billingDetail->address_1 = $request->add;
+                $courier->billingDetail->save();
+            }
+
+            // ✅ Store original DB-friendly values (not Delhivery mapped values)
+            if ($request->filled('gm'))              $courier->weight         = $request->gm;
+            if ($request->filled('shipment_height')) $courier->height         = $request->shipment_height;
+            if ($request->filled('shipment_width'))  $courier->breadth        = $request->shipment_width;
+            if ($request->filled('shipment_length')) $courier->length         = $request->shipment_length;
+            if ($request->filled('pt'))              $courier->payment_method = $request->pt; // ✅ "Prepaid" stored in DB
+
+            $courier->save();
+
+            return response()->json(['status' => true, 'message' => 'Shipment updated successfully']);
+        }
+
+        return response()->json([
+            'status'  => false,
+            'message' => $result['message'] ?? 'Failed to update shipment in Delhivery',
+            'error'   => $result['error'] ?? null
+        ]);
+    }
+
     public function cancelOrder(Request $request)
     {
         $orderId = $request->input('id');
