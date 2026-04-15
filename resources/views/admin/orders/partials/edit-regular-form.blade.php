@@ -80,6 +80,11 @@ $moduleName = 'Edit Order';
                             <input type="text" id="cod_amt" name="cod_amt" class="form-control" value="{{ $courier->cod_amt }}">
                             @include('layouts.sections.input-error', [ 'field' => 'cod_amt' ])
                         </div>
+                        <div class="form-group col-lg-3">
+                            <label>{{ __('AWB Number') }} <small class="text-muted">(Optional)</small></label>
+                            <input type="text" id="awb_number" name="awb_number" class="form-control" placeholder="{{ __('AWB Number') }}" value="{{ $courier->awb_number }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'awb_number' ])
+                        </div>
                     </div>
                 </div>
             </div>

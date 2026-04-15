@@ -33,9 +33,13 @@ class InvoiceExport implements FromCollection, WithHeadings, WithStyles, WithTit
     public function headings(): array
     {
         return [
+            'Courier Type',
+            'Courier Company',
             'Order ID',
             'AWB Number',
-            'Vendor Name',
+            'Shipment Status',
+            'Seller Company Name',
+            'Payment Method',
             'State',
             'Shipping Charges (Rs.)',
             'CGST (9%)',
@@ -44,6 +48,7 @@ class InvoiceExport implements FromCollection, WithHeadings, WithStyles, WithTit
             'Total Amount (Rs.)',
         ];
     }
+
 
     public function collection(): Collection
     {
@@ -59,7 +64,7 @@ class InvoiceExport implements FromCollection, WithHeadings, WithStyles, WithTit
         // Fetch all courier orders for this vendor in that month
         $orders = Courier::where('vendor_id', $invoice->user_id)
             ->whereBetween('created_at', [$startDate, $endDate])
-            ->select('order_id', 'awb_number', 'shipping_charges')
+            ->select('order_id', 'awb_number', 'shipping_charges', 'courier_type', 'courier_company', 'courier_status', 'payment_method')
             ->get();
 
         $rows = collect();
@@ -92,9 +97,13 @@ class InvoiceExport implements FromCollection, WithHeadings, WithStyles, WithTit
             $totalAmount   += $total;
 
             $rows->push([
+                'courier_type'     => $order->courier_type ?? 'N/A',
+                'courier_company'  => $order->courier_company ?? 'N/A',
                 'order_id'         => $order->order_id  ?? 'N/A',
                 'awb_number'       => $order->awb_number ?? 'N/A',
-                'vendor_name'      => $vendor->name      ?? 'N/A',
+                'courier_status'   => $this->getStatusText($order->courier_status),
+                'company'          => $vendor->company      ?? 'N/A',
+                'payment_method'   => $order->payment_method ?? 'N/A',
                 'state'            => $vendor->state     ?? 'N/A',
                 'shipping_charges' => $shipping,
                 'cgst'             => $cgst,
@@ -108,9 +117,13 @@ class InvoiceExport implements FromCollection, WithHeadings, WithStyles, WithTit
 
         // Total row at the bottom
         $rows->push([
-            'order_id'         => 'TOTAL',
+            'courier_type'     => 'TOTAL',
+            'courier_company'  => '',
+            'order_id'         => '',
             'awb_number'       => '',
-            'vendor_name'      => '',
+            'courier_status'   => '',
+            'company'          => '',
+            'payment_method'   => '',
             'state'            => '',
             'shipping_charges' => round($totalShipping, 2),
             'cgst'             => round($totalCgst, 2),
@@ -122,11 +135,40 @@ class InvoiceExport implements FromCollection, WithHeadings, WithStyles, WithTit
         return $rows;
     }
 
+    /**
+     * Convert numeric courier status to readable text
+     */
+    private function getStatusText($status)
+    {
+        $statusMap = [
+            0 => 'New Order',
+            1 => 'Pending Pickup',
+            2 => 'Cancelled',
+            3 => 'Ready For Pickup',
+            4 => 'Pickup Done',
+            5 => 'In Transit',
+            6 => 'Reached at Destination',
+            7 => 'Out For Delivery',
+            8 => 'Delivered',
+            9 => 'RTO Order Created',
+            10 => 'RTO In Transit',
+            11 => 'RTO Reached at Destination', 
+            12 => 'RTO Out For Delivery',
+            13 => 'RTO Delivered',
+            14 => 'NDR',
+            15 => 'Lost',
+            16 => 'Damaged',
+            17 => 'RTO Damaged',
+        ];
+
+        return $statusMap[$status] ?? 'Unknown Status';
+    }
+
     public function styles(Worksheet $sheet): void
     {
         $lastDataRow = $this->dataRowCount + 2; // +1 for heading, +1 for total row
         $totalRow    = $lastDataRow;
-        $lastCol     = 'I';
+        $lastCol     = 'M';
 
         // ── Header row styling ──
         $sheet->getStyle("A1:{$lastCol}1")->applyFromArray([
@@ -177,8 +219,8 @@ class InvoiceExport implements FromCollection, WithHeadings, WithStyles, WithTit
                 }
             }
 
-            // Right-align numeric columns (E to I)
-            $sheet->getStyle("E2:{$lastCol}" . ($totalRow - 1))->applyFromArray([
+            // Right-align numeric columns (I to M)
+            $sheet->getStyle("I2:{$lastCol}" . ($totalRow - 1))->applyFromArray([
                 'alignment' => ['horizontal' => Alignment::HORIZONTAL_RIGHT],
                 'numberFormat' => ['formatCode' => '#,##0.00'],
             ]);
@@ -214,15 +256,19 @@ class InvoiceExport implements FromCollection, WithHeadings, WithStyles, WithTit
         ]);
 
         // ── Column widths ──
-        $sheet->getColumnDimension('A')->setWidth(20); // Order ID
-        $sheet->getColumnDimension('B')->setWidth(22); // AWB Number
-        $sheet->getColumnDimension('C')->setWidth(25); // Vendor Name
-        $sheet->getColumnDimension('D')->setWidth(18); // State
-        $sheet->getColumnDimension('E')->setWidth(22); // Shipping Charges
-        $sheet->getColumnDimension('F')->setWidth(15); // CGST
-        $sheet->getColumnDimension('G')->setWidth(15); // SGST
-        $sheet->getColumnDimension('H')->setWidth(15); // IGST
-        $sheet->getColumnDimension('I')->setWidth(22); // Total Amount
+        $sheet->getColumnDimension('A')->setWidth(18); // Courier Type
+        $sheet->getColumnDimension('B')->setWidth(20); // Courier Company
+        $sheet->getColumnDimension('C')->setWidth(20); // Order ID
+        $sheet->getColumnDimension('D')->setWidth(22); // AWB Number
+        $sheet->getColumnDimension('E')->setWidth(18); // Shipment Status
+        $sheet->getColumnDimension('F')->setWidth(25); // Seller Company Name
+        $sheet->getColumnDimension('G')->setWidth(18); // Payment Method
+        $sheet->getColumnDimension('H')->setWidth(18); // State
+        $sheet->getColumnDimension('I')->setWidth(22); // Shipping Charges
+        $sheet->getColumnDimension('J')->setWidth(15); // CGST
+        $sheet->getColumnDimension('K')->setWidth(15); // SGST
+        $sheet->getColumnDimension('L')->setWidth(15); // IGST
+        $sheet->getColumnDimension('M')->setWidth(22); // Total Amount
 
         // ── Row height for header and total ──
         $sheet->getRowDimension(1)->setRowHeight(22);

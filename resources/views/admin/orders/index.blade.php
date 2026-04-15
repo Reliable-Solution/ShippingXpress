@@ -291,6 +291,11 @@ $moduleName = 'Orders';
                                     </ul>
                                 </div>
                                 
+                                <!-- Update Status Button -->
+                                <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="modal" data-bs-target="#updateStatusModal">
+                                    <i class="bx bx-refresh me-1"></i>{{ __('Update Status') }}
+                                </button>
+                                
                                 <!-- Create Order Dropdown -->
                                 <div class="dropdown">
                                     <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
@@ -332,6 +337,11 @@ $moduleName = 'Orders';
                                     </li>
                                 </ul>
                             </div>
+                            
+                            <!-- Update Status Button -->
+                            <button class="btn btn-outline-warning me-2" data-bs-toggle="modal" data-bs-target="#updateStatusModal">
+                                <i class="bx bx-refresh me-1"></i>{{ __('Update Status') }}
+                            </button>
 
                             <!-- Create Order Dropdown -->
                             <div class="dropdown">
@@ -769,6 +779,60 @@ $moduleName = 'Orders';
                 <div class="modal-footer">
                     <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Close</button>
                     <button type="submit" class="btn btn-primary" id="updateDelhiverySubmitBtn">Update Shipment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Update Status Modal -->
+<div class="modal fade" id="updateStatusModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bx bx-refresh me-2"></i>{{ __('Update Order Status') }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="updateStatusForm">
+                @csrf
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="awb_number_input" class="form-label">{{ __('AWB Number') }} <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="awb_number_input" name="awb_number" placeholder="{{ __('Enter AWB Number') }}" required>
+                        <div class="form-text">{{ __('Enter the AWB number to update its status') }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="courier_status_select" class="form-label">{{ __('Courier Status') }} <span class="text-danger">*</span></label>
+                        <select class="form-select" id="courier_status_select" name="courier_status" required>
+                            <option value="">{{ __('Select Status') }}</option>
+                            <option value="0">{{ __('New Order') }}</option>
+                            <option value="1">{{ __('Ready to Ship') }}</option>
+                            <option value="2">{{ __('Cancelled') }}</option>
+                            <option value="3">{{ __('Pickup Scheduled') }}</option>
+                            <option value="4">{{ __('Pickup Done') }}</option>
+                            <option value="5">{{ __('In Transit') }}</option>
+                            <option value="6">{{ __('Reached Destination') }}</option>
+                            <option value="7">{{ __('Out for Delivery') }}</option>
+                            <option value="8">{{ __('Delivered') }}</option>
+                            <option value="9">{{ __('RTO Initiated') }}</option>
+                            <option value="10">{{ __('RTO In Transit') }}</option>
+                            <option value="11">{{ __('RTO Reached Origin') }}</option>
+                            <option value="12">{{ __('RTO Out for Delivery') }}</option>
+                            <option value="13">{{ __('RTO Delivered') }}</option>
+                            <option value="14">{{ __('RTO Lost') }}</option>
+                            <option value="15">{{ __('Lost') }}</option>
+                            <option value="16">{{ __('Damaged') }}</option>
+                            <option value="17">{{ __('RTO Damaged') }}</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                    <button type="submit" class="btn btn-primary" id="updateStatusBtn">
+                        <i class="bx bx-check me-1"></i>{{ __('Update Status') }}
+                    </button>
                 </div>
             </form>
         </div>
@@ -2215,6 +2279,66 @@ $moduleName = 'Orders';
                 toastr.error(msg);
             }
         });
+    });
+    
+    // Update Status Form Submission
+    $('#updateStatusForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        var awbNumber = $('#awb_number_input').val().trim();
+        var courierStatus = $('#courier_status_select').val();
+        var $btn = $('#updateStatusBtn');
+        var originalHtml = $btn.html();
+        
+        if (!awbNumber || !courierStatus) {
+            toastr.error('Please fill in all required fields');
+            return;
+        }
+        
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Updating...');
+        
+        $.ajax({
+            url: "{{ route('admin.orders.updateStatusByAwb') }}",
+            type: 'POST',
+            data: {
+                awb_number: awbNumber,
+                courier_status: courierStatus,
+                _token: '{{ csrf_token() }}'
+            },
+            success: function(response) {
+                $btn.prop('disabled', false).html(originalHtml);
+                
+                if (response.status) {
+                    toastr.success(response.message);
+                    $('#updateStatusModal').modal('hide');
+                    $('#updateStatusForm')[0].reset();
+                    
+                    // Reload the DataTable to show updated status
+                    if (typeof dt_basic !== 'undefined') {
+                        dt_basic.ajax.reload(null, false);
+                    }
+                } else {
+                    toastr.error(response.message);
+                }
+            },
+            error: function(xhr) {
+                $btn.prop('disabled', false).html(originalHtml);
+                
+                var errorMsg = 'Failed to update status';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                } else if (xhr.responseJSON && xhr.responseJSON.error) {
+                    errorMsg = xhr.responseJSON.error;
+                }
+                
+                toastr.error(errorMsg);
+            }
+        });
+    });
+    
+    // Reset form when modal is closed
+    $('#updateStatusModal').on('hidden.bs.modal', function() {
+        $('#updateStatusForm')[0].reset();
     });
 </script>
 @endsection

@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\StaffController;
 use App\Http\Controllers\Admin\ProductMasterController;
 use App\Http\Controllers\Admin\WeightDiscrepanciesController;
+use App\Http\Controllers\Admin\CreditNoteController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\TicketController;
 use App\Http\Controllers\TrackingController;
@@ -223,4 +224,14 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::get('/cod-payout', [App\Http\Controllers\Admin\CodPayoutController::class, 'index'])->name('cod-payout.index');
     Route::post('/cod-payout/update-status', [App\Http\Controllers\Admin\CodPayoutController::class, 'updateStatus'])->name('cod-payout.updateStatus');
     Route::get('/cod-payout/download/{id}', [App\Http\Controllers\Admin\CodPayoutController::class, 'download'])->name('cod-payout.download');
+
+    // Credit Note routes
+    Route::prefix('credit-notes')->name('credit-notes.')->group(function () {
+        Route::get('/search-vendors', [CreditNoteController::class, 'searchVendors'])->name('searchVendors');
+        Route::get('/export-excel', [CreditNoteController::class, 'exportExcel'])->name('exportExcel');
+        Route::get('/export-pdf/{id?}', [CreditNoteController::class, 'exportPdf'])->name('exportPdf');
+    });
+    Route::resource('credit-notes', CreditNoteController::class)->names('credit-notes');
+
+    Route::post('/orders/updateStatusByAwb' , [CourierOrderController::class, 'updateStatusByAwb'])->name('orders.updateStatusByAwb');
 });

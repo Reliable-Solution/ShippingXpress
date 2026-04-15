@@ -692,6 +692,7 @@ class CourierOrderController extends Controller
             $courier->vendor_order_no = $request->vendor_order_no;
             $courier->warehouse_id = $request->warehouse_id;
             $courier->transport_mode = $request->transport_mode ?? 'Surface';
+            $courier->awb_number = $request->awb_number;
             $courier->save();
 
             $courierShippingDetail = new CourierShippingDetail();
@@ -1114,6 +1115,7 @@ class CourierOrderController extends Controller
                 $courier->tax_amount = $request->tax_amount;
                 $courier->discount = $request->discount;
                 $courier->transport_mode = $request->transport_mode ?? 'Surface';
+                $courier->awb_number = $request->awb_number;
                 $courier->save();
 
                 $courierShippingDetail = new CourierShippingDetail();
@@ -5240,5 +5242,68 @@ class CourierOrderController extends Controller
         ]);
 
         return $pdf->download('POD_' . ($courier->awb_number ?? $courier->id) . '.pdf');
+    }
+
+    /**
+     * Update courier status by AWB number
+     */
+    public function updateStatusByAwb(Request $request)
+    {
+        $request->validate([
+            'awb_number' => 'required|string',
+            'courier_status' => 'required|integer|min:0|max:17'
+        ]);
+
+        $awbNumber = trim($request->awb_number);
+        $courierStatus = $request->courier_status;
+
+        // Find courier by AWB number
+        $courier = Courier::where('awb_number', $awbNumber)->first();
+
+        if (!$courier) {
+            return response()->json([
+                'status' => false,
+                'message' => 'No order found with AWB number: ' . $awbNumber
+            ]);
+        }
+
+        // Update the courier status
+        $courier->courier_status = $courierStatus;
+        $courier->courier_status_date = now();
+        $courier->save();
+
+        // Get status name for response
+        $statusNames = [
+            0 => 'New Order',
+            1 => 'Ready to Ship',
+            2 => 'Cancelled',
+            3 => 'Pickup Scheduled',
+            4 => 'Pickup Done',
+            5 => 'In Transit',
+            6 => 'Reached Destination',
+            7 => 'Out for Delivery',
+            8 => 'Delivered',
+            9 => 'RTO Initiated',
+            10 => 'RTO In Transit',
+            11 => 'RTO Reached Origin',
+            12 => 'RTO Out for Delivery',
+            13 => 'RTO Delivered',
+            15 => 'Lost',
+            16 => 'Damaged',
+            17 => 'RTO Damaged'
+        ];
+
+        $statusName = $statusNames[$courierStatus] ?? 'Unknown Status';
+
+        return response()->json([
+            'status' => true,
+            'message' => 'Order status updated successfully to "' . $statusName . '" for AWB: ' . $awbNumber,
+            'data' => [
+                'order_id' => $courier->order_id,
+                'awb_number' => $awbNumber,
+                'new_status' => $courierStatus,
+                'status_name' => $statusName
+            ]
+        ]);
     }
 }
