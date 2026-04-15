@@ -706,6 +706,75 @@ $moduleName = 'Orders';
         height: 1px;
     }
 </style>
+
+<!-- Delhivery Update Modal -->
+<div class="modal fade" id="updateDelhiveryModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Delhivery Shipment</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="updateDelhiveryForm">
+                @csrf
+                <input type="hidden" name="order_id" id="update_order_id">
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Waybill (AWB)</label>
+                            <input type="text" name="waybill" id="update_waybill" class="form-control" readonly>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Consignee Name</label>
+                            <input type="text" name="name" id="update_name" class="form-control" placeholder="Optional">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Consignee Phone</label>
+                            <input type="text" name="phone" id="update_phone" class="form-control" placeholder="Optional">
+                        </div>
+                        <!-- <div class="col-md-6">
+                            <label class="form-label">Payment Mode (pt)</label>
+                            <select name="pt" id="update_pt" class="form-select">
+                                <option value="">Select Mode (Optional)</option>
+                                <option value="Prepaid">Prepaid</option>
+                                <option value="COD">COD</option>
+                            </select>
+                        </div> -->
+                        <div class="col-12">
+                            <label class="form-label">Address</label>
+                            <textarea name="add" id="update_add" class="form-control" rows="2" placeholder="Optional"></textarea>
+                        </div>
+                        <!-- <div class="col-12">
+                            <label class="form-label">Product Description</label>
+                            <input type="text" name="products_desc" id="update_products_desc" class="form-control" placeholder="Optional">
+                        </div> -->
+                        <div class="col-md-3">
+                            <label class="form-label">Weight (gms)</label>
+                            <input type="number" name="gm" id="update_gm" class="form-control" step="0.01" placeholder="Optional">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Height (cm)</label>
+                            <input type="number" name="shipment_height" id="update_height" class="form-control" step="0.01" placeholder="Optional">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Width (cm)</label>
+                            <input type="number" name="shipment_width" id="update_width" class="form-control" step="0.01" placeholder="Optional">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Length (cm)</label>
+                            <input type="number" name="shipment_length" id="update_length" class="form-control" step="0.01" placeholder="Optional">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-label-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary" id="updateDelhiverySubmitBtn">Update Shipment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @include('admin.partials._column_filters')
 @endsection
 
@@ -2094,6 +2163,58 @@ $moduleName = 'Orders';
         }
 
         setTimeout(updateStickyScrollbar, 2000);
+    });
+
+    function openUpdateDelhiveryModal(data) {
+        $('#update_order_id').val(data.id);
+        $('#update_waybill').val(data.awb);
+        $('#update_name').val(data.name);
+        $('#update_phone').val(data.phone);
+        $('#update_pt').val(data.pt);
+        $('#update_add').val(data.add);
+        $('#update_products_desc').val(data.products_desc || '');
+        $('#update_gm').val(data.weight);
+        $('#update_height').val(data.height);
+        $('#update_width').val(data.width);
+        $('#update_length').val(data.length);
+
+        $('#updateDelhiveryModal').modal('show');
+    }
+
+    $(document).on('submit', '#updateDelhiveryForm', function(e) {
+        e.preventDefault();
+
+        var formData = $(this).serialize();
+        var $btn = $('#updateDelhiverySubmitBtn');
+        var originalHtml = $btn.html();
+
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Updating...');
+
+        $.ajax({
+            url: "{{ route('admin.orders.updateDelhiveryShipment') }}",
+            type: 'POST',
+            data: formData,
+            success: function(response) {
+                $btn.prop('disabled', false).html(originalHtml);
+                if (response.status) {
+                    toastr.success(response.message);
+                    $('#updateDelhiveryModal').modal('hide');
+                    if (typeof dt_basic !== 'undefined') {
+                        dt_basic.ajax.reload(null, false);
+                    }
+                } else {
+                    toastr.error(response.message);
+                }
+            },
+            error: function(xhr) {
+                $btn.prop('disabled', false).html(originalHtml);
+                var msg = 'Failed to update shipment';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    msg = xhr.responseJSON.message;
+                }
+                toastr.error(msg);
+            }
+        });
     });
 </script>
 @endsection

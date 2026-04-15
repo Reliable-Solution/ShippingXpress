@@ -43,7 +43,8 @@ class Courier extends Model
         'shopify_id',
         'error',
         'eway_no',
-        'cod_utilize'
+        'cod_utilize',
+        'return_reason'
     ];
     
     protected $appends = [

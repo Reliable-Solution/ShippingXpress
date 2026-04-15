@@ -334,6 +334,75 @@ class DelhiveryShipmentService
         }
     }
 
+    public function updateShipment(array $updateData)
+    {
+        // dd($updateData);
+        try {
+            if (!$this->token) {
+                return [
+                    'status' => false,
+                    'message' => 'Delhivery token not configured'
+                ];
+            }
+
+            Log::info('Delhivery Update Shipment Request', [
+                'waybill' => $updateData['waybill'] ?? null,
+                'url' => $this->apiUrl . '/api/p/edit',
+                'payload' => $updateData
+            ]);
+
+            $response = Http::withOptions([
+                'verify' => false,
+                'curl'   => [
+                    CURLOPT_SSL_VERIFYPEER => false,
+                    CURLOPT_SSL_VERIFYHOST => false,
+                ]
+            ])
+            ->timeout(120)
+            ->withHeaders([
+                'Authorization' => 'Token ' . $this->token,
+                'Content-Type'  => 'application/json',
+            ])
+            ->withBody(
+                json_encode($updateData, JSON_PRESERVE_ZERO_FRACTION), // ✅ preserves 500.0 not 500
+                'application/json'
+            )
+            ->post($this->apiUrl . '/api/p/edit');
+
+
+            Log::info('Delhivery Update Shipment Response', [
+                'waybill' => $updateData['waybill'] ?? null,
+                'status' => $response->status(),
+                'response' => $response->body()
+            ]);
+
+            if ($response->successful()) {
+                return [
+                    'status' => true,
+                    'data' => $response->json(),
+                    'message' => 'Shipment updated successfully'
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $response->json()['message'] ?? 'Failed to update shipment',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Delhivery Update Shipment Error', [
+                'waybill' => $updateData['waybill'] ?? null,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
 
     public function getTrackingStatus($awbNumber)
     {

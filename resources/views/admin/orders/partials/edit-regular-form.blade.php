@@ -96,7 +96,7 @@ $moduleName = 'Edit Order';
                             <input type="text" name="shipping_phone" class="form-control" value="{{ $courier->shippingDetail->phone ?? '' }}" required>
                         </div>
                         <div class="form-group col-sm-6">
-                            <label>{{ __('Phone') }}</label>
+                            <label>{{ __('Alternative Phone') }}</label>
                             <input type="text" name="shipping_Alternative_phoneno" class="form-control" value="{{ $courier->shippingDetail->Alternative_phoneno ?? '' }}" required>
                         </div>
 

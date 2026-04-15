@@ -324,6 +324,112 @@ class EkartShipmentService
     }
 
     /**
+     * Create reverse shipment in Ekart logistics portal
+     * 
+     * @param array $orderData - Order data from database
+     * @return array
+     */
+    public function createReverseShipment(array $orderData)
+    {
+        try {
+            $apiurl = "https://app.elite.ekartlogistics.in";
+            $token = $this->getValidToken();
+            
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'Failed to get valid authentication token',
+                    'error' => 'Please check courier credentials in database'
+                ];
+            }
+
+            $payload = $this->prepareReversePayload($orderData);
+            // dd($payload);
+            
+            $response = Http::withOptions([
+                'verify' => false
+            ])->withHeaders([
+                'Authorization' => 'Bearer ' . $token,
+                'Content-Type' => 'application/json',
+            ])->put($apiurl . '/api/v1/package/create', $payload);
+
+            Log::info('Ekart Reverse Shipment Response', [
+                'order_id' => $orderData['order_id'] ?? null,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            $responseData = $response->json();
+
+            if ($response->successful() && isset($responseData['status']) && $responseData['status'] === true) {
+                return [
+                    'status' => true,
+                    'data' => $responseData,
+                    'message' => $responseData['remark'] ?? 'Reverse shipment created successfully'
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $responseData['remark'] ?? $responseData['message'] ?? 'Failed to create reverse shipment',
+                'error' => $responseData
+            ];
+        } catch (\Exception $e) {
+            Log::error('Ekart Reverse Shipment Error', [
+                'order_id' => $orderData['order_id'] ?? null,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Prepare payload for Ekart Reverse Shipment API
+     * 
+     * @param array $orderData
+     * @return array
+     */
+    protected function prepareReversePayload(array $orderData)
+    {
+        // Get base payload from preparePayload
+        $payload = $this->preparePayload($orderData);
+
+        // Add Reverse specific fields
+        $payload['obd_shipment'] = false;
+        $payload['return_reason'] = $orderData['return_reason'] ?? '';
+        
+        // Add QC details
+        $productImages = [];
+        if (!empty($orderData['product_images']) && is_array($orderData['product_images'])) {
+            foreach ($orderData['product_images'] as $imagePath) {
+                if (!empty($imagePath)) {
+                    // Convert to absolute URL if it's a relative path
+                    if (!filter_var($imagePath, FILTER_VALIDATE_URL)) {
+                        $productImages[] = url($imagePath);
+                    } else {
+                        $productImages[] = $imagePath;
+                    }
+                }
+            }
+        }
+
+        $payload['qc_details'] = [
+                         // ✅ cast to object
+                'product_name'   => $orderData['product_name'] ?? '',
+                'product_sku'    => $orderData['product_sku']  ?? '',
+                'product_desc'   => $orderData['product_name'] ?? '',
+                'product_images' => $productImages
+                    
+        ];
+
+        return $payload;
+    }
+
+    /**
      * Prepare payload for Ekart API
      * Uses actual data from database instead of hardcoded defaults
      * 
@@ -360,8 +466,10 @@ class EkartShipmentService
         $returnContactName = $orderData['return_location']['name'] ?? $orderData['return_contact_name'] ?? $pickupContactName; 
 
         // Determine payment mode for Ekart
-        $paymentMode = $orderData['payment_method'] ;
-
+        $paymentMode = match($orderData['payment_method']) {
+            'reverse' => 'Pickup',   // ✅ Reverse → Pickup
+            default   => $orderData['payment_method'] // ✅ Prepaid/COD → unchanged
+        };
         // Customer name from shipping details
         $customerName = $orderData['customer_name'] ?? $orderData['billing_name'] ?? '';
         

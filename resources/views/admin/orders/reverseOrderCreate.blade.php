@@ -132,10 +132,15 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="form-group col-sm-12">
+                        <div class="form-group col-sm-6">
                             <label>{{ __('Phone') }}</label>
                             <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Alternative Phone') }}</label>
+                            <input type="text" name="shipping_Alternative_phoneno" id="shipping_Alternative_phoneno" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('shipping_Alternative_phoneno') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_Alternative_phoneno' ])
                         </div>
                     </div>
                     {{-- <div class="row">
@@ -227,10 +232,15 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="form-group col-sm-12">
+                    <div class="form-group col-sm-6">
                         <label>{{ __('Phone') }}</label>
                         <input type="text" name="billing_phone" id="billing_shipping_phone" autocomplete="nope" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('billing_phone') }}">
                         @include('layouts.sections.input-error', [ 'field' => 'billing_phone' ])
+                    </div>
+                    <div class="form-group col-sm-6">
+                         <label>{{ __('Alternative Phone') }}</label>
+                        <input type="text" name="billing_Alternative_phoneNo" id="billing_shipping_Alternative_phoneno" autocomplete="nope" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('billing_Alternative_phoneNo') }}">
+                        @include('layouts.sections.input-error', [ 'field' => 'billing_Alternative_phoneNo' ])
                     </div>
                 </div>
                 <div class="row">

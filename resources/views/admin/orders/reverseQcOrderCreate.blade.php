@@ -282,6 +282,19 @@ $moduleName = 'Create Reverse QC Order';
                             <input type="text" id="seller_name" name="seller_name" class="form-control" value="{{ old('seller_name') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
                         </div>
+                        <div class="form-group col-lg-6">
+                            <label>{{ __('Return Reason') }}</label>
+                            <select name="return_reason" id="return_reason" class="form-control">
+                                <option value="">{{ __('Select Reason') }}</option>
+                                <option value="Size/Fit issue" {{ old('return_reason') == "Size/Fit issue" ? "selected" : "" }}>{{ __('Size/Fit issue') }}</option>
+                                <option value="Damaged product" {{ old('return_reason') == "Damaged product" ? "selected" : "" }}>{{ __('Damaged product') }}</option>
+                                <option value="Defective product" {{ old('return_reason') == "Defective product" ? "selected" : "" }}>{{ __('Defective product') }}</option>
+                                <option value="Wrong product received" {{ old('return_reason') == "Wrong product received" ? "selected" : "" }}>{{ __('Wrong product received') }}</option>
+                                <option value="Quality issue" {{ old('return_reason') == "Quality issue" ? "selected" : "" }}>{{ __('Quality issue') }}</option>
+                                <option value="Other" {{ old('return_reason') == "Other" ? "selected" : "" }}>{{ __('Other') }}</option>
+                            </select>
+                            @include('layouts.sections.input-error', [ 'field' => 'return_reason' ])
+                        </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('First Name') }}</label>
                             <input type="text" name="shipping_name" id="shipping_name" autocomplete="nope" required="" class="form-control" placeholder="{{ __('First Name') }}" value="{{ old('shipping_name') }}">
@@ -333,10 +346,15 @@ $moduleName = 'Create Reverse QC Order';
                         </div>
                     </div>
                     <div class="row">
-                        <div class="form-group col-sm-12">
+                        <div class="form-group col-sm-6">
                             <label>{{ __('Phone') }}</label>
                             <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Alternative Phone') }}</label>
+                            <input type="text" name="shipping_Alternative_phoneno" id="shipping_Alternative_phoneno" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('shipping_Alternative_phoneno') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_Alternative_phoneno' ])
                         </div>
                     </div>
                     {{-- <div class="row">

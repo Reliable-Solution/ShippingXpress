@@ -526,4 +526,116 @@ class XpressbeeShipmentService
 
         return $statusMap[$statusCode] ?? 0;
     }
+
+    public function createReverseShipment(array $orderData)
+    {
+        try {
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
+            $token = $this->getValidToken();
+            
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'Failed to get valid authentication token',
+                    'error' => 'Please check courier credentials in database'
+                ];
+            }
+
+            $payload = $this->prepareReversePayload($orderData);
+            // dd($payload);
+            
+            $response = Http::timeout(120)->withOptions([
+                'verify' => false,
+                'connect_timeout' => 30,
+                'timeout' => 120
+            ])->withHeaders([
+                'Authorization' => 'Bearer ' . $token,
+                'Content-Type' => 'application/json',
+            ])->post($apiurl . '/api/reverseshipments', $payload);
+
+            Log::info('Xpressbee Reverse Shipment Response', [
+                'order_id' => $orderData['order_id'] ?? null,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            $responseData = $response->json();
+
+            if ($response->successful() && isset($responseData['status']) && $responseData['status'] === true) {
+                return [
+                    'status' => true,
+                    'data' => $responseData,
+                    'message' => 'Reverse shipment created successfully'
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $responseData['message'] ?? 'Failed to create reverse shipment',
+                'error' => $responseData
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Xpressbee Reverse Shipment Error', [
+                'order_id' => $orderData['order_id'] ?? null,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    protected function prepareReversePayload(array $orderData)
+    {
+        $consignee = [
+            'name' => $orderData['customer_name'] ?? '',
+            'address' => $orderData['customer_address_1'] ?? '',
+            'address_2' => $orderData['customer_address_2'] ?? '',
+            'city' => $orderData['customer_city'] ?? '',
+            'state' => $orderData['customer_state'] ?? '',
+            'pincode' => $orderData['customer_pincode'] ?? '',
+            'phone' => $orderData['customer_phone'] ?? '',
+            'alternate_phone' => $orderData['shipping_Alternative_phoneno'] ?? ''
+        ];
+
+        $pickup = [
+            'warehouse_name' => $orderData['pickup_warehouse_name'] ?? '',
+            'name' => $orderData['pickup_contact_name'] ?? '',
+            'address' => $orderData['pickup_address'] ?? '',
+            'address_2' => $orderData['pickup_address_2'] ?? '',
+            'city' => $orderData['pickup_city'] ?? '',
+            'state' => $orderData['pickup_state'] ?? '',
+            'pincode' => $orderData['pickup_pin'] ?? '',
+            'phone' => $orderData['pickup_phone'] ?? ''
+        ];
+
+        return [
+            'order_id' => $orderData['order_id'] ?? '',
+            'request_auto_pickup' => 'yes',
+            'consignee' => $consignee,
+            'pickup' => $pickup,
+            'categories' =>  'Home',
+            'product_name' => $orderData['product_name'] ?? '',
+            'product_qty' => (string)($orderData['product_qty'] ?? 1),
+            'product_amount' => (string)($orderData['product_amount'] ?? 0),
+            'package_weight' => (int)($orderData['weight'] ?? 0),
+            'package_length' => (string)($orderData['length'] ?? 0),
+            'package_breadth' => (string)($orderData['breadth'] ?? 0),
+            'package_height' => (string)($orderData['height'] ?? 0),
+            'qccheck' => (string)($orderData['qccheck'] ?? "1"),
+            'uploadedimage' => url($orderData['uploadedimage'] ?? ''),
+            'uploadedimage_2' => url($orderData['uploadedimage2'] ?? ''),
+            'uploadedimage_3' => url($orderData['uploadedimage3'] ?? ''),
+            'uploadedimage_4' => url($orderData['uploadedimage4'] ?? ''),
+            'product_usage' => strtoupper($orderData['product_usage'] ?? '') == 'YES' ? '1' : '0',
+            'product_damage' => strtoupper($orderData['product_damage'] ?? '') == 'YES' ? '1' : '0',
+            'brandname' => strtoupper($orderData['product_brand'] ?? '') == 'YES' ? '1' : '0',
+            'productsize' => strtoupper($orderData['product_size'] ?? '') == 'YES' ? '1' : '0',
+            'productcolor' => strtoupper($orderData['product_color'] ?? '') == 'YES' ? '1' : '0',
+        ];
+    }
 }
