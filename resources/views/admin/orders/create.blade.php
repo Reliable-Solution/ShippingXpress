@@ -47,8 +47,8 @@ $moduleName = 'Create Order';
                         <div class="form-group col-lg-3" style="display: none;">
                             <label>{{ __('Courier Category') }}</label>
                             <select id="courier_category" required="" name="courier_category" class="form-control">
-                                <option value="B2C" {{ (request('category') == 'B2C' || old('courier_category') == 'B2C') ? 'selected' : '' }}>{{ __('B2C (Business to Consumer)') }}</option>
-                                <option value="B2B" {{ (request('category') == 'B2B' || old('courier_category') == 'B2B') ? 'selected' : '' }}>{{ __('B2B (Business to Business)') }}</option>
+                                <option value="B2C" {{ (request('category') == 'B2C' || old('courier_category', $clonedOrder->courier_category ?? 'B2C') == 'B2C') ? 'selected' : '' }}>{{ __('B2C (Business to Consumer)') }}</option>
+                                <option value="B2B" {{ (request('category') == 'B2B' || old('courier_category', $clonedOrder->courier_category ?? '') == 'B2B') ? 'selected' : '' }}>{{ __('B2B (Business to Business)') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'courier_category' ])
                         </div>
@@ -62,16 +62,16 @@ $moduleName = 'Create Order';
                         <div class="form-group col-lg-3">
                             <label>{{ __('Payment Method') }}</label>
                             <select id="paymenttype" required="" name="payment_method" class="form-control">
-                                <option value="COD" {{ old('payment_method') == "COD" ? "selected" : "" }}>{{ __('Cash on Delivery') }}</option>
-                                <option value="Prepaid" {{ old('payment_method') == "Prepaid" ? "selected" : "" }}>{{ __('Prepaid') }}</option>
+                                <option value="COD" {{ old('payment_method', $clonedOrder->payment_method ?? '') == "COD" ? "selected" : "" }}>{{ __('Cash on Delivery') }}</option>
+                                <option value="Prepaid" {{ old('payment_method', $clonedOrder->payment_method ?? '') == "Prepaid" ? "selected" : "" }}>{{ __('Prepaid') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
                         </div>
                         <div class="form-group col-lg-3">
                             <label>{{ __('Transport Mode') }}</label>
                             <select id="transport_mode" name="transport_mode" class="form-control">
-                                <option value="Surface" {{ old('transport_mode') == "Surface" ? "selected" : "" }}>{{ __('Surface') }}</option>
-                                <option value="Express" {{ old('transport_mode') == "Express" ? "selected" : "" }}>{{ __('Express') }}</option>
+                                <option value="Surface" {{ old('transport_mode', $clonedOrder->transport_mode ?? '') == "Surface" ? "selected" : "" }}>{{ __('Surface') }}</option>
+                                <option value="Express" {{ old('transport_mode', $clonedOrder->transport_mode ?? '') == "Express" ? "selected" : "" }}>{{ __('Express') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'transport_mode' ])
                         </div>
@@ -81,7 +81,7 @@ $moduleName = 'Create Order';
                                 <select name="vendor_id" id="vendor_id" class="form-control js-example-basic-single">
                                     <option value="">Select</option>
                                     @foreach($vendorData as $key=>$value)
-                                    <option value="{{$vendorData[$key]->id}}" {{ old('vendor_id') == $vendorData[$key]->id ? 'selected' : '' }}>{{$vendorData[$key]->name}}</option>
+                                    <option value="{{$vendorData[$key]->id}}" {{ old('vendor_id', $clonedOrder->vendor_id ?? '') == $vendorData[$key]->id ? 'selected' : '' }}>{{$vendorData[$key]->name}}</option>
                                     @endforeach
                                 </select>
                             @else
@@ -93,19 +93,22 @@ $moduleName = 'Create Order';
                             <label>{{ __('Warehouse') }}</label>
                             <select name="warehouse_id" id="warehouse_id" class="form-control">
                                 <option value="">{{ __('Select Warehouse') }}</option>
-                                @if(old('warehouse_id'))
-                                    <option value="{{ old('warehouse_id') }}" selected>{{ __('Loading...') }}</option>
+                                @php 
+                                    $warehouseId = old('warehouse_id', $clonedOrder->warehouse_id ?? '');
+                                @endphp
+                                @if($warehouseId)
+                                    <option value="{{ $warehouseId }}" selected>{{ __('Loading...') }}</option>
                                 @endif
                             </select>
                         </div>
                         <div class="form-group col-lg-3">
                             <label>{{ __('Seller Name') }}</label>
-                            <input type="text" id="seller_name" name="seller_name" class="form-control" value="{{ old('seller_name') }}">
+                            <input type="text" id="seller_name" name="seller_name" class="form-control" value="{{ old('seller_name', $clonedOrder->seller_name ?? '') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
                         </div>
                         <div class="form-group col-lg-3">
                             <label>{{ __('COD Amount') }}</label>
-                            <input type="text" id="cod_amt" name="cod_amt" class="form-control" value="{{ old('cod_amt') }}">
+                            <input type="text" id="cod_amt" name="cod_amt" class="form-control" value="{{ old('cod_amt', $clonedOrder->cod_amt ?? '') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'cod_amt' ])
                         </div>
                         <div class="form-group col-lg-3">
@@ -126,13 +129,13 @@ $moduleName = 'Create Order';
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('Phone') }}</label>
-                            <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone') }}">
+                            <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone', $clonedOrder->shippingDetail->phone ?? '') }}">
                             <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
                         </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('Alternative Phone') }}</label>
-                            <input type="text" name="shipping_Alternative_phoneno" id="shipping_Alternative_phoneno" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('shipping_Alternative_phoneno') }}">
+                            <input type="text" name="shipping_Alternative_phoneno" id="shipping_Alternative_phoneno" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('shipping_Alternative_phoneno', $clonedOrder->shippingDetail->Alternative_phoneno ?? '') }}">
                             <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_Alternative_phoneno' ])
                         </div>
@@ -141,38 +144,38 @@ $moduleName = 'Create Order';
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('First Name') }}</label>
-                            <input type="text" name="shipping_name" id="shipping_name" autocomplete="nope" required="" class="form-control" placeholder="{{ __('First Name') }}" value="{{ old('shipping_name') }}">
+                            <input type="text" name="shipping_name" id="shipping_name" autocomplete="nope" required="" class="form-control" placeholder="{{ __('First Name') }}" value="{{ old('shipping_name', $clonedOrder->shippingDetail->first_name ?? '') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_name' ])
                         </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('Last name') }}</label>
-                            <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname') }}">
+                            <input type="text" name="shipping_lname" autocomplete="nope" id="shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('shipping_lname', $clonedOrder->shippingDetail->last_name ?? '') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_lname' ])
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-12">
                             <label>{{ __('Company Name') }}</label>
-                            <input type="text" name="shipping_company_name" id="shipping_company_name" autocomplete="nope" class="form-control" placeholder="{{ __('Company Name') }}" value="{{ old('shipping_company_name') }}">
+                            <input type="text" name="shipping_company_name" id="shipping_company_name" autocomplete="nope" class="form-control" placeholder="{{ __('Company Name') }}" value="{{ old('shipping_company_name', $clonedOrder->shippingDetail->company_name ?? '') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_company_name' ])
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('Address') }}</label>
-                            <textarea class="form-control" id="shipping_address_1" autocomplete="nope" required="" name="shipping_address_1" placeholder="{{ __('Shipping Address') }}">{{ old('shipping_address_1') }}</textarea>
+                            <textarea class="form-control" id="shipping_address_1" autocomplete="nope" required="" name="shipping_address_1" placeholder="{{ __('Shipping Address') }}">{{ old('shipping_address_1', $clonedOrder->shippingDetail->address_1 ?? '') }}</textarea>
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_address_1' ])
                         </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('Address 2') . ' (Optional)' }}</label>
-                            <textarea class="form-control" autocomplete="nope" name="shipping_address_2" id="shipping_address_2" placeholder="{{ __('Address 2') }}">{{ old('shipping_address_2') }}</textarea>
+                            <textarea class="form-control" autocomplete="nope" name="shipping_address_2" id="shipping_address_2" placeholder="{{ __('Address 2') }}">{{ old('shipping_address_2', $clonedOrder->shippingDetail->address_2 ?? '') }}</textarea>
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_address_2' ])
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-12">
                             <label>{{ __('Pin Code') }}</label>
-                            <input type="number" name="shipping_pincode" id="shipping_pincode" autocomplete="nope" required="" class="form-control shipping-billing-pincode" placeholder="{{ __('Pin Code') }}" value="{{ old('shipping_pincode') }}">
+                            <input type="number" name="shipping_pincode" id="shipping_pincode" autocomplete="nope" required="" class="form-control shipping-billing-pincode" placeholder="{{ __('Pin Code') }}" value="{{ old('shipping_pincode', $clonedOrder->shippingDetail->pin_code ?? '') }}">
                             <span class="errormsg text-danger" id="errormsg" style="font-weight: bold;"></span>
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_pincode' ])
                         </div>
@@ -180,12 +183,12 @@ $moduleName = 'Create Order';
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('City') }}</label>
-                            <input type="text" name="shipping_city" autocomplete="nope" id="shipping_getcity" required="" class="form-control city" placeholder="{{ __('City') }}" value="{{ old('shipping_city') }}">
+                            <input type="text" name="shipping_city" autocomplete="nope" id="shipping_getcity" required="" class="form-control city" placeholder="{{ __('City') }}" value="{{ old('shipping_city', $clonedOrder->shippingDetail->city ?? '') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_city' ])
                         </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('State') }}</label>
-                            <input type="text" name="shipping_state" autocomplete="nope" id="shipping_getstate" required="" class="form-control state" placeholder="{{ __('State') }}" value="{{ old('shipping_state') }}">
+                            <input type="text" name="shipping_state" autocomplete="nope" id="shipping_getstate" required="" class="form-control state" placeholder="{{ __('State') }}" value="{{ old('shipping_state', $clonedOrder->shippingDetail->state ?? '') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_state' ])
                         </div>
                     </div>
@@ -230,45 +233,50 @@ $moduleName = 'Create Order';
             <div class="card-header">
                 <h5 class="mb-0">{{ __('Billing Information') }}</h5>
                 <br>
-                <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" {{ old('toshipping_checkbox', 'on') == 'on' ? 'checked' : '' }}>
+                @php 
+                    $isSameAsShipping = old('toshipping_checkbox', $clonedOrder->billingDetail->same_as_shipping ?? 'on');
+                    if($isSameAsShipping == 'YES') $isSameAsShipping = 'on';
+                    if($isSameAsShipping == 'NO') $isSameAsShipping = '';
+                @endphp
+                <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" {{ $isSameAsShipping == 'on' ? 'checked' : '' }}>
                 <em>{{ __('Check this box if Shipping and Billing Information are the same.') }}</em>
             </div>
             <div class="card-body ">
                 <div class="row">
                     <div class="form-group col-sm-6">
                         <label>{{ __('First Name') }}</label>
-                        <input type="text" name="billing_name" id="billing_shipping_name" autocomplete="nope" class="form-control" placeholder="{{ __('First Name') }}" value="{{ old('billing_name') }}">
+                        <input type="text" name="billing_name" id="billing_shipping_name" autocomplete="nope" class="form-control" placeholder="{{ __('First Name') }}" value="{{ old('billing_name', $clonedOrder->billingDetail->first_name ?? '') }}">
                         @include('layouts.sections.input-error', [ 'field' => 'billing_name' ])
                     </div>
                     <div class="form-group col-sm-6">
                         <label>{{ __('Last name') }}</label>
-                        <input type="text" name="billing_lname" autocomplete="nope" id="billing_shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('billing_lname') }}">
+                        <input type="text" name="billing_lname" autocomplete="nope" id="billing_shipping_lname" class="form-control" placeholder="{{ __('Last Name') }}" value="{{ old('billing_lname', $clonedOrder->billingDetail->last_name ?? '') }}">
                         @include('layouts.sections.input-error', [ 'field' => 'billing_lname' ])
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group col-sm-12">
                         <label>{{ __('Company Name') }}</label>
-                        <input type="text" name="billing_company_name" id="billing_shipping_company_name" autocomplete="nope" class="form-control" placeholder="{{ __('Company Name') }}" value="{{ old('billing_company_name') }}">
+                        <input type="text" name="billing_company_name" id="billing_shipping_company_name" autocomplete="nope" class="form-control" placeholder="{{ __('Company Name') }}" value="{{ old('billing_company_name', $clonedOrder->billingDetail->company_name ?? '') }}">
                         @include('layouts.sections.input-error', [ 'field' => 'billing_company_name' ])
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group col-sm-6">
                         <label>{{ __('Address') }}</label>
-                        <textarea class="form-control" autocomplete="nope" name="billing_address_1" id="billing_shipping_address_1" required="" placeholder="{{ __('Shipping Address') }}">{{ old('billing_address_1') }}</textarea>
+                        <textarea class="form-control" autocomplete="nope" name="billing_address_1" id="billing_shipping_address_1" required="" placeholder="{{ __('Shipping Address') }}">{{ old('billing_address_1', $clonedOrder->billingDetail->address_1 ?? '') }}</textarea>
                         @include('layouts.sections.input-error', [ 'field' => 'billing_address_1' ])
                     </div>
                     <div class="form-group col-sm-6">
                         <label>{{ __('Address 2') . ' (Optional)' }}</label>
-                        <textarea class="form-control" autocomplete="nope" name="billing_address_2" id="billing_shipping_address_2" placeholder="{{ __('Address 2') }}">{{ old('billing_address_2') }}</textarea>
+                        <textarea class="form-control" autocomplete="nope" name="billing_address_2" id="billing_shipping_address_2" placeholder="{{ __('Address 2') }}">{{ old('billing_address_2', $clonedOrder->billingDetail->address_2 ?? '') }}</textarea>
                         @include('layouts.sections.input-error', [ 'field' => 'billing_address_2' ])
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group col-sm-12">
                         <label>{{ __('Pin Code') }}</label>
-                        <input type="number" name="billing_pincode" id="billing_shipping_pincode" autocomplete="nope" class="form-control shipping-billing-pincode" placeholder="{{ __('Pin Code') }}" value="{{ old('billing_pincode') }}">
+                        <input type="number" name="billing_pincode" id="billing_shipping_pincode" autocomplete="nope" class="form-control shipping-billing-pincode" placeholder="{{ __('Pin Code') }}" value="{{ old('billing_pincode', $clonedOrder->billingDetail->pin_code ?? '') }}">
                         <span class="errormsg text-danger" id="errormsg" style="font-weight: bold;"></span>
                         @include('layouts.sections.input-error', [ 'field' => 'billing_pincode' ])
                     </div>
@@ -276,31 +284,31 @@ $moduleName = 'Create Order';
                 <div class="row">
                     <div class="form-group col-sm-6">
                         <label>{{ __('City') }}</label>
-                        <input type="text" name="billing_city" autocomplete="nope" id="billing_shipping_getcity" class="form-control city" placeholder="{{ __('City') }}" value="{{ old('billing_city') }}">
+                        <input type="text" name="billing_city" autocomplete="nope" id="billing_shipping_getcity" class="form-control city" placeholder="{{ __('City') }}" value="{{ old('billing_city', $clonedOrder->billingDetail->city ?? '') }}">
                         @include('layouts.sections.input-error', [ 'field' => 'billing_city' ])
                     </div>
                     <div class="form-group col-sm-6">
                         <label>{{ __('State') }}</label>
-                        <input type="text" name="billing_state" autocomplete="nope" id="billing_shipping_getstate" class="form-control state" placeholder="{{ __('State') }}" value="{{ old('billing_state') }}">
+                        <input type="text" name="billing_state" autocomplete="nope" id="billing_shipping_getstate" class="form-control state" placeholder="{{ __('State') }}" value="{{ old('billing_state', $clonedOrder->billingDetail->state ?? '') }}">
                         @include('layouts.sections.input-error', [ 'field' => 'billing_state' ])
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group col-sm-6">
                         <label>{{ __('Phone') }}</label>
-                        <input type="text" name="billing_phone" id="billing_shipping_phone" autocomplete="nope" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('billing_phone') }}">
+                        <input type="text" name="billing_phone" id="billing_shipping_phone" autocomplete="nope" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('billing_phone', $clonedOrder->billingDetail->phone ?? '') }}">
                         @include('layouts.sections.input-error', [ 'field' => 'billing_phone' ])
                     </div>
                     <div class="form-group col-sm-6">
                         <label>{{ __(' Alternative Phone') }}</label>
-                        <input type="text" name="billing_Alternative_phoneNo" id="billing_shipping_Alternative_phoneno" autocomplete="nope" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('billing_Alternative_phoneNo') }}">
+                        <input type="text" name="billing_Alternative_phoneNo" id="billing_shipping_Alternative_phoneno" autocomplete="nope" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('billing_Alternative_phoneNo', $clonedOrder->billingDetail->Alternative_phoneNo ?? '') }}">
                         @include('layouts.sections.input-error', [ 'field' => 'billing_Alternative_phoneNo' ])
                     </div>
                 </div>
                 <div class="row">
                     <div class="form-group col-sm-12">
                         <label>{{ __('GST Number') }}</label>
-                        <input type="text" name="billing_gst_number" maxlength="15" id="billings_gst_number" autocomplete="nope" class="form-control" placeholder="{{ __('GST Number') }}" value="{{ old('billing_gst_number') }}">
+                        <input type="text" name="billing_gst_number" maxlength="15" id="billings_gst_number" autocomplete="nope" class="form-control" placeholder="{{ __('GST Number') }}" value="{{ old('billing_gst_number', $clonedOrder->billingDetail->gst_number ?? '') }}">
                         @include('layouts.sections.input-error', [ 'field' => 'billing_gst_number' ])
                     </div>
                 </div>
@@ -324,8 +332,22 @@ $moduleName = 'Create Order';
                                 </tr>
                             </thead>
                             <tbody id="field_wrapper" class="product_table_tbody">
-                                @if(old('products'))
-                                    @foreach(old('products') as $index => $product)
+                                @php
+                                    $clonedProducts = [];
+                                    if (isset($clonedOrder) && $clonedOrder->products) {
+                                        foreach ($clonedOrder->products as $p) {
+                                            $clonedProducts[] = [
+                                                'product_name' => $p->name,
+                                                'product_qty' => $p->qty,
+                                                'product_price' => $p->amount,
+                                                'product_sku' => $p->sku,
+                                            ];
+                                        }
+                                    }
+                                    $products = old('products', $clonedProducts);
+                                @endphp
+                                @if(!empty($products))
+                                    @foreach($products as $index => $product)
                                     <tr id="customerfield{{ $index }}">
                                         <td>
                                             <input type="text" autocomplete="nope" id="perproduct_ids{{ $index }}" name="products[{{ $index }}][product_name]" required="" class="form-control" placeholder="{{ __('Product Name') }}" value="{{ $product['product_name'] ?? '' }}">
@@ -384,7 +406,7 @@ $moduleName = 'Create Order';
                         <div class="col-12">
                             <label class="form-label">{{ __('Weight') }}*</label>
                             <div class="input-group">
-                                <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" onkeypress="return /[0-9.]/.test(event.key)" name="weight" required id="weight" class="form-control" placeholder="{{ __('in kilo grams') }}" value="{{ old('weight') ?: '0.5' }}" step="0.01">
+                                <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" onkeypress="return /[0-9.]/.test(event.key)" name="weight" required id="weight" class="form-control" placeholder="{{ __('in kilo grams') }}" value="{{ old('weight', isset($clonedOrder) ? $clonedOrder->weight/1000 : '0.5') }}" step="0.01">
                             </div>
                             @include('layouts.sections.input-error', [ 'field' => 'weight' ])
                             <p class="mb-2">{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>
@@ -394,13 +416,13 @@ $moduleName = 'Create Order';
                             <label class="form-label">{{ __('Dimensions') }}*</label>
                             <div class="row g-2">
                                 <div class="col-sm-4">
-                                    <input type="number" min="1" onkeypress="return /[0-9]/.test(event.key)" id="length" name="length" required autocomplete="nope" class="form-control calculate_vol_weight" placeholder="Length (CM)" value="{{ old('length') ?: '10' }}">
+                                    <input type="number" min="1" onkeypress="return /[0-9]/.test(event.key)" id="length" name="length" required autocomplete="nope" class="form-control calculate_vol_weight" placeholder="Length (CM)" value="{{ old('length', $clonedOrder->length ?? '10') }}">
                                 </div>
                                 <div class="col-sm-4">
-                                    <input type="number" min="1" onkeypress="return /[0-9]/.test(event.key)" id="breadth" name="breadth" required autocomplete="nope" class="form-control calculate_vol_weight" placeholder="Breadth (CM)" value="{{ old('breadth') ?: '10' }}">
+                                    <input type="number" min="1" onkeypress="return /[0-9]/.test(event.key)" id="breadth" name="breadth" required autocomplete="nope" class="form-control calculate_vol_weight" placeholder="Breadth (CM)" value="{{ old('breadth', $clonedOrder->breadth ?? '10') }}">
                                 </div>
                                 <div class="col-sm-4">
-                                    <input type="number" min="1" onkeypress="return /[0-9]/.test(event.key)" id="height" name="height" required autocomplete="nope" class="form-control calculate_vol_weight" placeholder="Height (CM)" value="{{ old('height') ?: '10' }}">
+                                    <input type="number" min="1" onkeypress="return /[0-9]/.test(event.key)" id="height" name="height" required autocomplete="nope" class="form-control calculate_vol_weight" placeholder="Height (CM)" value="{{ old('height', $clonedOrder->height ?? '10') }}">
                                 </div>
                             </div>
                             @include('layouts.sections.input-error', [ 'field' => 'length' ])
@@ -474,7 +496,7 @@ $moduleName = 'Create Order';
         $('#courier_category').on('change', function() {
             var category = $(this).val();
             var courierTypeSelect = $('#courier_type');
-            var selectedType = "{{ old('courier_type') }}";
+            var selectedType = "{{ old('courier_type', $clonedOrder->courier_type ?? '') }}";
 
             // Clear existing options
             courierTypeSelect.empty().append('<option value="">{{ __('Select Courier Type') }}</option>');
@@ -554,7 +576,7 @@ $moduleName = 'Create Order';
                         if (warehouses.length > 0) {
                             warehouses.forEach(function(warehouse) {
                                 var displayText = warehouse.warehouse_name + ', ' + warehouse.address + ', ' + warehouse.city + ', ' + warehouse.state;
-                                var isSelected = (warehouse.id == "{{ old('warehouse_id') }}") ? 'selected' : '';
+                                var isSelected = (warehouse.id == "{{ old('warehouse_id', $clonedOrder->warehouse_id ?? '') }}") ? 'selected' : '';
                                 $warehouseSelect.append('<option value="' + warehouse.id + '" ' + isSelected + '>' + displayText + '</option>');
                             });
                         }
@@ -571,7 +593,7 @@ $moduleName = 'Create Order';
             var vendor_id_exist = $('#vendor_id').val();
             if(vendor_id_exist != ""){
                 // We need to fetch warehouses and order no, but avoid wiping existing warehouse selection if it came from old()
-                var current_warehouse = "{{ old('warehouse_id') }}";
+                var current_warehouse = "{{ old('warehouse_id', $clonedOrder->warehouse_id ?? '') }}";
                 
                 // Trigger the vendor change but we'll need to handle the warehouse selection after it loads
                 $('#vendor_id').trigger('change');
