@@ -53,6 +53,7 @@ class VendorPaymentRequestController extends Controller
         ]);
 
         $api = new Api(env('RAZORPAY_KEY'), env('RAZORPAY_SECRET'));
+        $user = Auth::user();
         
         $orderData = [
             'receipt'         => 'rcpt_' . time(),
@@ -67,6 +68,11 @@ class VendorPaymentRequestController extends Controller
                 'id' => $razorpayOrder['id'],
                 'amount' => $orderData['amount'],
                 'key' => env('RAZORPAY_KEY'),
+                'user' => [
+                    'name' => $user->name,
+                    'email' => $user->email,
+                    'contact' => $user->mobile,
+                ]
             ]);
         } catch (\Exception $e) {
             return response()->json(['error' => $e->getMessage()], 500);
@@ -105,6 +111,17 @@ class VendorPaymentRequestController extends Controller
                 'payment_company' => 'Razorpay',
                 'payment_status' => 'success',
                 'notes' => 'Razorpay recharge' . ($request->cod_util > 0 ? " (incl. ₹{$request->cod_util} COD utilisation)" : "")
+            ]);
+
+            // Create Passbook Entry
+            Passbook::create([
+                'user_id' => $user->id,
+                'description' => 'Online Wallet Recharge via Razorpay',
+                'credit' => $request->total_amount,
+                'debit' => 0,
+                'balance' => $user->wallet_balance,
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
 
             // Handle COD Utilisation Sequential Deduction

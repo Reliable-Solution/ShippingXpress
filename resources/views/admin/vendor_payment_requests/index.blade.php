@@ -364,6 +364,33 @@ $(function() {
               "name": "ShippingXpress",
               "description": "Wallet Recharge",
               "order_id": response.id,
+              "prefill": {
+                "name": response.user.name,
+                "email": response.user.email,
+                "contact": response.user.contact
+              },
+              "config": {
+                "display": {
+                  "blocks": {
+                    "upi": {
+                      "name": "UPI",
+                      "instruments": [
+                        {
+                          "method": "upi",
+                          "vpa": true
+                        },
+                        {
+                          "method": "upi",
+                          "qr": true
+                        }
+                      ]
+                    }
+                  },
+                  "preferences": {
+                    "show_default_blocks": true
+                  }
+                }
+              },
               "handler": function (response){
                   // Verify payment
                   $.ajax({

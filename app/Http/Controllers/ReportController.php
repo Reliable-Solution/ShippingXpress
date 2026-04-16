@@ -456,6 +456,9 @@ class ReportController extends Controller
                         $query->where('amount', 'like', "%{$keyword}%");
                     }
                 })
+                ->filterColumn('transaction_no', function ($query, $keyword) {
+                    $query->where('txn_no', 'like', "%{$keyword}%");
+                })
                 ->filterColumn('transaction_type', function ($query, $keyword) {
                     $query->where('transaction_type', 'like', "%{$keyword}%");
                 })
@@ -479,6 +482,9 @@ class ReportController extends Controller
                 })
                 ->addColumn('amount_formatted', function ($row) {
                     return '₹' . number_format($row->amount ?? 0, 2);
+                })
+                ->addColumn('transaction_no', function ($row) {
+                    return $row->txn_no ?? 'N/A';
                 })
                 ->addColumn('payment_mode' , function ($row){
                     return $row->payment_mode ?? 'N/A';
