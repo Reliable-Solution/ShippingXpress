@@ -37,6 +37,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('tracking:fetch-status')
             ->everyFifteenMinutes()
             ->withoutOverlapping();
+            
+        $schedule->command('invoices:generate-monthly')
+            ->monthlyOn(1, '01:00')
+            ->withoutOverlapping(30);
     }
     /**
      * Register the commands for the application.

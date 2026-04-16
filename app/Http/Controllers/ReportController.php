@@ -456,6 +456,9 @@ class ReportController extends Controller
                         $query->where('amount', 'like', "%{$keyword}%");
                     }
                 })
+                ->filterColumn('transaction_no', function ($query, $keyword) {
+                    $query->where('txn_no', 'like', "%{$keyword}%");
+                })
                 ->filterColumn('transaction_type', function ($query, $keyword) {
                     $query->where('transaction_type', 'like', "%{$keyword}%");
                 })
@@ -479,6 +482,9 @@ class ReportController extends Controller
                 })
                 ->addColumn('amount_formatted', function ($row) {
                     return '₹' . number_format($row->amount ?? 0, 2);
+                })
+                ->addColumn('transaction_no', function ($row) {
+                    return $row->txn_no ?? 'N/A';
                 })
                 ->addColumn('payment_mode' , function ($row){
                     return $row->payment_mode ?? 'N/A';
@@ -653,9 +659,6 @@ class ReportController extends Controller
             abort(403, 'Access denied.');
         }
 
-        // Generate invoices for previous month (if not already generated)
-        $this->generateMonthlyInvoices();
-
         if ($request->ajax()) {
             $query = \App\Models\Invoice::with('user:id,name,email,mobile_no,state')
                 ->orderBy('created_at', 'desc');
@@ -755,73 +758,6 @@ class ReportController extends Controller
         $vendors = \App\Models\User::where('type', 1)->select('id', 'name')->orderBy('name')->get();
         
         return view('admin.reports.billing-invoice', compact('vendors'));
-    }
-
-    /**
-     * Generate monthly invoices for all vendors for the previous month.
-     */
-    private function generateMonthlyInvoices()
-    {
-        $now = \Carbon\Carbon::now();
-        $lastMonth = $now->copy()->subMonth();
-        $lastMonthStart = $lastMonth->copy()->startOfMonth();
-        $lastMonthEnd = $lastMonth->copy()->endOfMonth()->endOfDay();
-        
-        $invoicePeriod = $lastMonth->format('F Y');
-        
-        $invoiceDate = $now->copy()->startOfMonth()->toDateString();
-        
-        // Financial year calculation
-        // FY starts in April. If current month >= April, FY = currentYear-nextYear
-        // If current month < April, FY = prevYear-currentYear
-        $fyStartYear = $lastMonth->month >= 4 ? $lastMonth->year : $lastMonth->year - 1;
-        $fyEndYear = $fyStartYear + 1;
-        $financialYear = $fyStartYear . '-' . $fyEndYear;
-        
-        // Get all vendors (type = 1)
-        $vendors = \App\Models\User::where('type', 1)->get();
-        // dd($vendors);
-        
-        foreach ($vendors as $vendor) {
-            // Check if invoice already exists for this vendor and period
-            $existingInvoice = \App\Models\Invoice::where('user_id', $vendor->id)
-                ->where('invoice_period', $invoicePeriod)
-                ->first();
-            
-            if ($existingInvoice) {
-                continue; // Skip if already generated
-            }
-            
-            // Calculate total shipping charges for previous month
-            $totalShippingCharges = \App\Models\Courier::where('vendor_id', $vendor->id)
-                ->whereBetween('created_at', [$lastMonthStart, $lastMonthEnd])
-                ->sum('shipping_charges');
-            
-            // Only create invoice if there are charges
-            if ($totalShippingCharges > 0) {
-                // Generate invoice number: FY/sequential (e.g. 2025-2026/01)
-                $lastInvoice = \App\Models\Invoice::where('invoice_number', 'like', $financialYear . '/%')
-                    ->orderByRaw("CAST(SUBSTRING_INDEX(invoice_number, '/', -1) AS UNSIGNED) DESC")
-                    ->first();
-                
-                $nextNumber = 1;
-                if ($lastInvoice) {
-                    $parts = explode('/', $lastInvoice->invoice_number);
-                    $nextNumber = (int) end($parts) + 1;
-                }
-                
-                $invoiceNumber = $financialYear . '/' . str_pad($nextNumber, 2, '0', STR_PAD_LEFT);
-                
-                \App\Models\Invoice::create([
-                    'user_id' => $vendor->id,
-                    'invoice_number' => $invoiceNumber,
-                    'invoice_state' => $vendor->state ?? 'N/A',
-                    'invoice_date' => $invoiceDate,
-                    'invoice_period' => $invoicePeriod,
-                    'invoice_amount' => $totalShippingCharges,
-                ]);
-            }
-        }
     }
 
     public function invoicePdf($id)

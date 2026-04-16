@@ -60,6 +60,12 @@
       "slug": "admin.orders.*"
     },
     {
+      "url": "credit-notes",
+      "name": "Credit Notes",
+      "icon": "menu-icon tf-icons bx bx-receipt",
+      "slug": "admin.credit-notes.*"
+    },
+    {
       "url": "bulk-order",
       "name": "Bulk Orders",
       "icon": "menu-icon tf-icons bx bx-box",
