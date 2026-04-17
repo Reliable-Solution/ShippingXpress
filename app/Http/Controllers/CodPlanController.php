@@ -30,4 +30,11 @@ class CodPlanController extends Controller
         
         return response()->json(['success' => true, 'message' => 'Plan activated successfully']);
     }
+
+    public function cod_settings()
+    {
+        $codPlans = CodPlan::all();
+        $user = Auth::user();
+        return view('admin.cod_settings.index', compact('codPlans', 'user'));
+    }
 }

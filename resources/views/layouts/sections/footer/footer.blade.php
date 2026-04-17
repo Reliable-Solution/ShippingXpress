@@ -6,7 +6,7 @@
         document.write(new Date().getFullYear())
 
       </script>
-      , made with ❤️ by <a href="{{ (!empty(config('variables.creatorUrl')) ? config('variables.creatorUrl') : '') }}" target="_blank" class="footer-link fw-bolder">{{ (!empty(config('variables.creatorName')) ? config('variables.creatorName') : '') }}</a>
+      , made with ❤️ by <a href="{{ (!empty(config('variables.creatorUrl')) ? config('variables.creatorUrl') : '') }}" target="_blank" class="footer-link fw-bolder">{{ ($generalSettings && $generalSettings->company_name) ? $generalSettings->company_name : (config('variables.creatorName') ?: 'ShippingXpress') }}</a>
     </div>
     {{-- <div>
       <a href="{{ config('variables.licenseUrl') ? config('variables.licenseUrl') : '#' }}" class="footer-link me-4" target="_blank">License</a>

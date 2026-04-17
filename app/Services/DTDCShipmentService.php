@@ -38,16 +38,16 @@ class DTDCShipmentService
     {
         try {
             $credential = CourierCredential::getByCourierName($this->courierName);
-            $token = $this->getValidToken();
-            $apiUrl = $credential->api_url ?? 'https://dtdcapi.shipsy.io';
-
-            if (!$token) {
+            if (!$credential || !$credential->status) {
                 return [
                     'status' => false,
-                    'message' => 'DTDC: Authentication token is missing in database. Please update it in Courier Credentials.',
-                    'error' => 'No token found'
+                    'message' => $credential ? 'this courier is not active' : 'DTDC credentials not found in database',
+                    'error' => 'Please check courier credentials in database'
                 ];
             }
+
+            $token = $this->getValidToken();
+            $apiUrl = $credential->api_url ?? 'https://dtdcapi.shipsy.io';
             $payload = $this->preparePayload($orderData, $credential);
             // dd($payload);
 
@@ -255,16 +255,16 @@ class DTDCShipmentService
     {
         try {
             $credential = CourierCredential::getByCourierName($this->courierName);
+            if (!$credential || !$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => $credential ? 'this courier is not active' : 'DTDC credentials not found in database'
+                ];
+            }
+
             $token = $this->getValidToken();
             $apiUrl = $credential->api_url ?? 'https://dtdcapi.shipsy.io';
             $customerCode = $credential->username ?? 'GL10700';
-
-            if (!$token) {
-                return [
-                    'status' => false,
-                    'message' => 'DTDC: Authentication token is missing for cancellation.'
-                ];
-            }
 
             if (empty($awbNumber)) {
                 return [

@@ -12097,7 +12097,7 @@ html:not([dir=rtl]) .modal .btn-close:active {
 }
 
 .modal .modal-header .btn-close {
-  margin-right: -0.25rem
+  margin-right: 0.20rem
 }
 
 .modal-footer {

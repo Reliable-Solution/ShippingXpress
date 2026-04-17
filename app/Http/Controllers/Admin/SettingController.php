@@ -43,55 +43,38 @@ class SettingController extends Controller
 
     public function addSetting(Request $request)
     {
-        if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
+        if (Auth::check() && (Auth::user()->type == 0 || Auth::user()->type == 2)) {
             $request->validate([
-                'companyLogo' => 'image|mimes:png,jpg,jpeg',
                 'companyName' => 'required|string|min:3|max:255',
-                'companyMobileNo' => 'numeric|digits:10',
+                'companyLogo' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+                'faviconLogo' => 'nullable|image|mimes:png,jpg,jpeg,ico|max:1024',
             ]);
 
-            // echo "<pre>";print_r($request->all());die;
-            $data = $request->input();
+            try {
+                $GeneralSetting = GeneralSetting::where('user_id', Auth::id())->first() ?? new GeneralSetting;
 
-            try{
-
-                $GeneralSetting = new GeneralSetting;
-                $SettingData = GeneralSetting::where('user_id','=',Auth::id())->latest()->get();
-
-                if(count($SettingData)>0)
-                {
-                    $GeneralSetting = GeneralSetting::find($SettingData[0]['id']);
-                }
-
-                $GeneralSetting->company_name = $data['companyName'];
+                $GeneralSetting->company_name = $request->companyName;
                 $GeneralSetting->user_id = Auth::id();
-                $GeneralSetting->company_mobile_no = $data['companyMobileNo'];
-                $GeneralSetting->company_email = $data['companyEmail'];
-                $GeneralSetting->company_gst_no = $data['companyGstNo'];
-
-                if(isset($data['xpressbessLiveAPI']))
-                    $GeneralSetting->xpressbess_live_api_use = 1;
-                else
-                    $GeneralSetting->xpressbess_live_api_use = 0;
-
-                if(isset($data['delhiveryLiveAPI']))
-                    $GeneralSetting->delhivery_live_api_use = 1;
-                else
-                    $GeneralSetting->delhivery_live_api_use = 0;
 
                 if ($request->hasFile('companyLogo')) {
-                    $image=$request->companyLogo;
-                    $logo=$image->getClientOriginalName();
-                    $image->storeAs('public/img', $logo);
+                    $image = $request->file('companyLogo');
+                    $logo = time() . '_logo_' . $image->getClientOriginalName();
+                    $image->move(public_path('img'), $logo);
                     $GeneralSetting->company_logo = $logo;
                 }
+                
+                if ($request->hasFile('faviconLogo')) {
+                    $image = $request->file('faviconLogo');
+                    $favicon = time() . '_favicon_' . $image->getClientOriginalName();
+                    $image->move(public_path('img'), $favicon);
+                    $GeneralSetting->favicon_logo = $favicon;
+                }
 
-                $GeneralSetting->company_address = $data['companyAddress'];
                 $GeneralSetting->save();
-                return back()->with('success',"Setting Data Insert Successfully");
-            }
-            catch(Exception $e){
-                return back()->with('error',"Setting Data Not Inserted!");
+                return back()->with('success', "Setting Data Updated Successfully");
+            } catch (\Exception $e) {
+                \Log::error('Update Setting failed: ' . $e->getMessage());
+                return back()->with('error', "Setting Data Not Updated!");
             }
         }
         abort(403, 'You are not allowed to access this page.');

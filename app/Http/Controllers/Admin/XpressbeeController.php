@@ -11,6 +11,7 @@ use App\Models\TrackingHistory;
 use App\Http\Requests\RateCalculatorRequest;
 use App\Helpers\VendorRateHelper;
 use Illuminate\Support\Facades\Log;
+use App\Models\CourierCredential;
 
 // use DB;
 
@@ -720,18 +721,16 @@ class XpressbeeController extends Controller
                         }
                     }';
 
-                    $delhiveryOrderCreateUrl = config('variables.delhiveryOrderCreateUrlTest');
-                    $delhiveryToken = config('variables.delhiveryAPITokenTest');
-                    $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-
-                    if(!empty($SettingData))
-                    {
-                        // live Url enter here
-                        if($SettingData[0]->delhivery_live_api_use == 1){
-                            $delhiveryOrderCreateUrl = config('variables.delhiveryOrderCreateUrlLive');
-                            $delhiveryToken = config('variables.delhiveryAPITokenLive');
-                        }
+                    $credential = CourierCredential::getByCourierName('delhivery');
+                    if (!$credential || !$credential->status) {
+                        return response()->json([
+                            'status' => false,
+                            'message' => $credential ? 'this courier is not active' : 'Delhivery credentials not found in database'
+                        ]);
                     }
+
+                    $delhiveryOrderCreateUrl = ($credential->api_url ?? 'https://track.delhivery.com/api') . '/cmu/create.json';
+                    $delhiveryToken = $credential->bearer_token;
 
                     $curl = curl_init();
                     curl_setopt_array($curl, array(
@@ -786,6 +785,15 @@ class XpressbeeController extends Controller
                 
                 $ekartService = new \App\Services\EkartShipmentService();
                 $ekartService->setCourierName('ekart');
+                $credential = CourierCredential::getByCourierName('ekart');
+                if (!$credential || !$credential->status) {
+                    return response()->json([
+                        'status' => false,
+                        'data' => [],
+                        'message' => $credential ? 'this courier is not active' : 'Ekart credentials not found in database'
+                    ]);
+                }
+
                 $token = $ekartService->getValidToken();
 
                 if (!$token) {
@@ -793,7 +801,7 @@ class XpressbeeController extends Controller
                     $reponse = [
                         'status' => false,
                         'data' => [],
-                        'message' => "Ekart Token not found"
+                        'message' => "Ekart Token not found or courier inactive"
                     ];
                 } else {
                     Log::info('Ekart Token Found', ['order_id' => $OrderId]);
@@ -887,6 +895,15 @@ class XpressbeeController extends Controller
                 
                 $xpressbeeService = new \App\Services\XpressbeeShipmentService();
                 $xpressbeeService->setCourierName('xpressbees');
+                $credential = CourierCredential::getByCourierName('xpressbees');
+                if (!$credential || !$credential->status) {
+                    return response()->json([
+                        'status' => false,
+                        'data' => [],
+                        'message' => $credential ? 'this courier is not active' : 'Xpressbees credentials not found in database'
+                    ]);
+                }
+
                 $token = $xpressbeeService->getValidToken();
 
                 if (!$token) {
@@ -894,7 +911,7 @@ class XpressbeeController extends Controller
                     $reponse = [
                         'status' => false,
                         'data' => [],
-                        'message' => "Xpressbees Token not found"
+                        'message' => "Xpressbees Token not found or courier inactive"
                     ];
                 } else {
                     Log::info('Xpressbees Token Found', ['order_id' => $OrderId]);
@@ -1153,6 +1170,15 @@ class XpressbeeController extends Controller
 
                 Log::info('Fetching Xpressbees Token');
 
+                $credential = CourierCredential::getByCourierName('xpressbees');
+                if (!$credential || !$credential->status) {
+                    return [
+                        'status' => false,
+                        'data' => [],
+                        'message' => $credential ? 'this courier is not active' : 'Xpressbees credentials not found in database'
+                    ];
+                }
+
                 $token = $xpressbeeService->getValidToken();
 
                 if($token == "")
@@ -1162,7 +1188,7 @@ class XpressbeeController extends Controller
                     return [
                         'status'=>false,
                         'data'=>[],
-                        'message'=>"Xpressbees Token not found"
+                        'message'=>"Xpressbees Token not found or courier inactive"
                     ];
                 }
 
@@ -1307,18 +1333,17 @@ class XpressbeeController extends Controller
             
             else if(!empty($orderData) && $OrderId != "" && $orderData->courier_company == 'delhivery')
             {
-                $delhiveryNdrUrl = config('variables.delhiveryNDRUpdateUrlTest');
-                $delhiveryToken = config('variables.delhiveryAPITokenTest');
-                $SettingData=DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-
-                if(!empty($SettingData))
-                {
-                    // live Url enter here
-                    if($SettingData[0]->delhivery_live_api_use == 1){
-                        $delhiveryNdrUrl = config('variables.delhiveryNDRUpdateUrlLive');
-                        $delhiveryToken = config('variables.delhiveryAPITokenLive');
-                    }
+                $credential = CourierCredential::getByCourierName('delhivery');
+                if (!$credential || !$credential->status) {
+                    return [
+                        'status' => false,
+                        'data' => [],
+                        'message' => $credential ? 'this courier is not active' : 'Delhivery credentials not found in database'
+                    ];
                 }
+
+                $delhiveryNdrUrl = ($credential->api_url ?? 'https://track.delhivery.com/api') . '/p/update';
+                $delhiveryToken = $credential->bearer_token;
 
                 $request = '';
                 $data = [
@@ -1401,6 +1426,15 @@ class XpressbeeController extends Controller
 
                     Log::info('Ekart NDR Payload', $payload);
 
+                    $credential = CourierCredential::getByCourierName('ekart');
+                    if (!$credential || !$credential->status) {
+                        return [
+                            'status' => false,
+                            'data' => [],
+                            'message' => $credential ? 'this courier is not active' : 'Ekart credentials not found in database'
+                        ];
+                    }
+
                     $token = $ekartService->getValidToken();
 
                     if (!$token) {
@@ -1410,7 +1444,7 @@ class XpressbeeController extends Controller
                         $reponse = [
                             'status' => false,
                             'data' => [],
-                            'message' => "Ekart Token not found"
+                            'message' => "Ekart Token not found or courier inactive"
                         ];
 
                     } else {
@@ -2290,7 +2324,9 @@ class XpressbeeController extends Controller
         } else {
             $expected_tat = 'N/A';
         }
-        $img = asset('img/logo-dark.png');
+        $generalSetting = \App\Models\GeneralSetting::first();
+        $img = ($generalSetting && $generalSetting->company_logo) ? asset('img/' . $generalSetting->company_logo) : asset('img/logo-dark.png');
+        $companyName = ($generalSetting && $generalSetting->company_name) ? $generalSetting->company_name : 'Global Ship';
         $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
         // <div class="info-row"><span><i class="fa fa-calendar"></i> Promise Delivery Date:</span> <b>19-04-2025</b></div>
@@ -2304,8 +2340,8 @@ class XpressbeeController extends Controller
         <div class="info-row"><span><i class="fa fa-clock"></i> Expected Delivery Date:</span> <b>'.$expected_tat.'</b></div>
         <div class="shipping-solution">
             Shipping solution by
-            <img src="'.$img.'" alt="Global Ship Logo" width="25">
-            <span class="app-brand-text menu-text fw-bold ms-2">Global Ship</span>
+            <img src="'.$img.'" alt="Logo" width="25">
+            <span class="app-brand-text menu-text fw-bold ms-2">'.$companyName.'</span>
         </div>
         </div>
         <div class="tracking-history-card">
@@ -3293,8 +3329,10 @@ class XpressbeeController extends Controller
                 } else {
                     $expected_tat = 'N/A';
                 }
+                $generalSetting = \App\Models\GeneralSetting::first();
+                $img = ($generalSetting && $generalSetting->company_logo) ? asset('storage/img/' . $generalSetting->company_logo) : asset('img/logo-dark.png');
+                $companyName = ($generalSetting && $generalSetting->company_name) ? $generalSetting->company_name : 'Global Ship';
                 $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
-                $img = asset('img/logo-dark.png');
 
                 $html = '<div class="order-info-card">
                     <h3>Order Information</h3>
@@ -3306,8 +3344,8 @@ class XpressbeeController extends Controller
                     <div class="info-row"><span><i class="fa fa-clock"></i> Expected Delivery Date:</span> <b>'.$expected_tat.'</b></div>
                     <div class="shipping-solution">
                         Shipping solution by
-                        <img src="'.$img.'" alt="Global Ship Logo" width="25">
-                        <span class="app-brand-text menu-text fw-bold ms-2">Global Ship</span>
+                        <img src="'.$img.'" alt="Logo" width="25">
+                        <span class="app-brand-text menu-text fw-bold ms-2">'.$companyName.'</span>
                     </div>
                     </div>
                     <div class="tracking-history-card">
@@ -3379,7 +3417,9 @@ class XpressbeeController extends Controller
                         $order_no = $oredrData[0]->order_id;
                         $tracking_no = $oredrData[0]->awb_number;
                         $vendor_order_no = $oredrData[0]->vendor_order_no;
-                        $img = asset('img/logo-dark.png');
+                        $generalSetting = \App\Models\GeneralSetting::first();
+                        $img = ($generalSetting && $generalSetting->company_logo) ? asset('storage/img/' . $generalSetting->company_logo) : asset('img/logo-dark.png');
+                        $companyName = ($generalSetting && $generalSetting->company_name) ? $generalSetting->company_name : 'Global Ship';
                         $customer_full_name = $oredrData[0]->first_name.' '.$oredrData[0]->last_name;
 
                         $html = '<div class="order-info-card">
@@ -3391,8 +3431,8 @@ class XpressbeeController extends Controller
                             <div class="info-row"><span><i class="fa fa-user"></i> Customer Name:</span> <b>'.$customer_full_name.'</b></div>
                             <div class="shipping-solution">
                                 Shipping solution by
-                                <img src="'.$img.'" alt="Global Ship Logo" width="25">
-                                <span class="app-brand-text menu-text fw-bold ms-2">Global Ship</span>
+                                <img src="'.$img.'" alt="Logo" width="25">
+                                <span class="app-brand-text menu-text fw-bold ms-2">'.$companyName.'</span>
                             </div>
                             </div>
                             <div class="tracking-history-card">

@@ -18,7 +18,7 @@
 </head>
 <body>
     <div class="header">
-        <h2 style="margin: 0; color: #333;">ShippingXpress - Order Report</h2>
+        <h2 style="margin: 0; color: #333;">{{ ($generalSettings && $generalSettings->company_name) ? $generalSettings->company_name : 'ShippingXpress' }} - Order Report</h2>
         <p style="margin: 5px 0; font-size: 10px; color: #666;">Generated on: {{ date('d-m-Y H:i:s') }}</p>
     </div>
 
@@ -84,7 +84,7 @@
     </table>
 
     <div class="footer">
-        &copy; {{ date('Y') }} ShippingXpress. All rights reserved. | Generated for {{ auth()->user()->name }}
+        &copy; {{ date('Y') }} {{ ($generalSettings && $generalSettings->company_name) ? $generalSettings->company_name : 'ShippingXpress' }}. All rights reserved. | Generated for {{ auth()->user()->name }}
     </div>
 </body>
 </html>

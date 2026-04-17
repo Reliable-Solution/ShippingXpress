@@ -3119,10 +3119,15 @@ class CourierOrderController extends Controller
         // ];
 
         // Read the logo file and encode it as a data URI
-        $logoPath = public_path('img/logo-dark.png');
+        $generalSetting = \App\Models\GeneralSetting::first();
+        $logoFile = ($generalSetting && $generalSetting->company_logo) ? 'img/' . $generalSetting->company_logo : 'img/logo-dark.png';
+        $logoPath = public_path($logoFile);
+        if (!file_exists($logoPath)) {
+            $logoPath = public_path('img/logo-dark.png');
+        }
         $logoData = file_get_contents($logoPath);
         $logoBase64 = base64_encode($logoData);
-        $logoMime = 'image/svg+xml'; // Or 'image/png', 'image/jpeg', etc.
+        $logoMime = mime_content_type($logoPath);
         $logoDataUri = 'data:' . $logoMime . ';base64,' . $logoBase64;
 
         $settingData = DB::select("SELECT * FROM `general_settings` order by id DESC LIMIT 1");

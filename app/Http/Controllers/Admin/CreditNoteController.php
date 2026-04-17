@@ -380,12 +380,17 @@ class CreditNoteController extends Controller
             }
             
             // Read the logo file and encode it as a data URI
-            $logoPath = public_path('img/logo-dark.png');
+            $generalSetting = \App\Models\GeneralSetting::first();
+            $logoFile = ($generalSetting && $generalSetting->company_logo) ? 'img/' . $generalSetting->company_logo : 'img/logo-dark.png';
+            $logoPath = public_path($logoFile);
+            if (!file_exists($logoPath)) {
+                $logoPath = public_path('img/logo-dark.png');
+            }
             $logoDataUri = null;
             if (file_exists($logoPath)) {
                 $logoData = file_get_contents($logoPath);
                 $logoBase64 = base64_encode($logoData);
-                $logoMime = 'image/png';
+                $logoMime = mime_content_type($logoPath);
                 $logoDataUri = 'data:' . $logoMime . ';base64,' . $logoBase64;
             }
             
@@ -427,12 +432,17 @@ class CreditNoteController extends Controller
             }
             
             // Read the logo file and encode it as a data URI
-            $logoPath = public_path('img/logo-dark.png');
+            $generalSetting = \App\Models\GeneralSetting::first();
+            $logoFile = ($generalSetting && $generalSetting->company_logo) ? 'img/' . $generalSetting->company_logo : 'img/logo-dark.png';
+            $logoPath = public_path($logoFile);
+            if (!file_exists($logoPath)) {
+                $logoPath = public_path('img/logo-dark.png');
+            }
             $logoDataUri = null;
             if (file_exists($logoPath)) {
                 $logoData = file_get_contents($logoPath);
                 $logoBase64 = base64_encode($logoData);
-                $logoMime = 'image/png';
+                $logoMime = mime_content_type($logoPath);
                 $logoDataUri = 'data:' . $logoMime . ';base64,' . $logoBase64;
             }
             

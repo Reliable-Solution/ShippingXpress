@@ -25,5 +25,10 @@ class AppServiceProvider extends ServiceProvider
         if (app()->environment('production')) {
             URL::forceScheme('https');
         }
+
+        view()->composer('*', function ($view) {
+            $generalSettings = \App\Models\GeneralSetting::first();
+            $view->with('generalSettings', $generalSettings);
+        });
     }
 }
