@@ -102,6 +102,19 @@ $moduleName = 'Ticket';
             </div>
           </div>
 
+          <div class="row mb-4">
+            <div class="col-12">
+              <div class="mb-3">
+                <label for="description1" class="form-label">Admin Response</label>
+                <textarea name="description1" id="description1" class="form-control" rows="4"
+                          placeholder="Enter admin response" {{ auth()->user()->type == 1 ? 'readonly' : '' }}>{{ old('description1', $ticket->description1) }}</textarea>
+                @error('description1')
+                  <div class="text-danger mt-1">{{ $message }}</div>
+                @enderror
+              </div>
+            </div>
+          </div>
+
           <div class="mt-4">
             <button type="submit" class="btn btn-primary btn-lg">
               <i class="bx bx-save"></i> Update Ticket

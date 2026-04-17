@@ -1052,7 +1052,7 @@ class CourierOrderController extends Controller
                 $courier->vol_weight = $request->vol_weight; // In KG
                 $courier->shipping_charges = $request->shipping_charges;
                 $courier->cod_charges = $request->cod_charges;
-                $courier->cod_amt = $request->cod_amt;
+                $courier->cod_amt = $request->cod_amt ?? 0;
                 $courier->tax_amount = $request->tax_amount;
                 $courier->discount = $request->discount;
                 $courier->save();
@@ -1136,7 +1136,7 @@ class CourierOrderController extends Controller
                 $courier->vol_weight = $request->vol_weight; // In KG
                 $courier->shipping_charges = $request->shipping_charges;
                 $courier->cod_charges = $request->cod_charges;
-                $courier->cod_amt = $request->cod_amt;
+                $courier->cod_amt = $request->cod_amt ?? 0;
                 $courier->tax_amount = $request->tax_amount;
                 $courier->discount = $request->discount;
                 $courier->transport_mode = $request->transport_mode ?? 'Surface';

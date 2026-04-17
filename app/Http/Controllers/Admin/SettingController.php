@@ -84,20 +84,51 @@ class SettingController extends Controller
     {
         try {
             $response = DB::transaction(function () use ($request) {
-                $user = User::find($request->id);
+                $user = User::with('vendorDetails')->find($request->id);
 
                 if (!$user) {
                     return false;
                 }
 
-                $user->delete();
+                // Delete associated physical files
+                // 1. Profile photo
+                if ($user->profile_photo_path && file_exists(public_path($user->profile_photo_path))) {
+                    @unlink(public_path($user->profile_photo_path));
+                }
+
+                // 2. KYC Images from VendorDetails
+                if ($user->vendorDetails) {
+                    $details = $user->vendorDetails;
+                    $kycFields = ['pancard_img', 'Aadhar_front_img', 'Aadhar_back_img', 'gst_img'];
+                    foreach ($kycFields as $field) {
+                        if ($details->$field && file_exists(public_path($details->$field))) {
+                            @unlink(public_path($details->$field));
+                        }
+                    }
+
+                    // ID Proof Images (Array)
+                    if ($details->id_proof_images && is_array($details->id_proof_images)) {
+                        foreach ($details->id_proof_images as $img) {
+                            if (file_exists(public_path($img))) {
+                                @unlink(public_path($img));
+                            }
+                        }
+                    }
+
+                    // Permanent delete VendorDetails
+                    $details->delete(); // VendorDetail doesn't have soft delete but it's good practice
+                }
+
+                // Permanent delete the user
+                $user->forceDelete();
+                
                 return true;
             });
 
             return $response ? 1 : 0;
 
         } catch (\Throwable $e) {
-            \Log::error('deleteVendor failed', [
+            \Log::error('deleteVendor permanent failed', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),
             ]);
@@ -320,7 +351,7 @@ class SettingController extends Controller
                 $user->email = $request->Email;
                 $user->password = Hash::make($request->password);
                 $user->type = 1;
-                $user->is_verify = '1';
+                $user->is_verify = '0';
                 $user->mobile_no = $request->MobileNo;
                 $user->cod_amount = $request->cod_amount ?? 0;
                 $user->company = $request->company;

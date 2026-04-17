@@ -171,6 +171,12 @@ class TicketController extends Controller
     {
         $ticket = Ticket::findOrFail($id);
         $data = $request->validated();
+
+        // Prevent vendors from updating admin response
+        if (auth()->user()->type == 1) {
+            unset($data['description1']);
+        }
+
         $ticket->update($data);
 
         return redirect()->route('admin.tickets.index')

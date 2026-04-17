@@ -1799,13 +1799,21 @@ $moduleName = 'Orders';
         if (checkedCount > 0) {
             $('#bulk-actions').show();
             
-            // Manifest button should only show for status >= 1
+            // Logic for Bulk Manifest and Bulk Ship buttons
             var showManifest = true;
+            var showBulkShip = true;
             checkedRows.each(function() {
                 var rowData = dt_basic.row($(this).closest('tr')).data();
-                if (rowData && (rowData.courier_status === 0 || rowData.courier_status === "0")) {
-                    showManifest = false;
-                    return false; // Break
+                if (rowData) {
+                    // Manifest button should only show for status >= 1 (shipped)
+                    if (rowData.courier_status == 0 || rowData.courier_status == "0") {
+                        showManifest = false;
+                    }
+                    
+                    // Bulk Ship Now button should only show for weight_status == 1 and courier_status == 0
+                    if (rowData.weight_status != 1 || (rowData.courier_status != 0 && rowData.courier_status != "0")) {
+                        showBulkShip = false;
+                    }
                 }
             });
             
@@ -1813,6 +1821,12 @@ $moduleName = 'Orders';
                 $('#bulk-manifest-btn').show();
             } else {
                 $('#bulk-manifest-btn').hide();
+            }
+
+            if (showBulkShip) {
+                $('#bulk-ship-btn').show();
+            } else {
+                $('#bulk-ship-btn').hide();
             }
         } else {
             $('#bulk-actions').hide();
