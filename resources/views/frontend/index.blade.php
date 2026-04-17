@@ -1,1185 +1,374 @@
 @extends('layouts.front_end')
 
-@section('title', config('app.name'))
+@section('title', 'Shipping Xpress Network | India\'s Premium Logistics Gateway')
+
+@push('styles')
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    :root {
+        --primary: #ec1842;
+        --primary-dark: #b8102e;
+        --primary-glow: rgba(236, 24, 66, 0.15);
+        --charcoal: #141413;
+        --off-white: #f7f6f2;
+        --white: #ffffff;
+        --mid-grey: #9a9a94;
+    }
+
+    /* Override body if needed */
+    body {
+        font-family: 'Inter', sans-serif;
+        background-color: var(--off-white);
+        color: var(--charcoal);
+    }
+
+    h1, h2, h3, h4 {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+    }
+
+    .red-link { color: var(--primary); text-decoration: none; font-weight: 600; }
+    .red-link:hover { color: var(--primary-dark); }
+
+    /* Hero Section */
+    .premium-hero {
+        padding: 120px 0 80px;
+        background: linear-gradient(135deg, #fefefe 0%, #f7f6f2 100%);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-glow {
+        position: absolute;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+        top: -100px;
+        right: -100px;
+        z-index: 0;
+    }
+
+    .hero-content { position: relative; z-index: 1; }
+
+    .hero-badge {
+        display: inline-block;
+        padding: 6px 16px;
+        background: var(--primary-glow);
+        color: var(--primary);
+        border-radius: 100px;
+        font-weight: 700;
+        font-size: 13px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 24px;
+        border: 1px solid rgba(236, 24, 66, 0.2);
+    }
+
+    .hero-h1 {
+        font-size: 4.5rem;
+        line-height: 1.1;
+        margin-bottom: 24px;
+        color: var(--charcoal);
+    }
+
+    .hero-h1 span { color: var(--primary); }
+
+    .hero-p {
+        font-size: 1.25rem;
+        color: var(--mid-grey);
+        max-width: 550px;
+        margin-bottom: 40px;
+        font-weight: 300;
+    }
+
+    .main-cta-group { display: flex; gap: 16px; }
+
+    .btn-red {
+        background: var(--primary);
+        color: white !important;
+        padding: 16px 36px;
+        border-radius: 100px;
+        font-weight: 700;
+        transition: all 0.3s;
+        box-shadow: 0 10px 20px var(--primary-glow);
+        text-decoration: none;
+    }
+
+    .btn-red:hover {
+        background: var(--primary-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px var(--primary-glow);
+    }
+
+    .btn-outline-dark {
+        padding: 16px 36px;
+        border: 2px solid rgba(0,0,0,0.1);
+        border-radius: 100px;
+        font-weight: 700;
+        color: var(--charcoal);
+        transition: all 0.3s;
+        text-decoration: none;
+    }
+
+    .btn-outline-dark:hover {
+        border-color: var(--charcoal);
+        background: var(--charcoal);
+        color: white !important;
+    }
+
+    /* Courier Strip */
+    .courier-strip {
+        background: white;
+        padding: 40px 0;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .courier-logos {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 60px;
+        flex-wrap: wrap;
+        opacity: 0.8;
+    }
+
+    .courier-logo-item {
+        font-size: 22px;
+        font-weight: 700;
+        color: var(--charcoal);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        letter-spacing: -0.01em;
+    }
+
+    .courier-logo-item span { color: var(--primary); }
+
+    /* Benefits Section */
+    .benefits-section { padding: 100px 0; }
+
+    .section-label {
+        color: var(--primary);
+        text-transform: uppercase;
+        font-weight: 700;
+        letter-spacing: 2px;
+        font-size: 14px;
+        margin-bottom: 12px;
+        display: block;
+    }
+
+    .section-title { font-size: 3rem; margin-bottom: 60px; }
+
+    .benefit-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+    }
+
+    .benefit-card {
+        background: white;
+        padding: 50px 40px;
+        border-radius: 30px;
+        border: 1px solid rgba(0,0,0,0.05);
+        transition: all 0.4s;
+    }
+
+    .benefit-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 30px 60px rgba(0,0,0,0.05);
+    }
+
+    .benefit-icon {
+        width: 64px;
+        height: 64px;
+        background: var(--primary-glow);
+        color: var(--primary);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 30px;
+    }
+
+    .benefit-card h3 { font-size: 22px; margin-bottom: 16px; }
+    .benefit-card p { color: var(--mid-grey); line-height: 1.7; font-size: 15px; }
+
+    /* Dark Feature Section */
+    .features-dark {
+        background: var(--charcoal);
+        color: white;
+        padding: 100px 0;
+        border-radius: 60px;
+        margin: 0 20px;
+    }
+
+    .feature-item { margin-bottom: 40px; }
+    .feature-num { color: var(--primary); font-size: 18px; font-weight: 700; margin-bottom: 8px; display: block; }
+    .feature-item h4 { font-size: 24px; margin-bottom: 12px; }
+    .feature-item p { color: rgba(255,255,255,0.6); }
+
+    /* CTA Section */
+    .cta-final {
+        padding: 100px 0;
+        text-align: center;
+    }
+
+    .cta-box {
+        background: var(--primary);
+        padding: 80px;
+        border-radius: 50px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .cta-box h2 { font-size: 3.5rem; margin-bottom: 24px; }
+    .cta-box p { font-size: 1.25rem; opacity: 0.9; margin-bottom: 40px; }
+
+    @media (max-width: 768px) {
+        .hero-h1 { font-size: 3rem; }
+        .benefit-grid { grid-template-columns: 1fr; }
+        .main-cta-group { flex-direction: column; }
+        .cta-box { padding: 40px 20px; }
+        .cta-box h2 { font-size: 2.5rem; }
+    }
+</style>
+@endpush
 
 @section('content')
-    <div class="stickyfirstSection lightbg">
-        <section class="section mainBanner">
-            <div class="container">
+<!-- Hero Section -->
+<section class="premium-hero">
+    <div class="hero-glow"></div>
+    <div class="container hero-content">
+        <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-up" data-aos-duration="1000">
+                <span class="hero-badge">📦 Next-Gen Logistics Gateway</span>
+                <h1 class="hero-h1">Empowering India's eCommerce <span>Network</span></h1>
+                <p class="hero-p">Simplify your end-to-end logistics with our AI-powered multi-courier platform. Trusted by thousands of growing brands.</p>
+                <div class="main-cta-group">
+                    <a href="{{ config('app.url') }}/register" class="btn-red">Join the Network</a>
+                    <a href="#benefits" class="btn-outline-dark">Explore Benefits</a>
+                </div>
+            </div>
+            <div class="col-lg-6 mt-5 mt-lg-0 text-center" data-aos="zoom-in" data-aos-delay="200">
+                <img src="{{ asset('frontend/img/hero_premium.png') }}" alt="ShippingXpress Dashboard" class="img-fluid" style="filter: drop-shadow(0 20px 50px var(--primary-glow));">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Courier Partners Strip -->
+<section class="courier-strip">
+    <div class="container">
+        <div class="courier-logos">
+            <div class="courier-logo-item">EKART<span>.</span></div>
+            <div class="courier-logo-item">DELHIVERY<span>.</span></div>
+            <div class="courier-logo-item">DTDC<span>.</span></div>
+            <div class="courier-logo-item">XPRESSBEES<span>.</span></div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Shipping Xpress Section -->
+<section class="benefits-section" id="benefits">
+    <div class="container">
+        <div class="text-center mb-5" data-aos="fade-up">
+            <span class="section-label">Why Register?</span>
+            <h2 class="section-title">Built for Everyone in the <span>Supply Chain</span></h2>
+        </div>
+
+        <div class="benefit-grid">
+            <!-- For Vendors/Sellers -->
+            <div class="benefit-card" data-aos="fade-up" data-aos-delay="100">
+                <div class="benefit-icon"><i class="fas fa-store"></i></div>
+                <h3>For Sellers & Vendors</h3>
+                <p>Scale your brand with 19,000+ pin codes at your fingertips. Compare 4 top couriers in one view, reduce RTO with AI NDR, and manage recharges via COD utilization.</p>
+                <div class="mt-4"><a href="{{ config('app.url') }}/register" class="red-link">Get Started →</a></div>
+            </div>
+
+            <!-- For Enterprise Clients -->
+            <div class="benefit-card" data-aos="fade-up" data-aos-delay="200">
+                <div class="benefit-icon"><i class="fas fa-building"></i></div>
+                <h3>For Enterprise Clients</h3>
+                <p>Unlock robust shipping APIs, bulk order processing, and custom reporting. Our white-label tracking pages and dedicated support teams are built for high volumes.</p>
+                <div class="mt-4"><a href="{{ config('app.url') }}/register" class="red-link">Partner with Us →</a></div>
+            </div>
+
+            <!-- For Business Growth -->
+            <div class="benefit-card" data-aos="fade-up" data-aos-delay="300">
+                <div class="benefit-icon"><i class="fas fa-chart-line"></i></div>
+                <h3>For Strategic Growth</h3>
+                <p>Experience up to 20% conversion increase with our one-click checkout and 12% shipping cost reduction via smart routing. Data-backed intelligence at every step.</p>
+                <div class="mt-4"><a href="{{ config('app.url') }}/register" class="red-link">Grow Faster →</a></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Project Architecture & Features -->
+<section class="features-dark">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-5" data-aos="fade-right">
+                <span class="section-label" style="color: var(--primary);">Advanced Architecture</span>
+                <h2 class="mb-4 text-white" style="font-size: 2.5rem;">Intelligence That Moves Your <span>Business</span></h2>
+                <p class="mb-5" style="color: rgba(255,255,255,0.6);">Shipping Xpress Network is more than just shipping; it's an AI-driven ecosystem designed for the modern merchant.</p>
+            </div>
+            <div class="col-lg-7">
                 <div class="row">
-                    <div class="col-12">
-                        <div class="bannerSlider">
-                            <div class="singleBannerSlider">
-                                <div class="row">
-                                    <div class="col-12 col-md-7">
-                                        <div class="contentWrapper">
-                                            <h1 class="color-141413 mb-24">
-                                            Shipping Xpress Network, <br /> Your Partner for eCommerce Empowerment
-                                            </h1>
-                                            <p class="mb-24 text-wrap-nowrap-mob">
-                                                From shipping to scaling, we grow your eCommerce brand end-to-end.
-                                            </p>
-                                            {{-- <a href="javascript:void(0);" target="_blank" class="blueBtn">Sign Up for Free
-                                              <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                              <path
-                                                  d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                                  fill="white"
-                                              />
-                                                </svg>
-                                            </a> --}}
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="imageWrapper">
-                                    {{-- <picture>
-                                        <source media="(min-width: 768px)" srcset="frontend/img/image_6_new.webp" id="bannerCurvedImage" />
-                                        <img src="frontend/img/mweb-1.webp" alt="img" data-no-lazy="1" />
-                                    </picture> --}}
-                                    <img src="" />
-                                </div>
-                            </div>
-
-                            <div class="singleBannerSlider">
-                                <div class="row">
-                                    <div class="col-12 col-md-7">
-                                        <div class="contentWrapper">
-                                            <h1 class="color-141413 mb-24">
-                                                                                    Redefining Domestic Shipping-Seamless in <br />
-                                        Every Way
-                                                                                </h1>
-                                            <p class="mb-24 text-wrap-nowrap-mob">
-                                                Go big with growth, we'll handle nationwide shipping—anywhere, anytime.
-                                            </p>
-                                            <a href="javascript:void(0);" target="_blank" class="blueBtn">
-                                        Sign Up for Free
-                                        <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                                fill="white"
-                                            />
-                                        </svg>
-                                    </a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="imageWrapper">
-                                    <picture>
-                                        <source media="(min-width: 768px)" srcset="frontend/img/banner_3_scaled_new.webp" id="bannerCurvedImage" />
-                                        <img src="frontend/img/mweb-2.webp" alt="img" data-no-lazy="1" />
-                                    </picture>
-                                </div>
-                            </div>
-
-                            <div class="singleBannerSlider">
-                                <div class="row">
-                                    <div class="col-12 col-md-7">
-                                        <div class="contentWrapper">
-                                            <h1 class="color-141413 mb-24">
-                                                                                    Cross Border <br />
-                                        Commerce-Fulfill Your Global Aspirations
-                                                                                </h1>
-                                            <p class="mb-24 text-wrap-nowrap-mob">
-                                                ShipX, CargoX, LaunchX, our services suite to enable your go-global goals.
-                                            </p>
-                                            <a href="javascript:void(0);" target="_blank" class="blueBtn">
-                                        Sign Up for Free
-                                        <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                                fill="white"
-                                            />
-                                        </svg>
-                                    </a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="imageWrapper">
-                                    <picture>
-                                        <source media="(min-width: 768px)" srcset="frontend/img/banner_3_new.webp" id="bannerCurvedImage" />
-                                        <img src="frontend/img/mweb-3-1.webp" alt="img" data-no-lazy="1" />
-                                    </picture>
-                                </div>
-                            </div>
-
-                            <div class="singleBannerSlider">
-                                <div class="row">
-                                    <div class="col-12 col-md-7">
-                                        <div class="contentWrapper">
-                                            <h1 class="color-141413 mb-24 brShow">
-                                                                                    AI Powered <br />
-                                        Solutions for Marketing Growth
-                                                                                </h1>
-                                            <p class="mb-24 text-wrap-nowrap-mob">
-                                                Checkout, Promise, & Engage 360 - tech enablement for immersive shopping.
-                                            </p>
-                                            <a href="javascript:void(0);" target="_blank" class="blueBtn">
-                                        Sign Up for Free
-                                        <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                                fill="white"
-                                            />
-                                        </svg>
-                                    </a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="imageWrapper">
-                                    <picture>
-                                        <source media="(min-width: 768px)" srcset="frontend/img/banner_4_new.webp" id="bannerCurvedImage" />
-                                        <img src="frontend/img/mweb-3.webp" alt="img" data-no-lazy="1" />
-                                    </picture>
-                                </div>
-                            </div>
-
-                            <div class="singleBannerSlider">
-                                <div class="row">
-                                    <div class="col-12 col-md-7">
-                                        <div class="contentWrapper">
-                                            <h1 class="color-141413 mb-24">
-                                                                                    Financial Services, Supporting Your Ambitions <br />
-                                        at Every Step
-                                                                                </h1>
-                                            <p class="mb-24 text-wrap-nowrap-mob">
-                                                Build your business' financial strength with Capital.
-                                            </p>
-                                            <a href="javascript:void(0);" target="_blank" class="blueBtn">
-                                        Sign Up for Free
-                                        <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                            <path
-                                                d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                                fill="white"
-                                            />
-                                        </svg>
-                                    </a>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="imageWrapper">
-                                    <picture>
-                                        <source media="(min-width: 768px)" srcset="frontend/img/banner_5_new.webp" id="bannerCurvedImage" />
-                                        <img src="frontend/img/mweb-5.webp" alt="img" data-no-lazy="1" />
-                                    </picture>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="sliderArrow">
-                            <a href="javascript:void(0);" class="leftArrow">
-                                <svg>
-                                    <use xlink:href="sprite.svg#icon-arrow-left"></use>
-                                </svg>
-                            </a>
-                            <div class="slick-dots-container"></div>
-
-                            <a href="javascript:void(0);" class="rightArrow">
-                                <svg>
-                                    <use xlink:href="sprite.svg#icon-arrow-right"></use>
-                                </svg>
-                            </a>
-                        </div>
+                    <div class="col-md-6 feature-item" data-aos="fade-up" data-aos-delay="100">
+                        <span class="feature-num">01</span>
+                        <h4>Sense AI</h4>
+                        <p>Reduces RTO rates and improves delivery accuracy using verified address autofill and automated IVR confirmation.</p>
+                    </div>
+                    <div class="col-md-6 feature-item" data-aos="fade-up" data-aos-delay="200">
+                        <span class="feature-num">02</span>
+                        <h4>Trends Engine</h4>
+                        <p>Real-time market intelligence and consumer behavior data to help you stay ahead of logistics trends.</p>
+                    </div>
+                    <div class="col-md-6 feature-item" data-aos="fade-up" data-aos-delay="300">
+                        <span class="feature-num">03</span>
+                        <h4>Engage 360</h4>
+                        <p>A WhatsApp-centric marketing platform for automated customer communication and post-purchase engagement.</p>
+                    </div>
+                    <div class="col-md-6 feature-item" data-aos="fade-up" data-aos-delay="400">
+                        <span class="feature-num">04</span>
+                        <h4>Unified Wallet</h4>
+                        <p>Seamlessly utilize your COD balance for recharges or withdraw via Razorpay. Fluid cash flow for your brand.</p>
                     </div>
                 </div>
             </div>
         </div>
+    </div>
+</section>
 
-        <div class="hero__bg">
-            <canvas></canvas>
-        </div>
-    </section>
-
-    <section class="section darkBg devloperSection aiSection">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="contentWrapper">
-                        <h2 class="textWhite" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                      <span class="color-E3FF65"> AI </span> Powered  <br />
-                    Innovations
-
-                </h2>
-                    </div>
-                </div>
-                <div class="col-12">
-                    <div class="twoCardWrapper mt-40 mt-m-24">
-                        <div class="singleCard" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            <div class="contentWrapper">
-                                <h3 class="mb-16">
-                            Sense
-                        </h3>
-                                <p>
-                                    Our advanced AI-driven API refines field operations, reduces Return to Origin (RTO) rates, and improves delivery accuracy with verified addresses and autofill checkout. With precise, automated data integration, we enhance customer experience, reduce cart
-                                    abandonment, and streamline the shopping process.
-                                    <a class="linkA" href="javascript:void(0);">Know more <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                    fill="white"
-                                />
-                            </svg>
-                            </a>
-                                </p>
-                            </div>
-                            <div class="imageWrapper">
-                                <picture>
-                                    <source media="(min-width: 768px)" srcset="frontend/img/ai-1.webp" id="bannerCurvedImage" />
-                                    <img src="frontend/img/Sense.webp" alt="img" data-no-lazy="1" />
-                                </picture>
-                            </div>
-                        </div>
-
-                        <div class="singleCard" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            <div class="contentWrapper">
-                                <h3 class="mb-16">
-                            Trends
-                        </h3>
-                                <p>
-                                    Successful eCommerce businesses need in-depth insights into market intelligence, industry trends, and consumer behaviour to stay ahead of the curve. Our AI-powered platform, TRENDS, offers market data tailored to your specific filtering criteria. Harness
-                                    its power to drive business growth and outperform the competition.
-                                    <a class="linkA" href="javascript:void(0);">Know more <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                    fill="white"
-                                />
-                            </svg>
-                            </a>
-                                </p>
-                            </div>
-                            <div class="imageWrapper">
-                                <picture>
-                                    <source media="(min-width: 768px)" srcset="frontend/img/ai-2.webp" id="bannerCurvedImage" />
-                                    <img src="frontend/img/ai-mob-1.webp" alt="img" data-no-lazy="1" />
-                                </picture>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<!-- Final CTA -->
+<section class="cta-final">
+    <div class="container">
+        <div class="cta-box" data-aos="zoom-in">
+            <h2>Ready to Scale Your Logistics?</h2>
+            <p>Join the Shipping Xpress Network today and experience the difference.</p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{{ config('app.url') }}/register" class="btn btn-light rounded-pill px-5 py-3 fw-bold btn-lg">Register Now</a>
+                <a href="{{ config('app.url') }}/login" class="btn btn-outline-light rounded-pill px-5 py-3 fw-bold btn-lg">Vendor Login</a>
             </div>
         </div>
-    </section>
-
-    <section class="section lightbg demoSection" id="productDemos">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="contentWrapper textCenter mobleft">
-                        <h2 class="color-141413" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                                            Experience Shipping Xpress Network Products <br />
-                    Through Live Demos
-                                        </h2>
-                    </div>
-                    <div class="mainTabWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <div class="singleTabWrapper">
-                            <div class="contentWrapper">
-                                <p class="fs-16 fs-m-14 lh-24 m0">Engage 360</p>
-                            </div>
-                        </div>
-                        <div class="singleTabWrapper fillColor">
-                            <div class="contentWrapper">
-                                <p class="fs-16 fs-m-14 lh-24 m0">Shipping</p>
-                            </div>
-                        </div>
-                        <div class="singleTabWrapper">
-                            <div class="contentWrapper">
-                                <p class="fs-16 fs-m-14 lh-24 m0">Checkout</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="sliderCardWrapperBigCard mt-60">
-                        <div class="singleBigCardWrapper">
-                            <div class="contentWrapper">
-                                <h3 class="color-141413 TWKLausanne fs-32 fs-m-28 lh-40 mb-16">Engage 360</h3>
-                                <p class="color-5A5A5A mb-32">
-                                    Strengthen your marketing impact with our AI-powered, WhatsApp-focused tool: an automated, data-driven, and fully customizable solution that enhances customer communications for improved engagement and higher sales. Watch the demo to see it in action.
-                                </p>
-                                <a href="javascript:void(0);" target="_blank" class="blueBtn">
-                            Live Demo
-                            <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                    fill="white"
-                                />
-                            </svg>
-                        </a>
-                            </div>
-                            <div class="imageWrapper greenBg hideMob">
-                                <img width="3856" height="3198" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%203856%203198'%3E%3C/svg%3E" data-lazy-src="frontend/img/desktop_new.webp" />
-                                <noscript><img width="3856" height="3198" src="frontend/img/desktop_new.webp" /></noscript>
-                            </div>
-                            <div class="imageWrapper hideDesk">
-                                <img width="1560" height="1712" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201560%201712'%3E%3C/svg%3E" data-lazy-src="frontend/img/Engage-popup-2.webp" />
-                                <noscript><img width="1560" height="1712" src="frontend/img/Engage-popup-2.webp" /></noscript>
-                            </div>
-                        </div>
-                        <div class="singleBigCardWrapper">
-                            <div class="contentWrapper">
-                                <h3 class="color-141413 TWKLausanne fs-32 fs-m-28 lh-40 mb-16">Shipping</h3>
-                                <p class="color-5A5A5A mb-32">
-                                    Explore our detailed demo to see how our comprehensive shipping services and solutions can streamline and elevate your logistics operations. We serve 19,000+ unique pin codes nationwide and reach over 220 countries and territories globally, helping you
-                                    scale exponentially.
-                                </p>
-                                <a href="javascript:void(0);" class="blueBtn">
-                            Live Demo
-                            <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                    fill="white"
-                                />
-                            </svg>
-                        </a>
-                            </div>
-                            <div class="imageWrapper orangeBg hideMob">
-                                <img width="2052" height="1792" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%202052%201792'%3E%3C/svg%3E" data-lazy-src="frontend/img/demo_img_v_3_new.webp" />
-                                <noscript><img width="2052" height="1792" src="frontend/img/demo_img_v_3_new.webp" /></noscript>
-                            </div>
-                            <div class="imageWrapper hideDesk">
-                                <img width="780" height="856" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20780%20856'%3E%3C/svg%3E" data-lazy-src="frontend/img/demo-6.webp" />
-                                <noscript><img width="780" height="856" src="frontend/img/demo-6.webp" /></noscript>
-                            </div>
-                        </div>
-                        <div class="singleBigCardWrapper">
-                            <div class="contentWrapper">
-                                <h3 class="color-141413 TWKLausanne fs-32 fs-m-28 lh-40 mb-16">Checkout</h3>
-                                <p class="color-5A5A5A mb-32">
-                                    Elevate your customers' shopping experience with our one-click, smooth checkout solution. Designed to reduce checkout time to under 40 seconds, it significantly reduces cart abandonment rate and elevates the online shopping experience. Watch the demo
-                                    to know better.
-                                </p>
-                                <a href="javascript:void(0);" target="_blank" class="blueBtn">
-                            Live Demo
-                            <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                    fill="white"
-                                />
-                            </svg>
-                        </a>
-                            </div>
-                            <div class="imageWrapper purpelBg hideMob">
-                                <img width="2052" height="1792" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%202052%201792'%3E%3C/svg%3E" data-lazy-src="frontend/img/demo_img_v_1_new.webp" />
-                                <noscript><img width="2052" height="1792" src="frontend/img/demo_img_v_1_new.webp" /></noscript>
-                            </div>
-                            <div class="imageWrapper hideDesk">
-                                <img width="780" height="856" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20780%20856'%3E%3C/svg%3E" data-lazy-src="frontend/img/demo-4.webp" />
-                                <noscript><img width="780" height="856" src="frontend/img/demo-4.webp" /></noscript>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class="section darkBg devloperSection">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="contentWrapper">
-                        <h2 class="textWhite" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Engineered for <br />
-                    <span class="color-E3FF65"> Developers</span>
-                </h2>
-                        <p class="m0 color-C9C6C6" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">Our advanced integrations consolidate business operations, making them smoother and more efficient.</p>
-                    </div>
-                    <div class="threeGridCardWithIcon">
-                        <div class="singleCarWithIcon" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            <div class="contentWrapper">
-                                <h3 class="color-E3FF65"><img width="30" height="36" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2030%2036'%3E%3C/svg%3E" data-lazy-src="frontend/img/devIcon.svg" /><noscript><img width="30" height="36" src="frontend/img/devIcon.svg" /></noscript> Integrations</h3>
-                                <p class="m0 color-C9C6C6">
-                                    Discover a wide range of SDKs, plugins,
-                                    <br /> and server integration options
-                                </p>
-                                <a href="javascript:void(0);" target="_blank" class="whiteLinkBtn">
-                            Access documentation
-                            <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                    fill="white"
-                                />
-                            </svg>
-                        </a>
-                            </div>
-                        </div>
-                        <div class="singleCarWithIcon" data-aos="fade-up" data-aos-duration="1000" data-aos-anchor-placement="top-bottom">
-                            <div class="contentWrapper">
-                                <h3 class="color-E3FF65"><img width="30" height="36" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2030%2036'%3E%3C/svg%3E" data-lazy-src="frontend/img/devIcon.svg" /><noscript><img width="30" height="36" src="frontend/img/devIcon.svg" /></noscript> API reference</h3>
-                                <p class="m0 color-C9C6C6">
-                                    In-depth resources to help you create
-                                    <br /> seamless and powerful solutions
-                                </p>
-                                <a href="javascript:void(0);" target="_blank" class="whiteLinkBtn">
-                            Access documentation
-                            <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                    fill="white"
-                                />
-                            </svg>
-                        </a>
-                            </div>
-                        </div>
-                        <div class="singleCarWithIcon" data-aos="fade-up" data-aos-duration="1200" data-aos-anchor-placement="top-bottom">
-                            <div class="contentWrapper">
-                                <h3 class="color-E3FF65"><img width="30" height="36" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2030%2036'%3E%3C/svg%3E" data-lazy-src="frontend/img/devIcon.svg" /><noscript><img width="30" height="36" src="frontend/img/devIcon.svg" /></noscript> Webhooks</h3>
-                                <p class="m0 color-C9C6C6">
-                                    Stay updated with real-time alerts for
-                                    <br /> all activities and events
-                                </p>
-                                <a href="javascript:void(0);" target="_blank" class="whiteLinkBtn">
-                            Access documentation
-                            <svg width="16" height="9" viewBox="0 0 16 9" fill="#ffffff" xmlns="http://www.w3.org/2000/svg">
-                                <path
-                                    d="M9.51939 0.182509C9.45539 0.239868 9.40459 0.308109 9.36992 0.383297C9.33525 0.458485 9.3174 0.539131 9.3174 0.620583C9.3174 0.702035 9.33525 0.782681 9.36992 0.857868C9.40459 0.933056 9.45539 1.0013 9.51939 1.05866L12.6607 3.89688H0.682883C0.501771 3.89688 0.328078 3.96188 0.200012 4.0776C0.0719466 4.19331 0 4.35024 0 4.51388C0 4.67752 0.0719466 4.83446 0.200012 4.95017C0.328078 5.06588 0.501771 5.13089 0.682883 5.13089H12.647L9.51939 7.9506C9.39221 8.06621 9.32082 8.22259 9.32082 8.38559C9.32082 8.5486 9.39221 8.70498 9.51939 8.82058C9.64734 8.9355 9.82042 9 10.0008 9C10.1812 9 10.3543 8.9355 10.4823 8.82058L14.8254 4.89643C14.8839 4.84575 14.9304 4.78492 14.9621 4.71759C14.9939 4.65026 15.0103 4.57782 15.0103 4.50463C15.0103 4.43143 14.9939 4.359 14.9621 4.29167C14.9304 4.22434 14.8839 4.16351 14.8254 4.11283L10.4891 0.182509C10.4256 0.124678 10.3501 0.0787766 10.2669 0.0474521C10.1836 0.0161276 10.0944 0 10.0042 0C9.91409 0 9.82484 0.0161276 9.74162 0.0474521C9.65841 0.0787766 9.58288 0.124678 9.51939 0.182509Z"
-                                    fill="white"
-                                />
-                            </svg>
-                        </a>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class="pt-40 pb-40 greenBg pt-m-24 pb-m-24">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="logoContainer">
-                        <ul class="logoWrapperInBox3">
-                            <li>
-                                <div class="techWrapper ManropeMed"><img width="15" height="15" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" data-lazy-src="frontend/img/starIcon.svg"
-                                    />
-                                    <noscript><img width="15" height="15" src="frontend/img/starIcon.svg" /></noscript> GenAI</div>
-                            </li>
-
-                            <li>
-                                <div class="techWrapper ManropeMed"><img width="15" height="15" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" data-lazy-src="frontend/img/starIcon.svg"
-                                    />
-                                    <noscript><img width="15" height="15" src="frontend/img/starIcon.svg" /></noscript> NODE JS</div>
-                            </li>
-
-                            <li>
-                                <div class="techWrapper ManropeMed"><img width="15" height="15" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" data-lazy-src="frontend/img/starIcon.svg"
-                                    />
-                                    <noscript><img width="15" height="15" src="frontend/img/starIcon.svg" /></noscript> PHP</div>
-                            </li>
-
-                            <li>
-                                <div class="techWrapper ManropeMed"><img width="15" height="15" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" data-lazy-src="frontend/img/starIcon.svg"
-                                    />
-                                    <noscript><img width="15" height="15" src="frontend/img/starIcon.svg" /></noscript> Tools</div>
-                            </li>
-
-                            <li>
-                                <div class="techWrapper ManropeMed"><img width="15" height="15" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" data-lazy-src="frontend/img/starIcon.svg"
-                                    />
-                                    <noscript><img width="15" height="15" src="frontend/img/starIcon.svg" /></noscript> React</div>
-                            </li>
-
-                            <li>
-                                <div class="techWrapper ManropeMed"><img width="15" height="15" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" data-lazy-src="frontend/img/starIcon.svg"
-                                    />
-                                    <noscript><img width="15" height="15" src="frontend/img/starIcon.svg" /></noscript> Laravel</div>
-                            </li>
-
-                            <li>
-                                <div class="techWrapper ManropeMed"><img width="15" height="15" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" data-lazy-src="frontend/img/starIcon.svg"
-                                    />
-                                    <noscript><img width="15" height="15" src="frontend/img/starIcon.svg" /></noscript> Angular</div>
-                            </li>
-                            <li>
-                                <div class="techWrapper ManropeMed"><img width="15" height="15" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2015%2015'%3E%3C/svg%3E" data-lazy-src="frontend/img/starIcon.svg"
-                                    />
-                                    <noscript><img width="15" height="15" src="frontend/img/starIcon.svg" /></noscript> Plugins</div>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class="section lightbg numSection">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="alignItemsCenter contentWrapper flex greyBg justifyContentSpaceBetween">
-                        <h2 class="color-141413" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Our Core
-                      Strengths
-                </h2>
-
-                        <div class="desktopShow sliderArrow">
-                            <a href="javascript:void(0);" class="leftArrow">
-                                <svg>
-                                    <use xlink:href="sprite.svg#icon-arrow-left"></use>
-                                </svg>
-                            </a>
-
-                            <a href="javascript:void(0);" class="rightArrow">
-                                <svg>
-                                    <use xlink:href="sprite.svg#icon-arrow-right"></use>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12">
-                    <div class="numSliderWrapper mt-40 mt-m-24">
-                        <div class="singleSlider contentWrapper">
-                            <h3 class="fs-32 TWKLausanne color-141413">
-                        <strong>1.5 Lakh </strong> Businesses/ <br />
-                        Sellers Annually
-                    </h3>
-                            <img width="1248" height="1048" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201248%201048'%3E%3C/svg%3E" data-lazy-src="frontend/img/values_diff_1_new.webp" />
-                            <noscript><img width="1248" height="1048" src="frontend/img/values_diff_1_new.webp" /></noscript>
-                        </div>
-
-                        <div class="singleSlider contentWrapper">
-                            <h3 class="fs-32 TWKLausanne color-141413">
-                        <strong>19,000+ </strong> Unique <br />
-                        Pin codes Nationwide
-                    </h3>
-                            <img width="712" height="610" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20712%20610'%3E%3C/svg%3E" data-lazy-src="frontend/img/Group-268305-1.png" />
-                            <noscript><img width="712" height="610" src="frontend/img/Group-268305-1.png" /></noscript>
-                        </div>
-
-                        <div class="singleSlider contentWrapper">
-                            <h3 class="fs-32 TWKLausanne color-141413">
-                        <strong>220+ </strong> Countries <br />
-                        and Territories Globally
-                    </h3>
-                            <img width="1296" height="1052" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201296%201052'%3E%3C/svg%3E" data-lazy-src="frontend/img/220-CountiresGlobe.png" />
-                            <noscript><img width="1296" height="1052" src="frontend/img/220-CountiresGlobe.png" /></noscript>
-                        </div>
-
-                        <div class="singleSlider contentWrapper">
-                            <h3 class="fs-32 TWKLausanne color-141413">
-                        <strong>25+ </strong> Courier <br />
-                        Partners
-                    </h3>
-                            <img width="1534" height="1204" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201534%201204'%3E%3C/svg%3E" data-lazy-src="frontend/img/courierImg.webp" />
-                            <noscript><img width="1534" height="1204" src="frontend/img/courierImg.webp" /></noscript>
-                        </div>
-
-                        <div class="singleSlider contentWrapper">
-                            <h3 class="fs-32 TWKLausanne color-141413">
-                        <strong>220+ </strong> Digital <br />
-                        Channel Integrations
-                    </h3>
-                            <img width="1537" height="1315" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201537%201315'%3E%3C/svg%3E" data-lazy-src="frontend/img/Integration_1_new.webp" />
-                            <noscript><img width="1537" height="1315" src="frontend/img/Integration_1_new.webp" /></noscript>
-                        </div>
-
-                        <div class="singleSlider contentWrapper">
-                            <h3 class="fs-32 TWKLausanne color-141413">
-                        <strong>10 Lakh+</strong> Transactions <br />
-                        Enabled Daily
-                    </h3>
-                            <img width="1272" height="1048" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201272%201048'%3E%3C/svg%3E" data-lazy-src="frontend/img/values-diff-3.png" />
-                            <noscript><img width="1272" height="1048" src="frontend/img/values-diff-3.png" /></noscript>
-                        </div>
-                    </div>
-
-                    <div class="sliderArrow">
-                        <a href="javascript:void(0);" class="leftArrow">
-                            <svg>
-                                <use xlink:href="sprite.svg#icon-arrow-left"></use>
-                            </svg>
-                        </a>
-                        <div class="slick-dots-container"></div>
-
-                        <a href="javascript:void(0);" class="rightArrow">
-                            <svg>
-                                <use xlink:href="sprite.svg#icon-arrow-right"></use>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section gridSection lightbg pt-0">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="contentWrapper">
-                        <h2 class="color-141413" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Which Businesses Can Benefit <br />
-                    from Shipping Xpress Network?
-                </h2>
-                        <p class="m0 color-141413 hidden_mobile" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">If your business resonates with any of the below, the answer is a definite 'YES'!</p>
-                    </div>
-
-                    <div class="gridMainWrapper">
-                        <div class="singleGridCard orangeGradientBg" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            <div class="contentWrapper">
-                                <h3 class="color-141413 mb-16">SMB Online retailers</h3>
-                                <p class="m0 color-50504C">D2C brands, traders & drop shippers selling through their own website</p>
-                                <div class="productUse">
-                                    <p class="m0 fs-16 lh-20 color-141413 ManropeMed">Products used frequently</p>
-                                    <div class="prodBtnWrapper">
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Shipping <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> ShipX <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Checkout <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Engage360 <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                    </div>
-                                </div>
-                                <div class="statsWrapper">
-                                    <div class="singleStatsWrapper">
-                                        <p>Conversion increase of upto</p>
-                                        <h4 class="color-141413 ManropeMed">20%</h4>
-                                    </div>
-                                    <div class="singleStatsWrapper">
-                                        <p>Shipping cost reduction by</p>
-                                        <h4 class="color-141413 ManropeMed">10-12%</h4>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="imageWrapper">
-                                <picture>
-                                    <source media="(min-width: 768px)" srcset="frontend/img/cards_4_new.webp" id="bannerCurvedImage" />
-                                    <img src="frontend/img/mob-card-2.webp" alt="img" data-no-lazy="1" />
-                                </picture>
-                            </div>
-                        </div>
-                        <div class="singleGridCard greenGradientBg" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            <div class="contentWrapper">
-                                <h3 class="color-141413 mb-16">Social sellers</h3>
-                                <p class="m0 color-50504C">Entrepreneurs selling on Instagram, WhatsApp, Facebook etc.</p>
-                                <div class="productUse">
-                                    <p class="m0 fs-16 lh-20 color-141413 ManropeMed">Products used frequently</p>
-                                    <div class="prodBtnWrapper">
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Shipping <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Quick <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Engage360 <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                    </div>
-                                </div>
-                                <div class="statsWrapper">
-                                    <div class="singleStatsWrapper">
-                                        <p>Shipping cost reduction by</p>
-                                        <h4 class="color-141413 ManropeMed">10-12%</h4>
-                                    </div>
-                                    <div class="singleStatsWrapper">
-                                        <p>Uplift end to end buyer</p>
-                                        <h4 class="color-141413 ManropeMed text-wrap-nowrap-mob">experience</h4>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="imageWrapper">
-                                <picture>
-                                    <source media="(min-width: 768px)" srcset="frontend/img/cards_3_new.webp" id="bannerCurvedImage" />
-                                    <img src="frontend/img/mob-card-1.webp" alt="img" data-no-lazy="1" />
-                                </picture>
-                            </div>
-                        </div>
-
-                        <div class="singleGridCard darkGreenGradientBg" data-aos="fade-up" data-aos-duration="1000" data-aos-anchor-placement="top-bottom">
-                            <div class="contentWrapper">
-                                <h3 class="color-141413 mb-16">Offline stores</h3>
-                                <p class="m0 color-50504C">Retailers, brand stores</p>
-                                <div class="productUse">
-                                    <p class="m0 fs-16 lh-20 color-141413 ManropeMed">Products used frequently</p>
-                                    <div class="prodBtnWrapper">
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Shipping <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Quick <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> ShipX <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Capital <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                    </div>
-                                </div>
-                                <div class="statsWrapper">
-                                    <div class="singleStatsWrapper">
-                                        <p>Supply chain cost reduction by</p>
-                                        <h4 class="color-141413 ManropeMed">10-15%</h4>
-                                    </div>
-                                    <div class="singleStatsWrapper">
-                                        <p>Omnichannel buyer</p>
-                                        <h4 class="color-141413 ManropeMed text-wrap-nowrap-mob">experience</h4>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="imageWrapper">
-                                <picture>
-                                    <source media="(min-width: 768px)" srcset="frontend/img/offlineStores.webp" id="bannerCurvedImage" />
-                                    <img src="frontend/img/offlineStore.webp" alt="img" data-no-lazy="1" />
-                                </picture>
-                            </div>
-                        </div>
-
-                        <div class="singleGridCard purpelGradientBg" data-aos="fade-up" data-aos-duration="1000" data-aos-anchor-placement="top-bottom">
-                            <div class="contentWrapper">
-                                <h3 class="color-141413 mb-16">Large online & offline businesses</h3>
-                                <p class="m0 color-50504C">Brands & sellers having multiple sales channels - website, stores etc.</p>
-                                <div class="productUse">
-                                    <p class="m0 fs-16 lh-20 color-141413 ManropeMed">Products used frequently</p>
-                                    <div class="prodBtnWrapper">
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Shipping <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Quick <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Checkout <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                        <a class="prodBtn ManropeMed" href="javascript:void(0);"> <img width="16" height="17" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2017'%3E%3C/svg%3E" data-lazy-src="frontend/img/h1-1.svg"
-                                            />
-                                            <noscript><img width="16" height="17" src="frontend/img/h1-1.svg" /></noscript> Capital <img width="18" height="12" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2018%2012'%3E%3C/svg%3E"
-                                            data-lazy-src="frontend/img/purpelArrow.svg" />
-                                            <noscript><img width="18" height="12" src="frontend/img/purpelArrow.svg" /></noscript>
-                                        </a>
-                                    </div>
-                                </div>
-                                <div class="statsWrapper">
-                                    <div class="singleStatsWrapper width100" style="border-right: none;">
-                                        <p class="text-wrap-nowrap-mob">Business optimisation cost saving upto</p>
-                                        <h4 class="color-141413 ManropeMed">10%</h4>
-                                    </div>
-                                    <div class="singleStatsWrapper">
-                                        <!--                                     <p>Cost reduction by</p>
-                                <h4 class="color-141413 ManropeMed">10-12%</h4> -->
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="imageWrapper">
-                                <picture>
-                                    <source media="(min-width: 768px)" srcset="frontend/img/cards_2_new.webp" id="bannerCurvedImage" />
-                                    <img src="frontend/img/mob-card-3.webp" alt="img" data-no-lazy="1" />
-                                </picture>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="sliderArrow">
-                        <a href="javascript:void(0);" class="leftArrow">
-                            <svg>
-                                <use xlink:href="sprite.svg#icon-arrow-left"></use>
-                            </svg>
-                        </a>
-                        <div class="slick-dots-container"></div>
-
-                        <a href="javascript:void(0);" class="rightArrow">
-                            <svg>
-                                <use xlink:href="sprite.svg#icon-arrow-right"></use>
-                            </svg>
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class="section lightbg seamlessSection pt-0">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="contentWrapper greyBg">
-                        <h2 class="color-141413" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Anywhere, Anytime – With Your <br />
-                    Choice of Courier Partners
-                </h2>
-                    </div>
-                    <div class="logoContainer colorBoxes">
-                        <ul class="logoWrapperInBox2">
-                            <li><img width="1380" height="558" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201380%20558'%3E%3C/svg%3E" data-lazy-src="frontend/img/c1.png"
-                                />
-                                <noscript><img width="1380" height="558" src="frontend/img/c1.png" /></noscript>
-                            </li>
-                            <li><img width="1380" height="558" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201380%20558'%3E%3C/svg%3E" data-lazy-src="frontend/img/c2.png"
-                                />
-                                <noscript><img width="1380" height="558" src="frontend/img/c2.png" /></noscript>
-                            </li>
-                            <li><img width="920" height="372" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20920%20372'%3E%3C/svg%3E" data-lazy-src="frontend/img/Courier-partner-Section.webp"
-                                />
-                                <noscript><img width="920" height="372" src="frontend/img/Courier-partner-Section.webp" /></noscript>
-                            </li>
-                        </ul>
-                    </div>
-                    <div class="logoContainer colorBoxes reverseDirection">
-                        <ul class="logoWrapperInBox2">
-                            <li><img width="1380" height="558" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201380%20558'%3E%3C/svg%3E" data-lazy-src="frontend/img/aramex.webp"
-                                />
-                                <noscript><img width="1380" height="558" src="frontend/img/aramex.webp" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" data-lazy-src="frontend/img/Group-9.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/Group-9.png" /></noscript>
-                            </li>
-                            <li><img width="1380" height="558" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201380%20558'%3E%3C/svg%3E" data-lazy-src="frontend/img/c9.png"
-                                />
-                                <noscript><img width="1380" height="558" src="frontend/img/c9.png" /></noscript>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class="Section tabTestimonial lightBg pt0">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="contentWrapper">
-                        <h2 class="color-141413" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Voices of Our Sellers
-                </h2>
-                    </div>
-                    <div class="testimonialWithNav" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <div class="sliderNav">
-                            <div class="sliderNavItem">
-                                <img width="111" height="44" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20111%2044'%3E%3C/svg%3E" style="max-width: 70px !important; margin-bottom: -2px;" data-lazy-src="frontend/img/Blur-black.png"
-                                />
-                                <noscript><img width="111" height="44" src="frontend/img/Blur-black.png" style="max-width: 70px !important; margin-bottom: -2px;" /></noscript>
-                            </div>
-                            <div class="sliderNavItem">
-                                <img width="111" height="44" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20111%2044'%3E%3C/svg%3E" style="max-width: 70px !important; margin-bottom: -2px;" data-lazy-src="frontend/img/Blur-black.png"
-                                />
-                                <noscript><img width="111" height="44" src="frontend/img/Blur-black.png" style="max-width: 70px !important; margin-bottom: -2px;" /></noscript>
-                            </div>
-                        </div>
-                        <div class="testimonialSliderwrapper sliderFor">
-                            <div class="testimonialSlider">
-                                <div class="contentWrapper">
-                                    <p class="testiDescription">
-                                        I started my makeup business out of pure passion, and Globalship Network has really helped me grow it. As someone just starting out, I needed a shipping partner I could trust—and Globalship Network made things super easy. Their quick and smooth deliveries meant my customers
-                                        got their orders on time, and that's helped me keep them happy and coming back for more.
-                                    </p>
-                                    <h3>Riya Pant - Founder</h3>
-                                    <h4>Blur India</h4>
-                                </div>
-                                <div class="videoWrap">
-                                    <a href="https://www.youtube.com/watch?v=QnXqPhsA12g" target="_blank">
-                                        <img width="1258" height="718" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201258%20718'%3E%3C/svg%3E" data-lazy-src="frontend/img/our_sellers.webp" />
-                                        <noscript><img width="1258" height="718" src="frontend/img/our_sellers.webp" /></noscript>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="testimonialSlider">
-                                <div class="contentWrapper">
-                                    <p class="testiDescription">
-                                        Being from a tier-2 city like Kanpur, it was really tough for us to deliver orders on time across India. But with Globalship Network help, we were able to store our products in multiple warehouses across the country. This made our delivery much faster and smoother.
-                                    </p>
-                                    <h3>Santosh Kakkirala - Manager, Operations</h3>
-                                    <h4>Phool</h4>
-                                </div>
-                                <div class="videoWrap">
-                                    <a href="https://www.youtube.com/watch?v=mYKY_CJglE8" target="_blank"> <img width="1258" height="715" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201258%20715'%3E%3C/svg%3E" data-lazy-src="frontend/img/our_sellers.webp"
-                                        />
-                                        <noscript><img width="1258" height="715" src="frontend/img/our_sellers.webp" /></noscript>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="testimonialSlider">
-                                <div class="contentWrapper">
-                                    <p class="testiDescription">
-                                        I've been using Globalship Network to ship my orders to the USA and UK, and it's been a smooth experience. The platform is super easy to use—I can create shipping labels, track packages and handle orders without any hassle. Plus, it connects well with major
-                                        eCommerce platforms, which really saves me time.
-                                    </p>
-                                    <h3>Abhay - Founder</h3>
-                                    <h4>The Platnum</h4>
-                                </div>
-                                <div class="videoWrap">
-                                    <a href="https://www.youtube.com/watch?v=I1oS3LIxSk0" target="_blank">
-                                        <img width="1258" height="718" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201258%20718'%3E%3C/svg%3E" data-lazy-src="frontend/img/I1oS3LIxSk0-HD-1.webp" />
-                                        <noscript><img width="1258" height="718" src="frontend/img/I1oS3LIxSk0-HD-1.webp" /></noscript>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="testimonialSlider">
-                                <div class="contentWrapper">
-                                    <p class="testiDescription">
-                                        We used to sell this oil by travelling from village to village—setting up stalls in the lanes, in front of temples, and during local fairs and festivals. Some people told us about Globalship Network. They explained that Globalship Network is a platform that helps you
-                                        manage orders from home. "Just make the oil," they said, "we'll help you with shipping, and your payments will go directly to your account." At first, I couldn't understand how all of this would work. My friend
-                                        Vivek taught me how to manage everything through Globalship Network. Since we started using it, we've never faced a loss—not even from COD orders or returns.
-
-                                    </p>
-                                    <h3>Prithvi Raj</h3>
-                                    <h4>Adivasi Community</h4>
-                                </div>
-                                <div class="videoWrap">
-                                    <a href="https://www.youtube.com/watch?v=c5kjeRX2iSs" target="_blank">
-                                        <img width="1258" height="720" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201258%20720'%3E%3C/svg%3E" data-lazy-src="frontend/img/c5kjeRX2iSs-HD-1.webp" />
-                                        <noscript><img width="1258" height="720" src="frontend/img/c5kjeRX2iSs-HD-1.webp" /></noscript>
-                                    </a>
-                                </div>
-                            </div>
-                            <div class="testimonialSlider">
-                                <div class="contentWrapper">
-                                    <p class="testiDescription">
-                                        After COVID, everything changed—and Globalship Network made growth easier. I could store products in their fulfilment centres and manage everything remotely. Before Globalship Network, courier rates were confusing and many areas weren't even serviceable. But Globalship Network
-                                        simplified it all—clear pricing with GST, 15–20 courier partners in one dashboard, and smooth tech that just works.
-                                    </p>
-                                    <h3>Adil Qadri - Founder</h3>
-                                    <h4>Adil Qadri Perfumes</h4>
-                                </div>
-                                <div class="videoWrap">
-                                    <a href="https://www.youtube.com/watch?v=qTtsewec5R0" target="_blank">
-                                        <img width="1258" height="720" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201258%20720'%3E%3C/svg%3E" data-lazy-src="frontend/img/qTtsewec5R0-HD-1.webp" />
-                                        <noscript><img width="1258" height="720" src="frontend/img/qTtsewec5R0-HD-1.webp" /></noscript>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    <section class="section alignRowCenter leftRightContentSection">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="contentWrapper">
-                        <h2 class="color-141413" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                                            Our Services <br />
-                    & Solutions Portfolio
-                                        </h2>
-                    </div>
-                </div>
-            </div>
-            <div class="row mt-m-16">
-                <div class="col-12 col-md-6">
-                    <div class="contentWrapper pr-80 pr-m-0">
-                        <h3 class="color-141413 mb-24" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Domestic Shipping
-                </h3>
-                        <p data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            Serving 19,000+ unique pin codes nationwide, our domestic shipping services offer sellers an automated platform with specialised offerings like a courier recommendation engine, seamless channel integration, bulk order creation,
-                            <a
-                            class="display-inline" href="javascript:void(0);">shipping rate calculator</a>, smart NDR redressal, branded tracking page, and inventory control.
-                        </p>
-                    </div>
-                </div>
-                <div class="col-12 col-md-6 imageOrder">
-                    <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <img width="1348" height="934" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201348%20934'%3E%3C/svg%3E" data-lazy-src="frontend/img/our_services.webp" />
-                        <noscript><img width="1348" height="934" src="frontend/img/our_services.webp" /></noscript>
-                    </div>
-                </div>
-            </div>
-            <div class="row mt-56 mt-m-56">
-                <div class="col-12 col-md-6 imageOrder">
-                    <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <img width="1236" height="800" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201236%20800'%3E%3C/svg%3E" data-lazy-src="frontend/img/s2.webp" />
-                        <noscript><img width="1236" height="800" src="frontend/img/s2.webp" /></noscript>
-                    </div>
-                </div>
-                <div class="col-12 col-md-6">
-                    <div class="contentWrapper pr-80 pr-m-0">
-                        <h3 class="color-141413 mb-24" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Fulfillment
-                </h3>
-                        <p data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            Tired of delivery delays and expensive warehousing across cities? Globalship Network Fulfillment offers a one-stack solution with its 36+ strategically placed, last-mile-enabled warehouses (covering shipping and packaging services as well) that enable 20% lower
-                            shipping costs, 60% RTO reduction, 99.9% accurate operations and almost zero weight discrepancy issues.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row mt-56 mt-m-56">
-                <div class="col-12 col-md-6">
-                    <div class="contentWrapper pr-80 pr-m-0">
-                        <h3 class="color-141413 mb-24" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Quick
-                </h3>
-                        <p data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            Quick delivers locally faster than you can imagine, starting at ₹10/km and 0 demand surge fee. It's a cost-effective and reliable means for businesses and individuals to send parcels locally to single or multiple destinations.
-                        </p>
-                    </div>
-                </div>
-                <div class="col-12 col-md-6 imageOrder">
-                    {{-- <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <img width="1446" height="996" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201446%20996'%3E%3C/svg%3E" data-lazy-src="frontend/img/graphici_new.webp" />
-                        <noscript><img width="1446" height="996" src="frontend/img/graphici_new.webp" /></noscript>
-                    </div> --}}
-                </div>
-            </div>
-            <div class="row mt-56 mt-m-56">
-                <div class="col-12 col-md-6 imageOrder">
-                    <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <img width="1485" height="1116" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201485%201116'%3E%3C/svg%3E" data-lazy-src="frontend/img/cross_border_trade.webp" />
-                        <noscript><img width="1485" height="1116" src="frontend/img/cross_border_trade.webp" /></noscript>
-                    </div>
-                </div>
-                <div class="col-12 col-md-6">
-                    <div class="contentWrapper pr-80 pr-m-0">
-                        <h3 class="color-141413 mb-24" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Cross Border Trade
-                </h3>
-                        <p data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            With our cross-border trade solutions—ShipX, CargoX, and LaunchX—we empower brands to establish robust global export networks, covering 220+ countries and territories worldwide. Leverage our expertise in
-                            <a class="display-inline" href="javascript:void(0);">international shipping</a> and achieve exponential business growth.
-                        </p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="row mt-56 mt-m-56">
-                <div class="col-12 col-md-6">
-                    <div class="contentWrapper pr-80 pr-m-0">
-                        <h3 class="color-141413 mb-24" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Checkout
-                </h3>
-                        <p data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            Our AI-powered tool, Checkout, is a one-click, effortless solution that reduces the Checkout conversion time to less than 40 seconds. This leads to 60% increased conversions, 30% RTO reductions, 25% lesser cart abandonment, and an overall delightful shopping
-                            experience for consumers.
-                        </p>
-                    </div>
-                </div>
-                <div class="col-12 col-md-6 imageOrder">
-                    <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <img width="2848" height="2080" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%202848%202080'%3E%3C/svg%3E" data-lazy-src="frontend/img/4.webp" />
-                        <noscript><img width="2848" height="2080" src="frontend/img/4.webp" /></noscript>
-                    </div>
-                </div>
-            </div>
-            <div class="row mt-56 mt-m-56">
-                <div class="col-12 col-md-6 imageOrder">
-                    <div class="imageWrapper" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                        <img width="2471" height="1728" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%202471%201728'%3E%3C/svg%3E" data-lazy-src="frontend/img/360-1.webp" />
-                        <noscript><img width="2471" height="1728" src="frontend/img/360-1.webp" /></noscript>
-                    </div>
-                </div>
-                <div class="col-12 col-md-6">
-                    <div class="contentWrapper pr-80 pr-m-0">
-                        <h3 class="color-141413 mb-24" data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                    Engage 360
-                </h3>
-                        <p data-aos="fade-up" data-aos-duration="800" data-aos-anchor-placement="top-bottom">
-                            Engage 360 is our AI-enabled, WhatsApp-centric, marketing platform that helps your business connect better with its customers with the help of automated, personalised and data-backed effective communication.
-                        </p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-    {{-- <section class="logoSlider3 seamlessSection section" style="overflow: hidden; background: #f4f4f6;">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <div class="contentWrapper">
-                        <h2 class="color-141413">
-                    Globalship Network Making Headlines
-                </h2>
-                    </div>
-
-                    <div class="logoContainer colorBoxes mt-xl" style="background: none;">
-                        <ul class="logoWrapperInBox2">
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                            <li><img width="460" height="186" src="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20460%20186'%3E%3C/svg%3E" alt="logo" data-lazy-src="frontend/img/news-logo-1.png"
-                                />
-                                <noscript><img width="460" height="186" src="frontend/img/news-logo-1.png" alt="logo" /></noscript>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section> --}}
+    </div>
+</section>
 @endsection
+
+@push('jscripts')
+<script>
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            document.querySelector(this.getAttribute('href')).scrollIntoView({
+                behavior: 'smooth'
+            });
+        });
+    });
+</script>
+@endpush

@@ -237,6 +237,7 @@ class CourierOrderController extends Controller
 
                     $viewUrl = route('admin.orders.show', $row->id);
                     $editUrl = route('admin.orders.edit', $row->id);
+                    $cloneUrl = route('admin.orders.create', ['clone_id' => $row->id]);
 
                     $actions = '
                     <div class="dropdown">
@@ -254,19 +255,33 @@ class CourierOrderController extends Controller
                                     <i class="bx bx-edit me-1"></i> Edit
                                 </a>
                             </li>
-                            
                             <li>
-                                <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')">
-                                     Cancel
+                                <a class="dropdown-item" href="' . $cloneUrl . '">
+                                    <i class="bx bx-copy me-1"></i> Clone
                                 </a>
                             </li>';
-
+                            if (in_array($row->courier_status, [0, 1, 3, 4])) {
+                                $actions .= '
+                                    <li>
+                                        <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')">
+                                            Cancel
+                                        </a>
+                                    </li>';
+                            }
                     // Ship Button
-                    if ($row->status == 0) {
+                    if ($row->weight_status == 0) {
                         $actions .= '
                             <li>
-                                <a class="dropdown-item text-primary" href="javascript:void(0)" onclick="myAjax(' . $row->id . ')">
-                                    Update Weight
+                                <a class="dropdown-item text-info" href="javascript:void(0)" onclick="myAjax(' . $row->id . ')">
+                                    <i class="bx bx-edit-alt me-1"></i> Update Weight
+                                </a>
+                            </li>';
+                    }
+                    if($row->weight_status == 1 && $row->courier_status == 0){
+                        $actions .= '
+                            <li>
+                                <a class="dropdown-item text-primary" href="javascript:void(0)" onclick="openShipModal(' . $row->id . ')">
+                                    <i class="bx bx-package me-1"></i> Ship Order
                                 </a>
                             </li>';
                     }
@@ -594,7 +609,7 @@ class CourierOrderController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Request $request)
     {
         $userType = Auth::user()->type;
 
@@ -606,7 +621,17 @@ class CourierOrderController extends Controller
 
         $vendorData = DB::select($vendorSql);
 
-        return view('admin.orders.create', compact('vendorData'));
+        $clonedOrder = null;
+        if ($request->has('clone_id')) {
+            $clonedOrder = Courier::with(['shippingDetail', 'billingDetail', 'products'])->find($request->clone_id);
+            
+            // Check if vendor trying to clone someone else's order
+            if ($userType == 1 && $clonedOrder && $clonedOrder->vendor_id != Auth::id()) {
+                $clonedOrder = null;
+            }
+        }
+
+        return view('admin.orders.create', compact('vendorData', 'clonedOrder'));
     }
 
     public function reverseQcOrderCreate()
@@ -2231,38 +2256,43 @@ class CourierOrderController extends Controller
                     return round($weight, 2) . ' Kg';
                 })
                 ->addColumn('action', function ($row) {
-                    $url = route('admin.orders.show', $row->id);
+                    $viewUrl = route('admin.orders.show', $row->id);
+                    $cloneUrl = route('admin.orders.create', ['clone_id' => $row->id]);
+
+                    $cloneBtn = '<a href="' . $cloneUrl . '" class="btn btn-sm btn-icon" title="Clone"><i class="bx bx-copy"></i></a>';
+
                     if ($row->courier_status == 0) {
-                        return '<button type="button" onclick="myAjax(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Ship</button>';
+                        return $cloneBtn . '<button type="button" onclick="openShipModal(' . $row->id . ')" class="btn btn-outline-primary shipnowbtn btn-sm" data-order-id="' . $row->id . '">Ship</button>';
                     } else if ($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
-                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>';
+                        return $cloneBtn . '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>';
                     } else if ($row->courier_status == 1 && $row->courier_company == 'delhivery') {
-                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>';
+                        return $cloneBtn . '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>';
                     } else if ($row->courier_status == 2) {
-                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>';
+                        return $cloneBtn . '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-danger shipnowbtn btn-sm btn-disable">Order Cancelled</button>';
                     } else if ($row->courier_status == 3) {
-                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
+                        return $cloneBtn . '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Ready For Pickup</button>';
                     } else if ($row->courier_status == 4) {
-                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
+                        return $cloneBtn . '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Pickup Done</button>';
                     } else if ($row->courier_status == 5) {
-                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
+                        return $cloneBtn . '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">In Transit</button>';
                     } else if ($row->courier_status == 6) {
-                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
+                        return $cloneBtn . '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Reached at Destination</button>';
                     } else if ($row->courier_status == 7) {
-                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+                        return $cloneBtn . '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
                     } else if ($row->courier_status == 8) {
-                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="' . $row->order_id . '">RTO</button>&nbsp;&nbsp;<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>';
+                        return $cloneBtn . '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Delivered</button>&nbsp;&nbsp;<button type="button" onclick="rtoShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable mt-2" data-order-id="' . $row->order_id . '">RTO</button>&nbsp;&nbsp;<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>';
                     } else if ($row->courier_status == 9) {
-                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order created</button>';
+                        return $cloneBtn . '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Order created</button>';
                     } else if ($row->courier_status == 10) {
-                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
+                        return $cloneBtn . '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO In Transit</button>';
                     } else if ($row->courier_status == 11) {
-                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
+                        return $cloneBtn . '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Reached at Destination</button>';
                     } else if ($row->courier_status == 12) {
-                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
+                        return $cloneBtn . '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Out For Delivery</button>';
                     } else if ($row->courier_status == 13) {
-                        return '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
+                        return $cloneBtn . '<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">RTO Delivered</button>';
                     }
+                    return $cloneBtn;
                     return '';
                 })
                 ->rawColumns(['order_id', 'awb_number', 'vendor_order_no', 'action', 'normal_order_id'])
@@ -4040,6 +4070,7 @@ class CourierOrderController extends Controller
                 $courier->volumetric_weight = round($totalsum * 1000);
                 $courier->vol_weight = $totalsum > 1 ? number_format($totalsum, 2, '.', '') : round($totalsum * 1000);
 
+                $courier->weight_status = 1;
                 $courier->save();
                 $updateCount++;
             }
@@ -5305,5 +5336,110 @@ class CourierOrderController extends Controller
                 'status_name' => $statusName
             ]
         ]);
+    }
+
+    public function getOrderShipmentRates(Request $request)
+    {
+        $id = $request->id;
+        $courier = Courier::with(['shippingDetail', 'billingDetail', 'warehouse', 'products'])->find($id);
+        
+        if (!$courier) {
+            return response()->json(['status' => false, 'message' => 'Order not found']);
+        }
+
+        $originPincode = $courier->warehouse->zip_code ?? null;
+        $destPincode = $courier->shippingDetail->pin_code ?? null;
+        $weightInGrams = $courier->weight;
+        $paymentMethod = $courier->payment_method;
+        $transportMode = $courier->transport_mode ?? 'Surface';
+        
+        $grandTotal = $courier->products->sum(function ($product) {
+            return (float)$product->qty * (float)$product->amount;
+        });
+        
+        $orderValue = ($paymentMethod == 'COD') ? (float)$courier->cod_amt : (float)$grandTotal;
+
+        $courierRates = [];
+        
+        if (strtolower($transportMode) == 'express' || strtolower($transportMode) == 'air') {
+            $companies = [
+                'Delhivery' => 'Delhivery Air',
+                'DTDC' => 'DTDC AIR',
+            ];
+        } else {
+            $companies = [
+                'Ekart' => 'Ekart Logistics',
+                'Xpressbees' => 'Xpressbees',
+                'Delhivery' => 'Delhivery Surface',
+                'DTDC' => 'DTDC Surface',
+            ];
+        }
+
+        foreach ($companies as $key => $companyName) {
+            $calcCodCharge = 0;
+            $rate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id,
+                $weightInGrams,
+                $orderValue,
+                $paymentMethod,
+                $transportMode,
+                $originPincode,
+                $destPincode,
+                $courier->warehouse_id,
+                $companyName,
+                $calcCodCharge
+            );
+
+            // Fetch actual company names for the "Ship Now" key
+            $shipKey = strtolower($key);
+            if ($shipKey == 'delhivery' && (strtolower($transportMode) == 'express' || strtolower($transportMode) == 'air')) $shipKey = 'delhivery_air';
+            if ($shipKey == 'dtdc' && (strtolower($transportMode) == 'express' || strtolower($transportMode) == 'air')) $shipKey = 'dtdc_air';
+
+            $courierRates[] = [
+                'name' => $companyName,
+                'key' => $shipKey,
+                'weight' => ($weightInGrams / 1000) . ' Kg',
+                'rate' => round($rate, 2),
+                'cod_charges' => round($calcCodCharge, 2)
+            ];
+        }
+
+        $pickupCity = $courier->warehouse->city ?? '';
+        $pickupState = $courier->warehouse->state ?? '';
+        $deliverCity = $courier->shippingDetail->city ?? '';
+        $deliverState = $courier->shippingDetail->state ?? '';
+
+        return response()->json([
+            'status' => true,
+            'order_details' => [
+                'pickup' => ($courier->warehouse->zip_code ?? '') . ' (' . $pickupCity . ', ' . $pickupState . ')',
+                'deliver' => ($courier->shippingDetail->pin_code ?? '') . ' (' . $deliverCity . ', ' . $deliverState . ')',
+                'value' => '₹' . number_format($orderValue, 2),
+                'payment_mode' => $paymentMethod,
+                'weight' => ($weightInGrams / 1000) . ' Kg',
+            ],
+            'rates' => $courierRates
+        ]);
+    }
+
+    public function processSingleShipment(Request $request)
+    {
+        $orderId = $request->order_id;
+        $courierCompany = $request->courier_company;
+        
+        // Wrap ID in array because bulk methods expect an array
+        $request->merge(['order_ids' => [$orderId]]);
+
+        if (str_contains($courierCompany, 'ekart')) {
+            return $this->createEkartShipment($request);
+        } elseif (str_contains($courierCompany, 'xpressbee')) {
+            return $this->createXpressbeeShipment($request);
+        } elseif (str_contains($courierCompany, 'delhivery')) {
+            return $this->createDelhiveryShipment($request);
+        } elseif (str_contains($courierCompany, 'dtdc')) {
+            return $this->createDtdcShipment($request);
+        }
+
+        return response()->json(['status' => false, 'message' => 'Invalid courier partner selected']);
     }
 }

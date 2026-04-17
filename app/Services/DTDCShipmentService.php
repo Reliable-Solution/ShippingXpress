@@ -332,26 +332,24 @@ class DTDCShipmentService
     public function getTrackingStatus($awbNumber)
     {
         try {
-            $credential = CourierCredential::getByCourierName($this->courierName);
-            $token = $this->getValidToken();
-            $apiUrl = $credential->api_url ?? 'https://dtdcapi.shipsy.io';
-            $customerCode = $credential->username ?? 'GL10700';
+        $credential = CourierCredential::getByCourierName($this->courierName);
+        $token = $this->getValidToken();
+        $apiUrl = $credential->api_url ?? 'https://dtdcapi.shipsy.io';
 
-            $payload = [
-                "AWBNo" => [$awbNumber],
-                "customerCode" => $customerCode
-            ];
+        // Build URL with query param
+        $url = $apiUrl . '/api/customer/integration/consignment/track?reference_number=' . $awbNumber;
 
-            Log::info('DTDC Tracking Payload', [
-                'awb' => $awbNumber,
-                'payload' => $payload
-            ]);
-
-            $response = Http::withHeaders([
+        Log::info('DTDC Tracking Payload', [
+            'awb' => $awbNumber,
+            'url' => $url
+        ]);
+        // dd($url);
+        $response = Http::withHeaders([
                 'api-key' => $token,
                 'Content-Type' => 'application/json',
-            ])->withoutVerifying()
-                ->post($apiUrl . '/api/customer/integration/consignment/track', $payload);
+            ])
+            ->withoutVerifying()
+            ->get($url);
 
             Log::info('DTDC Tracking Response', [
                 'awb' => $awbNumber,
@@ -361,14 +359,50 @@ class DTDCShipmentService
 
             $responseData = $response->json();
 
-            if ($response->successful()) {
+            if ($response->successful() && !empty($responseData)) {
+
+                $shipment = $responseData; // مستقیم assign (no data[0])
+
+                // Get events
+                $events = $shipment['events'] ?? [];
+
+                $latestEvent = [];
+
+                if (!empty($events)) {
+                    usort($events, function ($a, $b) {
+                        return ($b['event_time'] ?? 0) <=> ($a['event_time'] ?? 0);
+                    });
+
+                    $latestEvent = $events[0];
+                }
+
+                // Debug
+                // dd($latestEvent);
+
+                // Extract values
+                $dtdcStatus = $latestEvent['type'] ?? $shipment['status'] ?? '';
+                $eventType = $latestEvent['type'] ?? '';
+                $customerUpdate = $latestEvent['customer_update'] ?? '';
+
+                // Mapping
+                $courierStatus = $this->mapDTDCStatusToCourierStatus($dtdcStatus, $eventType, $customerUpdate);
+
+                Log::info('DTDC Tracking Mapped', [
+                    'awb' => $awbNumber,
+                    'dtdc_status' => $dtdcStatus,
+                    'eventType' => $eventType,
+                    'customerUpdate' => $customerUpdate,
+                    'mapped_status' => $courierStatus
+                ]);
+
                 return [
                     'status' => true,
-                    'message' => $responseData['message'] ?? 'DTDC Tracking (Placeholder)',
+                    'courier_status' => $courierStatus,
+                    'dtdc_status' => $dtdcStatus,
+                    'message' => $customerUpdate ?? 'Tracking updated',
                     'data' => $responseData
                 ];
             }
-
             return [
                 'status' => false,
                 'message' => $responseData['message'] ?? 'Failed to track DTDC shipment',
@@ -385,5 +419,45 @@ class DTDCShipmentService
                 'message' => 'Exception: ' . $e->getMessage()
             ];
         }
+    }
+
+    /**
+     * Map DTDC status strings to our internal courier_status codes
+     * 
+     * @param string $status
+     * @param string $type
+     * @param string $customerUpdate
+     * @return int
+     */
+    protected function mapDTDCStatusToCourierStatus($status, $type = '', $customerUpdate = '')
+    {
+        $status = strtolower(trim($status));
+        $type = strtolower(trim($type));
+        $customerUpdate = strtolower(trim($customerUpdate));
+
+        // ✅ Special Condition for RTO Delivered
+        // if type is "attempted" and customer_update is "Undelivered", map to 13
+        if ($type === 'attempted' && $customerUpdate === 'undelivered') {
+            return 13; // RTO Delivered
+        }
+
+        $statusMap = [
+            'softdata_upload'    => 1,  // Order Booked
+            'pickup_awaited'      => 4,  // Picked Up / Awaited (Ready for pickup)
+            'pickup_scheduled'    => 4,  // Picked Up
+            'pickup_accepted'     => 4,  // Picked Up
+            'pickup_completed'    => 4,  // Picked Up / Completed
+            'booked_at_hub'       => 5,  // In Transit
+            'intransittohub'      => 5,  // In Transit
+            'reachedathub'        => 5,  // In Transit
+            'accept'              => 7,  // Out for Delivery (Accepted by rider/branch)
+            'delivered'           => 8,  // Delivered
+            'attempted'           => 14, // NDR / Attempted
+            'cancelled'           => 2,  // Cancelled
+            'return_to_branch'    => 9,  // RTO In Transit
+            'rtb_manifested'      => 10, // RTO Manifested
+        ];
+
+        return $statusMap[$status] ?? 0;
     }
 }

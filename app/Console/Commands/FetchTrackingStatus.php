@@ -17,7 +17,7 @@ class FetchTrackingStatus extends Command
         $this->info('Starting tracking status fetch...');
 
         // Get all shipped orders with pending status
-        $couriers = Courier::whereIn('courier_status', [1,3,4,5,6,7,9,10,11,12,14])
+        $couriers = Courier::whereIn('courier_status', [0,1,2,3,4,5,6,7,9,10,11,12,14])
             ->whereNotNull('awb_number')
             ->whereNotNull('courier_company')
             ->get();

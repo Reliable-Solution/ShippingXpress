@@ -676,6 +676,84 @@ $moduleName = 'Orders';
         </div>
     </div>
 </div>
+<!-- Bulk Label Modal End -->
+
+<!-- Single Shipment Selection Modal -->
+<div class="modal fade" id="shipmentPartnerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg" style="border-radius: 15px; overflow: hidden;">
+            <div class="modal-header bg-primary text-white py-3 border-0">
+                <div class="d-flex align-items-center">
+                    <div class="bg-white rounded-circle p-2 me-3 shadow-sm d-flex align-items-center justify-content-center" style="width: 45px; height: 45px;">
+                        <i class="bx bx-package text-primary fs-3"></i>
+                    </div>
+                    <div>
+                        <h5 class="modal-title text-white mb-0 fw-bold">Select Courier Partner</h5>
+                        <p class="text-white-50 mb-0 small">Compare rates and ship your order</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-0">
+                <div class="row g-0">
+                    <!-- Left Side: Order Details -->
+                    <div class="col-lg-4 bg-light p-4 border-end">
+                        <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Order Details</h6>
+                        
+                        <div class="mb-3">
+                            <label class="text-muted small text-uppercase fw-bold d-block mb-1">Pickup From</label>
+                            <p id="modal-pickup-from" class="mb-0 fw-semibold text-dark">Loading...</p>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="text-muted small text-uppercase fw-bold d-block mb-1">Deliver To</label>
+                            <p id="modal-deliver-to" class="mb-0 fw-semibold text-dark">Loading...</p>
+                        </div>
+                        
+                        <div class="row mb-3">
+                            <div class="col-6 border-end">
+                                <label class="text-muted small text-uppercase fw-bold d-block mb-1">Order Value</label>
+                                <p id="modal-order-value" class="mb-0 fw-bold text-primary">Loading...</p>
+                            </div>
+                            <div class="col-6 ps-3">
+                                <label class="text-muted small text-uppercase fw-bold d-block mb-1">Payment Mode</label>
+                                <p id="modal-payment-mode" class="mb-0 fw-bold text-dark">Loading...</p>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-3 rounded-3 shadow-sm border">
+                            <label class="text-muted small text-uppercase fw-bold d-block mb-1">Applicable Weight</label>
+                            <div class="d-flex align-items-center">
+                                <i class="bx bx-weight fs-3 text-primary me-2"></i>
+                                <span id="modal-applicable-weight" class="fs-4 fw-bold text-dark">0.0 Kg</span>
+                            </div>
+                        </div>
+                        
+                        <input type="hidden" id="modal-order-id">
+                    </div>
+                    
+                    <!-- Right Side: Courier List -->
+                    <div class="col-lg-8 p-0">
+                        <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white sticky-top">
+                            <h6 class="mb-0 fw-bold"><span id="courier-count">0</span> Couriers Found</h6>
+                            <span class="badge bg-label-info">Real-time Rates</span>
+                        </div>
+                        
+                        <div id="courier-list-container" class="p-0" style="max-height: 500px; overflow-y: auto;">
+                            <!-- Courier rows will be appended here -->
+                            <div class="text-center py-5">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2 text-muted">Fetching live rates...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Sticky Horizontal Scrollbar -->
 <div id="sticky-scrollbar-container" class="sticky-scrollbar-container">
@@ -714,6 +792,39 @@ $moduleName = 'Orders';
 
     #sticky-scrollbar-inner {
         height: 1px;
+    }
+    /* Shipment Selection Modal Styles */
+    #shipmentPartnerModal .courier-row {
+        transition: all 0.2s ease-in-out;
+        cursor: default;
+    }
+    #shipmentPartnerModal .courier-row:hover {
+        background-color: #f8f9fa;
+        transform: translateX(5px);
+    }
+    #shipmentPartnerModal .courier-logo-container {
+        border: 1px solid #eee;
+        transition: border-color 0.2s;
+    }
+    #shipmentPartnerModal .courier-row:hover .courier-logo-container {
+        border-color: #696cff;
+    }
+    #shipmentPartnerModal .badge {
+        font-weight: 600;
+        letter-spacing: 0.3px;
+    }
+    #shipmentPartnerModal .sticky-top {
+        z-index: 10;
+        top: 0;
+    }
+    #shipmentPartnerModal .fs-tiny {
+        font-size: 0.75rem;
+    }
+    .hover-bg-light:hover {
+        background-color: #f8f9fa !important;
+    }
+    .transition-all {
+        transition: all 0.3s ease;
     }
 </style>
 
@@ -1301,6 +1412,116 @@ $moduleName = 'Orders';
                 $('.btn-disable').prop('disabled', false);
                 $('.loader-main').hide();
                 alert('Error occurred');
+            }
+        });
+    }
+
+    // Single Shipment Modal
+    function openShipModal(orderId) {
+        $('#modal-order-id').val(orderId);
+        $('#shipmentPartnerModal').modal('show');
+        
+        // Reset modal state
+        $('#courier-list-container').html(`
+            <div class="text-center py-5">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 text-muted">Fetching live rates...</p>
+            </div>
+        `);
+        $('#courier-count').text('0');
+
+        $.ajax({
+            url: "{{ route('admin.orders.getOrderShipmentRates') }}",
+            type: "GET",
+            data: { id: orderId },
+            success: function(response) {
+                if (response.status) {
+                    // Update Order Details
+                    $('#modal-pickup-from').text(response.order_details.pickup);
+                    $('#modal-deliver-to').text(response.order_details.deliver);
+                    $('#modal-order-value').text(response.order_details.value);
+                    $('#modal-payment-mode').text(response.order_details.payment_mode);
+                    $('#modal-applicable-weight').text(response.order_details.weight);
+                    $('#courier-count').text(response.rates.length);
+
+                    // Update Courier List
+                    let courierHtml = '';
+                    response.rates.forEach(function(courier) {
+                        let logoClass = courier.key.includes('ekart') ? 'ekart' : 
+                                      (courier.key.includes('delhivery') ? 'delhivery' : 
+                                      (courier.key.includes('xpressbees') ? 'xpressbees' : 'dtdc'));
+                        
+                        let logoPath = "{{ asset('img/') }}/" + (
+                            logoClass === 'delhivery' ? 'delhivery-logo-png_seeklogo-356432.png' : 
+                            (logoClass === 'ekart' ? 'ekart-logo-png_seeklogo-664179.png' : 
+                            (logoClass === 'xpressbees' ? 'Logo.png' : 'file-5fd13c93-273e-47f7-9e9d-2c24c1c6f3d8.jpg'))
+                        );
+
+                        courierHtml += `
+                            <div class="courier-row p-3 border-bottom hover-bg-light transition-all d-flex align-items-center">
+                                <div class="courier-logo-container me-3 bg-white rounded p-1 shadow-sm d-flex align-items-center justify-content-center" style="width: 80px; height: 50px;">
+                                    <img src="${logoPath}" alt="${courier.name}" class="img-fluid" style="max-height: 40px;">
+                                </div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-0 fw-bold text-dark">${courier.name}</h6>
+                                    <span class="small text-muted">Chargeable Weight: <strong>${courier.weight}</strong></span>
+                                </div>
+                                <div class="text-end me-4">
+                                    <div class="fs-5 fw-bold text-primary">₹${courier.rate}</div>
+                                    ${courier.cod_charges > 0 ? `<span class="badge bg-label-warning py-0" style="font-size: 0.65rem;">COD Charges: ₹${courier.cod_charges}</span>` : ''}
+                                </div>
+                                <button class="btn btn-primary btn-sm px-3 rounded-pill fw-bold" onclick="confirmShipment(${orderId}, '${courier.key}')">
+                                    Ship Now
+                                </button>
+                            </div>
+                        `;
+                    });
+                    $('#courier-list-container').html(courierHtml);
+                } else {
+                    toastr.error(response.message);
+                    $('#shipmentPartnerModal').modal('hide');
+                }
+            },
+            error: function() {
+                toastr.error('Failed to fetch rates');
+                $('#shipmentPartnerModal').modal('hide');
+            }
+        });
+    }
+
+    function confirmShipment(orderId, courierCompany) {
+        if (!confirm('Are you sure you want to ship this order with ' + courierCompany + '?')) return;
+
+        $.ajax({
+            url: "{{ route('admin.orders.processSingleShipment') }}",
+            type: "POST",
+            data: {
+                _token: "{{ csrf_token() }}",
+                order_id: orderId,
+                courier_company: courierCompany
+            },
+            beforeSend: function() {
+                $('.loader-main').show();
+                $('#shipmentPartnerModal').modal('hide');
+            },
+            success: function(response) {
+                $('.loader-main').hide();
+                if (response.status) {
+                    toastr.success(response.message);
+                    if (typeof dt_basic !== 'undefined') {
+                        dt_basic.ajax.reload(null, false);
+                    } else {
+                        location.reload();
+                    }
+                } else {
+                    toastr.error(response.message);
+                }
+            },
+            error: function() {
+                $('.loader-main').hide();
+                toastr.error('Shipment creation failed');
             }
         });
     }
