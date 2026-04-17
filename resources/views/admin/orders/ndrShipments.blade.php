@@ -173,7 +173,7 @@ $moduleName = ' NDR Shipments';
 
             <div id="addressNdr" class="col-md-12 mb-3 d-none">
               <label for="alternateCustomerAddress" class="form-label">Address <small>(Optional)</small></label>
-              <textarea class="form-control" name="alternateCustomerAddress" id="alternateCustomerAddress" placeholder="Enter Address"></textarea>
+              <textarea class="form-control" name="rto_shipmentalternateCustomerAddress" id="alternateCustomerAddress" placeholder="Enter Address"></textarea>
             </div>
 
             <div id="reportrange" class="col-md-12 mb-3 d-none" data-field="reattemptdate-field">

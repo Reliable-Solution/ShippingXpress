@@ -140,6 +140,10 @@ class EkartShipmentService
 
         // Check if token exists and is not expired
         if ($credential->hasValidToken()) {
+            if (!$credential->status) {
+                Log::warning('Ekart: Courier is inactive');
+                return null;
+            }
             $this->authToken = $credential->bearer_token;
             return $this->authToken;
         }
@@ -267,16 +271,16 @@ class EkartShipmentService
         try {
             // Get valid token (checks expiry and refreshes if needed)
             $apiurl = "https://app.elite.ekartlogistics.in";
-            $token = $this->getValidToken();
-            // dd($token);
-            
-            if (!$token) {
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            if (!$credential || !$credential->status) {
                 return [
                     'status' => false,
-                    'message' => 'Failed to get valid authentication token',
+                    'message' => $credential ? 'this courier is not active' : 'Ekart credentials not found in database',
                     'error' => 'Please check courier credentials in database'
                 ];
             }
+
+            $token = $this->getValidToken();
 
             $payload = $this->preparePayload($orderData);
             // dd($payload);
@@ -333,15 +337,16 @@ class EkartShipmentService
     {
         try {
             $apiurl = "https://app.elite.ekartlogistics.in";
-            $token = $this->getValidToken();
-            
-            if (!$token) {
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            if (!$credential || !$credential->status) {
                 return [
                     'status' => false,
-                    'message' => 'Failed to get valid authentication token',
+                    'message' => $credential ? 'this courier is not active' : 'Ekart credentials not found in database',
                     'error' => 'Please check courier credentials in database'
                 ];
             }
+
+            $token = $this->getValidToken();
 
             $payload = $this->prepareReversePayload($orderData);
             // dd($payload);
@@ -558,15 +563,15 @@ class EkartShipmentService
     public function addAddress(array $addressData)
     {
         try {
-            $token = $this->getValidToken();
-            $apiurl = "https://app.elite.ekartlogistics.in";
-            
-            if (!$token) {
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            if (!$credential || !$credential->status) {
                 return [
                     'status' => false,
-                    'message' => 'Failed to get valid authentication token'
+                    'message' => $credential ? 'this courier is not active' : 'Ekart credentials not found in database'
                 ];
             }
+
+            $token = $this->getValidToken();
 
             $payload = [
                 'alias' => $addressData['warehouse_name'],

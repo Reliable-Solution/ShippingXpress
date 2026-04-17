@@ -86,7 +86,7 @@
                                     Please reach out to the brand's support team with a proper unboxing video in case of any complaints / issues.
                                 </div>
                                 <div id="preview-logo-box" style="width: 40%; text-align: right; display: block;">
-                                    <img src="{{ asset('img/logo-dark.png') }}" class="courier-logo" style="max-height: 30px; width: auto;" alt="Logo" id="preview-logo-img">
+                                    <img src="{{ ($generalSettings && $generalSettings->company_logo) ? asset('img/' . $generalSettings->company_logo) : asset('img/logo-dark.png') }}" class="courier-logo" style="max-height: 30px; width: auto;" alt="Logo" id="preview-logo-img">
                                 </div>
                             </div>
                         </td>

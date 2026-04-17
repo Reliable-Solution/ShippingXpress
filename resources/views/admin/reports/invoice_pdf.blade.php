@@ -167,7 +167,11 @@
         <tr>
             <td class="logo-cell">
                 @php
-                    $logoPath = public_path('img/logo-dark.png');
+                    $logoFile = ($generalSettings && $generalSettings->company_logo) ? 'img/' . $generalSettings->company_logo : 'img/logo-dark.png';
+                    $logoPath = public_path($logoFile);
+                    if (!file_exists($logoPath)) {
+                        $logoPath = public_path('img/logo-dark.png');
+                    }
                     $logoData = base64_encode(file_get_contents($logoPath));
                     $logoMime = mime_content_type($logoPath);
                 @endphp

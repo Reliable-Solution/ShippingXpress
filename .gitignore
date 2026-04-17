@@ -20,4 +20,5 @@ yarn-error.log
 .htaccess
 /public/vendor/profile/
 /public/vendor/id_proof/
+/public/img/
 

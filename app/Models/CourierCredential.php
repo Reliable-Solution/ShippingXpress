@@ -92,7 +92,6 @@ class CourierCredential extends Model
     public static function getByCourierName(string $courierName): ?self
     {
         return self::where('courier_name', $courierName)
-            ->where('status', true)
             ->first();
     }
 }

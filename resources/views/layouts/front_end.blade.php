@@ -16,9 +16,9 @@
     <meta name="description" content="Simplify your end-to-end eCommerce operations with our all-in-one platform. Trusted by 3 Lakh+ brands for seamless growth." />
     <meta property="og:locale" content="en_US" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Globalship Network: Your All-in-One eCommerce Growth Partner" />
+    <meta property="og:title" content="{{ ($generalSettings && $generalSettings->company_name) ? $generalSettings->company_name : 'Globalship Network' }}: Your All-in-One eCommerce Growth Partner" />
     <meta property="og:description" content="Simplify your end-to-end eCommerce operations with our all-in-one platform. Trusted by 3 Lakh+ brands for seamless growth." />
-    <meta property="og:site_name" content="Globalship Network" />
+    <meta property="og:site_name" content="{{ ($generalSettings && $generalSettings->company_name) ? $generalSettings->company_name : 'Globalship Network' }}" />
     <meta property="article:modified_time" content="2025-02-18T12:32:07+00:00" />
     <meta property="og:image" content="img/OG-Image-for-Shiprocket.png" />
     <meta property="og:image:width" content="1200" />
@@ -38,10 +38,9 @@
     <link rel="stylesheet" href="{{ asset('frontend/css/style2.css') }}?ver=1752666721" media="all" />
     <link rel="stylesheet" href="{{ asset('frontend/css/vendor.min.css') }}?ver=1.0.10" media="all" />
     <link rel="stylesheet" href="{{ asset('frontend/css/styles.min.css') }}?ver=1752666721" media="all" />
-    <link rel="icon" href="{{ asset('img/logo-white.png') }}" sizes="200x500" />
-    <link rel="icon" href="{{ asset('img/logo-white.png') }}" sizes="192x192" />
-    <link rel="apple-touch-icon" href="{{ asset('img/logo-white.png') }}" />
-    <meta name="msapplication-TileImage" content="{{ asset('img/logo-white.png') }}" />
+    <link rel="icon" href="{{ ($generalSettings && $generalSettings->favicon_logo) ? asset('img/' . $generalSettings->favicon_logo) : asset('img/logo-white.png') }}" />
+    <link rel="apple-touch-icon" href="{{ ($generalSettings && $generalSettings->favicon_logo) ? asset('img/' . $generalSettings->favicon_logo) : asset('img/logo-white.png') }}" />
+    <meta name="msapplication-TileImage" content="{{ ($generalSettings && $generalSettings->favicon_logo) ? asset('img/' . $generalSettings->favicon_logo) : asset('img/logo-white.png') }}" />
     <noscript>
         <style id="rocket-lazyload-nojs-css">
             .rll-youtube-player, [data-lazy-src]{display:none !important;}

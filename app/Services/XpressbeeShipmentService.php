@@ -99,6 +99,10 @@ class XpressbeeShipmentService
         }
 
         if ($credential->hasValidToken()) {
+            if (!$credential->status) {
+                Log::warning('Xpressbee: Courier is inactive');
+                return null;
+            }
             $this->authToken = $credential->bearer_token;
             return $this->authToken;
         }
@@ -197,16 +201,16 @@ class XpressbeeShipmentService
     {
         try {
             $credential = CourierCredential::getByCourierName($this->courierName);
-            $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
-            $token = $this->getValidToken();
-            
-            if (!$token) {
+            if (!$credential || !$credential->status) {
                 return [
                     'status' => false,
-                    'message' => 'Failed to get valid authentication token',
+                    'message' => $credential ? 'this courier is not active' : 'Xpressbee credentials not found in database',
                     'error' => 'Please check courier credentials in database'
                 ];
             }
+
+            $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
+            $token = $this->getValidToken();
 
             $payload = $this->preparePayload($orderData);
             // dd($payload);
@@ -362,13 +366,17 @@ class XpressbeeShipmentService
     {
         // dd($awbNumber, $orderId);
         try {
-            $token = $this->getValidToken();
             $credential = CourierCredential::getByCourierName($this->courierName);
-            $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
-            
-            if (!$token) {
-                return ['status' => false, 'message' => 'Failed to get valid authentication token'];
+            if (!$credential || !$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => $credential ? 'this courier is not active' : 'Xpressbee credentials not found in database',
+                    'error' => 'Please check courier credentials in database'
+                ];
             }
+
+            $token = $this->getValidToken();
+            $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
             $response = Http::withOptions(['verify' => false])
                 ->timeout(120)
                 ->withHeaders([
@@ -531,16 +539,16 @@ class XpressbeeShipmentService
     {
         try {
             $credential = CourierCredential::getByCourierName($this->courierName);
-            $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
-            $token = $this->getValidToken();
-            
-            if (!$token) {
+            if (!$credential || !$credential->status) {
                 return [
                     'status' => false,
-                    'message' => 'Failed to get valid authentication token',
+                    'message' => $credential ? 'this courier is not active' : 'Xpressbee credentials not found in database',
                     'error' => 'Please check courier credentials in database'
                 ];
             }
+
+            $apiurl = $credential->api_url ?? 'https://shipment.xpressbees.com';
+            $token = $this->getValidToken();
 
             $payload = $this->prepareReversePayload($orderData);
             // dd($payload);

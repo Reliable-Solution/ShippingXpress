@@ -6,7 +6,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
 
-  <title>@yield('title') | {{ config('app.name') }}</title>
+  <title>@yield('title') | {{ ($generalSettings && $generalSettings->company_name) ? $generalSettings->company_name : config('app.name') }}</title>
   <meta name="description" content="{{ config('variables.description') ? config('variables.description') : '' }}" />
   <meta name="keywords" content="{{ config('variables.keywords') ? config('variables.keywords') : '' }}">
   <!-- laravel CRUD token -->
@@ -14,7 +14,7 @@
   <!-- Canonical SEO -->
   <link rel="canonical" href="">
   <!-- Favicon -->
-  <link rel="icon" type="image/x-icon" href="{{ asset('img/logo-white.png') }}" />
+  <link rel="icon" type="image/x-icon" href="{{ ($generalSettings && $generalSettings->favicon_logo) ? asset('img/' . $generalSettings->favicon_logo) : asset('img/logo-white.png') }}" />
 
   <!-- Include Styles -->
   @include('layouts/sections/styles')

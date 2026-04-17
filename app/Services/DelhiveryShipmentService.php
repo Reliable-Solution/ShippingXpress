@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\CourierCredential;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -12,19 +13,36 @@ class DelhiveryShipmentService
 
     public function __construct()
     {
-        $this->apiUrl = config('services.delhivery.api_url', 'https://track.delhivery.com');
-        $this->token = config('services.delhivery.token');
+        // Credentials will be fetched dynamically in each method
     }
 
     public function createShipment(array $orderData)
     {
         try {
+            $credential = CourierCredential::getByCourierName('delhivery');
+            if (!$credential) {
+                return [
+                    'status' => false,
+                    'message' => 'Delhivery credentials not found in database'
+                ];
+            }
+
+            if (!$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => 'this courier is not active'
+                ];
+            }
+
+            $this->apiUrl = $credential->api_url ?? 'https://track.delhivery.com';
+            $this->token = $credential->bearer_token;
+
             if (!$this->token) {
                 Log::warning('Delhivery: Token not configured');
                 return [
                     'status' => false,
                     'message' => 'Delhivery token not configured',
-                    'error' => 'Please add DELHIVERY_TOKEN to .env file'
+                    'error' => 'Please update courier credentials in database'
                 ];
             }
 
@@ -95,6 +113,17 @@ class DelhiveryShipmentService
     public function createPickupRequest(array $pickupData)
     {
         try {
+            $credential = CourierCredential::getByCourierName('delhivery');
+            if (!$credential || !$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => $credential ? 'this courier is not active' : 'Delhivery credentials not found'
+                ];
+            }
+
+            $this->apiUrl = $credential->api_url ?? 'https://track.delhivery.com';
+            $this->token = $credential->bearer_token;
+
             if (!$this->token) {
                 Log::warning('Delhivery: Token not configured for pickup');
                 return [
@@ -217,6 +246,17 @@ class DelhiveryShipmentService
     public function addAddress(array $addressData)
     {
         try {
+            $credential = CourierCredential::getByCourierName('delhivery');
+            if (!$credential || !$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => $credential ? 'this courier is not active' : 'Delhivery credentials not found'
+                ];
+            }
+
+            $this->apiUrl = $credential->api_url ?? 'https://track.delhivery.com';
+            $this->token = $credential->bearer_token;
+
             if (!$this->token) {
                 return [
                     'status' => false,
@@ -281,6 +321,17 @@ class DelhiveryShipmentService
     public function cancelShipment($awbNumber)
     {
         try {
+            $credential = CourierCredential::getByCourierName('delhivery');
+            if (!$credential || !$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => $credential ? 'this courier is not active' : 'Delhivery credentials not found'
+                ];
+            }
+
+            $this->apiUrl = $credential->api_url ?? 'https://track.delhivery.com';
+            $this->token = $credential->bearer_token;
+
             if (!$this->token) {
                 Log::warning('Delhivery: Token not configured for cancel');
                 return [
@@ -338,6 +389,17 @@ class DelhiveryShipmentService
     {
         // dd($updateData);
         try {
+            $credential = CourierCredential::getByCourierName('delhivery');
+            if (!$credential || !$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => $credential ? 'this courier is not active' : 'Delhivery credentials not found'
+                ];
+            }
+
+            $this->apiUrl = $credential->api_url ?? 'https://track.delhivery.com';
+            $this->token = $credential->bearer_token;
+
             if (!$this->token) {
                 return [
                     'status' => false,
@@ -407,6 +469,17 @@ class DelhiveryShipmentService
     public function getTrackingStatus($awbNumber)
     {
         try {
+            $credential = CourierCredential::getByCourierName('delhivery');
+            if (!$credential || !$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => $credential ? 'this courier is not active' : 'Delhivery credentials not found'
+                ];
+            }
+
+            $this->apiUrl = $credential->api_url ?? 'https://track.delhivery.com';
+            $this->token = $credential->bearer_token;
+
             if (!$this->token) {
                 Log::warning('Delhivery: Token not configured');
                 return [

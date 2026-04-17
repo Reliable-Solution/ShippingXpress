@@ -7,24 +7,6 @@
       "slug": "dashboard"
     },
     {
-      "url": "orders",
-      "name": "Orders",
-      "icon": "menu-icon tf-icons bx bx-box",
-      "slug": "admin.orders.*"
-    },
-    {
-      "url": "credit-notes",
-      "name": "Credit Notes",
-      "icon": "menu-icon tf-icons bx bx-receipt",
-      "slug": "admin.credit-notes.*"
-    },
-    {
-      "url": "bulk-order",
-      "name": "Bulk Orders",
-      "icon": "menu-icon tf-icons bx bx-box",
-      "slug": "admin.bulkOrder.*"
-    },
-    {
       "name": "Rate",
       "icon": "menu-icon tf-icons fa fa-money-bill",
       "slug": [
@@ -45,6 +27,18 @@
       ]
     },
     {
+      "url": "orders",
+      "name": "Orders",
+      "icon": "menu-icon tf-icons bx bx-box",
+      "slug": "admin.orders.*"
+    },
+    {
+      "url": "bulk-order",
+      "name": "Bulk Orders",
+      "icon": "menu-icon tf-icons bx bx-box",
+      "slug": "admin.bulkOrder.*"
+    },
+    {
       "url": "ndrShipments?type=actionRequired",
       "name": "NDR Shipments",
       "icon": "menu-icon tf-icons la la-shipping-fast",
@@ -62,6 +56,12 @@
       "name": "Pickup Requests",
       "icon": "menu-icon tf-icons bx bx-package",
       "slug": "admin.pickupRequests.*"
+    },
+    {
+      "url": "weight-discrepancies",
+      "name": "Weight Discrepancies",
+      "icon": "menu-icon tf-icons bx bx-tachometer",
+      "slug": "admin.weight-discrepancies.*"
     },
     {
       "name": "Remittances",
@@ -128,10 +128,10 @@
       ]
     },
     {
-      "url": "weight-discrepancies",
-      "name": "Weight Discrepancies",
-      "icon": "menu-icon tf-icons bx bx-tachometer",
-      "slug": "admin.weight-discrepancies.*"
+      "url": "credit-notes",
+      "name": "Credit Notes",
+      "icon": "menu-icon tf-icons bx bx-receipt",
+      "slug": "admin.credit-notes.*"
     }
   ]
 }

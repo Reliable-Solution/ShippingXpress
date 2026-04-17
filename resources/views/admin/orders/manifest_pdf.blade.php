@@ -143,7 +143,11 @@
         <div class="header">
             <div style="float: left;">
                 @php
-                    $logoPath = public_path('img/logo-dark.png');
+                    $logoFile = ($generalSettings && $generalSettings->company_logo) ? 'img/' . $generalSettings->company_logo : 'img/logo-dark.png';
+                    $logoPath = public_path($logoFile);
+                    if (!file_exists($logoPath)) {
+                        $logoPath = public_path('img/logo-dark.png');
+                    }
                 @endphp
                 @if(file_exists($logoPath))
                     <img src="{{ $logoPath }}" class="actual-logo">
@@ -155,13 +159,13 @@
             </div>
             <div class="header-info">
                 <!-- <strong>Seller:</strong> {{ $sellerName }}<br> -->
-                <strong>Seller:</strong> Shipping Xpress<br>
+                <strong>Seller:</strong> {{ $generalSettings->company_name ?? 'Shipping Xpress' }}<br>
                 <strong>Courier:</strong> {{ $courierName }}
             </div>
             <div class="clear"></div>
         </div>
 
-        <div class="manifest-title">SHIPPING XPRESS MANIFEST</div>
+        <div class="manifest-title">{{ strtoupper($generalSettings->company_name ?? 'Shipping Xpress') }} MANIFEST</div>
         <div class="manifest-date">{{ $manifestDate }}</div>
         
         <div class="shipment-count">

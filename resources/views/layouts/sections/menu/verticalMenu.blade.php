@@ -5,7 +5,7 @@
             <span class="app-brand-logo">
                 @include('_partials.macros', ['width' => 55, 'withbg' => '#ec1842'])
             </span>
-            <span class="app-brand-text menu-text fw-bold ms-2">{{ config('variables.name') }}</span>
+            <span class="app-brand-text menu-text fw-bold ms-2">{{ ($generalSettings && $generalSettings->company_name) ? $generalSettings->company_name : config('variables.name') }}</span>
         </a>
 
         <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-autod-block d-xl-none">

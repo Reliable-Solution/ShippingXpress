@@ -7,28 +7,6 @@
       "slug": "dashboard"
     },
     {
-      "name": "Client Management",
-      "icon": "menu-icon tf-icons fa fa-user-circle",
-      "slug": "admin.vendorIndex",
-      "submenu": [
-        {
-          "url": "vendorIndex",
-          "name": "Approved Client",
-          "slug": "admin.get_setting.*"
-        },
-        {
-          "url": "pending-clients",
-          "name": "Pending Client",
-          "slug": "admin.pending_clients.*"
-        },
-        {
-          "url": "kyc",
-          "name": "KYC",
-          "slug": "admin.kyc.*"
-        }
-      ]
-    },
-    {
       "name": "Rate",
       "icon": "menu-icon tf-icons fa fa-money-bill",
       "slug": [
@@ -60,12 +38,6 @@
       "slug": "admin.orders.*"
     },
     {
-      "url": "credit-notes",
-      "name": "Credit Notes",
-      "icon": "menu-icon tf-icons bx bx-receipt",
-      "slug": "admin.credit-notes.*"
-    },
-    {
       "url": "bulk-order",
       "name": "Bulk Orders",
       "icon": "menu-icon tf-icons bx bx-box",
@@ -91,6 +63,34 @@
       "slug": "admin.pickupRequests.*"
     },
     {
+      "name": "Client Management",
+      "icon": "menu-icon tf-icons fa fa-user-circle",
+      "slug": "admin.vendorIndex",
+      "submenu": [
+        {
+          "url": "vendorIndex",
+          "name": "Approved Client",
+          "slug": "admin.get_setting.*"
+        },
+        {
+          "url": "pending-clients",
+          "name": "Pending Client",
+          "slug": "admin.pending_clients.*"
+        },
+        {
+          "url": "kyc",
+          "name": "KYC",
+          "slug": "admin.kyc.*"
+        }
+      ]
+    },
+    {
+      "url": "weight-discrepancies",
+      "name": "Weight Discrepancies",
+      "icon": "menu-icon tf-icons bx bx-tachometer",
+      "slug": "admin.weight-discrepancies.*"
+    },
+    {
       "name": "Remittances",
       "icon": "menu-icon tf-icons fa fa-inr",
       "slug": [
@@ -111,12 +111,6 @@
       ]
     },
     {
-      "url": "tickets",
-      "name": "Tickets",
-      "icon": "menu-icon tf-icons bx bx-support",
-      "slug": "admin.tickets.*"
-    },
-    {
       "name": "Staff Management",
       "icon": "menu-icon tf-icons bx bx-user-circle",
       "slug": "admin.staff",
@@ -132,6 +126,12 @@
           "slug": "admin.staff.*"
         }
       ]
+    },
+    {
+      "url": "tickets",
+      "name": "Tickets",
+      "icon": "menu-icon tf-icons bx bx-support",
+      "slug": "admin.tickets.*"
     },
     {
       "name": "Reports",
@@ -178,10 +178,37 @@
       "slug": "admin.product-master.*"
     },
     {
-      "url": "weight-discrepancies",
-      "name": "Weight Discrepancies",
-      "icon": "menu-icon tf-icons bx bx-tachometer",
-      "slug": "admin.weight-discrepancies.*"
+      "url": "credit-notes",
+      "name": "Credit Notes",
+      "icon": "menu-icon tf-icons bx bx-receipt",
+      "slug": "admin.credit-notes.*"
+    },
+    {
+      "name": "Settings",
+      "icon": "menu-icon tf-icons bx bx-cog",
+      "slug": "admin.settings.*",
+      "submenu": [
+        {
+          "url": "setting",
+          "name": "General Settings",
+          "slug": "admin.setting.*"
+        },
+        {
+          "url": "courier-credentials",
+          "name": "Shipping Company",
+          "slug": "admin.courier-credentials.*"
+        },
+        {
+          "url": "cod-settings",
+          "name": "COD Setting",
+          "slug": "admin.codplan.*"
+        },
+        {
+          "url": "whatsapp-settings",
+          "name": "WhatsApp Setting",
+          "slug": "whatsapp.*"
+        }
+      ]
     }
   ]
 }

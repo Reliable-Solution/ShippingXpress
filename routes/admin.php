@@ -21,6 +21,8 @@ use App\Models\Staff;
 use App\Http\Controllers\CodPlanController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\Admin\DemoVideoController;
+use App\Http\Controllers\Admin\CourierCredentialController;
+use App\Http\Controllers\Admin\WhatsappSettingController;
 
 /*
 |--------------------------------------------------------------------------
@@ -198,6 +200,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/tracking/get-history', [App\Http\Controllers\TrackingController::class, 'getTrackingHistory'])->name('tracking.get-history');
 
     Route::get('/codplan', [CodPlanController::class, 'index'])->name('codplan.index');
+    Route::get('/cod-settings', [CodPlanController::class, 'cod_settings'])->name('codplan.settings');
     Route::post('/codplan/activate/{planId}', [CodPlanController::class, 'activate'])->name('codplan.activate');
 
     // Report routes
@@ -235,5 +238,12 @@ Route::middleware(['vendor.verified'])->group(function () {
     });
     Route::resource('credit-notes', CreditNoteController::class)->names('credit-notes');
 
+    Route::resource('courier-credentials', CourierCredentialController::class);
     Route::post('/orders/updateStatusByAwb' , [CourierOrderController::class, 'updateStatusByAwb'])->name('orders.updateStatusByAwb');
+
+    // WhatsApp Settings Routes
+    Route::get('/whatsapp-settings', [WhatsappSettingController::class, 'index'])->name('whatsapp.index');
+    Route::post('/whatsapp-settings-update', [WhatsappSettingController::class, 'updateSetting'])->name('whatsapp.update_setting');
+    Route::post('/whatsapp-status-type-update/{id}', [WhatsappSettingController::class, 'updateStatusType'])->name('whatsapp.update_status_type');
+    Route::post('/whatsapp-status-type-toggle/{id}', [WhatsappSettingController::class, 'toggleStatusType'])->name('whatsapp.toggle_status_type');
 });
