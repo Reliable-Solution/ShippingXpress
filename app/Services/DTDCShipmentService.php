@@ -172,6 +172,7 @@ class DTDCShipmentService
                     "customer_code"             => "GL10700",
                     "reference_number"          => "",
                     "service_type_id"           => $serviceTypeId,
+                    "eway_bill"                   => $orderData['eway_no'] ?? '',
                     "load_type"                 => "NON-DOCUMENT",
                     "description"               => $orderData['product_name'] ?? "Shipment",
                     "cod_amount"                => $codAmount,           // ✅ 0 if prepaid

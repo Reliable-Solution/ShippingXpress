@@ -870,42 +870,51 @@ if (!function_exists('isDarkThemeEnabled')) {
 if (!function_exists('getCityState')) {
     function getCityState($pincode)
     {
-        // dd('here');
-        try {
-            $response = Http::withHeaders([
-                'User-Agent' => 'Mozilla/5.0 (compatible; GlobalNetworkBot/1.0)'
-            ])
-            ->withOptions([
-                'verify' => false,  // Disables SSL verification
-                'curl' => [
-                    CURLOPT_SSL_VERIFYPEER => false,
-                    CURLOPT_SSL_VERIFYHOST => false,
-                ]
-            ])
-            ->timeout(15)
-            ->get('https://api.postalpincode.in/pincode/' . $pincode);
-            // dd([
-            // 'status_code' => $response->status(),   // Check HTTP status (200, 404, 500)
-            // 'raw_body'    => $response->body(),      // Check raw API response
-            // 'json'        => $response->json(),      // Check parsed JSON
-            // ]);
-            $res = $response->json();
-            foreach ($res as $key => $value) {
-                $value = json_decode(json_encode($value));
-                if ($value->Status == "Success" && count($value->PostOffice) > 0) {
-                    $postoffice = collect($value->PostOffice)->where('DeliveryStatus', 'Delivery')->flatten()->first();
-                    if ($postoffice) {
-                        return [
-                            'city'  => $postoffice->Division,
-                            'state' => $postoffice->State
-                        ];
+        if (empty($pincode)) return ['city' => '', 'state' => ''];
+
+        return cache()->remember('pincode_' . $pincode, 86400, function () use ($pincode) {
+            try {
+                $response = Http::withHeaders([
+                    'User-Agent' => 'Mozilla/5.0 (compatible; GlobalNetworkBot/1.0)'
+                ])
+                ->withOptions([
+                    'verify' => false,
+                    'curl' => [
+                        CURLOPT_SSL_VERIFYPEER => false,
+                        CURLOPT_SSL_VERIFYHOST => false,
+                    ]
+                ])
+                ->timeout(10)
+                ->get('https://api.postalpincode.in/pincode/' . $pincode);
+
+                $res = $response->json();
+                if (is_array($res)) {
+                    foreach ($res as $value) {
+                        $value = json_decode(json_encode($value));
+                        if (isset($value->Status) && $value->Status == "Success" && !empty($value->PostOffice)) {
+                            $postoffice = collect($value->PostOffice)->where('DeliveryStatus', 'Delivery')->flatten()->first();
+                            if (!$postoffice) {
+                                $postoffice = $value->PostOffice[0];
+                            }
+                            
+                            if ($postoffice) {
+                                return [
+                                    'city'  => $postoffice->Division ?? $postoffice->District ?? '',
+                                    'state' => $postoffice->State ?? ''
+                                ];
+                            }
+                        }
                     }
                 }
+
+                return ['city' => '', 'state' => ''];
+
+            } catch (\Exception $e) {
+                \Log::error("Pincode API Error ($pincode): " . $e->getMessage());
+                return ['city' => '', 'state' => ''];
             }
-
-            return ['city' => '', 'state' => ''];
-
-        } catch (\Exception $e) {
+        });
+    }
             // dd([
             //     'error_message' => $e->getMessage(),
             //     'error_line'    => $e->getLine(),
@@ -913,8 +922,7 @@ if (!function_exists('getCityState')) {
             // ]);
             return ['city' => '', 'state' => ''];
         }
-    }
-}
+        
 if (!function_exists('gramToKg')) {
     function gramToKg($value, $decimal = 2) {
         return round((float)$value / 1000, $decimal);

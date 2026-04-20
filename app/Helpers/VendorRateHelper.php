@@ -72,47 +72,39 @@ class VendorRateHelper
      * @param string $shippingType (surface or air)
      * @return float
      */
-    public static function calculateShippingRate($vendorId, $weightInGrams, $price = 0, $courierType = 'prepaid', $shippingType = 'surface', $originPincode = null, $destPincode = null, $warehouseId = null, $companyName = null, &$codChargeAmountOut = null)
+    public static function calculateShippingRate($vendorId, $weightInGrams, $price = 0, $courierType = 'prepaid', $shippingType = 'surface', $originPincode = null, $destPincode = null, $warehouseId = null, $companyName = null, &$codChargeAmountOut = null, $preCalculatedZone = null)
     {
         $weight = $weightInGrams / 1000;
         $rateItem = null;
         $codChargeAmount = 0; 
         $baseRate = 0;
 
-        \Log::info("Shipping Calculation Started", [
-            'vendor_id' => $vendorId,
-            'weight_grams' => $weightInGrams,
-            'price' => $price,
-            'courier_type' => $courierType,
-            'shipping_type' => $shippingType,
-            'origin' => $originPincode,
-            'dest' => $destPincode,
-            'warehouse_id' => $warehouseId,
-            'company_requested' => $companyName
-        ]);
-
-        // Get origin pincode from warehouse if not provided
-        if (!$originPincode && isset($warehouseId)) {
-            $warehouse = \App\Models\Warehouse::find($warehouseId);
-            if ($warehouse && $warehouse->zip_code) {
-                $originPincode = $warehouse->zip_code;
+        // Use pre-calculated zone if available, otherwise determine it
+        $zone = $preCalculatedZone ?? 'roi';
+        
+        if (!$preCalculatedZone && $originPincode && $destPincode) {
+            // Get origin pincode from warehouse if not provided
+            if (!$originPincode && isset($warehouseId)) {
+                $warehouse = \App\Models\Warehouse::find($warehouseId);
+                if ($warehouse && $warehouse->zip_code) {
+                    $originPincode = $warehouse->zip_code;
+                }
             }
-        }
 
-        // Determine zone if pincodes are provided
-        $zone = 'roi'; 
-        if ($originPincode && $destPincode) {
-            $originResponse = getCityState($originPincode);
-            $destResponse = getCityState($destPincode); 
+            // Determine zone if pincodes are provided
+            if ($originPincode && $destPincode) {
+                $originResponse = getCityState($originPincode);
+                $destResponse = getCityState($destPincode); 
 
-            $originData = is_array($originResponse) ? $originResponse : (is_object($originResponse) && method_exists($originResponse, 'getData') ? $originResponse->getData(true) : []);
-            $destData = is_array($destResponse) ? $destResponse : (is_object($destResponse) && method_exists($destResponse, 'getData') ? $destResponse->getData(true) : []);
+                $originData = is_array($originResponse) ? $originResponse : (is_object($originResponse) && method_exists($originResponse, 'getData') ? $originResponse->getData(true) : []);
+                $destData = is_array($destResponse) ? $destResponse : (is_object($destResponse) && method_exists($destResponse, 'getData') ? $destResponse->getData(true) : []);
 
-            if (!empty($originData) && !empty($destData)) {
-                $zone = ShippingZoneHelper::determineZone(
-                    $originData['city'] ?? '', $originData['state'] ?? '',
-                    $destData['city'] ?? '', $destData['state'] ?? ''
-                );
+                if (!empty($originData) && !empty($destData)) {
+                    $zone = ShippingZoneHelper::determineZone(
+                        $originData['city'] ?? '', $originData['state'] ?? '',
+                        $destData['city'] ?? '', $destData['state'] ?? ''
+                    );
+                }
             }
         }
 

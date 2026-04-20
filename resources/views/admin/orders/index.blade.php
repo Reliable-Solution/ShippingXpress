@@ -721,12 +721,13 @@ $moduleName = 'Orders';
                             </div>
                         </div>
                         
-                        <div class="bg-white p-3 rounded-3 shadow-sm border">
-                            <label class="text-muted small text-uppercase fw-bold d-block mb-1">Applicable Weight</label>
-                            <div class="d-flex align-items-center">
-                                <i class="bx bx-weight fs-3 text-primary me-2"></i>
-                                <span id="modal-applicable-weight" class="fs-4 fw-bold text-dark">0.0 Kg</span>
+                        <div class="bg-white p-3 rounded-3 shadow-sm border mt-3" id="modal-eway-bill-container" style="display: none;">
+                            <label class="text-muted small text-uppercase fw-bold d-block mb-1">E-way Bill Number</label>
+                            <div class="input-group input-group-merge">
+                                <span class="input-group-text"><i class="bx bx-receipt text-primary"></i></span>
+                                <input type="text" id="modal-eway-no" class="form-control" placeholder="Enter E-way Bill No.">
                             </div>
+                            <small class="text-info fs-tiny mt-1 d-block"><i class="bx bx-info-circle me-1"></i>Required for orders above ₹50,000</small>
                         </div>
                         
                         <input type="hidden" id="modal-order-id">
@@ -1444,6 +1445,15 @@ $moduleName = 'Orders';
                     $('#modal-order-value').text(response.order_details.value);
                     $('#modal-payment-mode').text(response.order_details.payment_mode);
                     $('#modal-applicable-weight').text(response.order_details.weight);
+                    
+                    // Show/Hide E-way Bill Field
+                    if (response.order_details.raw_value > 50000) {
+                        $('#modal-eway-bill-container').show();
+                        $('#modal-eway-no').val(''); // Reset
+                    } else {
+                        $('#modal-eway-bill-container').hide();
+                    }
+
                     $('#courier-count').text(response.rates.length);
 
                     // Update Courier List
@@ -1494,13 +1504,16 @@ $moduleName = 'Orders';
     function confirmShipment(orderId, courierCompany) {
         if (!confirm('Are you sure you want to ship this order with ' + courierCompany + '?')) return;
 
+        let ewayNo = $('#modal-eway-no').val();
+
         $.ajax({
             url: "{{ route('admin.orders.processSingleShipment') }}",
             type: "POST",
             data: {
                 _token: "{{ csrf_token() }}",
                 order_id: orderId,
-                courier_company: courierCompany
+                courier_company: courierCompany,
+                eway_no: ewayNo
             },
             beforeSend: function() {
                 $('.loader-main').show();
