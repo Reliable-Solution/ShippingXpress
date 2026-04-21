@@ -915,13 +915,7 @@ if (!function_exists('getCityState')) {
             }
         });
     }
-            // dd([
-            //     'error_message' => $e->getMessage(),
-            //     'error_line'    => $e->getLine(),
-            //     'error_file'    => $e->getFile(),
-            // ]);
-            return ['city' => '', 'state' => ''];
-        }
+}
         
 if (!function_exists('gramToKg')) {
     function gramToKg($value, $decimal = 2) {

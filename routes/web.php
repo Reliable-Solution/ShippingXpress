@@ -55,6 +55,8 @@ Route::middleware(['auth:sanctum', config('jetstream.auth_session'), 'verified']
 
 Route::get('/register', [HomeController::class, 'create'])->name('create');
 Route::post('register', [HomeController::class, 'register'])->name('register');
+Route::post('/verify-otp', [HomeController::class, 'verifyRegisterOTP'])->name('verify.otp');
+Route::post('/resend-otp', [HomeController::class, 'resendRegisterOTP'])->name('resend.otp');
 Route::post('/lost-couriers', [CourierOrderController::class, 'storeLost'])->name('lost-couriers.store');
 Route::get('/lost-couriers/{courier_id}', [CourierOrderController::class, 'showLost'])->name('lost-couriers.show');
 Route::get('/labelPrintMobile', [XpressbeeController::class,'labelPrintMobile'])->name('labelPrintMobile');

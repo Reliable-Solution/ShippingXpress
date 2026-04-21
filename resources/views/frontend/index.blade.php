@@ -22,6 +22,7 @@
         font-family: 'Inter', sans-serif;
         background-color: var(--off-white);
         color: var(--charcoal);
+        padding-top: 100px; /* Space for fixed header */
     }
 
     h1, h2, h3, h4 {
@@ -122,8 +123,28 @@
     /* Courier Strip */
     .courier-strip {
         background: white;
-        padding: 40px 0;
+        padding: 80px 0;
         border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .courier-intro {
+        text-align: center;
+        max-width: 800px;
+        margin: 0 auto 50px;
+    }
+
+    .courier-intro h2 {
+        font-size: 2.2rem;
+        color: var(--charcoal);
+        margin-bottom: 16px;
+    }
+
+    .courier-intro h2 span { color: var(--primary); }
+
+    .courier-intro p {
+        font-size: 1.15rem;
+        color: var(--mid-grey);
+        line-height: 1.6;
     }
 
     .courier-logos {
@@ -132,18 +153,22 @@
         align-items: center;
         gap: 60px;
         flex-wrap: wrap;
-        opacity: 0.8;
+        opacity: 0.7;
+        transition: opacity 0.3s;
     }
 
-    .courier-logo-item {
-        font-size: 22px;
-        font-weight: 700;
-        color: var(--charcoal);
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        letter-spacing: -0.01em;
+    .courier-logos:hover { opacity: 1; }
+
+    .courier-logo-item img {
+        height: 40px;
+        transition: all 0.4s;
+        opacity: 0.9;
     }
 
-    .courier-logo-item span { color: var(--primary); }
+    .courier-logo-item:hover img {
+        transform: scale(1.1);
+        opacity: 1;
+    }
 
     /* Benefits Section */
     .benefits-section { padding: 100px 0; }
@@ -226,6 +251,11 @@
 
     .cta-box h2 { font-size: 3.5rem; margin-bottom: 24px; }
     .cta-box p { font-size: 1.25rem; opacity: 0.9; margin-bottom: 40px; }
+    .courier-logo-item img {
+        width: 150px;
+        height: 150px;
+        object-fit: contain;
+    }
 
     @media (max-width: 768px) {
         .hero-h1 { font-size: 3rem; }
@@ -252,9 +282,9 @@
                     <a href="#benefits" class="btn-outline-dark">Explore Benefits</a>
                 </div>
             </div>
-            <div class="col-lg-6 mt-5 mt-lg-0 text-center" data-aos="zoom-in" data-aos-delay="200">
+            <!-- <div class="col-lg-6 mt-5 mt-lg-0 text-center" data-aos="zoom-in" data-aos-delay="200">
                 <img src="{{ asset('frontend/img/hero_premium.png') }}" alt="ShippingXpress Dashboard" class="img-fluid" style="filter: drop-shadow(0 20px 50px var(--primary-glow));">
-            </div>
+            </div> -->
         </div>
     </div>
 </section>
@@ -262,11 +292,23 @@
 <!-- Courier Partners Strip -->
 <section class="courier-strip">
     <div class="container">
-        <div class="courier-logos">
-            <div class="courier-logo-item">EKART<span>.</span></div>
-            <div class="courier-logo-item">DELHIVERY<span>.</span></div>
-            <div class="courier-logo-item">DTDC<span>.</span></div>
-            <div class="courier-logo-item">XPRESSBEES<span>.</span></div>
+        <div class="courier-intro" data-aos="fade-up">
+            <h2>One Integration. <span>Endless Possibilities.</span></h2>
+            <p>Access India's largest and most reliable courier network from a single dashboard. We bring together top-tier carriers to ensure your products reach customers faster and safer than ever before.</p>
+        </div>
+        <div class="courier-logos" data-aos="fade-up" data-aos-delay="200">
+            <div class="courier-logo-item">
+                <img src="{{ asset('img/ekart-logo-png_seeklogo-664179.png') }}" alt="Ekart" />
+            </div>
+            <div class="courier-logo-item">
+                <img src="{{ asset('img/delhivery-logo-png_seeklogo-356432.png') }}" alt="Delhivery" />
+            </div>
+            <div class="courier-logo-item">
+                <img src="{{ asset('img/file-5fd13c93-273e-47f7-9e9d-2c24c1c6f3d8.jpg') }}" alt="DTDC" />
+            </div>
+            <div class="courier-logo-item">
+                <img src="{{ asset('img/Logo.png') }}" alt="Xpressbees" />
+            </div>
         </div>
     </div>
 </section>
@@ -351,8 +393,8 @@
             <h2>Ready to Scale Your Logistics?</h2>
             <p>Join the Shipping Xpress Network today and experience the difference.</p>
             <div class="d-flex justify-content-center gap-3">
-                <a href="{{ config('app.url') }}/register" class="btn btn-light rounded-pill px-5 py-3 fw-bold btn-lg">Register Now</a>
-                <a href="{{ config('app.url') }}/login" class="btn btn-outline-light rounded-pill px-5 py-3 fw-bold btn-lg">Vendor Login</a>
+                <a href="{{ config('app.url') }}/register" class="btn btn-light rounded-pill px-5 py-3 fw-bold btn-lg" style="background-color: #fdfcfcff;color: #000000; border-radius: 50px; width: 200px;">Register Now</a>
+                <!-- <a href="{{ config('app.url') }}/login" class="btn btn-outline-light rounded-pill px-5 py-3 fw-bold btn-lg">Vendor Login</a> -->
             </div>
         </div>
     </div>

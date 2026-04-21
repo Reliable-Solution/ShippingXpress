@@ -16,6 +16,10 @@ use App\Models\TrackingHistory;
 use App\Models\VendorDetail;
 use App\Services\ClientCodeService;
 use App\Models\DemoVideo;
+use App\Models\Otp;
+use App\Models\Notification;
+use App\Services\SmsService;
+use Illuminate\Support\Facades\Validator;
 
 class HomeController extends Controller
 {
@@ -1818,7 +1822,7 @@ class HomeController extends Controller
 
     public function register(Request $request)
     {
-        $validated = $request->validate([
+        $validator = Validator::make($request->all(), [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
             'mobile_no' => [
@@ -1843,46 +1847,161 @@ class HomeController extends Controller
             'terms_condition' => ['accepted'],
         ]);
 
-        return DB::transaction(function () use ($validated, $request) {
+        if ($validator->fails()) {
+            return response()->json([
+                'status' => 'error',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        $generatedOTP = rand(100000, 999999);
+
+        try {
+            // Check if OTP verification is pending
+            // Store OTP in database
+            Otp::create([
+                'mobile' => $request->mobile_no,
+                'otp' => $generatedOTP,
+                'is_verified' => false,
+                'expires_at' => now()->addMinutes(5),
+            ]);
+
+            // Send OTP via SMS
+            $smsService = new SmsService();
+            $smsSent = $smsService->sendOtp($request->mobile_no, $generatedOTP);
+
+            if (!$smsSent) {
+                return response()->json([
+                    'status' => 'error',
+                    'msg' => 'Failed to send OTP. Please try again.'
+                ]);
+            }
+
+            return response()->json([
+                'status' => 'otp_sent',
+                'msg' => 'OTP has been sent to your mobile number',
+                'mobile' => $request->mobile_no,
+                'otp' => $generatedOTP // Remove/comment out in production
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status' => 'error',
+                'msg' => 'Failed to send OTP. Please try again. ' . $e->getMessage()
+            ]);
+        }
+    }
+
+    public function verifyRegisterOTP(Request $request)
+    {
+        $validator = Validator::make($request->all(), [
+            'otp' => 'required|string|size:6',
+            'mobile_no' => 'required|string',
+            'name' => 'required|string',
+            'email' => 'required|email',
+            'password' => 'required|string',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json(['status' => 'error', 'errors' => $validator->errors()], 422);
+        }
+
+        $otp = $request->otp;
+        $mobile = $request->mobile_no;
+
+        // Find the latest OTP for this mobile number
+        $otpRecord = Otp::where('mobile', $mobile)
+            ->where('is_verified', false)
+            ->orderBy('created_at', 'desc')
+            ->first();
+
+        if (!$otpRecord) {
+            return response()->json(['status' => 'error', 'msg' => 'No OTP found for this mobile number.']);
+        }
+
+        if ($otpRecord->isExpired()) {
+            return response()->json(['status' => 'error', 'msg' => 'OTP has expired. Please request a new one.']);
+        }
+
+        if (!$otpRecord->isValid($otp)) {
+            return response()->json(['status' => 'error', 'msg' => 'Invalid OTP. Please try again.']);
+        }
+
+        return DB::transaction(function () use ($request, $otpRecord) {
+            // Mark OTP as verified
+            $otpRecord->update(['is_verified' => true]);
 
             $clientCode = $this->clientCodeService->generate();
 
             $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'mobile_no' => $validated['mobile_no'],
-                'password' => Hash::make($validated['password']),
+                'name' => $request->name,
+                'email' => $request->email,
+                'mobile_no' => $request->mobile_no,
+                'xpass' => $request->password,
+                'api_token' => bin2hex(random_bytes(16)),
+                'password' => Hash::make($request->password),
                 'type' => "1",
                 'status' => "1",
                 'client_code' => $clientCode,
-                'gender' => $validated['gender'] ?? null,
-                'address' => $validated['address'] ?? null,
-                'zip_code' => $validated['zip_code'] ?? null,
-                'city' => $validated['city'] ?? null,
-                'state' => $validated['state'] ?? null,
-                'country' => $validated['country'] ?? null,
-                'company' => $validated['company'] ?? null,
-                'terms_condition' => $validated['terms_condition'] ?? 0,
+                'gender' => $request->gender ?? null,
+                'address' => $request->address ?? null,
+                'zip_code' => $request->zip_code ?? null,
+                'city' => $request->city ?? null,
+                'state' => $request->state ?? null,
+                'country' => $request->country ?? null,
+                'company' => $request->company ?? null,
+                'terms_condition' => $request->terms_condition ?? 0,
             ]);
+
             VendorDetail::create([
                 'user_id' => $user->id
             ]);
 
-            // add log for tracking
-            \Log::info('New vendor registered', [
-                'vendor_id'     => $user->id,
-                'vendor_name'   => $user->name,
-                'vendor_email'  => $user->email,
-                'vendor_mobile' => $user->mobile_no,
-                'ip_address'    => $request->ip(),
-                'user_agent'    => $request->header('User-Agent'),
-                'timestamp'     => now()->toDateTimeString(),
-                'request_data'  => $request->except(['password', 'password_confirmation']),
-            ]);
-            // add log for tracking
+            // Notification::create([
+            //     'task_id' => $user->id,
+            //     'type' => 'New User',
+            //     'role' => 'admin',
+            //     'text' => $request->name . ' is a new user who has successfully registered.',
+            //     'created_at' => now(),
+            //     'updated_at' => now()
+            // ]);
 
-            return redirect()->route('dashboard')->with('success', 'Registration successful! Welcome aboard!');
+            return response()->json([
+                'status' => 'success',
+                'msg' => 'The registration has been successfully completed.',
+                'redirect' => route('login')
+            ]);
         });
+    }
+
+    public function resendRegisterOTP(Request $request)
+    {
+        $request->validate(['mobile_no' => 'required|string']);
+        
+        $generatedOTP = rand(100000, 999999);
+        try {
+            Otp::create([
+                'mobile' => $request->mobile_no,
+                'otp' => $generatedOTP,
+                'is_verified' => false,
+                'expires_at' => now()->addMinutes(5),
+            ]);
+
+            $smsService = new SmsService();
+            $smsSent = $smsService->sendOtp($request->mobile_no, $generatedOTP);
+
+            if (!$smsSent) {
+                return response()->json(['status' => 'error', 'msg' => 'Failed to send OTP.']);
+            }
+
+            return response()->json([
+                'status' => 'otp_sent',
+                'msg' => 'OTP has been resent to your mobile number',
+                'otp' => $generatedOTP // Remove in production
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['status' => 'error', 'msg' => 'Failed to resend OTP.']);
+        }
     }
 
     public function create()
