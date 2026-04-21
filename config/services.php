@@ -25,6 +25,17 @@ return [
         'token' => env('POSTMARK_TOKEN'),
     ],
 
+    'razorpay' => [
+        'key' => "rzp_live_dc6C4IBvihVRTV",
+        'secret' => "V8fCcj5USK2u9521mRZYvrVf",
+    ],
+
+    'msgclub' => [
+        'api_url' => env('MSGCLUBAPIURL'),
+        'auth_key' => env('MSGCLUBAPIKEY'),
+        'sender_id' => env('MSGCLUBAPISENDERID'),
+    ],
+
     'ses' => [
         'key' => env('AWS_ACCESS_KEY_ID'),
         'secret' => env('AWS_SECRET_ACCESS_KEY'),

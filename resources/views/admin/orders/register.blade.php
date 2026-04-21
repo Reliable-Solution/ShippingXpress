@@ -46,213 +46,203 @@
                 <div style="display: flex; justify-content: center; align-items: center; margin-bottom: 20px;">
                     <h1>Register</h1>
                 </div>
-                <form action="{{ route('register') }}" method="POST" style="width: 100%;">
-                    @csrf
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                Company Name<span style="color: #e74c3c;">*</span>
-                            </label>
-                            <input type="text" name="company" required
-                                placeholder="Company Name" value="{{ old('company') }}"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                            @error('company')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                Name<span style="color: #e74c3c;">*</span>
-                            </label>
-                            <input type="text" name="name" required
-                                placeholder="Name" value="{{ old('name') }}"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                            @error('name')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
+                    <div id="registration_form_section">
+                        <form id="registration_form" style="width: 100%;">
+                            @csrf
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        Company Name<span style="color: #e74c3c;">*</span>
+                                    </label>
+                                    <input type="text" name="company" required
+                                        placeholder="Company Name" value="{{ old('company') }}"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <span class="error-msg text-danger company_error" style="color: #e74c3c; font-size: 12px;"></span>
+                                </div>
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        Name<span style="color: #e74c3c;">*</span>
+                                    </label>
+                                    <input type="text" name="name" required
+                                        placeholder="Name" value="{{ old('name') }}"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <span class="error-msg text-danger name_error" style="color: #e74c3c; font-size: 12px;"></span>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        Email ID<span style="color: #e74c3c;">*</span>
+                                    </label>
+                                    <input type="email" name="email" required
+                                        placeholder="Email ID" value="{{ old('email') }}"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <span class="error-msg text-danger email_error" style="color: #e74c3c; font-size: 12px;"></span>
+                                </div>
+
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        Contact No.<span style="color: #e74c3c;">*</span>
+                                    </label>
+                                    <input type="tel" name="mobile_no" required
+                                        placeholder="Contact No." value="{{ old('mobile_no') }}"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <span class="error-msg text-danger mobile_no_error" style="color: #e74c3c; font-size: 12px;"></span>
+                                </div>
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        Gender
+                                    </label>
+                                    <select name="gender"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                        <option value="">Select Gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                    </select>
+                                    <span class="error-msg text-danger gender_error" style="color: #e74c3c; font-size: 12px;"></span>
+                                </div>
+                            </div>
+
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                    Address
+                                </label>
+                                <textarea name="address" rows="2"
+                                    placeholder="Address"
+                                    style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa; resize: vertical;">{{ old('address') }}</textarea>
+                                <span class="error-msg text-danger address_error" style="color: #e74c3c; font-size: 12px;"></span>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        Zip Code
+                                    </label>
+                                    <input type="text" name="zip_code" id="zip_code"
+                                        placeholder="Zip Code" value="{{ old('zip_code') }}"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <span class="error-msg text-danger zip_code_error" style="color: #e74c3c; font-size: 12px;"></span>
+                                </div>
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        City
+                                    </label>
+                                    <input type="text" name="city" id="city"
+                                        placeholder="City" value="{{ old('city') }}"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <span class="error-msg text-danger city_error" style="color: #e74c3c; font-size: 12px;"></span>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        State
+                                    </label>
+                                    <input type="text" name="state" id="state"
+                                        placeholder="State" value="{{ old('state') }}"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <span class="error-msg text-danger state_error" style="color: #e74c3c; font-size: 12px;"></span>
+                                </div>
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        Country
+                                    </label>
+                                    <input type="text" name="country" id="country"
+                                        placeholder="Country" value="{{ old('country', 'India') }}"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <span class="error-msg text-danger country_error" style="color: #e74c3c; font-size: 12px;"></span>
+                                </div>
+                            </div>
+
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        Password<span style="color: #e74c3c;">*</span>
+                                    </label>
+                                    <input type="password" name="password" required
+                                        placeholder="Password"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <span class="error-msg text-danger password_error" style="color: #e74c3c; font-size: 12px;"></span>
+                                </div>
+                                <div>
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                        Confirm Password<span style="color: #e74c3c;">*</span>
+                                    </label>
+                                    <input type="password" name="password_confirmation" required
+                                        placeholder="Confirm Password"
+                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                </div>
+                            </div>
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                    Terms & Conditions<span style="color: #e74c3c;">*</span>
+                                </label>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    <input type="checkbox" name="terms_condition" value="1" required
+                                        style="width: 20px; height: 20px; cursor: pointer;">
+                                    <span style="font-size: 14px; color: #555;">
+                                        I agree to the <a href="#" style="color: #3498db; text-decoration: none; font-weight: 500;">Terms & Conditions</a>
+                                    </span>
+                                </div>
+                                <span class="error-msg text-danger terms_condition_error" style="color: #e74c3c; font-size: 12px;"></span>
+                            </div>
+                            <button type="submit" id="submit_register"
+                                style="width: 100%; padding: 15px; background: linear-gradient(45deg, #e74c3c, #c0392b); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 5px 15px rgba(231,76,60,0.3);">
+                                Register
+                            </button>
+                        </form>
                     </div>
 
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                Email ID<span style="color: #e74c3c;">*</span>
-                            </label>
-                            <input type="email" name="email" required
-                                placeholder="Email ID" value="{{ old('email') }}"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                            @error('email')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
+                    <!-- OTP Verification Section (Hidden by default) -->
+                    <div id="otp_verification_section" style="display: none; width: 100%;">
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <h3 style="color: #2c3e50; margin-bottom: 10px;">Verify Your Mobile Number</h3>
+                            <p style="color: #7f8c8d;">An OTP has been sent to <span id="display_mobile"></span></p>
                         </div>
-
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                Contact No.<span style="color: #e74c3c;">*</span>
-                            </label>
-                            <input type="tel" name="mobile_no" required
-                                placeholder="Contact No." value="{{ old('mobile_no') }}"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                            @error('mobile_no')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                Gender
-                            </label>
-                            <select name="gender"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                                <option value="">Select Gender</option>
-                                <option value="male" {{ old('gender') == 'male' ? 'selected' : '' }}>Male</option>
-                                <option value="female" {{ old('gender') == 'female' ? 'selected' : '' }}>Female</option>
-                                <option value="other" {{ old('gender') == 'other' ? 'selected' : '' }}>Other</option>
-                            </select>
-                            @error('gender')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
+                        <form id="otp_form" style="width: 100%;">
+                            @csrf
+                            <input type="hidden" id="otp_mobile_no" name="mobile_no">
+                            <div style="margin-bottom: 20px;">
+                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px; text-align: center;">
+                                    Enter 6-digit OTP
+                                </label>
+                                <input type="text" name="otp" id="otp_input" maxlength="6" required
+                                    placeholder="Enter OTP"
+                                    style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 24px; text-align: center; letter-spacing: 10px; transition: all 0.3s ease; background: #f8f9fa;">
+                                <span class="error-msg text-danger otp_error" style="color: #e74c3c; font-size: 12px; text-align: center; display: block;"></span>
+                            </div>
+                            <button type="submit" id="verify_otp_btn"
+                                style="width: 100%; padding: 15px; background: linear-gradient(45deg, #2ecc71, #27ae60); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px;">
+                                Verify & Register
+                            </button>
+                            <div style="text-align: center; margin-top: 20px;">
+                                <a href="javascript:void(0)" id="resend_otp_btn" style="color: #3498db; text-decoration: none; font-size: 14px; font-weight: 500;">
+                                    Didn't receive code? Resend OTP
+                                </a>
+                                <div id="resend_timer" style="font-size: 12px; color: #7f8c8d; margin-top: 5px; display: none;">
+                                    Resend available in <span id="timer_sec">30</span>s
+                                </div>
+                            </div>
+                            <div style="text-align: center; margin-top: 15px;">
+                                <a href="javascript:void(0)" id="back_to_register" style="color: #7f8c8d; text-decoration: none; font-size: 14px;">
+                                    <i class="fa fa-arrow-left"></i> Edit Details
+                                </a>
+                            </div>
+                        </form>
                     </div>
-
-                    <div style="margin-bottom: 20px;">
-                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                            Address
-                        </label>
-                        <textarea name="address" rows="2"
-                            placeholder="Address"
-                            style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa; resize: vertical;"
-                            onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                            onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">{{ old('address') }}</textarea>
-                        @error('address')
-                        <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                        @enderror
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                Zip Code
-                            </label>
-                            <input type="text" name="zip_code" id="zip_code"
-                                placeholder="Zip Code" value="{{ old('zip_code') }}"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                            @error('zip_code')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                City
-                            </label>
-                            <input type="text" name="city" id="city"
-                                placeholder="City" value="{{ old('city') }}"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                            @error('city')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                State
-                            </label>
-                            <input type="text" name="state" id="state"
-                                placeholder="State" value="{{ old('state') }}"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                            @error('state')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                Country
-                            </label>
-                            <input type="text" name="country" id="country"
-                                placeholder="Country" value="{{ old('country', 'India') }}"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                            @error('country')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                Password<span style="color: #e74c3c;">*</span>
-                            </label>
-                            <input type="password" name="password" required
-                                placeholder="Password"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                            @error('password')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <div>
-                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                Confirm Password<span style="color: #e74c3c;">*</span>
-                            </label>
-                            <input type="password" name="password_confirmation" required
-                                placeholder="Confirm Password"
-                                style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;"
-                                onfocus="this.style.borderColor='#3498db'; this.style.background='white'; this.style.boxShadow='0 0 0 3px rgba(52,152,219,0.1)'"
-                                onblur="this.style.borderColor='#e0e6ed'; this.style.background='#f8f9fa'; this.style.boxShadow='none'">
-                            @error('password_confirmation')
-                            <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
-                    <div style="margin-bottom: 20px;">
-                        <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                            Terms & Conditions<span style="color: #e74c3c;">*</span>
-                        </label>
-                        <div style="display: flex; align-items: center; gap: 10px;">
-                            <input type="checkbox" name="terms_condition" value="1" required
-                                style="width: 20px; height: 20px; cursor: pointer;">
-                            <span style="font-size: 14px; color: #555;">
-                                I agree to the <a href="#" style="color: #3498db; text-decoration: none; font-weight: 500;">Terms & Conditions</a>
-                            </span>
-                        </div>
-                        @error('terms_condition')
-                        <span style="color: #e74c3c; font-size: 12px; display: block; margin-top: 5px;">{{ $message }}</span>
-                        @enderror
-                    </div>
-                    <button type="submit"
-                        style="width: 100%; padding: 15px; background: linear-gradient(45deg, #e74c3c, #c0392b); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 5px 15px rgba(231,76,60,0.3);"
-                        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 25px rgba(231,76,60,0.4)'"
-                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 5px 15px rgba(231,76,60,0.3)'">
-                        Register
-                    </button>
-                </form>
+                </div>
             </div>
         </div>
     </div>
 
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         $(document).ready(function() {
+            // Zip code lookup
             $('#zip_code').on('blur', function() {
                 var zipCode = $(this).val();
                 if (zipCode.length === 6) {
@@ -264,76 +254,193 @@
                             pincode: zipCode
                         },
                         success: function(response) {
-                            if (response.city) {
-                                $('#city').val(response.city);
-                            }
-                            if (response.state) {
-                                $('#state').val(response.state);
-                            }
-                        },
-                        error: function() {
-                            console.log('Error fetching city and state');
+                            if (response.city) $('#city').val(response.city);
+                            if (response.state) $('#state').val(response.state);
                         }
                     });
                 }
+            });
+
+            // Initial Registration Form Submission
+            $('#registration_form').on('submit', function(e) {
+                e.preventDefault();
+                $('.error-msg').text('');
+                var formData = $(this).serialize();
+                var $btn = $('#submit_register');
+                var originalBtnText = $btn.text();
+                
+                $btn.prop('disabled', true).text('Processing...');
+
+                $.ajax({
+                    url: "{{ route('register') }}",
+                    type: "POST",
+                    data: formData,
+                    success: function(response) {
+                        $btn.prop('disabled', false).text(originalBtnText);
+                        if (response.status === 'otp_sent') {
+                            var mobile = $('input[name="mobile_no"]').val();
+                            $('#display_mobile').text(mobile);
+                            $('#otp_mobile_no').val(mobile);
+                            $('#registration_form_section').fadeOut(300, function() {
+                                $('#otp_verification_section').fadeIn(300);
+                            });
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'OTP Sent',
+                                text: response.msg,
+                                timer: 3000
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.msg || 'Something went wrong!'
+                            });
+                        }
+                    },
+                    error: function(xhr) {
+                        $btn.prop('disabled', false).text(originalBtnText);
+                        if (xhr.status === 422) {
+                            var errors = xhr.responseJSON.errors;
+                            $.each(errors, function(key, value) {
+                                $('.' + key + '_error').text(value[0]);
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Failed to process registration. Please try again.'
+                            });
+                        }
+                    }
+                });
+            });
+
+            // OTP Verification Submission
+            $('#otp_form').on('submit', function(e) {
+                e.preventDefault();
+                $('.otp_error').text('');
+                var registrationData = $('#registration_form').serializeArray();
+                var otpData = $(this).serializeArray();
+                
+                // Combine registration data and OTP data
+                var combinedData = {};
+                $.each(registrationData, function(i, field) {
+                    combinedData[field.name] = field.value;
+                });
+                $.each(otpData, function(i, field) {
+                    combinedData[field.name] = field.value;
+                });
+
+                var $btn = $('#verify_otp_btn');
+                var originalBtnText = $btn.text();
+                $btn.prop('disabled', true).text('Verifying...');
+
+                $.ajax({
+                    url: "{{ route('verify.otp') }}",
+                    type: "POST",
+                    data: combinedData,
+                    success: function(response) {
+                        if (response.status === 'success') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: response.msg,
+                                showConfirmButton: false,
+                                timer: 2000
+                            }).then(function() {
+                                window.location.href = response.redirect;
+                            });
+                        } else {
+                            $btn.prop('disabled', false).text(originalBtnText);
+                            $('.otp_error').text(response.msg);
+                        }
+                    },
+                    error: function(xhr) {
+                        $btn.prop('disabled', false).text(originalBtnText);
+                        if (xhr.status === 422) {
+                            var errors = xhr.responseJSON.errors;
+                            if (errors.otp) $('.otp_error').text(errors.otp[0]);
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: 'Verification failed. Please try again.'
+                            });
+                        }
+                    }
+                });
+            });
+
+            // Resend OTP logic
+            $('#resend_otp_btn').on('click', function() {
+                var mobile = $('#otp_mobile_no').val();
+                var $btn = $(this);
+                
+                $btn.hide();
+                $('#resend_timer').show();
+                var seconds = 30;
+                var countdown = setInterval(function() {
+                    seconds--;
+                    $('#timer_sec').text(seconds);
+                    if (seconds <= 0) {
+                        clearInterval(countdown);
+                        $('#resend_timer').hide();
+                        $btn.show();
+                    }
+                }, 1000);
+
+                $.ajax({
+                    url: "{{ route('resend.otp') }}",
+                    type: "POST",
+                    data: {
+                        _token: '{{ csrf_token() }}',
+                        mobile_no: mobile
+                    },
+                    success: function(response) {
+                        if (response.status === 'otp_sent') {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'OTP Resent',
+                                text: response.msg,
+                                timer: 2000
+                            });
+                        }
+                    }
+                });
+            });
+
+            // Back to registration
+            $('#back_to_register').on('click', function() {
+                $('#otp_verification_section').fadeOut(300, function() {
+                    $('#registration_form_section').fadeIn(300);
+                });
             });
         });
     </script>
 
     <style>
-        @media (max-width: 1024px) {
-            body>div {
-                flex-direction: column;
-                align-items: stretch;
-            }
-
-            body>div>div:first-child,
-            body>div>div:last-child {
-                flex: none;
-                max-width: none;
-            }
-        }
-
-        @media (max-width: 768px) {
-            body>div {
-                padding: 10px;
-                min-height: auto;
-            }
-
-            body>div>div {
-                padding: 20px;
-                margin-bottom: 20px;
-            }
-
-            form>div {
-                grid-template-columns: 1fr !important;
-            }
-        }
-
-        @media (max-width: 480px) {
-            body>div>div {
-                padding: 15px;
-                border-radius: 15px;
-            }
-
-            h1 {
-                font-size: 1.8rem !important;
-            }
-        }
-
-        input:focus,
-        select:focus {
+        .error-msg { font-weight: 500; margin-top: 4px; display: block; }
+        input:focus, select:focus, textarea:focus { 
+            border-color: #3498db !important; 
+            background: white !important; 
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.1) !important;
             outline: none;
         }
 
-        input[type="checkbox"] {
-            border-radius: 4px;
+        @media (max-width: 1024px) {
+            body>div { flex-direction: column; align-items: stretch; }
         }
 
-        button:active {
-            transform: translateY(1px) !important;
+        @media (max-width: 768px) {
+            form>div { grid-template-columns: 1fr !important; }
         }
+
+        button:active { transform: translateY(1px) !important; }
     </style>
+</body>
+
+</html>
 </body>
 
 </html>

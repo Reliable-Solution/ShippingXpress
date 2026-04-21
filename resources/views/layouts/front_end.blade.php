@@ -49,6 +49,114 @@
     <script src="{{ asset('frontend/js/jquery.min.js') }}"></script>
     <script src="{{ asset('frontend/js/utmcode.js') }}?ver=1752666721"></script>
     <meta name="generator" content="WP Rocket 3.18.3" data-wpr-features="wpr_minify_js wpr_lazyload_images wpr_oci wpr_image_dimensions wpr_minify_css wpr_cdn wpr_desktop" />
+    <style>
+        /* GLOBAL ABSOLUTE HEADER LOCK */
+        header.site-header,
+        header.site-header.srMenu,
+        header.site-header.fixed-header,
+        header.site-header.active,
+        header.site-header.fixedTopHeading {
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            background-color: #000000 !important;
+            z-index: 999999 !important;
+            padding: 12px 0 !important;
+            height: auto !important;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.6) !important;
+            display: block !important;
+            transition: none !important;
+            transform: translateY(0) !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+
+        /* Prevent theme-specific hidden or transparent states */
+        header.site-header.fixedTopHeading,
+        header.site-header.active,
+        header.site-header.subMenu,
+        header.site-header.fixed-header {
+            background-color: #000000 !important;
+        }
+
+        /* Neutralize the white 'pill' wrapper from Shiprocket theme */
+        header.site-header .menuWrapper {
+            background: transparent !important;
+            border: none !important;
+            border-radius: 0 !important;
+            height: auto !important;
+            box-shadow: none !important;
+            margin: 0 auto !important;
+            padding: 0 20px !important;
+            max-width: 1300px !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 0 !important;
+        }
+
+        /* Navigation Links */
+        header.site-header #main_menu li a {
+            color: #ffffff !important;
+            font-weight: 600 !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            font-size: 15px !important;
+            text-transform: none !important;
+            padding: 10px 15px !important;
+            transition: color 0.3s ease !important;
+            opacity: 1 !important;
+        }
+
+        header.site-header #main_menu li a:hover {
+            color: #ec1842 !important;
+        }
+
+        /* Login Link (White Text) */
+        header.site-header .appLogins ul li a.login-link {
+            color: #ffffff !important;
+            font-weight: 700 !important;
+            font-size: 15px !important;
+            text-decoration: none !important;
+            margin-right: 25px !important;
+            transition: color 0.3s ease !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+        }
+
+        header.site-header .appLogins ul li a.login-link:hover {
+            color: #ec1842 !important;
+        }
+
+        /* Register Button (Red Pill) */
+        header.site-header .appLogins .register-btn {
+            background-color: #ec1842 !important;
+            color: #ffffff !important;
+            padding: 12px 28px !important;
+            border-radius: 8px !important;
+            font-weight: 700 !important;
+            font-size: 15px !important;
+            text-transform: none !important;
+            text-decoration: none !important;
+            display: inline-block !important;
+            transition: all 0.3s ease !important;
+            border: none !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            box-shadow: 0 4px 15px rgba(236, 24, 66, 0.4) !important;
+        }
+
+        header.site-header .appLogins .register-btn:hover {
+            background-color: #d1123a !important;
+            transform: translateY(-2px) !important;
+            box-shadow: 0 6px 20px rgba(236, 24, 66, 0.5) !important;
+        }
+
+        /* Logo Sizing */
+        header.site-header .logo img {
+            height: 48px !important;
+            width: auto !important;
+            display: block !important;
+        }
+    </style>
 </head>
 <body data-rsssl=1 class="home wp-singular page-template page-template-templates page-template-SrHome page-template-templatesSrHome-php page page-id-10113 wp-custom-logo wp-theme-shiprocket">
     <div id="page" class="site">
@@ -134,5 +242,31 @@
     </script>
     <script data-no-minify="1" async src="{{ asset('frontend/js/lazyload.min.js') }}"></script>
     {{-- <script data-minify="1" id="uc_shiprocket" src="{{ asset('frontend/js/uc.js') }}?ver=1752666721"></script> --}}
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const header = document.querySelector('header.site-header');
+            if (header) {
+                const lockClasses = () => {
+                    if (header.classList.contains('fixedTopHeading')) {
+                        header.classList.remove('fixedTopHeading');
+                    }
+                    if (!header.classList.contains('active')) {
+                        header.classList.add('active');
+                    }
+                };
+
+                const observer = new MutationObserver((mutations) => {
+                    mutations.forEach((mutation) => {
+                        if (mutation.attributeName === 'class') {
+                            lockClasses();
+                        }
+                    });
+                });
+
+                observer.observe(header, { attributes: true });
+                lockClasses(); // Initial lock
+            }
+        });
+    </script>
 </body>
 </html>
