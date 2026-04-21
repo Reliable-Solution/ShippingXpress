@@ -200,6 +200,30 @@ $(document).ready(function() {
         $('#volumetric_weight').val(Math.round(weight));
         $('#vol_weight').val(totalsum > 1 ? totalsum.toFixed(2) : Math.round(weight));
     });
+
+    // Handle COD Amount based on Payment Method
+    function handlePaymentMethodChange() {
+        var paymentMethod = $('#payment_method_select').val();
+        var $codAmt = $('#cod_amt');
+        var $codLabel = $('#cod_amt_label');
+
+        if (paymentMethod === 'Prepaid') {
+            $codAmt.val('0');
+            $codAmt.prop('required', false);
+            $codLabel.html("{{ __('COD Amount') }}");
+        } else if (paymentMethod === 'COD') {
+            if ($codAmt.val() == '0') {
+                $codAmt.val('');
+            }
+            $codAmt.prop('required', true);
+            if ($codLabel.find('.text-danger').length === 0) {
+                $codLabel.append(' <span class="text-danger">*</span>');
+            }
+        }
+    }
+
+    $('#payment_method_select').on('change', handlePaymentMethodChange);
+    handlePaymentMethodChange();
 });
 </script>
 @endsection

@@ -110,6 +110,126 @@ class DelhiveryShipmentService
         }
     }
 
+    public function createReverseShipment(array $orderData)
+    {
+        try {
+            $credential = CourierCredential::getByCourierName('delhivery');
+            if (!$credential || !$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => $credential ? 'this courier is not active' : 'Delhivery credentials not found'
+                ];
+            }
+
+            $this->apiUrl = $credential->api_url ?? 'https://track.delhivery.com';
+            $this->token = $credential->bearer_token;
+
+            if (!$this->token) {
+                return [
+                    'status' => false,
+                    'message' => 'Delhivery token not configured'
+                ];
+            }
+
+            $payload = $this->prepareReversePayload($orderData);
+            Log::info('Delhivery Reverse Shipment Request', [
+                'order_id' => $orderData['order_id'] ?? null,
+                'url' => $this->apiUrl . '/api/cmu/create.json',
+                'payload' => $payload
+            ]);
+            
+            $response = Http::withoutVerifying()
+                ->timeout(120)
+                ->asForm()
+                ->withHeaders([
+                    'Authorization' => 'Token ' . $this->token
+                ])
+                ->post($this->apiUrl . '/api/cmu/create.json', [
+                    'format' => 'json',
+                    'data'   => json_encode($payload)
+                ]);   
+                
+            dd([
+                'status' => $response->status(),
+                'headers' => $response->headers(),
+                'body' => $response->body(),
+            ]);    
+
+            Log::info('Delhivery Reverse Shipment Response', [
+                'order_id' => $orderData['order_id'] ?? null,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            $responseData = $response->json();
+
+            if ($response->successful() && isset($responseData['success']) && $responseData['success'] == true) {
+                return [
+                    'status' => true,
+                    'data' => $responseData,
+                    'message' => 'Reverse shipment created successfully'
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $responseData['rmk'] ?? $responseData['message'] ?? 'Reverse shipment creation failed',
+                'error' => $responseData
+            ];
+        } catch (\Exception $e) {
+            Log::error('Delhivery Reverse Shipment Error', [
+                'order_id' => $orderData['order_id'] ?? null,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    protected function prepareReversePayload(array $orderData)
+    {
+        $weight = $orderData['weight'] ?? 0;
+        $weightStr = ($weight * 1000) . '.0 gm';
+
+        return [
+            'shipments' => [
+                [
+                    'client'         => 'Kailash soni',
+                    'return_name'    => $orderData['pickup_warehouse_name'] ?? '',
+                    'order'          => $orderData['order_id'] ?? '',
+                    'return_country' => 'India',
+                    'weight'         => $weightStr,
+                    'city'          => $orderData['customer_city'] ?? '',
+                    'pin'           => $orderData['customer_pincode'] ?? '',
+                    'return_state'   => $orderData['return_state'] ?? '',
+                    'products_desc'  => $orderData['product_name'] ?? '',
+                    'shipping_mode'  => $orderData['transport_mode'] ?? 'Surface',
+                    'state'          => $orderData['customer_state'] ?? '',
+                    'quantity'       => (int) ($orderData['product_qty'] ?? 1),
+                    'phone'          => $orderData['customer_phone'] ?? '',
+                    'add'            => $orderData['customer_address'] ?? '',
+                    'payment_mode'   => 'Pickup',
+                    'order_date'     => date('d-m-Y'),
+                    'seller_gst_tin' => $orderData['seller_gst_tin'] ?? '',
+                    'name'           => $orderData['customer_name'] ?? '',
+                    'return_add'     => $orderData['pickup_address'] ?? '',
+                    // 'total_amount'   => $orderData['total_amount'] ?? 0,
+                    'seller_name'    => $orderData['seller_name'] ?? $orderData['vendor_name'] ?? '',
+                    'return_city'    => $orderData['return_city'] ?? '',
+                    'country'        => 'India',
+                    'return_pin'     => $orderData['return_pin'] ?? '',
+                    'return_phone'   => $orderData['return_phone'] ?? '',
+                ]
+            ],
+            'pickup_location' => [
+                'name' => $orderData['pickup_warehouse_name'] ?? ''
+            ]
+        ];
+    }
+
     public function createPickupRequest(array $pickupData)
     {
         try {
@@ -197,6 +317,7 @@ class DelhiveryShipmentService
                     'name' => $orderData['customer_name'] ?? '',
                     'add' => $orderData['customer_address'] ?? '',
                     'pin' => $orderData['customer_pincode'] ?? '',
+                    'ewbn' => $orderData['eway_no'] ?? '',
                     'city' => $orderData['customer_city'] ?? '',
                     'state' => $orderData['customer_state'] ?? '',
                     'country' => 'India',
@@ -218,7 +339,7 @@ class DelhiveryShipmentService
                     'seller_name' => $orderData['pickup_warehouse_name'] ?? '',
                     'seller_inv' => $orderData['invoice_number'] ?? '',
                     'quantity' => $orderData['product_qty'] ?? 1,
-                    'waybill' => '',
+                    'waybill' => $orderData['awb_number'] ?? '',
                     'shipment_width' => $orderData['breadth'] ?? 0,
                     'shipment_height' => $orderData['height'] ?? 0,
                     'weight' => $orderData['weight'] ?? 0,
@@ -264,7 +385,6 @@ class DelhiveryShipmentService
                 ];
             }
             // dd($addressData);
-
             $payload = [
                     'name' => $addressData['warehouse_name'],
                     'address' => $addressData['address'],
@@ -275,7 +395,6 @@ class DelhiveryShipmentService
                     'return_pin' => $addressData['pin_code']
             ];
             // dd($payload);
-            // dd($this->apiUrl . '/api/backend/clientwarehouse/create/');
             $response = Http::withoutVerifying()
                 ->timeout(120)
                 ->withHeaders([

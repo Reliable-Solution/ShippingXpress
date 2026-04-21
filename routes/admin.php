@@ -247,3 +247,8 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/whatsapp-status-type-update/{id}', [WhatsappSettingController::class, 'updateStatusType'])->name('whatsapp.update_status_type');
     Route::post('/whatsapp-status-type-toggle/{id}', [WhatsappSettingController::class, 'toggleStatusType'])->name('whatsapp.toggle_status_type');
 });
+
+    Route::get('/vendor/kyc', [SettingController::class, 'vendorKyc'])->name('vendor.kyc');
+    Route::get('/vendor/kyc/details', [SettingController::class, 'vendorKycDetails'])->name('vendor.kyc.details');
+    Route::post('/vendor/kyc/update', [SettingController::class, 'vendorKycUpdate'])->name('vendor.kyc.update');
+

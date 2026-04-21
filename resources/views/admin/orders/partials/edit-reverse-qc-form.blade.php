@@ -5,7 +5,7 @@
     @method('PUT')
     <input type="hidden" name="couriersDataId" value="{{ $courier->id }}">
     <input type="hidden" name="couriersBillingDataId" value="{{ $courier->billingDetail->id ?? '' }}">
-    <input type="hidden" name="Productid" value="{{ $courier->firstProduct->id ?? '' }}">
+    <input type="hidden" name="Productid" value="{{ $courier->products->first()->id ?? '' }}">
     <input type="hidden" name="qcQuestionId" value="{{ $courier->qcQuestion->id ?? '' }}">
     <input type="hidden" name="courier_type" value="{{ $courier->courier_type }}">
     <input type="hidden" name="courier_category" value="{{ $courier->courier_category }}">

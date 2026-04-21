@@ -27,6 +27,7 @@ use App\Models\LostCourier;
 use App\Models\RateCart;
 use App\Models\VendorRateCartAssignment;
 use App\Helpers\VendorRateHelper;
+use App\Helpers\ShippingZoneHelper;
 use App\Exports\OrderReportExport;
 
 class CourierOrderController extends Controller
@@ -1017,7 +1018,7 @@ class CourierOrderController extends Controller
         $vendorData = \App\Models\User::where('type', 1)->get();
 
         // Check if ReverseQC order
-        if ($courier->qccheck == 1 || $courier->courier_type == 'QCReverse') {
+        if ($courier->qccheck == 1 || $courier->courier_type == 'reverse') {
             $product_categories = DB::table('product_categories')->get();
             return view('admin.orders.edit', compact('courier', 'product_categories', 'vendorData'));
         }
@@ -1034,10 +1035,11 @@ class CourierOrderController extends Controller
         $userType = Auth::user()->type;
 
         $resonse = DB::transaction(function () use ($request) {
-            if ($request->courier_type == 'QCReverse') {
+            if ($request->courier_type == 'reverse') {
                 // echo "<pre>";print_r($_POST);die;
                 $courier = new Courier();
                 $courier = Courier::find($request->couriersDataId);
+                $courier->vendor_id = $request->vendor_id;
                 $courier->courier_category = $request->courier_category;
                 $courier->seller_name = $request->seller_name ?? '';
                 $courier->courier_type = $request->courier_type;
@@ -1052,7 +1054,7 @@ class CourierOrderController extends Controller
                 $courier->vol_weight = $request->vol_weight; // In KG
                 $courier->shipping_charges = $request->shipping_charges;
                 $courier->cod_charges = $request->cod_charges;
-                $courier->cod_amt = $request->cod_amt;
+                $courier->cod_amt = $request->cod_amt ?? 0;
                 $courier->tax_amount = $request->tax_amount;
                 $courier->discount = $request->discount;
                 $courier->save();
@@ -1073,9 +1075,16 @@ class CourierOrderController extends Controller
 
                 $courierProduct = new CourierProduct();
                 $courierProduct = CourierProduct::find($request->Productid);
-                $courierProduct->name = $request->product_name;
-                $courierProduct->amount = $request->product_price;
-                $courierProduct->save();
+                // If Productid not found, try to get the first product of the courier
+                if (!$courierProduct) {
+                    $courierProduct = CourierProduct::where('courier_id', $courier->id)->first();
+                }
+                
+                if ($courierProduct) {
+                    $courierProduct->name = $request->product_name;
+                    $courierProduct->amount = $request->product_price;
+                    $courierProduct->save();
+                }
 
                 if ($request->qcQuestionId != "") {
                     $courierQCQuestion = new courier_qc_question();
@@ -1122,6 +1131,7 @@ class CourierOrderController extends Controller
             } else {
                 $courier = new Courier();
                 $courier = Courier::find($request->couriersDataId);
+                $courier->vendor_id = $request->vendor_id;
                 $courier->courier_category = $request->courier_category;
                 $courier->seller_name = $request->seller_name ?? '';
                 $courier->courier_type = $request->courier_type;
@@ -1136,7 +1146,7 @@ class CourierOrderController extends Controller
                 $courier->vol_weight = $request->vol_weight; // In KG
                 $courier->shipping_charges = $request->shipping_charges;
                 $courier->cod_charges = $request->cod_charges;
-                $courier->cod_amt = $request->cod_amt;
+                $courier->cod_amt = $request->cod_amt ?? 0;
                 $courier->tax_amount = $request->tax_amount;
                 $courier->discount = $request->discount;
                 $courier->transport_mode = $request->transport_mode ?? 'Surface';
@@ -4205,6 +4215,7 @@ class CourierOrderController extends Controller
                 'discount' => $courier->discount,
                 'seller_name' => $courier->seller_name,
                 'return_reason' => $courier->return_reason,
+                'eway_number' => $request->eway_no ?? $courier->eway_no,
 
                 // From courier_shipping_details table (consignee/customer info)
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
@@ -4346,7 +4357,7 @@ class CourierOrderController extends Controller
             }
 
             // dd($orderData);
-            if ($courier->courier_type == 'QCReverse') {
+            if ($courier->courier_type == 'reverse') {
                 $result = $ekartService->createReverseShipment($orderData);
             } else {
                 $result = $ekartService->createShipment($orderData);
@@ -4357,7 +4368,7 @@ class CourierOrderController extends Controller
                 $courier->status = 1;
                 $courier->awb_number = $result['data']['barcodes']['wbn'] ?? $result['data']['tracking_id'] ?? null;
                 $courier->error = null;
-                $courier->eway_no = $request->eway_no;
+                $courier->eway_no = $request->eway_no ?? $courier->eway_no;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -4556,7 +4567,7 @@ class CourierOrderController extends Controller
             }
             // dd($courier->courier_type);
             // $result = $xpressbeeService->createShipment($orderData);
-            if($courier->courier_type == 'QCReverse'){
+            if($courier->courier_type == 'reverse'){
                 $result = $xpressbeeService->createReverseShipment($orderData);
             }else{
                 $result = $xpressbeeService->createShipment($orderData);
@@ -4572,7 +4583,7 @@ class CourierOrderController extends Controller
                 $courier->awb_number = $awb;
                 $courier->shipping_id = $shipmentId; // new field
                 $courier->error = null;
-                $courier->eway_no = $request->eway_no;
+                $courier->eway_no = $request->eway_no ?? $courier->eway_no;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -4697,6 +4708,9 @@ class CourierOrderController extends Controller
                 'total_amount' => $finalAmount,
                 'cod_amount' => $courier->payment_method == 'COD' ? $finalAmount : 0,
                 'transport_mode' => $courier->transport_mode ?? 'Surface',
+                'eway_no' => $request->eway_no ?? $courier->eway_no,
+                'awb_number' => $courier->awb_number,
+                'seller_name'=> $courier->seller_name,
 
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
                 'customer_phone' => $courier->shippingDetail->phone,
@@ -4713,8 +4727,8 @@ class CourierOrderController extends Controller
                 'return_address' => $courier->warehouse->address ?? '',
                 'return_city' => $courier->warehouse->city ?? '',
                 'return_state' => $courier->warehouse->state ?? '',
-                'return_pin' => $courier->warehouse->pin_code ?? '',
-                'return_phone' => $courier->warehouse->phone ?? '',
+                'return_pin' => $courier->warehouse->zip_code ?? '',
+                'return_phone' => $courier->warehouse->contact_number ?? '',
 
                 'product_name' => $courier->products->pluck('name')->implode(', '),
                 'product_qty' => $courier->products->sum('qty'),
@@ -4736,15 +4750,18 @@ class CourierOrderController extends Controller
                 continue;
             }
 
-            $result = $delhiveryService->createShipment($orderData);
-            // dd($result);
+            if ($courier->courier_type == 'reverse') {
+                $result = $delhiveryService->createReverseShipment($orderData);
+            } else {
+                $result = $delhiveryService->createShipment($orderData);
+            }
 
             if ($result['status']) {
                 $courier->courier_company = 'delhivery';
                 $courier->status = 1;
                 $courier->awb_number = $result['data']['packages'][0]['waybill'] ?? $result['data']['waybill'] ?? null;
                 $courier->error = null;
-                $courier->eway_no = $request->eway_no;
+                $courier->eway_no = $request->eway_no ?? $courier->eway_no;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -4867,6 +4884,7 @@ class CourierOrderController extends Controller
                 'cod_amount' => $courier->payment_method == 'COD' ? $finalAmount : 0,
                 'transport_mode' => $courier->transport_mode ?? 'Surface',
                 'consigment_type' => $courier->courier_type ?? 'forward',
+                'eway_no' => $request->eway_no ?? $courier->eway_no,
                 // 'Service_type' => $courier->courier_category ?? 'B2C',
 
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
@@ -4928,7 +4946,7 @@ class CourierOrderController extends Controller
                 $courier->status = 1;
                 $courier->awb_number = $result['awb'] ?? $result['data']['awb'] ?? null;
                 $courier->error = null;
-                $courier->eway_no = $request->eway_no;
+                $courier->eway_no = $request->eway_no ?? $courier->eway_no;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -5366,6 +5384,27 @@ class CourierOrderController extends Controller
 
         $courierRates = [];
         
+        // --- Pre-calculate Zone for Performance ---
+        $originCity = $courier->warehouse->city ?? '';
+        $originState = $courier->warehouse->state ?? '';
+        $deliverCity = $courier->shippingDetail->city ?? '';
+        $deliverState = $courier->shippingDetail->state ?? '';
+
+        // If city/state are missing, fetch them once from pincode
+        if (!$originCity || !$originState) {
+            $originData = getCityState($originPincode);
+            $originCity = $originData['city'] ?? '';
+            $originState = $originData['state'] ?? '';
+        }
+        if (!$deliverCity || !$deliverState) {
+            $destData = getCityState($destPincode);
+            $deliverCity = $destData['city'] ?? '';
+            $deliverState = $destData['state'] ?? '';
+        }
+
+        $preCalculatedZone = ShippingZoneHelper::determineZone($originCity, $originState, $deliverCity, $deliverState);
+        // ------------------------------------------
+
         if (strtolower($transportMode) == 'express' || strtolower($transportMode) == 'air') {
             $companies = [
                 'Delhivery' => 'Delhivery Air',
@@ -5392,7 +5431,8 @@ class CourierOrderController extends Controller
                 $destPincode,
                 $courier->warehouse_id,
                 $companyName,
-                $calcCodCharge
+                $calcCodCharge,
+                $preCalculatedZone // Pass pre-calculated zone
             );
 
             // Fetch actual company names for the "Ship Now" key
@@ -5409,10 +5449,10 @@ class CourierOrderController extends Controller
             ];
         }
 
-        $pickupCity = $courier->warehouse->city ?? '';
-        $pickupState = $courier->warehouse->state ?? '';
-        $deliverCity = $courier->shippingDetail->city ?? '';
-        $deliverState = $courier->shippingDetail->state ?? '';
+        $pickupCity = $originCity;
+        $pickupState = $originState;
+        $deliverCity = $deliverCity;
+        $deliverState = $deliverState;
 
         return response()->json([
             'status' => true,
@@ -5420,6 +5460,7 @@ class CourierOrderController extends Controller
                 'pickup' => ($courier->warehouse->zip_code ?? '') . ' (' . $pickupCity . ', ' . $pickupState . ')',
                 'deliver' => ($courier->shippingDetail->pin_code ?? '') . ' (' . $deliverCity . ', ' . $deliverState . ')',
                 'value' => '₹' . number_format($orderValue, 2),
+                'raw_value' => (float)$orderValue,
                 'payment_mode' => $paymentMethod,
                 'weight' => ($weightInGrams / 1000) . ' Kg',
             ],
@@ -5433,7 +5474,10 @@ class CourierOrderController extends Controller
         $courierCompany = $request->courier_company;
         
         // Wrap ID in array because bulk methods expect an array
-        $request->merge(['order_ids' => [$orderId]]);
+        $request->merge([
+            'order_ids' => [$orderId],
+            'eway_no' => $request->eway_no
+        ]);
 
         if (str_contains($courierCompany, 'ekart')) {
             return $this->createEkartShipment($request);

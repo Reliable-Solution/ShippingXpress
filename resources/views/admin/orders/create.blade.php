@@ -107,7 +107,7 @@ $moduleName = 'Create Order';
                             @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
                         </div>
                         <div class="form-group col-lg-3">
-                            <label>{{ __('COD Amount') }}</label>
+                            <label id="cod_amt_label">{{ __('COD Amount') }}</label>
                             <input type="text" id="cod_amt" name="cod_amt" class="form-control" value="{{ old('cod_amt', $clonedOrder->cod_amt ?? '') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'cod_amt' ])
                         </div>
@@ -769,6 +769,30 @@ $moduleName = 'Create Order';
     $(document).ready(function() {
         $('.calculate_vol_weight').trigger('change');
         $("#toshipping_checkbox").trigger('change');
+
+        // Handle COD Amount based on Payment Method
+        function handlePaymentMethodChange() {
+            var paymentMethod = $('#paymenttype').val();
+            var $codAmt = $('#cod_amt');
+            var $codLabel = $('#cod_amt_label');
+
+            if (paymentMethod === 'Prepaid') {
+                $codAmt.val('0');
+                $codAmt.prop('required', false);
+                $codLabel.html("{{ __('COD Amount') }}");
+            } else if (paymentMethod === 'COD') {
+                if ($codAmt.val() == '0') {
+                    $codAmt.val('');
+                }
+                $codAmt.prop('required', true);
+                if ($codLabel.find('.text-danger').length === 0) {
+                    $codLabel.append(' <span class="text-danger">*</span>');
+                }
+            }
+        }
+
+        $('#paymenttype').on('change', handlePaymentMethodChange);
+        handlePaymentMethodChange();
     });
 
     $('.calculate_vol_weight').on("keyup, change", function() {

@@ -350,7 +350,6 @@ class EkartShipmentService
 
             $payload = $this->prepareReversePayload($orderData);
             // dd($payload);
-            
             $response = Http::withOptions([
                 'verify' => false
             ])->withHeaders([
@@ -400,19 +399,30 @@ class EkartShipmentService
      */
     protected function prepareReversePayload(array $orderData)
     {
-        // Get base payload from preparePayload
-        $payload = $this->preparePayload($orderData);
-
-        // Add Reverse specific fields
-        $payload['obd_shipment'] = false;
-        $payload['return_reason'] = $orderData['return_reason'] ?? '';
+        // 1. Prepare Addresses (Based on Doc alignment)
+        // Note: Doc says pickup_location is seller and drop_location is customer
         
-        // Add QC details
+        // Seller Warehouse (Now the Pickup)
+        $warehouseName    = $orderData['pickup_location']['name']    ?? $orderData['pickup_warehouse_name'] ?? 'Warehouse Manager';
+        $warehouseAddress = $orderData['pickup_location']['address'] ?? $orderData['pickup_address']        ?? '';
+        $warehouseCity    = $orderData['pickup_location']['city']    ?? $orderData['pickup_city']           ?? '';
+        $warehouseState   = $orderData['pickup_location']['state']   ?? $orderData['pickup_state']          ?? '';
+        $warehousePin     = $orderData['pickup_location']['pin']     ?? $orderData['pickup_pin']            ?? 0;
+        $warehousePhone   = $orderData['pickup_location']['phone']   ?? $orderData['pickup_phone']          ?? '';
+
+        // Customer (Now the Drop/Consignee)
+        $customerName   = $orderData['customer_name']  ?? $orderData['billing_name'] ?? '';
+        $customerPhone  = $orderData['customer_phone'] ?? '';
+        $customerAddress = $orderData['customer_address'] ?? $orderData['billing_address'] ?? '';
+        $customerCity    = $orderData['customer_city']    ?? $orderData['billing_city']    ?? '';
+        $customerState   = $orderData['customer_state']   ?? $orderData['billing_state']   ?? '';
+        $customerPincode = $orderData['customer_pincode'] ?? $orderData['billing_pincode'] ?? 0;
+
+        // 2. Prepare Product Images
         $productImages = [];
         if (!empty($orderData['product_images']) && is_array($orderData['product_images'])) {
             foreach ($orderData['product_images'] as $imagePath) {
                 if (!empty($imagePath)) {
-                    // Convert to absolute URL if it's a relative path
                     if (!filter_var($imagePath, FILTER_VALIDATE_URL)) {
                         $productImages[] = url($imagePath);
                     } else {
@@ -421,14 +431,75 @@ class EkartShipmentService
                 }
             }
         }
+        $alternatePhone = !empty($orderData['customer_alternate_phone'])
+                            ? $orderData['customer_alternate_phone']
+                            : $customerPhone;
+        // dd($alternatePhone);
 
-        $payload['qc_details'] = [
-                         // ✅ cast to object
+        // 3. Build Payload (Aligning with Doc Image)
+        $payload = [
+            'seller_name'     => $orderData['seller_name']    ?? $orderData['vendor_name'] ?? 'Default Seller',
+            'seller_address'  => $orderData['vendor_address'] ?? $warehouseAddress,
+            'seller_gst_tin'  => $orderData['seller_gst_tin'] ?? $orderData['vendor_gst_number'] ?? '',
+            
+            'order_number'   => $orderData['order_id']       ?? '',
+            'invoice_number' => $orderData['invoice_number'] ?? 'INV-' . ($orderData['order_id'] ?? ''),
+            'invoice_date'   => $orderData['invoice_date']   ?? date('d-m-Y'),
+
+            // Consignee Information (CUSTOMER for reverse according to doc)
+            'consignee_name'            => $customerName,
+            'consignee_alternate_phone' => $alternatePhone,
+            'products_desc'             => $orderData['product_name'] ?? '',
+
+            'payment_mode'      => 'Pickup', // Mandatory for reverse
+            'category_of_goods' => $orderData['category_of_goods'] ?? 'General',
+            'total_amount'      => $orderData['total_amount']       ?? $orderData['product_amount'] ?? 0,
+            'tax_value'         => $orderData['tax_value']          ?? 0,
+            'taxable_amount'    => $orderData['taxable_amount']      ?? 0,
+            'commodity_value'   => (string) ($orderData['commodity_value'] ?? 0),
+            'cod_amount'        => 0,
+
+            'quantity' => (int) ($orderData['product_qty'] ?? 1),
+            'weight' => $orderData['weight']  ?? 0,
+            'length' => $orderData['length']  ?? 0,
+            'height' => $orderData['height']  ?? 0,
+            'width'  => $orderData['breadth'] ?? 0,
+
+            'return_reason' => $orderData['return_reason'] ?? 'Return requested',
+            'consignee_gst_amount' => $orderData['consignee_gst_amount'] ?? 0,
+
+            // Drop Location (CUSTOMER for reverse)
+            'drop_location' => [
+                'location_type' => 'Home',
+                'address'       => $customerAddress,
+                'city'          => $customerCity,
+                'state'         => $customerState,
+                'country'       => 'India',
+                'name'          => $customerName,
+                'phone'         => (int) $customerPhone,
+                'pin'           => (int) $customerPincode
+            ],
+
+            // Pickup Location (WAREHOUSE for reverse)
+            'pickup_location' => [
+                'location_type' => 'Office',
+                'address'       => $warehouseAddress,
+                'city'          => $warehouseCity,
+                'state'         => $warehouseState,
+                'country'       => 'India',
+                'name'          => $warehouseName,
+                'phone'         => (int) $warehousePhone,
+                'pin'           => (int) $warehousePin
+            ],
+
+            // Reverse Specific Flags
+            'obd_shipment' => false,
+            'qc_details' => (object) [
                 'product_name'   => $orderData['product_name'] ?? '',
                 'product_sku'    => $orderData['product_sku']  ?? '',
                 'product_desc'   => $orderData['product_name'] ?? '',
                 'product_images' => $productImages
-                    
+            ]
         ];
 
         return $payload;
@@ -443,123 +514,138 @@ class EkartShipmentService
      */
     protected function preparePayload(array $orderData)
     {
-        // Default warehouse data if not available from database
+        // Default warehouse data
         $defaultPickup = [
             'address' => 'Warehouse Address',
-            'city' => 'Surat',
-            'state' => 'Gujarat',
+            'city'    => 'Surat',
+            'state'   => 'Gujarat',
             'country' => 'India',
-            'name' => 'Warehouse Manager',
-            'phone' => '9876543210',
-            'pin' => '395009'
+            'name'    => 'Warehouse Manager',
+            'phone'   => '9876543210',
+            'pin'     => '395009'
         ];
 
-        // Use warehouse data from database if available
-        $pickupAddress = $orderData['pickup_location']['address'] ?? $orderData['pickup_address'] ?? $defaultPickup['address'];
-        $pickupCity = $orderData['pickup_location']['city'] ?? $orderData['pickup_city'] ?? $defaultPickup['city'];
-        $pickupState = $orderData['pickup_location']['state'] ?? $orderData['pickup_state'] ?? $defaultPickup['state'];
-        $pickupPin = $orderData['pickup_location']['pin'] ?? $orderData['pickup_pin'] ?? $defaultPickup['pin'];
-        $pickupPhone = $orderData['pickup_location']['phone'] ?? $orderData['pickup_phone'] ?? $defaultPickup['phone'];
-        $pickupContactName = $orderData['pickup_location']['name'] ?? $orderData['pickup_warehouse_name'] ?? $defaultPickup['name'];
+        // Pickup location
+        $pickupAddress      = $orderData['pickup_location']['address'] ?? $orderData['pickup_address']       ?? $defaultPickup['address'];
+        $pickupCity         = $orderData['pickup_location']['city']    ?? $orderData['pickup_city']          ?? $defaultPickup['city'];
+        $pickupState        = $orderData['pickup_location']['state']   ?? $orderData['pickup_state']         ?? $defaultPickup['state'];
+        $pickupPin          = $orderData['pickup_location']['pin']     ?? $orderData['pickup_pin']           ?? $defaultPickup['pin'];
+        $pickupPhone        = $orderData['pickup_location']['phone']   ?? $orderData['pickup_phone']         ?? $defaultPickup['phone'];
+        $pickupContactName  = $orderData['pickup_location']['name']    ?? $orderData['pickup_warehouse_name']?? $defaultPickup['name'];
 
-        // Use return location from database or default to pickup location
-        $returnAddress = $orderData['return_location']['address'] ?? $orderData['return_address'] ?? $pickupAddress;
-        $returnCity = $orderData['return_location']['city'] ?? $orderData['return_city'] ?? $pickupCity;
-        $returnState = $orderData['return_location']['state'] ?? $orderData['return_state'] ?? $pickupState;
-        $returnPin = $orderData['return_location']['pin'] ?? $orderData['return_pin'] ?? $pickupPin;
-        $returnPhone = $orderData['return_location']['phone'] ?? $orderData['return_phone'] ?? $pickupPhone;
-        $returnContactName = $orderData['return_location']['name'] ?? $orderData['return_contact_name'] ?? $pickupContactName; 
+        // Return location
+        $returnAddress      = $orderData['return_location']['address'] ?? $orderData['return_address']      ?? $pickupAddress;
+        $returnCity         = $orderData['return_location']['city']    ?? $orderData['return_city']         ?? $pickupCity;
+        $returnState        = $orderData['return_location']['state']   ?? $orderData['return_state']        ?? $pickupState;
+        $returnPin          = $orderData['return_location']['pin']     ?? $orderData['return_pin']          ?? $pickupPin;
+        $returnPhone        = $orderData['return_location']['phone']   ?? $orderData['return_phone']        ?? $pickupPhone;
+        $returnContactName  = $orderData['return_location']['name']    ?? $orderData['return_contact_name'] ?? $pickupContactName;
 
-        // Determine payment mode for Ekart
-        $paymentMode = match($orderData['payment_method']) {
-            'reverse' => 'Pickup',   // ✅ Reverse → Pickup
-            default   => $orderData['payment_method'] // ✅ Prepaid/COD → unchanged
+        // ✅ Fix payment mode — handle all cases
+        $paymentMode = match(strtolower($orderData['payment_method'] ?? '')) {
+            'reverse'  => 'Pickup',
+            'prepaid'  => 'Prepaid',
+            'cod'      => 'COD',
+            default    => $orderData['payment_method'] ?? 'Prepaid'
         };
-        // Customer name from shipping details
-        $customerName = $orderData['customer_name'] ?? $orderData['billing_name'] ?? '';
-        
-        // Customer phone - use alternate if available
-        $customerPhone = $orderData['customer_phone'] ?? '';
-        $alternatePhone = !empty($orderData['customer_alternate_phone']) ? $orderData['customer_alternate_phone'] : $customerPhone;
 
-        return [
-            // Seller Information (from vendor/users table)
-            'seller_name' => $orderData['seller_name'] ?? $orderData['vendor_name'] ?? 'Default Seller',
-            'seller_address' => $orderData['vendor_address'] ?? $pickupAddress,
-            'seller_gst_tin' => $orderData['seller_gst_tin'] ?? $orderData['vendor_gst_number'] ?? '',
-            
-            // Order & Invoice Details (from couriers table)
-            'order_number' => $orderData['order_id'] ?? '',
+        // Customer details
+        $customerName   = $orderData['customer_name']  ?? $orderData['billing_name'] ?? '';
+        $customerPhone  = $orderData['customer_phone'] ?? '';
+        $alternatePhone = !empty($orderData['customer_alternate_phone'])
+                            ? $orderData['customer_alternate_phone']
+                            : $customerPhone;
+
+        // ✅ Fix ewbn — only include if valid 12 digit number
+        $orderValue = $orderData['total_amount'] ?? $orderData['product_amount'] ?? 0;
+        $ewbn       = $orderData['eway_number']  ?? null;
+
+        $payload = [
+            // Seller Information
+            'seller_name'     => $orderData['seller_name']    ?? $orderData['vendor_name']      ?? 'Default Seller',
+            'seller_address'  => $orderData['vendor_address'] ?? $pickupAddress,
+            'seller_gst_tin'  => $orderData['seller_gst_tin'] ?? $orderData['vendor_gst_number']?? '',
+
+            // Order & Invoice Details
+            'order_number'   => $orderData['order_id']       ?? '',
             'invoice_number' => $orderData['invoice_number'] ?? 'INV-' . ($orderData['order_id'] ?? ''),
-            'invoice_date' => $orderData['invoice_date'] ?? date('d-m-Y'),
-            
-            // Consignee/Customer Information (from courier_shipping_details table)
-            'consignee_name' => $customerName,
+            'invoice_date'   => $orderData['invoice_date']   ?? date('d-m-Y'),
+
+            // Consignee Information
+            'consignee_name'            => $customerName,
             'consignee_alternate_phone' => $alternatePhone,
-            'products_desc' => $orderData['product_name'] ?? '',
-            
+            'products_desc'             => $orderData['product_name'] ?? '',
+
             // Payment & Financial Details
-            'payment_mode' => $paymentMode,
+            'payment_mode'      => $paymentMode,
             'category_of_goods' => $orderData['category_of_goods'] ?? 'General',
-            'total_amount' => $orderData['total_amount'] ?? $orderData['product_amount'] ?? 0,
-            'tax_value' => $orderData['tax_value'] ?? 0,
-            'taxable_amount' => $orderData['taxable_amount'] ?? 0,
-            'commodity_value' =>  (string) $orderData['commodity_value'] ?? 0,
-            'cod_amount' => $orderData['cod_amount'] ?? 0,
-            
-            // Product Details (from courier_products table)
-            'quantity' => (int) $orderData['product_qty'] ?? 1,
-            
-            // Package Dimensions & Weight (from couriers table)
-            'weight' => $orderData['weight'] ?? 0,
-            'length' => $orderData['length'] ?? 0,
-            'height' => $orderData['height'] ?? 0,
-            'width' => $orderData['breadth'] ?? 0,
-            
+            'total_amount'      => $orderData['total_amount']       ?? $orderData['product_amount'] ?? 0,
+            'tax_value'         => $orderData['tax_value']          ?? 0,
+            'taxable_amount'    => $orderData['taxable_amount']      ?? 0,
+            'commodity_value'   => (string) ($orderData['commodity_value'] ?? 0), // ✅ fixed casting
+            'cod_amount'        => $orderData['cod_amount']          ?? 0,
+
+            // Product Details
+            'quantity' => (int) ($orderData['product_qty'] ?? 1), // ✅ fixed casting
+
+            // Package Dimensions & Weight
+            'weight' => $orderData['weight']  ?? 0,
+            'length' => $orderData['length']  ?? 0,
+            'height' => $orderData['height']  ?? 0,
+            'width'  => $orderData['breadth'] ?? 0,
+
             // Return reason
             'return_reason' => $orderData['return_reason'] ?? '',
-            
-            // Consignee GST Amount
+
+            // Consignee GST
             'consignee_gst_amount' => $orderData['consignee_gst_amount'] ?? 0,
-            
-            // Drop Location (Consignee Address - from courier_shipping_details table)
+
+            // Drop Location
             'drop_location' => [
                 'location_type' => 'Home',
-                'address' => $orderData['customer_address'] ?? $orderData['billing_address'] ?? '',
-                'city' => $orderData['customer_city'] ?? $orderData['billing_city'] ?? '',
-                'state' => $orderData['customer_state'] ?? $orderData['billing_state'] ?? '',
-                'country' => 'India',
-                'name' => $customerName,
-                'phone' => (int) $customerPhone,
-                'pin' => (int) $orderData['customer_pincode'] ?? $orderData['billing_pincode'] ?? ''
+                'address'       => $orderData['customer_address'] ?? $orderData['billing_address'] ?? '',
+                'city'          => $orderData['customer_city']    ?? $orderData['billing_city']    ?? '',
+                'state'         => $orderData['customer_state']   ?? $orderData['billing_state']   ?? '',
+                'country'       => 'India',
+                'name'          => $customerName,
+                'phone'         => (int) $customerPhone,
+                'pin'           => (int) ($orderData['customer_pincode'] ?? $orderData['billing_pincode'] ?? 0)
             ],
-            
-            // Pickup Location (from warehouses table)
+
+            // Pickup Location
             'pickup_location' => [
                 'location_type' => 'Office',
-                'address' => $pickupAddress,
-                'city' => $pickupCity,
-                'state' => $pickupState,
-                'country' => 'India',
-                'name' => $pickupContactName,
-                'phone' =>  (int) $pickupPhone,
-                'pin' =>  (int) $pickupPin
+                'address'       => $pickupAddress,
+                'city'          => $pickupCity,
+                'state'         => $pickupState,
+                'country'       => 'India',
+                'name'          => $pickupContactName,
+                'phone'         => (int) $pickupPhone,
+                'pin'           => (int) $pickupPin
             ],
-            
-            // Return Location (from warehouses table or same as pickup)
+
+            // Return Location
             'return_location' => [
                 'location_type' => 'Office',
-                'address' => $returnAddress,
-                'city' => $returnCity,
-                'state' => $returnState,
-                'country' => 'India',
-                'name' => $returnContactName,
-                'phone' =>  (int) $returnPhone,
-                'pin' => (int) $returnPin
+                'address'       => $returnAddress,
+                'city'          => $returnCity,
+                'state'         => $returnState,
+                'country'       => 'India',
+                'name'          => $returnContactName,
+                'phone'         => (int) $returnPhone,
+                'pin'           => (int) $returnPin
             ]
         ];
-    }
 
+        // ✅ ewbn — only add if order >= 50000 and valid 12 digit number
+        if ($orderValue >= 50000 && !empty($ewbn) && preg_match('/^\d{12}$/', $ewbn)) {
+            $payload['ewbn'] = $ewbn;       // ✅ valid — include
+        } else {
+            unset($payload['ewbn']);        // ✅ not required — exclude completely
+        }
+
+        return $payload;
+    }
     public function addAddress(array $addressData)
     {
         try {

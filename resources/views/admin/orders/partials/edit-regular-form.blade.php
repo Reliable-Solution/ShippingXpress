@@ -37,7 +37,7 @@ $moduleName = 'Edit Order';
                         </div>
                         <div class="form-group col-lg-3">
                             <label>{{ __('Payment Method') }}</label>
-                            <select name="payment_method" class="form-control" required>
+                            <select id="payment_method_select" name="payment_method" class="form-control" required>
                                 <option value="COD" {{ $courier->payment_method == 'COD' ? 'selected' : '' }}>{{ __('Cash on Delivery') }}</option>
                                 <option value="Prepaid" {{ $courier->payment_method == 'Prepaid' ? 'selected' : '' }}>{{ __('Prepaid') }}</option>
                             </select>
@@ -76,7 +76,7 @@ $moduleName = 'Edit Order';
                             <input type="text" name="seller_name" class="form-control" value="{{ $courier->seller_name }}">
                         </div>
                         <div class="form-group col-lg-3">
-                            <label>{{ __('COD Amount') }}</label>
+                            <label id="cod_amt_label">{{ __('COD Amount') }}</label>
                             <input type="text" id="cod_amt" name="cod_amt" class="form-control" value="{{ $courier->cod_amt }}">
                             @include('layouts.sections.input-error', [ 'field' => 'cod_amt' ])
                         </div>

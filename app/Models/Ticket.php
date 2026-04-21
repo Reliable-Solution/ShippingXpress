@@ -17,7 +17,8 @@ class Ticket extends Model
         'contact_phone',
         'description',
         'status',
-        'user_id'
+        'user_id',
+        'description1'
     ];
     
     public function user()

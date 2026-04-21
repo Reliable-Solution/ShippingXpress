@@ -26,6 +26,7 @@ class TicketRequest extends FormRequest
             'contact_name' => 'string|max:255',
             'contact_phone' => 'required|string|max:20|regex:/^[0-9+\-\s()]+$/',
             'description' => 'nullable|string|max:1000',
+            'description1' => 'nullable|string',
             'status' => 'in:open,resolved,closed',
         ];
     }
