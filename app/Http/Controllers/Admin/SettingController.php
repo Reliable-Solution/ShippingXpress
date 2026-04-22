@@ -163,7 +163,15 @@ class SettingController extends Controller
 
                 return DataTables::of($query)
                     ->addIndexColumn()
+                    
                     ->filter(function ($query) use ($request) {
+                        if ($search = $request->input('search.value')) {
+                            $query->where('users.name', 'like', "%{$search}%")
+                            ->orWhere('users.company', 'like', "%{$search}%")
+                            ->orWhere('users.mobile_no', 'like', "%{$search}%")
+                            ->orWhere('users.email', 'like', "%{$search}%");
+                        }
+
                         $columns = $request->input('columns');
                         if (is_array($columns)) {
                             foreach ($columns as $column) {
@@ -938,6 +946,13 @@ class SettingController extends Controller
                 return DataTables::of($query)
                     ->addIndexColumn()
                     ->filter(function ($query) use ($request) {
+                        if ($search = $request->input('search.value')) {
+                            $query->where('users.name', 'like', "%{$search}%")
+                            ->orWhere('users.company', 'like', "%{$search}%")
+                            ->orWhere('users.mobile_no', 'like', "%{$search}%")
+                            ->orWhere('users.email', 'like', "%{$search}%");
+                        }
+
                         $columns = $request->input('columns');
                         if (is_array($columns)) {
                             foreach ($columns as $column) {
@@ -1037,6 +1052,12 @@ class SettingController extends Controller
                 return DataTables::of($query)
                     ->addIndexColumn()
                     ->filter(function ($query) use ($request) {
+                        if ($search = $request->input('search.value')) {
+                            $query->where('users.name', 'like', "%{$search}%")
+                            ->orWhere('users.mobile_no', 'like', "%{$search}%")
+                            ->orWhere('users.email', 'like', "%{$search}%");
+                        }
+                            
                         $columns = $request->input('columns');
                         if (is_array($columns)) {
                             foreach ($columns as $column) {

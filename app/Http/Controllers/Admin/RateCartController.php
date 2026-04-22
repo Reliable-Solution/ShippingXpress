@@ -184,13 +184,21 @@ public function store(Request $request)
 
     public function compare(Request $request)
     {
-        $vendors = \App\Models\User::where('type', 1)->where('status', 1)->get();
+        $user = auth()->user();
+        if ($user->type == 1) {
+            $vendor_id = $user->id;
+            $vendors = \App\Models\User::where('id', $user->id)->get();
+        } else {
+            $vendors = \App\Models\User::where('type', 1)->where('status', 1)->get();
+            $vendor_id = $request->vendor_id;
+        }
+
         $weights = [];
         $comparisonData = [];
         $rate_cart_id = $request->rate_cart_id;
 
-        if ($request->vendor_id) {
-            $assignment = \App\Models\VendorRateCartAssignment::where('vendor_id', $request->vendor_id)->first();
+        if ($vendor_id) {
+            $assignment = \App\Models\VendorRateCartAssignment::where('vendor_id', $vendor_id)->first();
             if ($assignment) {
                 $rate_cart_id = $assignment->rate_cart_id;
             }
@@ -223,6 +231,6 @@ public function store(Request $request)
             }
         }
 
-        return view('admin.rate_carts.compare', compact('vendors', 'weights', 'comparisonData', 'request', 'rate_cart_id'));
+        return view('admin.rate_carts.compare', compact('vendors', 'weights', 'comparisonData', 'request', 'rate_cart_id', 'vendor_id'));
     }
 }

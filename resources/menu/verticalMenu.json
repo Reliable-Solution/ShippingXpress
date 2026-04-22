@@ -60,7 +60,7 @@
       "url": "pickup-requests",
       "name": "Pickup Requests",
       "icon": "menu-icon tf-icons bx bx-package",
-      "slug": "admin.pickupRequests.*"
+      "slug": "admin.pickup-requests.*"
     },
     {
       "name": "Client Management",

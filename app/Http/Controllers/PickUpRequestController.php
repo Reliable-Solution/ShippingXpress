@@ -42,6 +42,18 @@ class PickUpRequestController extends Controller
             return DataTables::of($query)
                 ->addIndexColumn()
                 ->filter(function ($query) use ($request) {
+                    if ($search = $request->input('search.value')) {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('pickup_requests.warehouse_location', 'like', "%{$search}%")
+                                ->orWhere('pickup_requests.expected_package', 'like', "%{$search}%")
+                                ->orWhere('pickup_requests.pickup_date', 'like', "%{$search}%")
+                                ->orWhere('pickup_requests.shipping_company', 'like', "%{$search}%")
+                                ->orWhereHas('user', function ($q2) use ($search) {
+                                    $q2->where('name', 'like', "%{$search}%");
+                                });
+                        });
+                    }
+
                     $columns = $request->input('columns');
                     if (is_array($columns)) {
                         foreach ($columns as $column) {

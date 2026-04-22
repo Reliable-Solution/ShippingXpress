@@ -649,6 +649,7 @@ class EkartShipmentService
     public function addAddress(array $addressData)
     {
         try {
+            $apiurl = "https://app.elite.ekartlogistics.in";
             $credential = CourierCredential::getByCourierName($this->courierName);
             if (!$credential || !$credential->status) {
                 return [

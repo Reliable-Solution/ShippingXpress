@@ -13,6 +13,13 @@ $moduleName = 'Client Management';
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/datatables.checkboxes.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
+
+<style>
+    #rate_cart_id {
+        border: 2px solid #ec1842 !important;
+        box-shadow: 0 0 5px rgba(236, 24, 66, 0.4);
+    }
+</style>
 @endsection
 
 @section('content')
