@@ -8,7 +8,7 @@
     },
     {
       "name": "Rate",
-      "icon": "menu-icon tf-icons fa fa-money-bill",
+      "icon": "menu-icon tf-icons far fa-money-bill-alt",
       "slug": [
         "admin.rate_carts",
         "admin.rate_calculator"
@@ -64,7 +64,7 @@
     },
     {
       "name": "Client Management",
-      "icon": "menu-icon tf-icons fa fa-user-circle",
+      "icon": "menu-icon tf-icons far fa-user-circle",
       "slug": "admin.vendorIndex",
       "submenu": [
         {
@@ -92,7 +92,7 @@
     },
     {
       "name": "Remittances",
-      "icon": "menu-icon tf-icons fa fa-inr",
+      "icon": "menu-icon tf-icons far fa-credit-card",
       "slug": [
         "admin.remittances.*",
         "admin.cod-payout.*"

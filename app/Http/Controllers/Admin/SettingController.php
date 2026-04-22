@@ -144,6 +144,7 @@ class SettingController extends Controller
             if ($request->ajax()) {
                 $query = User::where('type', 1)
                     ->where('is_verify', '1')
+                    ->latest()
                     ->whereNull('deleted_at');
 
                 // Filter by date range
@@ -917,6 +918,7 @@ class SettingController extends Controller
             if ($request->ajax()) {
                 $query = User::where('type', 1)
                     ->where('is_verify', '0')
+                    ->latest()
                     ->whereNull('deleted_at');
 
                 // Filter by date range
@@ -986,6 +988,7 @@ class SettingController extends Controller
         if (Auth::check() && (Auth::user()->type == 0 || Auth::user()->type == 2)) {
             if ($request->ajax()) {
                 $query = User::where('users.type', 1)
+                    ->latest()
                     ->leftJoin('vendor_details', 'users.id', '=', 'vendor_details.user_id')
                     ->select([
                         'users.*',

@@ -37,7 +37,7 @@
                     </p>
 
                     <div style="position: relative; margin-top:30px; margin-bottom: 30px;">
-                        <img style="width: 100%; height: 80%;" src="{{ asset('assets/img/backgrounds/global_register_image.png') }}" alt="">
+                        <img style="width: 100%; height: 80%;" src="{{ asset('img/ChatGPT Image Apr 21, 2026, 07_01_19 PM.png') }}" alt="">
                     </div>
                 </div>
             </div>

@@ -90,6 +90,7 @@ class WeightDiscrepanciesController extends Controller
 
             // ✅ Default Mode — fetch from weight_discrepancies table
             $query = WeightDiscrepancies::with(['vendor', 'courier'])
+                ->latest('weight_discrepancies.created_at')
                 ->leftJoin('couriers', 'weight_discrepancies.awb_number', '=', 'couriers.awb_number')
                 ->select('weight_discrepancies.*', 'couriers.weight as c_weight', 'couriers.courier_company as c_company', 'couriers.courier_status as c_status', 'couriers.vol_weight as c_vol_weight', 'couriers.volumetric_weight as c_volumetric_weight', 'couriers.length as c_length', 'couriers.breadth as c_breadth', 'couriers.height as c_height');
 

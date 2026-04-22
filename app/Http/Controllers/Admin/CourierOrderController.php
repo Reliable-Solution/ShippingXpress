@@ -135,6 +135,9 @@ class CourierOrderController extends Controller
                                     case 'payment_method':
                                         $query->where('payment_method', 'like', "%{$searchValue}%");
                                         break;
+                                    case 'transport_mode':
+                                        $query->where('transport_mode', 'like', "%{$searchValue}%");
+                                        break;
                                     case 'shipping_charges':
                                         $query->where('shipping_charges', 'like', "%{$searchValue}%");
                                         break;
@@ -213,6 +216,9 @@ class CourierOrderController extends Controller
                 })
                 ->addColumn('payment_method', function ($row) {
                     return $row->payment_method;
+                })
+                ->addColumn('transport_mode', function ($row) {
+                    return $row->transport_mode;
                 })
                 ->addColumn('billing_detail.first_name', function ($row) {
                     return $row->billingDetail->first_name ?? '';
@@ -1673,6 +1679,7 @@ class CourierOrderController extends Controller
 
             $query = Courier::with(['billingDetail', 'firstProduct', 'products', 'vendor'])
                 ->where('is_deleted', 0)
+                ->latest()
                 ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total');
 
             if ($userType != 0) {
@@ -1842,6 +1849,7 @@ class CourierOrderController extends Controller
             $to_date = $request->input('to_date');
 
             $query = Courier::join('users', 'couriers.vendor_id', '=', 'users.id')
+                ->latest()
                 ->leftJoin('courier_products', 'courier_products.courier_id', '=', 'couriers.id')
                 ->select([
                     'couriers.id as courier_id',
@@ -4690,7 +4698,6 @@ class CourierOrderController extends Controller
                 (strtolower($courier->transport_mode ?? 'Surface') == 'express' || strtolower($courier->transport_mode ?? 'Surface') == 'air') ? 'Delhivery Air' : 'Delhivery Surface',
                 $calcCodCharge
             );
-
             if ($newRate > 0) {
                 $courier->shipping_charges = $newRate;
                 $courier->cod_charges = $calcCodCharge;

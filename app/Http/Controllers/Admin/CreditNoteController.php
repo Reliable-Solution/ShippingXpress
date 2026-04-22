@@ -24,7 +24,7 @@ class CreditNoteController extends Controller
         $userType = Auth::user()->type;
 
         if ($request->ajax()) {
-            $query = CreditNote::with('user:id,name,company,state');
+            $query = CreditNote::with('user:id,name,company,state')->latest();
 
             // If vendor, show only their credit notes
             if ($userType == 1) {

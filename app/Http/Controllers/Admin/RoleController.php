@@ -13,7 +13,7 @@ class RoleController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = Role::withCount('staff');
+            $query = Role::withCount('staff')->latest();
 
             // Apply date range filters
             $dateField = $request->get('date_field', 'created_at');

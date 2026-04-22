@@ -16,7 +16,7 @@ class ProductMasterController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = ProductMaster::query();
+            $query = ProductMaster::latest();
             
             return DataTables::of($query)
                 ->addIndexColumn()

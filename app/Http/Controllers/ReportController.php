@@ -192,7 +192,7 @@ class ReportController extends Controller
             ])
             ->withSum('products', 'amount')
             ->withCount('products')
-            ->orderBy('created_at', 'desc');
+            ->latest();
         
         if ($user->type == 1) {
             $query->where('vendor_id', $user->id);
@@ -248,7 +248,8 @@ class ReportController extends Controller
         
         if ($request->ajax()) {
             $query = \App\Models\User::where('type', 1)
-                ->select('id', 'name', 'email', 'wallet_balance');
+                ->select('id', 'name', 'email', 'wallet_balance')
+                ->latest();
             
             if ($request->filled('vendor_id')) {
                 $query->where('id', $request->vendor_id);
@@ -404,7 +405,7 @@ class ReportController extends Controller
         
         if ($request->ajax()) {
             $query = \App\Models\RechargeHistory::with('user')
-                ->orderBy('created_at', 'desc');
+                ->latest();
             // dd($user);
             if ($user->type == 1) {
                 $query->where('user_id', $user->id);

@@ -22,7 +22,6 @@
         font-family: 'Inter', sans-serif;
         background-color: var(--off-white);
         color: var(--charcoal);
-        padding-top: 100px; /* Space for fixed header */
     }
 
     h1, h2, h3, h4 {
@@ -36,10 +35,23 @@
 
     /* Hero Section */
     .premium-hero {
-        padding: 120px 0 80px;
+        padding: 160px 0 100px;
         background: linear-gradient(135deg, #fefefe 0%, #f7f6f2 100%);
         position: relative;
         overflow: hidden;
+    }
+
+    /* Subtle top shade for header readability */
+    .premium-hero::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 250px;
+        background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, transparent 100%);
+        z-index: 0;
+        pointer-events: none;
     }
 
     .hero-glow {

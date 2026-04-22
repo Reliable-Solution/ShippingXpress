@@ -15,7 +15,7 @@ class StaffController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = User::where('type', 2)->with('role');
+            $query = User::where('type', 2)->with('role')->latest();
 
             // Apply date range filters
             $dateField = $request->get('date_field', 'created_at');

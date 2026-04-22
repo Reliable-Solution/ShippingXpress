@@ -13,7 +13,7 @@ class TicketController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = Ticket::with('user');
+            $query = Ticket::with('user')->latest();
 
             // Filter tickets based on user type
             if (auth()->user()->type == 1) {

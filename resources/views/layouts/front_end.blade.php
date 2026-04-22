@@ -10,6 +10,10 @@
     <meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />
     <style>
         img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }
+        body {
+            padding-top: 0 !important;
+            margin: 0 !important;
+        }
     </style>
     <title>@yield('title', 'My Website')</title>
     <link rel="preload" data-rocket-preload as="image" href="frontend/img/bg-colors-scaled-1.webp" fetchpriority="high">
@@ -50,60 +54,77 @@
     <script src="{{ asset('frontend/js/utmcode.js') }}?ver=1752666721"></script>
     <meta name="generator" content="WP Rocket 3.18.3" data-wpr-features="wpr_minify_js wpr_lazyload_images wpr_oci wpr_image_dimensions wpr_minify_css wpr_cdn wpr_desktop" />
     <style>
-        /* GLOBAL ABSOLUTE HEADER LOCK */
         header.site-header,
-        header.site-header.srMenu,
-        header.site-header.fixed-header,
-        header.site-header.active,
-        header.site-header.fixedTopHeading {
-            position: fixed !important;
-            top: 0 !important;
-            left: 0 !important;
-            width: 100% !important;
-            background-color: #000000 !important;
-            z-index: 999999 !important;
-            padding: 12px 0 !important;
-            height: auto !important;
-            box-shadow: 0 4px 30px rgba(0,0,0,0.6) !important;
-            display: block !important;
-            transition: none !important;
-            transform: translateY(0) !important;
-            opacity: 1 !important;
-            visibility: visible !important;
-        }
-
-        /* Prevent theme-specific hidden or transparent states */
         header.site-header.fixedTopHeading,
         header.site-header.active,
         header.site-header.subMenu,
         header.site-header.fixed-header {
-            background-color: #000000 !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            width: 100% !important;
+            background-color: transparent !important;
+            background: transparent !important;
+            z-index: 999999 !important;
+            padding: 24px 0 !important;
+            height: auto !important;
+            display: block !important;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+            box-shadow: none !important;
+            border: none !important;
         }
 
-        /* Neutralize the white 'pill' wrapper from Shiprocket theme */
-        header.site-header .menuWrapper {
-            background: transparent !important;
-            border: none !important;
-            border-radius: 0 !important;
+        /* Scrolled State for the wrapper */
+        /* header.site-header.scrolled {
+            padding: 12px 0 !important;
+        } */
+
+        header.site-header.scrolled .menuWrapper {
+            background: rgba(255, 255, 255, 0.5) !important;
+            backdrop-filter: blur(20px) !important;
+            -webkit-backdrop-filter: blur(20px) !important;
+            border-radius: 100px !important;
             height: auto !important;
-            box-shadow: none !important;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1) !important;
             margin: 0 auto !important;
-            padding: 0 20px !important;
-            max-width: 1300px !important;
+            padding: 1px 15px !important;
+            max-width: 1310px !important;
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
             gap: 0 !important;
+            transition: all 0.4s ease !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
         }
 
-        /* Navigation Links */
+        /* Neutralize the white 'pill' wrapper from Shiprocket theme */
+        /* Restore the floating glassmorphism 'pill' wrapper */
+        header.site-header .menuWrapper {
+            background: rgba(255, 255, 255, 0.5) !important;
+            backdrop-filter: blur(20px) !important;
+            -webkit-backdrop-filter: blur(20px) !important;
+            border-radius: 100px !important;
+            height: auto !important;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1) !important;
+            margin: 0 auto !important;
+            padding: 1px 15px !important;
+            max-width: 1310px !important;
+            display: flex !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            gap: 0 !important;
+            transition: all 0.4s ease !important;
+            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+        }
+
+        /* Navigation Links - Darker for visibility on white pill */
         header.site-header #main_menu li a {
-            color: #ffffff !important;
-            font-weight: 600 !important;
-            font-family: 'Plus Jakarta Sans', sans-serif !important;
-            font-size: 15px !important;
+            color: #2d3436 !important;
+            font-weight: 700 !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 14px !important;
             text-transform: none !important;
-            padding: 10px 15px !important;
+            padding: 8px 8px !important;
             transition: color 0.3s ease !important;
             opacity: 1 !important;
         }
@@ -112,15 +133,14 @@
             color: #ec1842 !important;
         }
 
-        /* Login Link (White Text) */
+        /* Login Link (Dark Text) */
         header.site-header .appLogins ul li a.login-link {
-            color: #ffffff !important;
+            color: #2d3436 !important;
             font-weight: 700 !important;
-            font-size: 15px !important;
+            font-size: 14px !important;
             text-decoration: none !important;
-            margin-right: 25px !important;
+            margin-right: 20px !important;
             transition: color 0.3s ease !important;
-            font-family: 'Plus Jakarta Sans', sans-serif !important;
         }
 
         header.site-header .appLogins ul li a.login-link:hover {
@@ -152,8 +172,8 @@
 
         /* Logo Sizing */
         header.site-header .logo img {
-            height: 48px !important;
-            width: auto !important;
+            height: 110px !important;
+            width: 150px !important;
             display: block !important;
         }
     </style>
@@ -246,15 +266,16 @@
         document.addEventListener("DOMContentLoaded", function() {
             const header = document.querySelector('header.site-header');
             if (header) {
+                // The exact list of classes we want to maintain
+                const targetClasses = 'site-header srMenu fixed-header';
+                
                 const lockClasses = () => {
-                    if (header.classList.contains('fixedTopHeading')) {
-                        header.classList.remove('fixedTopHeading');
-                    }
-                    if (!header.classList.contains('active')) {
-                        header.classList.add('active');
+                    if (header.className !== targetClasses) {
+                        header.className = targetClasses;
                     }
                 };
 
+                // Watch for ANY changes to the class attribute (by theme JS, etc.)
                 const observer = new MutationObserver((mutations) => {
                     mutations.forEach((mutation) => {
                         if (mutation.attributeName === 'class') {
@@ -264,7 +285,12 @@
                 });
 
                 observer.observe(header, { attributes: true });
-                lockClasses(); // Initial lock
+                
+                // Initial lock
+                lockClasses();
+                
+                // Also reinforce on scroll just in case some scripts bypass the observer or trigger late
+                window.addEventListener('scroll', lockClasses);
             }
         });
     </script>

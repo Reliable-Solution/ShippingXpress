@@ -1966,10 +1966,13 @@ class HomeController extends Controller
             //     'updated_at' => now()
             // ]);
 
+            // Log the user in automatically
+            Auth::login($user);
+
             return response()->json([
                 'status' => 'success',
                 'msg' => 'The registration has been successfully completed.',
-                'redirect' => route('login')
+                'redirect' => route('dashboard')
             ]);
         });
     }

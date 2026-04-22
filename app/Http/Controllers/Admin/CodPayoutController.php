@@ -23,7 +23,7 @@ class CodPayoutController extends Controller
         $userType = Auth::user()->type;
 
         if ($request->ajax()) {
-            $query = CodPayout::with('user');
+            $query = CodPayout::with('user')->latest();
 
             // Filter by vendor if user is vendor (type 1)
             if ($userType == 1) {
