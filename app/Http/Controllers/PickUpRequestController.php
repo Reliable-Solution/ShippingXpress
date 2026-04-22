@@ -14,8 +14,7 @@ class PickUpRequestController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = PickUpRequest::with('user');
-
+            $query = PickUpRequest::with('user')->latest();
             // Filter by user type - vendors see only their pickup requests
             if (auth()->user()->type == 1) {
                 $query->where('user_id', auth()->user()->id);
@@ -43,6 +42,18 @@ class PickUpRequestController extends Controller
             return DataTables::of($query)
                 ->addIndexColumn()
                 ->filter(function ($query) use ($request) {
+                    if ($search = $request->input('search.value')) {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('pickup_requests.warehouse_location', 'like', "%{$search}%")
+                                ->orWhere('pickup_requests.expected_package', 'like', "%{$search}%")
+                                ->orWhere('pickup_requests.pickup_date', 'like', "%{$search}%")
+                                ->orWhere('pickup_requests.shipping_company', 'like', "%{$search}%")
+                                ->orWhereHas('user', function ($q2) use ($search) {
+                                    $q2->where('name', 'like', "%{$search}%");
+                                });
+                        });
+                    }
+
                     $columns = $request->input('columns');
                     if (is_array($columns)) {
                         foreach ($columns as $column) {
@@ -94,26 +105,26 @@ class PickUpRequestController extends Controller
                         '<span class="badge1 bg-warning">Open</span>' :
                         '<span class="badge bg-success">Closed</span>';
                 })
-        ->addColumn('action', function ($row) {
-            return '
-                <a href="' . route('admin.pickup-requests.edit', $row->id) . '"
-                class="btn-action btn-edit" title="Edit">
-                    <i class="bx bx-edit-alt"></i>
-                </a>
-                <form action="' . route('admin.pickup-requests.destroy', $row->id) . '"
-                    method="POST"
-                    style="display:inline-block;">
-                    ' . csrf_field() . '
-                    ' . method_field('DELETE') . '
-                    <button type="submit"
-                            class="btn-action btn-delete" title="Delete"
-                            onclick="return confirm(\'Are you sure you want to delete this pickup request?\')">
-                        <i class="bx bx-trash "></i>
-                    </button>
-                </form>
-            ';
-        })
-       ->rawColumns(['pickup_datetime', 'status', 'action'])
+                ->addColumn('action', function ($row) {
+                    return '
+                        <a href="' . route('admin.pickup-requests.edit', $row->id) . '"
+                        class="btn-action btn-edit" title="Edit">
+                            <i class="bx bx-edit-alt"></i>
+                        </a>
+                        <form action="' . route('admin.pickup-requests.destroy', $row->id) . '"
+                            method="POST"
+                            style="display:inline-block;">
+                            ' . csrf_field() . '
+                            ' . method_field('DELETE') . '
+                            <button type="submit"
+                                    class="btn-action btn-delete" title="Delete"
+                                    onclick="return confirm(\'Are you sure you want to delete this pickup request?\')">
+                                <i class="bx bx-trash "></i>
+                            </button>
+                        </form>
+                    ';
+                })
+                ->rawColumns(['pickup_datetime', 'status', 'action'])
                 ->make(true);
         }
 

@@ -85,9 +85,9 @@ $moduleName = "Rate Card Group";
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Rate Comparison</h5>
-        <a href="{{ route('admin.rate_carts.index') }}" class="btn btn-outline-secondary">
+        <!-- <a href="{{ route('admin.rate_carts.index') }}" class="btn btn-outline-secondary">
           <i class="bx bx-arrow-back"></i> Back to Rate Card
-        </a>
+        </a> -->
       </div>
       <div class="card-body">
 
@@ -96,14 +96,20 @@ $moduleName = "Rate Card Group";
           <div class="row g-3">
             <div class="col-md-4">
               <label for="vendor_id" class="form-label">Select Vendor</label>
-              <select name="vendor_id" id="vendor_id" class="form-control select2" required>
-                <option value="">Choose Vendor...</option>
-                @foreach($vendors as $vendor)
-                <option value="{{ $vendor->id }}" {{ $request->vendor_id == $vendor->id ? 'selected' : '' }}>
-                  {{ $vendor->name }} ({{ $vendor->client_code }})
-                </option>
-                @endforeach
-              </select>
+              @if(auth()->user()->type == 1)
+                <select name="vendor_id" id="vendor_id" class="form-control" readonly>
+                  <option value="{{ auth()->id() }}" selected>{{ auth()->user()->name }} ({{ auth()->user()->client_code }})</option>
+                </select>
+              @else
+                <select name="vendor_id" id="vendor_id" class="form-control select2" required>
+                  <option value="">Choose Vendor...</option>
+                  @foreach($vendors as $vendor)
+                  <option value="{{ $vendor->id }}" {{ ($vendor_id ?? $request->vendor_id) == $vendor->id ? 'selected' : '' }}>
+                    {{ $vendor->name }} ({{ $vendor->client_code }})
+                  </option>
+                  @endforeach
+                </select>
+              @endif
             </div>
 
             <div class="col-md-4">
@@ -198,12 +204,12 @@ $moduleName = "Rate Card Group";
             </div>
           </div>
         </div>
-        @elseif($request->vendor_id && $request->weight)
+        @elseif($vendor_id && $request->weight)
         <div class="alert alert-warning" role="alert">
           <i class="bx bx-info-circle me-2"></i>
           No rate data found for the selected weight <strong>{{ $request->weight }} KG</strong> in this rate cart.
         </div>
-        @elseif($request->vendor_id)
+        @elseif($vendor_id)
         @if($rate_cart_id)
         <div class="alert alert-info" role="alert">
           <i class="bx bx-info-circle me-2"></i>

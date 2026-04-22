@@ -24,7 +24,7 @@ class CheckVendorVerification
         // Vendor (type=1) - Check verification status
         if ($user->type == 1) {
             if ($user->is_verify != '1') {
-                return redirect()->route('dashboard')->with('error', 'You don\'t have approval to access this module, Please wait for admin approval.');
+                return redirect()->route('dashboard')->with('error', 'Your account admin approval is pending. Once the admin verifies your account, you will be able to access this module. Please wait!');
             }
             return $next($request);
         }

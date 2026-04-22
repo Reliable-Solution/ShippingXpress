@@ -144,6 +144,7 @@ class SettingController extends Controller
             if ($request->ajax()) {
                 $query = User::where('type', 1)
                     ->where('is_verify', '1')
+                    ->latest()
                     ->whereNull('deleted_at');
 
                 // Filter by date range
@@ -162,7 +163,15 @@ class SettingController extends Controller
 
                 return DataTables::of($query)
                     ->addIndexColumn()
+                    
                     ->filter(function ($query) use ($request) {
+                        if ($search = $request->input('search.value')) {
+                            $query->where('users.name', 'like', "%{$search}%")
+                            ->orWhere('users.company', 'like', "%{$search}%")
+                            ->orWhere('users.mobile_no', 'like', "%{$search}%")
+                            ->orWhere('users.email', 'like', "%{$search}%");
+                        }
+
                         $columns = $request->input('columns');
                         if (is_array($columns)) {
                             foreach ($columns as $column) {
@@ -917,6 +926,7 @@ class SettingController extends Controller
             if ($request->ajax()) {
                 $query = User::where('type', 1)
                     ->where('is_verify', '0')
+                    ->latest()
                     ->whereNull('deleted_at');
 
                 // Filter by date range
@@ -936,6 +946,13 @@ class SettingController extends Controller
                 return DataTables::of($query)
                     ->addIndexColumn()
                     ->filter(function ($query) use ($request) {
+                        if ($search = $request->input('search.value')) {
+                            $query->where('users.name', 'like', "%{$search}%")
+                            ->orWhere('users.company', 'like', "%{$search}%")
+                            ->orWhere('users.mobile_no', 'like', "%{$search}%")
+                            ->orWhere('users.email', 'like', "%{$search}%");
+                        }
+
                         $columns = $request->input('columns');
                         if (is_array($columns)) {
                             foreach ($columns as $column) {
@@ -986,6 +1003,7 @@ class SettingController extends Controller
         if (Auth::check() && (Auth::user()->type == 0 || Auth::user()->type == 2)) {
             if ($request->ajax()) {
                 $query = User::where('users.type', 1)
+                    ->latest()
                     ->leftJoin('vendor_details', 'users.id', '=', 'vendor_details.user_id')
                     ->select([
                         'users.*',
@@ -1034,6 +1052,12 @@ class SettingController extends Controller
                 return DataTables::of($query)
                     ->addIndexColumn()
                     ->filter(function ($query) use ($request) {
+                        if ($search = $request->input('search.value')) {
+                            $query->where('users.name', 'like', "%{$search}%")
+                            ->orWhere('users.mobile_no', 'like', "%{$search}%")
+                            ->orWhere('users.email', 'like', "%{$search}%");
+                        }
+                            
                         $columns = $request->input('columns');
                         if (is_array($columns)) {
                             foreach ($columns as $column) {

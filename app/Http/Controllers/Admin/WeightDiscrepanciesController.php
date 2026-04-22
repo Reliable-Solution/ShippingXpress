@@ -37,6 +37,17 @@ class WeightDiscrepanciesController extends Controller
 
                 return DataTables::of($query)
                     ->addIndexColumn()
+                    ->filter(function ($query) use ($request) {
+                        if ($search = $request->input('search.value')) {
+                            $query->where(function ($q) use ($search) {
+                                $q->where('couriers.awb_number', 'like', "%{$search}%")
+                                    ->orWhere('couriers.courier_company', 'like', "%{$search}%")
+                                    ->orWhereHas('vendor', function ($q2) use ($search) {
+                                        $q2->where('name', 'like', "%{$search}%");
+                                    });
+                            });
+                        }
+                    })
                     ->addColumn('status_updated_on', function ($row) {
                         return $row->created_at ? $row->created_at->format('d M Y H:i:s') : 'N/A';
                     })
@@ -90,6 +101,7 @@ class WeightDiscrepanciesController extends Controller
 
             // ✅ Default Mode — fetch from weight_discrepancies table
             $query = WeightDiscrepancies::with(['vendor', 'courier'])
+                ->latest('weight_discrepancies.created_at')
                 ->leftJoin('couriers', 'weight_discrepancies.awb_number', '=', 'couriers.awb_number')
                 ->select('weight_discrepancies.*', 'couriers.weight as c_weight', 'couriers.courier_company as c_company', 'couriers.courier_status as c_status', 'couriers.vol_weight as c_vol_weight', 'couriers.volumetric_weight as c_volumetric_weight', 'couriers.length as c_length', 'couriers.breadth as c_breadth', 'couriers.height as c_height');
 
@@ -114,6 +126,20 @@ class WeightDiscrepanciesController extends Controller
 
             return DataTables::of($query)
                 ->addIndexColumn()
+                ->filter(function ($query) use ($request) {
+                    if ($search = $request->input('search.value')) {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('weight_discrepancies.awb_number', 'like', "%{$search}%")
+                                ->orWhere('weight_discrepancies.chargeable_weight', 'like', "%{$search}%")
+                                ->orWhere('weight_discrepancies.excess_weight', 'like', "%{$search}%")
+                                ->orWhere('weight_discrepancies.excess_charge', 'like', "%{$search}%")
+                                ->orWhere('couriers.courier_company', 'like', "%{$search}%")
+                                ->orWhereHas('vendor', function ($q2) use ($search) {
+                                    $q2->where('name', 'like', "%{$search}%");
+                                });
+                        });
+                    }
+                })
                 ->addColumn('status_updated_on', function ($row) {
                     return $row->created_at ? $row->created_at->format('d M Y H:i:s') : 'N/A';
                 })

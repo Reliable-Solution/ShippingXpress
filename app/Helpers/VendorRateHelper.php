@@ -78,10 +78,9 @@ class VendorRateHelper
         $rateItem = null;
         $codChargeAmount = 0; 
         $baseRate = 0;
-
+        // dd($weight, $price, $courierType, $shippingType, $originPincode, $destPincode, $warehouseId, $companyName, $preCalculatedZone);
         // Use pre-calculated zone if available, otherwise determine it
         $zone = $preCalculatedZone ?? 'roi';
-        
         if (!$preCalculatedZone && $originPincode && $destPincode) {
             // Get origin pincode from warehouse if not provided
             if (!$originPincode && isset($warehouseId)) {
@@ -98,22 +97,23 @@ class VendorRateHelper
 
                 $originData = is_array($originResponse) ? $originResponse : (is_object($originResponse) && method_exists($originResponse, 'getData') ? $originResponse->getData(true) : []);
                 $destData = is_array($destResponse) ? $destResponse : (is_object($destResponse) && method_exists($destResponse, 'getData') ? $destResponse->getData(true) : []);
-
                 if (!empty($originData) && !empty($destData)) {
                     $zone = ShippingZoneHelper::determineZone(
                         $originData['city'] ?? '', $originData['state'] ?? '',
                         $destData['city'] ?? '', $destData['state'] ?? ''
                     );
+                    // dd($zone);
                 }
             }
         }
 
-        // 1. Identify the Rate Cart
+        // dd($zone);
         $rateCart = null;
         if ($vendorId === null) {
             $rateCart = RateCart::where('status', 1)->first();
         } else {
             $vendorRateCarts = VendorRateCart::with('vendor')->where('vendor_id', $vendorId)->get();
+            // dd($vendorRateCarts);
             if ($vendorRateCarts->count() > 0) {
                 // OLD System (Column-based)
                 $rateItemModel = $vendorRateCarts->where('weight', '>=', $weight)->sortBy('weight')->first();
@@ -129,7 +129,8 @@ class VendorRateHelper
                     }
                     
                     $finalRate = $baseRate;
-                    if (strtoupper($courierType) === 'COD') {
+                    $upperType = strtoupper($courierType);
+                    if (($upperType === 'COD' || $upperType === 'PREPAID') && $price > 2000) {
                         $codChargeAmount = ($price <= $codAmount) ? $codCharge : ($codCharge + (($price - $codAmount) * $codPercent / 100));
                         $finalRate += $codChargeAmount;
                         if ($codChargeAmountOut !== null) $codChargeAmountOut = $codChargeAmount;
@@ -172,7 +173,8 @@ class VendorRateHelper
                 $shippingRate = self::calculateFinalRate($rateItem->rate_details, $weight, $zone);
                 
                 // NEW COD Calculation Logic
-                if (strtoupper($courierType) === 'COD') {
+                $upperType = strtoupper($courierType);
+                if (($upperType === 'COD' || $upperType === 'PREPAID') && $price > 2000) {
                     // Try to find the correct weight slab for COD charges
                     $details = $rateItem->rate_details;
                     uksort($details, function($a, $b) {
@@ -215,6 +217,7 @@ class VendorRateHelper
                     }
                 }
 
+                // dd($shippingRate, $codChargeAmount);
                 \Log::info("Final Shipping Rate Result", [
                     'total' => $shippingRate,
                     'cod' => $codChargeAmount

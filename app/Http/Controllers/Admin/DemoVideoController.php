@@ -12,7 +12,7 @@ class DemoVideoController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = DemoVideo::query();
+            $query = DemoVideo::latest();
             
             return \DataTables::of($query)
                 ->addIndexColumn()

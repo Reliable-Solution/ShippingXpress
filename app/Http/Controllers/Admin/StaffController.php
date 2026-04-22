@@ -15,7 +15,7 @@ class StaffController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = User::where('type', 2)->with('role');
+            $query = User::where('type', 2)->with('role')->latest();
 
             // Apply date range filters
             $dateField = $request->get('date_field', 'created_at');
@@ -29,6 +29,19 @@ class StaffController extends Controller
             return DataTables::of($query)
                 ->addIndexColumn()
                 ->filter(function ($query) use ($request) {
+                    if ($search = $request->input('search.value')) {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('users.name', 'like', "%{$search}%")
+                                ->orWhere('users.mobile_no', 'like', "%{$search}%")
+                                ->orWhere('users.email', 'like', "%{$search}%")
+                                ->orWhere('users.status', 'like', "%{$search}%")
+                                ->orWhere('users.created_at', 'like', "%{$search}%")
+                                ->orWhereHas('role', function ($q2) use ($search) {
+                                    $q2->where('name', 'like', "%{$search}%");
+                                });
+                        });
+                    }
+
                     $columns = $request->input('columns');
                     if (is_array($columns)) {
                         foreach ($columns as $column) {

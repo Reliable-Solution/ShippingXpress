@@ -779,12 +779,14 @@ $moduleName = 'Create Order';
             if (paymentMethod === 'Prepaid') {
                 $codAmt.val('0');
                 $codAmt.prop('required', false);
+                $codAmt.prop('readonly', true);
                 $codLabel.html("{{ __('COD Amount') }}");
             } else if (paymentMethod === 'COD') {
                 if ($codAmt.val() == '0') {
                     $codAmt.val('');
                 }
                 $codAmt.prop('required', true);
+                $codAmt.prop('readonly', false);
                 if ($codLabel.find('.text-danger').length === 0) {
                     $codLabel.append(' <span class="text-danger">*</span>');
                 }

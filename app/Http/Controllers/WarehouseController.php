@@ -34,6 +34,22 @@ class WarehouseController extends Controller
             return DataTables::of($query)
                 ->addIndexColumn()
                 ->filter(function ($query) use ($request) {
+                    if ($search = $request->input('search.value')) {
+                        $query->where(function ($q) use ($search) {
+                            $q->where('warehouses.warehouse_name', 'like', "%{$search}%")
+                                ->orWhere('warehouses.address', 'like', "%{$search}%")
+                                ->orWhere('warehouses.city', 'like', "%{$search}%")
+                                ->orWhere('warehouses.state', 'like', "%{$search}%")
+                                ->orWhere('warehouses.zip_code', 'like', "%{$search}%")
+                                ->orWhere('warehouses.contact_number', 'like', "%{$search}%")
+                                ->orWhereHas('user', function ($q2) use ($search) {
+                                    $q2->where('client_code', 'like', "%{$search}%")
+                                        ->orWhere('company', 'like', "%{$search}%")
+                                        ->orWhere('name', 'like', "%{$search}%");
+                                });
+                        });
+                    }
+
                     $columns = $request->input('columns');
                     if (is_array($columns)) {
                         foreach ($columns as $column) {
