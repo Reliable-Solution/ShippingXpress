@@ -162,18 +162,30 @@
                                     <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
                                         Password<span style="color: #e74c3c;">*</span>
                                     </label>
-                                    <input type="password" name="password" required
-                                        placeholder="Password"
-                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <div style="position: relative;">
+                                        <input type="password" name="password" id="password" required
+                                            placeholder="Password"
+                                            style="width: 100%; padding: 12px 45px 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                        <span class="toggle-password" onclick="togglePasswordVisibility('password')" 
+                                            style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #7f8c8d;">
+                                            <i class="fa fa-eye-slash"></i>
+                                        </span>
+                                    </div>
                                     <span class="error-msg text-danger password_error" style="color: #e74c3c; font-size: 12px;"></span>
                                 </div>
                                 <div>
                                     <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
                                         Confirm Password<span style="color: #e74c3c;">*</span>
                                     </label>
-                                    <input type="password" name="password_confirmation" required
-                                        placeholder="Confirm Password"
-                                        style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                    <div style="position: relative;">
+                                        <input type="password" name="password_confirmation" id="password_confirmation" required
+                                            placeholder="Confirm Password"
+                                            style="width: 100%; padding: 12px 45px 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 16px; transition: all 0.3s ease; background: #f8f9fa;">
+                                        <span class="toggle-password" onclick="togglePasswordVisibility('password_confirmation')" 
+                                            style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); cursor: pointer; color: #7f8c8d;">
+                                            <i class="fa fa-eye-slash"></i>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                             <div style="margin-bottom: 20px;">
@@ -409,6 +421,22 @@
                     }
                 });
             });
+
+            // Toggle Password Visibility
+            window.togglePasswordVisibility = function(inputId) {
+                const input = document.getElementById(inputId);
+                const icon = event.currentTarget.querySelector('i');
+                
+                if (input.type === 'password') {
+                    input.type = 'text';
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                } else {
+                    input.type = 'password';
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                }
+            };
 
             // Back to registration
             $('#back_to_register').on('click', function() {
