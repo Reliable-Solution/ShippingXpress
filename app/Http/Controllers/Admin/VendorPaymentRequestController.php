@@ -10,6 +10,7 @@ use App\Models\Passbook;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Razorpay\Api\Api;
+use App\Helpers\NotificationHelper;
 
 class VendorPaymentRequestController extends Controller
 {
@@ -148,6 +149,15 @@ class VendorPaymentRequestController extends Controller
                     }
                 }
             }
+            
+            // Notify User about successful recharge
+            NotificationHelper::send(
+                $user->id,
+                'Wallet Recharged',
+                "Your wallet has been recharged with ₹" . number_format($request->total_amount, 2),
+                'wallet',
+                route('admin.reports.rechargeHistory')
+            );
 
             DB::commit();
             return response()->json(['status' => 'success']);
@@ -234,6 +244,15 @@ class VendorPaymentRequestController extends Controller
                 'updated_at' => now(),
             ]);
 
+
+            // Notify User about successful recharge
+            NotificationHelper::send(
+                $user->id,
+                'Wallet Recharged',
+                "Your wallet has been recharged with ₹" . number_format($request->amount, 2),
+                'wallet',
+                route('admin.reports.rechargeHistory')
+            );
 
             DB::commit();
             return back()->with('success', 'Wallet recharged using COD balance.');

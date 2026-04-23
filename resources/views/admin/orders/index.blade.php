@@ -229,8 +229,20 @@ $moduleName = 'Orders';
     .DTCR_clonedTable,
     .DTCR_pointer {
         display: none !important;
-    }
-</style>
+    }  
+    
+    /* Fix dropdown clipping in datatables */
+div.dataTables_scrollBody {
+    overflow: visible !important;
+}
+
+div.dataTables_scroll {
+    overflow: visible !important;
+}
+
+.dataTables_wrapper {
+    overflow: visible !important;
+}</style>
 @endsection
 
 

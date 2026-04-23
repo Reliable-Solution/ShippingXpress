@@ -246,6 +246,12 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/whatsapp-settings-update', [WhatsappSettingController::class, 'updateSetting'])->name('whatsapp.update_setting');
     Route::post('/whatsapp-status-type-update/{id}', [WhatsappSettingController::class, 'updateStatusType'])->name('whatsapp.update_status_type');
     Route::post('/whatsapp-status-type-toggle/{id}', [WhatsappSettingController::class, 'toggleStatusType'])->name('whatsapp.toggle_status_type');
+
+    // Notification Routes
+    Route::get('/notifications/latest', [App\Http\Controllers\Admin\NotificationController::class, 'getLatest'])->name('notifications.latest');
+    Route::post('/notifications/{id}/mark-as-read', [App\Http\Controllers\Admin\NotificationController::class, 'markAsRead'])->name('notifications.markAsRead');
+    Route::post('/notifications/mark-all-as-read', [App\Http\Controllers\Admin\NotificationController::class, 'markAllAsRead'])->name('notifications.markAllAsRead');
+    Route::get('/notifications', [App\Http\Controllers\Admin\NotificationController::class, 'index'])->name('notifications.index');
 });
 
     Route::get('/vendor/kyc', [SettingController::class, 'vendorKyc'])->name('vendor.kyc');
