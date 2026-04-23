@@ -21,6 +21,7 @@ use App\Models\RateCartItem;
 use App\Helpers\VendorRateHelper;
 use App\Services\ClientCodeService;
 use App\Models\Passbook;
+use App\Helpers\NotificationHelper;
 
 class SettingController extends Controller
 {
@@ -398,10 +399,15 @@ class SettingController extends Controller
                         'timestamp'      => now()->toDateTimeString(),
                         'request_data'   => $request->except(['password', 'profile_photo_path', 'id_proof']),
                     ]);
-                    // add log for tracking
-
-
                     DB::commit();
+
+                    // Notify Admin about new vendor
+                    NotificationHelper::sendAdmin(
+                        "New Vendor: " . $user->name,
+                        "A new vendor has been created and is awaiting verification.",
+                        'system',
+                        route('admin.pendingClients')
+                    );
 
                     // $email_data = array(
                     //     'recipient' => $request->Email,
@@ -888,6 +894,17 @@ class SettingController extends Controller
             $vendor = User::findOrFail($request->vendor_id);
             $vendor->is_verify = $request->is_verify;
             $vendor->save();
+
+            // Notify Vendor about verification
+            if ($request->is_verify == '1') {
+                NotificationHelper::send(
+                    $vendor->id,
+                    "Account Verified",
+                    "Your account has been successfully verified. You can now start shipping.",
+                    'system',
+                    route('dashboard')
+                );
+            }
 
             return response()->json([
                 'success' => true,

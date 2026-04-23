@@ -20,6 +20,7 @@ use App\Models\Otp;
 use App\Models\Notification;
 use App\Services\SmsService;
 use Illuminate\Support\Facades\Validator;
+use App\Helpers\NotificationHelper;
 
 class HomeController extends Controller
 {
@@ -1957,14 +1958,13 @@ class HomeController extends Controller
                 'user_id' => $user->id
             ]);
 
-            // Notification::create([
-            //     'task_id' => $user->id,
-            //     'type' => 'New User',
-            //     'role' => 'admin',
-            //     'text' => $request->name . ' is a new user who has successfully registered.',
-            //     'created_at' => now(),
-            //     'updated_at' => now()
-            // ]);
+            // Notify Admin about new vendor registration
+            NotificationHelper::sendAdmin(
+                "New Client Registered: " . $user->name,
+                "A new client has registered through the website and is awaiting verification.",
+                'system',
+                route('admin.pendingClients')
+            );
 
             // Log the user in automatically
             Auth::login($user);

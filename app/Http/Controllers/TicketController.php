@@ -7,6 +7,7 @@ use App\Models\Ticket;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use DataTables;
+use App\Helpers\NotificationHelper;
 
 class TicketController extends Controller
 {
@@ -42,7 +43,7 @@ class TicketController extends Controller
                 $query->whereDate($dateField, '<=', $request->to_date);
             }
 
-            return DataTables::of($query)
+            return DataTables::of( $query)
                 ->addIndexColumn()
                 ->filter(function ($query) use ($request) {
                     if ($search = $request->input('search.value')) {
@@ -169,7 +170,17 @@ class TicketController extends Controller
             $data['status'] = 'open'; // Default status for vendor tickets
         }
 
-        Ticket::create($data);
+        $ticket = Ticket::create($data);
+
+        // Notify Admin when vendor creates a ticket
+        if (auth()->user()->type == 1) {
+            NotificationHelper::sendAdmin(
+                "New Ticket: " . $data['awb_number'],
+                auth()->user()->name . " has raised a new support ticket.",
+                'ticket',
+                route('admin.tickets.edit', $ticket->id)
+            );
+        }
 
         return redirect()->route('admin.tickets.index')
             ->with('success', 'Ticket created successfully.');
@@ -192,6 +203,17 @@ class TicketController extends Controller
         }
 
         $ticket->update($data);
+
+        // Notify Vendor when admin updates a ticket
+        if (auth()->user()->type == 0 && $ticket->user_id) {
+            NotificationHelper::send(
+                $ticket->user_id,
+                "Ticket Updated: " . $ticket->awb_number,
+                "An admin has replied to your support ticket.",
+                'ticket',
+                route('admin.tickets.edit', $ticket->id)
+            );
+        }
 
         return redirect()->route('admin.tickets.index')
             ->with('success', 'Ticket updated successfully.');

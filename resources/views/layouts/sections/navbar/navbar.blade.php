@@ -123,6 +123,36 @@ $navbarDetached = ($navbarDetached ?? '');
   .bg-navbar-theme {
     background-color: transparent !important;
   }
+
+  .notification-item {
+    transition: background 0.2s;
+    border-bottom: 1px solid #f0f0f0;
+    padding: 12px 16px;
+    display: block;
+    text-decoration: none;
+    color: #333;
+  }
+  .notification-item:hover {
+    background-color: #f8f9fa;
+    color: #333;
+  }
+  .notification-item.unread {
+    background-color: #fff4f6;
+  }
+  .notification-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-right: 12px;
+  }
+  .bg-wallet { background-color: #e3f2fd; color: #2196f3; }
+  .bg-order { background-color: #e8f5e9; color: #4caf50; }
+  .bg-ticket { background-color: #fff3e0; color: #ff9800; }
+  .bg-system { background-color: #f3e5f5; color: #9c27b0; }
 </style>
 
 <!-- Navbar -->
@@ -218,6 +248,35 @@ $navbarDetached = ($navbarDetached ?? '');
         </li>
         @endif
 
+        <!-- Notifications Pill -->
+        <li class="nav-item dropdown me-3">
+          <button class="nav-pill-white quick-action-pill dropdown-toggle hide-arrow position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="notificationBell">
+            <i class="bx bx-bell fs-4"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationBadge" style="margin-top: 5px; margin-left: -5px;">
+              0
+            </span>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 py-0 overflow-hidden" style="width: 350px;">
+            <li class="dropdown-header bg-light py-3 border-bottom">
+              <div class="d-flex justify-content-between align-items-center">
+                <h6 class="mb-0 fw-bold text-dark">Notifications</h6>
+                <a href="javascript:void(0)" class="text-primary small" id="markAllReadBtn">Mark all as read</a>
+              </div>
+            </li>
+            <li class="notification-list overflow-auto" style="max-height: 400px;" id="notificationList">
+              <div class="p-4 text-center text-muted">
+                <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+                <span class="ms-2">Loading...</span>
+              </div>
+            </li>
+            <li class="dropdown-footer border-top bg-light">
+              <a class="dropdown-item text-center py-2 text-primary fw-semibold" href="{{ route('admin.notifications.index') }}">
+                View All Notifications
+              </a>
+            </li>
+          </ul>
+        </li>
+
         <!-- User Profile Section -->
         <li class="nav-item navbar-dropdown dropdown-user dropdown">
           <a class="nav-link dropdown-toggle hide-arrow d-flex align-items-center p-0" href="javascript:void(0);" data-bs-toggle="dropdown">
@@ -270,5 +329,108 @@ $navbarDetached = ($navbarDetached ?? '');
     this.action = selectedRoute;
     this.submit();
   });
+
+  // Notification Logic
+  function fetchNotifications() {
+    fetch("{{ route('admin.notifications.latest') }}")
+      .then(response => response.json())
+      .then(data => {
+        updateNotificationUI(data);
+      });
+  }
+
+  function updateNotificationUI(data) {
+    const badge = document.getElementById('notificationBadge');
+    const list = document.getElementById('notificationList');
+    
+    // Update Badge
+    if (data.unread_count > 0) {
+      badge.textContent = data.unread_count > 99 ? '99+' : data.unread_count;
+      badge.classList.remove('d-none');
+    } else {
+      badge.classList.add('d-none');
+    }
+
+    // Update List
+    if (data.notifications.length === 0) {
+      list.innerHTML = `
+        <div class="p-4 text-center text-muted">
+          <i class="bx bx-bell-off fs-1 mb-2 d-block"></i>
+          No new notifications
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = data.notifications.map(n => {
+      let iconClass = 'bg-system';
+      let icon = 'bx-bell';
+      if (n.type === 'wallet') { iconClass = 'bg-wallet'; icon = 'bx-wallet'; }
+      else if (n.type === 'order') { iconClass = 'bg-order'; icon = 'bx-package'; }
+      else if (n.type === 'ticket') { iconClass = 'bg-ticket'; icon = 'bx-support'; }
+
+      return `
+        <a href="${n.link || 'javascript:void(0)'}" class="notification-item ${n.is_read ? '' : 'unread'}" onclick="markAsRead(${n.id}, event)">
+          <div class="d-flex align-items-start">
+            <div class="notification-icon-box ${iconClass}">
+              <i class="bx ${icon} fs-4"></i>
+            </div>
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between align-items-center mb-1">
+                <span class="fw-bold small text-dark">${n.title}</span>
+                <small class="text-muted" style="font-size: 10px;">${timeSince(new Date(n.created_at))}</small>
+              </div>
+              <p class="mb-0 text-muted small" style="line-height: 1.4;">${n.message || ''}</p>
+            </div>
+          </div>
+        </a>`;
+    }).join('');
+  }
+
+  function markAsRead(id, event) {
+    if (event) {
+        // If it's a link, we might want to navigate after marking as read
+        // For now, let's just mark it.
+    }
+    fetch(`{{ url('admin/notifications') }}/${id}/mark-as-read`, {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+        'Content-Type': 'application/json'
+      }
+    }).then(() => fetchNotifications());
+  }
+
+  document.getElementById('markAllReadBtn')?.addEventListener('click', function(e) {
+    e.preventDefault();
+    fetch("{{ route('admin.notifications.markAllAsRead') }}", {
+      method: 'POST',
+      headers: {
+        'X-CSRF-TOKEN': '{{ csrf_token() }}',
+        'Content-Type': 'application/json'
+      }
+    }).then(() => fetchNotifications());
+  });
+
+  function timeSince(date) {
+    const seconds = Math.floor((new Date() - date) / 1000);
+    let interval = seconds / 31536000;
+    if (interval > 1) return Math.floor(interval) + "y ago";
+    interval = seconds / 2592000;
+    if (interval > 1) return Math.floor(interval) + "mo ago";
+    interval = seconds / 86400;
+    if (interval > 1) return Math.floor(interval) + "d ago";
+    interval = seconds / 3600;
+    if (interval > 1) return Math.floor(interval) + "h ago";
+    interval = seconds / 60;
+    if (interval > 1) return Math.floor(interval) + "m ago";
+    return "just now";
+  }
+
+  // Fetch initial notifications and every 1 minute
+  fetchNotifications();
+  setInterval(fetchNotifications, 60000);
+
+  // Re-fetch when dropdown is opened to be fresh
+  document.getElementById('notificationBell')?.addEventListener('click', fetchNotifications);
 </script>
 <!-- / Navbar -->

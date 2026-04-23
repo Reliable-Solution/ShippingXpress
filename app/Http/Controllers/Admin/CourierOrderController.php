@@ -235,7 +235,7 @@ class CourierOrderController extends Controller
                 })
                 ->addColumn('label', function ($row) {
                     $newUrl = route('admin.labelPrint', ['orderId' => $row->id]);
-                    if ($row->status >= 1 && in_array($row->courier_company, ['xpressbees', 'delhivery', 'ekart'])) {
+                    if ($row->status >= 1 && in_array($row->courier_company, ['xpressbees', 'delhivery', 'ekart', 'dtdc'])) {
                         return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
                     }
                     return '';
@@ -247,8 +247,8 @@ class CourierOrderController extends Controller
                     $cloneUrl = route('admin.orders.create', ['clone_id' => $row->id]);
 
                     $actions = '
-                    <div class="dropdown">
-                        <button class="btn btn-sm btn-icon" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="dropdown position-static">
+                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown" data-bs-boundary="window" aria-expanded="false">
                             <i class="bx bx-dots-vertical-rounded"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
