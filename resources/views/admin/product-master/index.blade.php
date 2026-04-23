@@ -127,8 +127,8 @@ $moduleName = "Product Master"
                     { data: 'action', name: 'action', orderable: false, searchable: false, class: 'text-center' }
                 ],
                 order: [[2, 'asc']],
-                displayLength: 10,
-                lengthMenu: [10, 25, 50, 100],
+                displayLength: 25,
+                lengthMenu: [25, 50, 100 ,500 ,1000],
                 dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 text-end"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
                 columnDefs: [
                     { "orderable": false, "targets": "_all" } // Disable header click sorting to prevent conflicts with filter icons

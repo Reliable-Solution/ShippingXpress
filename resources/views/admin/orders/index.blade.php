@@ -657,7 +657,7 @@ $moduleName = 'Orders';
         <div class="modal-content border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
             <div class="modal-header bg-primary text-white py-3 border-0">
                 <h5 class="modal-title mb-0 fw-bold text-white small" style="text-transform: uppercase; letter-spacing: 0.5px;">Select Label Size</h5>
-                <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                <!-- <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button> -->
             </div>
             <div class="modal-body p-4">
                 <div class="mb-0">

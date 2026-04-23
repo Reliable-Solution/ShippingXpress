@@ -80,15 +80,17 @@ class VendorRateHelper
         $baseRate = 0;
         // dd($weight, $price, $courierType, $shippingType, $originPincode, $destPincode, $warehouseId, $companyName, $preCalculatedZone);
         // Use pre-calculated zone if available, otherwise determine it
+        // Get origin pincode from warehouse if not provided
+        if (!$originPincode && isset($warehouseId)) {
+            $warehouse = \App\Models\Warehouse::find($warehouseId);
+            if ($warehouse) {
+                $originPincode = $warehouse->zip_code ?? $warehouse->pin_code ?? null;
+            }
+        }
+
+        // Use pre-calculated zone if available, otherwise determine it
         $zone = $preCalculatedZone ?? 'roi';
         if (!$preCalculatedZone && $originPincode && $destPincode) {
-            // Get origin pincode from warehouse if not provided
-            if (!$originPincode && isset($warehouseId)) {
-                $warehouse = \App\Models\Warehouse::find($warehouseId);
-                if ($warehouse && $warehouse->zip_code) {
-                    $originPincode = $warehouse->zip_code;
-                }
-            }
 
             // Determine zone if pincodes are provided
             if ($originPincode && $destPincode) {
@@ -267,12 +269,18 @@ class VendorRateHelper
         $extraWeight = $weight - $lastSlabWeight;
         
         // Use the first slab's weight as the unit for incremental calculation (standard practice)
+        // HOWEVER, if the first slab is 1kg, many couriers still use 0.5kg increments
         reset($rateDetails);
         $firstSlabWeight = (float) key($rateDetails);
         
-        if ($firstSlabWeight <= 0) $firstSlabWeight = 0.5; // Fallback to avoid division by zero
+        $incrementalWeight = $firstSlabWeight;
+        if ($incrementalWeight == 1.0) {
+            $incrementalWeight = 0.5;
+        }
         
-        $numExtraSlabs = ceil($extraWeight / $firstSlabWeight);
+        if ($incrementalWeight <= 0) $incrementalWeight = 0.5; // Fallback to avoid division by zero
+        
+        $numExtraSlabs = ceil($extraWeight / $incrementalWeight);
         
         return $basePrice + ($numExtraSlabs * $extraCharge);
     }
