@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\WhatsappSetting;
+use App\Models\Whatsappsetting;
 use App\Models\StatusType;
 use Illuminate\Http\Request;
 
@@ -11,7 +11,7 @@ class WhatsappSettingController extends Controller
 {
     public function index()
     {
-        $setting = WhatsappSetting::first() ?? new WhatsappSetting();
+        $setting = Whatsappsetting::first() ?? new Whatsappsetting();
         $statusTypes = StatusType::all();
         
         return view('admin.whatsapp.index', compact('setting', 'statusTypes'));
@@ -24,7 +24,7 @@ class WhatsappSettingController extends Controller
             'api_url' => 'required|url',
             'api_phone_number' => 'required|string',
         ]);
-        $setting = WhatsappSetting::first() ?? new WhatsappSetting();
+        $setting = Whatsappsetting::first() ?? new Whatsappsetting();
         $setting->api_key = $request->api_key;
         $setting->api_url = $request->api_url;
         $setting->api_phone_number = $request->api_phone_number;

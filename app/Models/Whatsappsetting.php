@@ -4,7 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class WhatsappSetting extends Model
+class Whatsappsetting extends Model
 {
     /**
      * The table associated with the model.
