@@ -579,13 +579,21 @@ $(function() {
   var startDateParam = urlParams.get('startDate');
   var endDateParam = urlParams.get('endDate');
 
-  var start = startDateParam ? moment(startDateParam, 'YYYY-MM-DD') : moment().subtract(29, 'days');
+  // If no dates in URL, we want to show everything. Using a far past date for UI display if needed, 
+  // but backend handles empty as all data.
+  var start = startDateParam ? moment(startDateParam, 'YYYY-MM-DD') : moment("2023-01-01", "YYYY-MM-DD");
   var end = endDateParam ? moment(endDateParam, 'YYYY-MM-DD') : moment();
 
-  function cb(start, end) {
-    $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
-    $('#startDate').val(start.format('YYYY-MM-DD'));
-    $('#endDate').val(end.format('YYYY-MM-DD'));
+  function cb(start, end, label) {
+    if (label === 'Lifetime' || (!startDateParam && !endDateParam && !label)) {
+        $('#reportrange span').html('All Time');
+        $('#startDate').val('');
+        $('#endDate').val('');
+    } else {
+        $('#reportrange span').html(start.format('MMMM D, YYYY') + ' - ' + end.format('MMMM D, YYYY'));
+        $('#startDate').val(start.format('YYYY-MM-DD'));
+        $('#endDate').val(end.format('YYYY-MM-DD'));
+    }
   }
 
   $('#reportrange').daterangepicker({
@@ -593,30 +601,57 @@ $(function() {
     endDate: end,
     showDropdowns: true,
     ranges: {
+       'All Time': [moment("2023-01-01", "YYYY-MM-DD"), moment()],
        'Today': [moment(), moment()],
        'Yesterday': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
        'Last 7 Days': [moment().subtract(6, 'days'), moment()],
        'Last 30 Days': [moment().subtract(29, 'days'), moment()],
        'This Month': [moment().startOf('month'), moment().endOf('month')],
-       'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')],
-       'Lifetime': [moment("2023-01-01", "YYYY-MM-DD"), moment()]
+       'Last Month': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
     }
   }, cb);
 
-  cb(start, end);
+  if (!startDateParam && !endDateParam) {
+      $('#reportrange span').html('All Time');
+  } else {
+      cb(start, end);
+  }
+
+  // Category filter listener
+  $('#categoryFilter').on('change', function() {
+      var category = $(this).val();
+      var startDate = $('#startDate').val();
+      var endDate = $('#endDate').val();
+      var url = new URL(window.location.href);
+      
+      if (category) url.searchParams.set('category', category);
+      else url.searchParams.delete('category');
+      
+      if (startDate) url.searchParams.set('startDate', startDate);
+      else url.searchParams.delete('startDate');
+      
+      if (endDate) url.searchParams.set('endDate', endDate);
+      else url.searchParams.delete('endDate');
+      
+      window.location.replace(url.href);
+  });
 });
 
 $('#reportrange').on('apply.daterangepicker', function(ev, picker) {
   var startDate = $('#startDate').val();
   var endDate = $('#endDate').val();
-  const urlParams = new URLSearchParams(window.location.search);
-  var currentUrl = window.location.href;
-  var url = new URL(currentUrl);
+  var category = $('#categoryFilter').val();
+  var url = new URL(window.location.href);
 
-  url.searchParams.set('startDate', startDate);
-  url.searchParams.set('endDate', endDate);
-  newUrl = url.href;
-  window.location.replace(newUrl);
+  if (startDate) url.searchParams.set('startDate', startDate);
+  else url.searchParams.delete('startDate');
+  
+  if (endDate) url.searchParams.set('endDate', endDate);
+  else url.searchParams.delete('endDate');
+
+  if (category) url.searchParams.set('category', category);
+
+  window.location.replace(url.href);
 });
 
 // Chart.js initialization
@@ -1030,19 +1065,33 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     </div>
 </div>
 @endif --}}
-<!-- Date Range Selection Box -->
+<!-- Date & Category Selection Box -->
 <div class="mb-1 m-4 py-3 bg-white rounded-lg shadow-sm border-b border-gray-200">
     <div class="px-4">
-        <label class="form-label mb-3 font-weight-bold text-gray-700" style="font-size: 0.95rem; display: block;">
-            <i class="fas fa-calendar-alt me-2 text-primary"></i>Select Date Range
-        </label>
+        <div class="row align-items-end g-3">
+            <div class="col-md-5">
+                <label class="form-label mb-2 font-weight-bold text-gray-700" style="font-size: 0.95rem; display: block;">
+                    <i class="fas fa-calendar-alt me-2 text-primary"></i>Select Date Range
+                </label>
+                <div id="reportrange" class="form-control date-range-picker" style="background: #fff; cursor: pointer; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 0.5rem; width: 100%;">
+                    <i class="fa fa-calendar"></i>&nbsp;
+                    <span class="calendar-dashboard"></span> <i class="fa fa-caret-down"></i>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label mb-2 font-weight-bold text-gray-700" style="font-size: 0.95rem; display: block;">
+                    <i class="fas fa-filter me-2 text-primary"></i>Order Category
+                </label>
+                <select id="categoryFilter" class="form-select" style="padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 0.5rem; width: 100%;">
+                    <option value="">All Categories</option>
+                    <option value="B2C" {{ request('category') == 'B2C' ? 'selected' : '' }}>B2C (Retail)</option>
+                    <option value="B2B" {{ request('category') == 'B2B' ? 'selected' : '' }}>B2B (Business)</option>
+                </select>
+            </div>
+        </div>
         <form method="get" action="#" class="date_filter_form">
             <input type="hidden" name="startDate" id="startDate" value="{{ isset($_GET['startDate'])?$_GET['startDate']:''}}">
             <input type="hidden" name="endDate" id="endDate" value="{{ isset($_GET['endDate'])?$_GET['endDate']:''}}">
-            <div id="reportrange" class="form-control date-range-picker" style="background: #fff; cursor: pointer; padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 0.5rem; width: 100%; max-width: 400px;">
-                <i class="fa fa-calendar"></i>&nbsp;
-                <span class="calendar-dashboard"></span> <i class="fa fa-caret-down"></i>
-            </div>
         </form>
     </div>
 </div>
@@ -1299,7 +1348,6 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
                             <th class="px-4 py-2 text-left font-bold text-gray-900">Cancelled</th>
                             <th class="px-4 py-2 text-left font-bold text-gray-900">Pickup Pending</th>
                             <th class="px-4 py-2 text-left font-bold text-gray-900">In Transit</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">NPR</th>
                             <th class="px-4 py-2 text-left font-bold text-gray-900">OFD</th>
                             <th class="px-4 py-2 text-left font-bold text-gray-900">NDR</th>
                             <th class="px-4 py-2 text-left font-bold text-gray-900">Delivered</th>
@@ -1327,15 +1375,14 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
                                 <span class="text-gray-700 font-semibold">0</span>
                             </td>
                             <td class="px-4 py-2 text-gray-700">
-                                <span class="text-gray-700 font-semibold">0</span>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
                                 <a href="{{ Auth::user()->type == 1 ? route('admin.ndrShipments', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                     {{$NDRShipment[0]->total_record ?? 0}}
                                 </a>
                             </td>
                             <td class="px-4 py-2 text-gray-700">
-                                <span class="text-gray-700 font-semibold">0</span>
+                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoDelivered']) : route('admin.shipments', ['type' => 'rtoDelivered']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    {{$RTO_delivered[0]->total_record ?? 0}}
+                                </a>
                             </td>
                             <td class="px-4 py-2 text-gray-700">
                                 <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'lost']) : route('admin.shipments', ['type' => 'lost']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">

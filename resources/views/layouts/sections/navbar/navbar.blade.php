@@ -206,10 +206,18 @@ $navbarDetached = ($navbarDetached ?? '');
           </button>
           <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
             <li>
-              <a class="dropdown-item py-2" href="{{ route('admin.orders.create') }}">
+              <a class="dropdown-item py-2" href="{{ route('admin.orders.create', ['category' => 'B2C']) }}">
                 <div class="d-flex align-items-center">
                   <i class="bx bx-plus-circle text-success me-2 fs-4"></i>
-                  <div><div class="fw-semibold">Add Order</div><small class="text-muted">Create new shipment</small></div>
+                  <div><div class="fw-semibold">Add B2C Order</div><small class="text-muted">Create new B2C shipment</small></div>
+                </div>
+              </a>
+            </li>
+            <li>
+              <a class="dropdown-item py-2" href="{{ route('admin.orders.create', ['category' => 'B2B']) }}">
+                <div class="d-flex align-items-center">
+                  <i class="bx bx-package text-info me-2 fs-4"></i>
+                  <div><div class="fw-semibold">Add B2B Order</div><small class="text-muted">Create new B2B shipment</small></div>
                 </div>
               </a>
             </li>
@@ -219,6 +227,15 @@ $navbarDetached = ($navbarDetached ?? '');
                 <div class="d-flex align-items-center">
                   <i class="bx bx-calculator text-info me-2 fs-4"></i>
                   <div><div class="fw-semibold">Rate Calculator</div><small class="text-muted">Shipping estimates</small></div>
+                </div>
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item py-2" href="{{ route('admin.track_order') }}">
+                <div class="d-flex align-items-center">
+                  <i class="bx bx-map-pin text-warning me-2 fs-4"></i>
+                  <div><div class="fw-semibold">Track Shipment</div><small class="text-muted">Check order status</small></div>
                 </div>
               </a>
             </li>

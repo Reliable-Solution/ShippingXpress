@@ -232,4 +232,65 @@ class TrackingController extends Controller
             ];
         }
     }
+    public function trackOrder()
+    {
+        return view('admin.orders.track_courier_new');
+    }
+
+    public function trackOrderAjax(Request $request)
+    {
+        $awbNumber = $request->awb_number;
+        if (!$awbNumber) {
+            return response()->json(['status' => false, 'message' => 'Please provide an AWB number.']);
+        }
+
+        $courier = Courier::where('awb_number', $awbNumber)
+            ->orWhere('vendor_order_no', $awbNumber)
+            ->first();
+
+        if (!$courier) {
+            return response()->json(['status' => false, 'message' => 'No record found for this AWB number.']);
+        }
+
+        $histories = TrackingHistory::where('courier_id', $courier->id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+
+        $html = view('admin.orders.tracking_timeline', [
+            'histories' => $histories,
+            'courier' => $courier,
+            'controller' => $this
+        ])->render();
+
+        return response()->json([
+            'status' => true,
+            'data' => [
+                'trackingDetail' => $html
+            ]
+        ]);
+    }
+
+    public function getStatusName($code)
+    {
+        $statuses = [
+            0 => 'New Order',
+            1 => 'Ready to Ship',
+            2 => 'Cancelled',
+            3 => 'Pickup Scheduled',
+            4 => 'Pickup Done',
+            5 => 'In Transit',
+            6 => 'Reached Destination',
+            7 => 'Out for Delivery',
+            8 => 'Delivered',
+            9 => 'RTO Initiated',
+            10 => 'RTO In Transit',
+            11 => 'RTO Reached Origin',
+            12 => 'RTO Out for Delivery',
+            13 => 'RTO Delivered',
+            14 => 'NDR',
+            15 => 'Lost'
+        ];
+
+        return $statuses[$code] ?? 'Unknown Status (' . $code . ')';
+    }
 }

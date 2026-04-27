@@ -391,7 +391,9 @@ div.dataTables_scroll {
                         ['label' => 'In Transit', 'status' => '5,6', 'count' => $statusCounts['in_transit'], 'icon' => 'bx-transfer', 'color' => 'secondary'],
                         ['label' => 'Out For Delivery', 'status' => '7', 'count' => $statusCounts['out_for_delivery'], 'icon' => 'bx-cycling', 'color' => 'warning'],
                         ['label' => 'Delivered', 'status' => '8', 'count' => $statusCounts['delivered'], 'icon' => 'bx-check-double', 'color' => 'success'],
-                        ['label' => 'RTO All', 'status' => '9,10,11,12,13,14', 'count' => $statusCounts['rto_all'], 'icon' => 'bx-undo', 'color' => 'danger'],
+                        ['label' => 'RTO All', 'status' => '9,10,11,12', 'count' => $statusCounts['rto_all'], 'icon' => 'bx-undo', 'color' => 'danger'],
+                        ['label' => 'RTO Delivered', 'status' => '13', 'count' => $statusCounts['rto_delivered'], 'icon' => 'bx-check-double', 'color' => 'success'],
+                        ['label' => 'NDR', 'status' => '14', 'count' => $statusCounts['ndr'], 'icon' => 'bx-x-circle', 'color' => 'danger'],
                         ['label' => 'All', 'status' => 'all', 'count' => $statusCounts['all'], 'icon' => 'bx-list-ul', 'color' => 'dark'],
                         ] as $filter)
                         <div class="status-filter-card @if($filter['status'] == $activeStatus) active @endif" data-status="{{ $filter['status'] }}">
@@ -421,8 +423,7 @@ div.dataTables_scroll {
                             </li>
                             <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="10,11,12">RTO In Transit ({{ $statusCounts['rto_in_transit'] }})</a></li>
                             <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="13">RTO Delivered ({{ $statusCounts['rto_delivered'] }})</a></li>
-                            <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="14">RTO Lost ({{ $statusCounts['rto_lost'] }})</a></li>
-                            <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="17">RTO Damaged ({{ $statusCounts['rto_damaged'] }})</a></li>
+                            <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="14">NDR ({{ $statusCounts['ndr'] }})</a></li>
                         </ul>
                     </div>
                 </div>
@@ -946,10 +947,8 @@ div.dataTables_scroll {
                             <option value="11">{{ __('RTO Reached Origin') }}</option>
                             <option value="12">{{ __('RTO Out for Delivery') }}</option>
                             <option value="13">{{ __('RTO Delivered') }}</option>
-                            <option value="14">{{ __('RTO Lost') }}</option>
+                            <option value="14">{{ __('NDR') }}</option>
                             <option value="15">{{ __('Lost') }}</option>
-                            <option value="16">{{ __('Damaged') }}</option>
-                            <option value="17">{{ __('RTO Damaged') }}</option>
                         </select>
                     </div>
                 </div>
@@ -1302,7 +1301,7 @@ div.dataTables_scroll {
                             var count = counts[courier] || 0;
                             // Special case for DTDC which might be split in DB
                             if (courier === 'dtdc_surface') {
-                                count = (counts['dtdc_surface'] || 0) + (counts['dtdc_air'] || 0);
+                                count = (counts['dtdc_surface'] || 0) + (counts['dtdc_air'] || 0) + (counts['dtdc'] || 0);
                             }
                             // Special case for Delhivery
                             if (courier === 'delhivery') {

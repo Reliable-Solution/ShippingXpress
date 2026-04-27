@@ -103,95 +103,7 @@ $moduleName= "Track Courier";
     margin-bottom: 18px;
   }
 
-  .timeline {
-    margin-top: 10px;
-    border-left: 3px solid #e0e6ed;
-    padding-left: 32px;
-    position: relative;
-  }
-
-  .timeline-event {
-    display: flex;
-    align-items: flex-start;
-    margin-bottom: 38px;
-    position: relative;
-    min-height: 48px;
-  }
-
-  @media (max-width: 768px) {
-    .timeline-event {
-      display: block;
-    }
-
-    .event-time {
-      text-align: start !important;
-      margin-left: 0 !important;
-
-    }
-  }
-
-  @media(max-width:360px) {
-    .order-info-card {
-      padding: 10px;
-    }
-
-    .info-row {
-      font-size: 14px;
-    }
-
-    .info-row b {
-      font-size: 13px;
-    }
-  }
-
-  .timeline-icon {
-    position: absolute;
-    left: -49px;
-    top: 0;
-    background: #2196f3;
-    color: #fff;
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    box-shadow: 0 2px 6px rgba(33, 150, 243, 0.12);
-  }
-
-  .timeline-content {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .event-title {
-    font-weight: 600;
-    font-size: 16px;
-    color: #222;
-    margin-bottom: 2px;
-  }
-
-  .event-location {
-    color: #2196f3;
-    font-size: 14px;
-    margin-bottom: 2px;
-  }
-
-  .event-desc {
-    color: #666;
-    font-size: 14px;
-    margin-bottom: 2px;
-  }
-
-  .event-time {
-    min-width: 140px;
-    text-align: right;
-    color: #888;
-    font-size: 13px;
-    margin-left: 16px;
-    white-space: nowrap;
-  }
+  /* Removed redundant timeline styles to avoid conflicts with component styles */
 
   @media (max-width: 900px) {
     .main-container {
@@ -240,24 +152,19 @@ $moduleName= "Track Courier";
         @endif
         <div class="container my-5">
           <div class="row justify-content-center">
-            <div class="col-lg-6">
-              <!-- <h1 class="mb-3">Contact Us</h1> -->
+            <div class="col-lg-5 text-center">
               <form id="idForm" action="" method="POST">
                 @csrf
                 <div class="row g-3">
-                  <div class="col-md-6">
-                    <label for="your-name" class="form-label">{{ __('Awb Number') }}</label>
-                    <input type="text" class="form-control" id="awb_number" name="awb_number" placeholder="Enter awb_number" value="{{ isset($_GET['awbno'])?$_GET['awbno']:''}}" required>
+                  <div class="col-12">
+                    <label for="awb_number" class="form-label fw-bold text-uppercase small text-muted mb-2">{{ __('AWB Number') }}</label>
+                    <input type="text" class="form-control text-center py-2 fs-5 border-2 shadow-sm" id="awb_number" name="awb_number" placeholder="Enter AWB Number" value="{{ isset($_GET['awbno'])?$_GET['awbno']:''}}" required>
                     @if($errors->has('awb_number'))
-                    <div class="error">{{ $errors->first('awb_number') }}</div>
+                    <div class="error text-danger small mt-1">{{ $errors->first('awb_number') }}</div>
                     @endif
                   </div>
                   <div class="col-12">
-                    <div class="row">
-                      <div class="col-md-6">
-                        <button type="submit" class="btn btn-dark w-100 fw-bold btn-disable">Submit</button>
-                      </div>
-                    </div>
+                    <button type="submit" class="btn btn-dark w-100 py-2 fw-bold btn-disable fs-6 shadow">Submit</button>
                   </div>
                 </div>
               </form>
@@ -275,58 +182,41 @@ $moduleName= "Track Courier";
 
 @section('page-script')
 <script>
-  // order create
+  // order tracking
   $("#idForm").submit(function(e) {
-
     e.preventDefault();
     $('.btn-disable').prop('disabled', true);
     var form = $(this);
 
     $.ajax({
       type: "POST",
-      url: "{{ route('admin.track_order_ajax_new') }}",
+      url: "{{ route('admin.track_order_ajax') }}",
       data: form.serialize(),
       success: function(result) {
         $('.btn-disable').prop('disabled', false);
-        if (result.message) {
-          var messageElement = $('<div class="alert alert-info mt-2">' + result.message + '</div>');
+        if (result.status === false && result.message) {
+          var messageElement = $('<div class="alert alert-danger mt-2">' + result.message + '</div>');
           $('#awb_number').after(messageElement);
           setTimeout(function() {
             messageElement.remove();
-          }, 2000);
+          }, 3000);
         }
         $('.tracking-data-append').empty();
-        $('.tracking-data-append').append(result.data.trackingDetail);
+        if(result.status){
+            $('.tracking-data-append').append(result.data.trackingDetail);
+        }
       },
-      error: function(result) {
+      error: function(xhr) {
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
+        alert('An error occurred while tracking the order.');
       }
     });
   });
 
   $(document).ready(function() {
     var awbNo = $('#awb_number').val();
-
     if (awbNo != "") {
       $('#idForm').submit();
-      var form = new FormData(form);
-      $.ajax({
-        type: "POST",
-        url: "{{ route('admin.track_order_ajax_new') }}",
-        data: form,
-        success: function(result) {
-          $('.btn-disable').prop('disabled', false);
-          alert(result.message);
-          $('.tracking-data-append').empty();
-          $('.tracking-data-append').append(result.data.trackingDetail);
-          //   location.reload();
-        },
-        error: function(result) {
-          $('.btn-disable').prop('disabled', false);
-          alert(result.message);
-        }
-      });
     }
   });
 </script>

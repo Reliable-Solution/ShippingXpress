@@ -63,15 +63,27 @@
             top: 0 !important;
             left: 0 !important;
             width: 100% !important;
-            background-color: transparent !important;
             background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
             z-index: 999999 !important;
-            padding: 24px 0 !important;
+            padding: 15px 0 !important;
             height: auto !important;
             display: block !important;
             transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
             box-shadow: none !important;
             border: none !important;
+            outline: none !important;
+        }
+
+        header.site-header.scrolled {
+            background: rgba(255, 255, 255, 0.8) !important;
+            backdrop-filter: blur(15px) !important;
+            -webkit-backdrop-filter: blur(15px) !important;
+            padding: 0.5px 0 !important;
+            box-shadow: 0 4px 30px rgba(0,0,0,0.05) !important;
+            border: none !important;
+            outline: none !important;
         }
 
         /* Scrolled State for the wrapper */
@@ -79,42 +91,48 @@
             padding: 12px 0 !important;
         } */
 
-        header.site-header.scrolled .menuWrapper {
-            background: rgba(255, 255, 255, 0.5) !important;
-            backdrop-filter: blur(20px) !important;
-            -webkit-backdrop-filter: blur(20px) !important;
-            border-radius: 100px !important;
+
+        header.site-header .menuWrapper {
+            background: transparent !important;
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            border-radius: 0 !important;
             height: auto !important;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1) !important;
+            box-shadow: none !important;
             margin: 0 auto !important;
-            padding: 1px 15px !important;
-            max-width: 1310px !important;
+            padding: 0 30px !important;
+            max-width: 100% !important;
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
-            gap: 0 !important;
+            gap: 20px !important;
             transition: all 0.4s ease !important;
-            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            border: none !important;
         }
 
-        /* Neutralize the white 'pill' wrapper from Shiprocket theme */
-        /* Restore the floating glassmorphism 'pill' wrapper */
-        header.site-header .menuWrapper {
-            background: rgba(255, 255, 255, 0.5) !important;
-            backdrop-filter: blur(20px) !important;
-            -webkit-backdrop-filter: blur(20px) !important;
-            border-radius: 100px !important;
-            height: auto !important;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.1) !important;
-            margin: 0 auto !important;
-            padding: 1px 15px !important;
-            max-width: 1310px !important;
+        header.site-header .logo {
+            flex: 0 0 200px !important;
+        }
+
+        header.site-header .mainMenu {
+            flex: 1 !important;
             display: flex !important;
-            justify-content: space-between !important;
+            justify-content: center !important;
+        }
+
+        header.site-header .appLogins {
+            flex: 0 0 auto !important;
+            min-width: 200px !important;
+            display: flex !important;
+            justify-content: flex-end !important;
+        }
+
+        header.site-header .appLogins ul {
+            display: flex !important;
             align-items: center !important;
-            gap: 0 !important;
-            transition: all 0.4s ease !important;
-            border: 1px solid rgba(255, 255, 255, 0.3) !important;
+            margin-bottom: 0 !important;
+            padding-left: 0 !important;
+            list-style: none !important;
         }
 
         /* Navigation Links - Darker for visibility on white pill */
@@ -154,7 +172,7 @@
             padding: 12px 28px !important;
             border-radius: 8px !important;
             font-weight: 700 !important;
-            font-size: 15px !important;
+            font-size: 12px !important;
             text-transform: none !important;
             text-decoration: none !important;
             display: inline-block !important;
@@ -172,8 +190,8 @@
 
         /* Logo Sizing */
         header.site-header .logo img {
-            height: 110px !important;
-            width: 150px !important;
+            height: 70px !important;
+            width: auto !important;
             display: block !important;
         }
     </style>
@@ -266,10 +284,12 @@
         document.addEventListener("DOMContentLoaded", function() {
             const header = document.querySelector('header.site-header');
             if (header) {
-                // The exact list of classes we want to maintain
-                const targetClasses = 'site-header srMenu fixed-header';
+                const baseClasses = 'site-header srMenu fixed-header';
                 
                 const lockClasses = () => {
+                    const isScrolled = window.scrollY > 50;
+                    const targetClasses = isScrolled ? baseClasses + ' scrolled' : baseClasses;
+                    
                     if (header.className !== targetClasses) {
                         header.className = targetClasses;
                     }
@@ -289,7 +309,7 @@
                 // Initial lock
                 lockClasses();
                 
-                // Also reinforce on scroll just in case some scripts bypass the observer or trigger late
+                // Also reinforce on scroll
                 window.addEventListener('scroll', lockClasses);
             }
         });

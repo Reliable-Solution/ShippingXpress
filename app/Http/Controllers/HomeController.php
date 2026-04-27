@@ -37,10 +37,17 @@ class HomeController extends Controller
       if (Auth::check() && (Auth::user()->hasRole('Admin') || Auth::user()->type == 1 || Auth::user()->type == 2)) {
       $startDate = isset($_GET['startDate'])?$_GET['startDate']:'';
       $endDate = isset($_GET['endDate'])?$_GET['endDate']:'';
+      $category = isset($_GET['category']) ? $_GET['category'] : '';
+
       $str="";
       if($startDate !="" && $endDate !="")
       {
           $str = "AND couriers.created_at >= '$startDate 00:00:00' AND couriers.created_at <= '$endDate 23:59:59'";
+      }
+
+      $categoryStr = "";
+      if($category != "") {
+          $categoryStr = "AND couriers.courier_category = '$category'";
       }
 
       $userType = Auth::user()->type;
@@ -50,22 +57,23 @@ class HomeController extends Controller
       {
          $vendorData = 'AND couriers.vendor_id ='.$userId;
       }
-      $totalShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_type='forward' $str $vendorData");
-      $totalPendingShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=0 $str $vendorData");
+      $totalShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_type='forward' $str $categoryStr $vendorData");
+      $totalPendingShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=0 $str $categoryStr $vendorData");
 
-      $totalReadytoPickupShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=1 $str $vendorData");
-      $inTransitShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (3, 4, 5, 6) $str $vendorData");
-      $outForDeliveryShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status = 7 $str $vendorData");
-      $returnInTransitShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (10, 11, 12) $str $vendorData");
-      $cancelledShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status =2 $str $vendorData");
-      $lostShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status =15 $str $vendorData");
+      $totalReadytoPickupShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (1,3,4) $str $categoryStr $vendorData");
+      $inTransitShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (5, 6) $str $categoryStr $vendorData");
+      $outForDeliveryShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status = 7 $str $categoryStr $vendorData");
+      $returnInTransitShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (10, 11, 12) $str $categoryStr $vendorData");
+      $cancelledShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status =2 $str $categoryStr $vendorData");
+      $lostShipments     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status =15 $str $categoryStr $vendorData");
 
-      $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND  courier_status=8 $str $vendorData");
-      $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where is_deleted = 0 AND courier_status=8 $str $vendorData");
-      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (9, 10, 11, 12, 13, 15) $str $vendorData");
-      $RTOShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=9 $str $vendorData");
-    //   $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 and ndr_status=2 $str $vendorData");
-      $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 $str $vendorData");
+      $deliveredShipments = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND  courier_status=8 $str $categoryStr $vendorData");
+      $totalRevenue       = DB::select("SELECT SUM(courier_products.amount) as total_revenue FROM couriers JOIN courier_products ON courier_products.courier_id = couriers.id  where is_deleted = 0 AND courier_status=8 $str $categoryStr $vendorData");
+      $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (9, 10, 11, 12, 13) $str $categoryStr $vendorData");
+      $RTOShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=9 $str $categoryStr $vendorData");
+      $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 $str $categoryStr $vendorData");
+      $RTO_delivered = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=13 $str $categoryStr $vendorData");
+      $RTO_in_transit = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (10, 11, 12) $str $categoryStr $vendorData");
 
       $todayRegisterVendorRequests = DB::select("SELECT COUNT(*) as total_record FROM users WHERE type = 1 AND is_verify = '0' AND DATE(created_at) = CURDATE()");
       $totalPendingVendorRequests = DB::select("SELECT COUNT(*) as total_record FROM users WHERE type = 1 AND is_verify = '0'");
@@ -105,6 +113,11 @@ class HomeController extends Controller
                     $dateFilter = "AND cbd.created_at >= '$startDate 00:00:00' AND cbd.created_at <= '$endDate 23:59:59'";
                 }
 
+                $categoryFilter = "";
+                if($category != "") {
+                    $categoryFilter = "AND c.courier_category = '$category'";
+                }
+
                 $vendorDataForStateQuery = "";
                 if($userType == 1)
                 {
@@ -117,11 +130,11 @@ class HomeController extends Controller
           SUM(CASE WHEN c.courier_status = 1 THEN 1 ELSE 0 END) as picked,
           SUM(CASE WHEN c.courier_status = 7 THEN 1 ELSE 0 END) as delivery_attempted,
           SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) as delivered,
-          SUM(CASE WHEN c.courier_status IN (9, 10, 11, 12, 13, 15) THEN 1 ELSE 0 END) as rto,
+          SUM(CASE WHEN c.courier_status IN (9, 10, 11, 12, 13) THEN 1 ELSE 0 END) as rto,
           ROUND(SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) / COUNT(DISTINCT c.id) * 100, 2) as tat_percentage
         FROM couriers c
         JOIN courier_billing_details cbd ON c.id = cbd.courier_id
-                WHERE c.is_deleted = 0 $dateFilter $vendorDataForStateQuery
+                WHERE c.is_deleted = 0 $dateFilter $categoryFilter $vendorDataForStateQuery
         GROUP BY cbd.state
         ORDER BY manifested DESC
       ");
@@ -150,7 +163,7 @@ class HomeController extends Controller
           SUM(CASE WHEN c.courier_status IN (10,11,12) THEN 1 ELSE 0 END) as rto_in_transit
         FROM courier_products cp
         JOIN couriers c ON cp.courier_id = c.id
-        WHERE c.is_deleted = 0 $productDateFilter $vendorDataForProductQuery
+        WHERE c.is_deleted = 0 $productDateFilter $categoryFilter $vendorDataForProductQuery
         GROUP BY cp.name
         ORDER BY manifested DESC");
 
@@ -182,7 +195,7 @@ class HomeController extends Controller
           SUM(CASE WHEN c.payment_method != 'COD' THEN 1 ELSE 0 END) as prepaid_shipments
         FROM couriers c
         JOIN courier_products cp ON cp.courier_id = c.id
-        WHERE c.is_deleted = 0 $priceDateFilter $vendorDataForPriceQuery
+        WHERE c.is_deleted = 0 $priceDateFilter $categoryFilter $vendorDataForPriceQuery
         GROUP BY price_slab
         ORDER BY CASE
           WHEN price_slab = 'Upto ₹500' THEN 1
@@ -218,7 +231,7 @@ class HomeController extends Controller
           END as weight_slab,
           COUNT(DISTINCT c.id) as total_shipments
         FROM couriers c
-        WHERE c.is_deleted = 0 $weightDateFilter $vendorDataForWeightQuery
+        WHERE c.is_deleted = 0 $weightDateFilter $categoryFilter $vendorDataForWeightQuery
         GROUP BY weight_slab
         ORDER BY CASE
           WHEN weight_slab = 'Upto 500gm' THEN 1
@@ -283,7 +296,7 @@ class HomeController extends Controller
           SUM(CASE WHEN c.courier_status = 8 THEN 1 ELSE 0 END) as delivered,
           SUM(CASE WHEN c.courier_status = 9 THEN 1 ELSE 0 END) as returned
         FROM couriers c
-        WHERE c.is_deleted = 0 AND c.courier_type = 'forward' $dailyTrendsDateFilter $vendorDataForDailyTrends
+        WHERE c.is_deleted = 0 AND c.courier_type = 'forward' $dailyTrendsDateFilter $categoryFilter $vendorDataForDailyTrends
         GROUP BY $groupByClause
         ORDER BY MIN(DATE(c.created_at)) ASC
       ");
