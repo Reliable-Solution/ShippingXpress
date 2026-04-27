@@ -344,6 +344,36 @@ class HomeController extends Controller
     return view('frontend.index');
   }
 
+  public function privacyPolicy()
+  {
+    return view('frontend.privacy_policy');
+  }
+
+  public function termsConditions()
+  {
+    return view('frontend.terms_conditions');
+  }
+
+  public function cancellationRefund()
+  {
+    return view('frontend.cancellation_refund');
+  }
+
+  public function shippingDelivery()
+  {
+    return view('frontend.shipping_delivery');
+  }
+
+  public function aboutUs()
+  {
+    return view('frontend.about_us');
+  }
+
+  public function contactUs()
+  {
+    return view('frontend.contact_us');
+  }
+
   public function userLogout()
   {
     Session::flush();

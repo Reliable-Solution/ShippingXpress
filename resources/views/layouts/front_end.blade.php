@@ -8,6 +8,7 @@
     <link rel="profile" href="https://gmpg.org/xfn/11">
 
     <meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }
         body {
@@ -111,18 +112,19 @@
         }
 
         header.site-header .logo {
-            flex: 0 0 200px !important;
+            flex: 1 !important;
+            display: flex !important;
+            align-items: center !important;
         }
 
         header.site-header .mainMenu {
-            flex: 1 !important;
+            flex: 0 0 auto !important;
             display: flex !important;
             justify-content: center !important;
         }
 
         header.site-header .appLogins {
-            flex: 0 0 auto !important;
-            min-width: 200px !important;
+            flex: 1 !important;
             display: flex !important;
             justify-content: flex-end !important;
         }
@@ -289,7 +291,6 @@
                 const lockClasses = () => {
                     const isScrolled = window.scrollY > 50;
                     const targetClasses = isScrolled ? baseClasses + ' scrolled' : baseClasses;
-                    
                     if (header.className !== targetClasses) {
                         header.className = targetClasses;
                     }
