@@ -159,7 +159,7 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air'
               </div>
 
               <button type="button"
-                class="btn btn-secondary btn-sm add-row"
+                class="btn btn-secondary btn-sm add-row" style="margin-top: 15px;"
                 data-company="{{ $companyIndex }}">
                 <i class="bx bx-plus"></i> Add Row
               </button>

@@ -228,7 +228,7 @@ $moduleName = 'Create Reverse QC Order';
 @section('content')
 <form action="{{ route('admin.storeNew',['ordertype' => 'QCReverse']) }}" method="POST" class="needs-validation" novalidate enctype="multipart/form-data">
     @csrf
-    <input type="hidden" name="courier_category" value="B2C">
+    <input type="hidden" name="courier_category" value="{{ request('courier_category', 'B2C') }}">
     <input type="hidden" name="qccheck" value="1">
     <div class="row">
         <div class="col-lg-12 mb-4">
@@ -253,9 +253,10 @@ $moduleName = 'Create Reverse QC Order';
                             @include('layouts.sections.input-error', [ 'field' => 'order_id' ])
                         </div>
                         <div class="form-group col-sm-6">
-                            <label>{{ __('Order Type') }}</label>
-                            <select id="paymenttype" required="" name="payment_method" class="form-control">
-                                <option value="reverse" {{ old('payment_method') == "reverse" ? "selected" : "" }}>{{ __('Reverse') }}</option>
+                            <label>{{ __('Courier Type') }}</label>
+                            <select id="courier_type" required="" name="payment_method" class="form-control">
+                                <option value="forward">{{ __('Forward') }}</option>
+                                <option value="reverse" selected>{{ __('Reverse') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
                         </div>
@@ -1044,5 +1045,11 @@ $moduleName = 'Create Reverse QC Order';
             x.style.display = "none";
         }
     }
+
+    $('#courier_type').on('change', function() {
+        if ($(this).val() === 'forward') {
+            window.location.href = "{{ route('admin.orders.create') }}?courier_category={{ request('courier_category', 'B2C') }}";
+        }
+    });
 </script>
 @endsection

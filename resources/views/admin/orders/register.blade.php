@@ -188,20 +188,23 @@
                                     </div>
                                 </div>
                             </div>
-                            <div style="margin-bottom: 20px;">
-                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
-                                    Terms & Conditions<span style="color: #e74c3c;">*</span>
-                                </label>
-                                <div style="display: flex; align-items: center; gap: 10px;">
-                                    <input type="checkbox" name="terms_condition" value="1" required
-                                        style="width: 20px; height: 20px; cursor: pointer;">
-                                    <span style="font-size: 14px; color: #555;">
-                                        I agree to the <a href="#" style="color: #3498db; text-decoration: none; font-weight: 500;">Terms & Conditions</a>
-                                    </span>
-                                </div>
-                                <span class="error-msg text-danger terms_condition_error" style="color: #e74c3c; font-size: 12px;"></span>
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px;">
+                                Terms & Conditions<span style="color: #e74c3c;">*</span>
+                            </label>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <input type="checkbox" name="terms_condition" id="terms_condition" value="1"
+                                    style="width: 20px; height: 20px; cursor: pointer; accent-color: #3498db;">
+                                <span style="font-size: 14px; color: #555;">
+                                    I agree to the <a href="#" style="color: #3498db; text-decoration: none; font-weight: 500;">Terms & Conditions</a>
+                                </span>
                             </div>
-                            <button type="submit" id="submit_register"
+                            <span class="error-msg terms_condition_error" 
+                                style="display: none; color: #e74c3c; font-size: 12px; margin-top: 6px; display: none; align-items: center; gap: 4px;">
+                                <i class="fas fa-exclamation-circle"></i> Please accept the Terms & Conditions to continue.
+                            </span>
+                        </div>     
+                       <button type="submit" id="submit_register"
                                 style="width: 100%; padding: 15px; background: linear-gradient(45deg, #e74c3c, #c0392b); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 5px 15px rgba(231,76,60,0.3);">
                                 Register
                             </button>
@@ -217,14 +220,20 @@
                         <form id="otp_form" style="width: 100%;">
                             @csrf
                             <input type="hidden" id="otp_mobile_no" name="mobile_no">
-                            <div style="margin-bottom: 20px;">
-                                <label style="display: block; margin-bottom: 8px; font-weight: 600; color: #2c3e50; font-size: 14px; text-align: center;">
+                            <div style="margin-bottom: 25px;">
+                                <label style="display: block; margin-bottom: 15px; font-weight: 600; color: #2c3e50; font-size: 14px; text-align: center;">
                                     Enter 6-digit OTP
                                 </label>
-                                <input type="text" name="otp" id="otp_input" maxlength="6" required
-                                    placeholder="Enter OTP"
-                                    style="width: 100%; padding: 12px 16px; border: 2px solid #e0e6ed; border-radius: 8px; font-size: 24px; text-align: center; letter-spacing: 10px; transition: all 0.3s ease; background: #f8f9fa;">
-                                <span class="error-msg text-danger otp_error" style="color: #e74c3c; font-size: 12px; text-align: center; display: block;"></span>
+                                <div class="otp-wrapper" style="display: flex; gap: 12px; justify-content: center; margin-bottom: 10px;">
+                                    <input type="text" class="otp-field" maxlength="1" required style="width: 45px; height: 55px; border: 2px solid #e0e6ed; border-radius: 10px; font-size: 24px; text-align: center; font-weight: 700; color: #2c3e50; transition: all 0.3s ease; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+                                    <input type="text" class="otp-field" maxlength="1" required style="width: 45px; height: 55px; border: 2px solid #e0e6ed; border-radius: 10px; font-size: 24px; text-align: center; font-weight: 700; color: #2c3e50; transition: all 0.3s ease; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+                                    <input type="text" class="otp-field" maxlength="1" required style="width: 45px; height: 55px; border: 2px solid #e0e6ed; border-radius: 10px; font-size: 24px; text-align: center; font-weight: 700; color: #2c3e50; transition: all 0.3s ease; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+                                    <input type="text" class="otp-field" maxlength="1" required style="width: 45px; height: 55px; border: 2px solid #e0e6ed; border-radius: 10px; font-size: 24px; text-align: center; font-weight: 700; color: #2c3e50; transition: all 0.3s ease; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+                                    <input type="text" class="otp-field" maxlength="1" required style="width: 45px; height: 55px; border: 2px solid #e0e6ed; border-radius: 10px; font-size: 24px; text-align: center; font-weight: 700; color: #2c3e50; transition: all 0.3s ease; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+                                    <input type="text" class="otp-field" maxlength="1" required style="width: 45px; height: 55px; border: 2px solid #e0e6ed; border-radius: 10px; font-size: 24px; text-align: center; font-weight: 700; color: #2c3e50; transition: all 0.3s ease; background: #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.02);">
+                                </div>
+                                <input type="hidden" name="otp" id="otp_input">
+                                <span class="error-msg text-danger otp_error" style="color: #e74c3c; font-size: 12px; text-align: center; display: block; margin-top: 10px;"></span>
                             </div>
                             <button type="submit" id="verify_otp_btn"
                                 style="width: 100%; padding: 15px; background: linear-gradient(45deg, #2ecc71, #27ae60); color: white; border: none; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px;">
@@ -294,7 +303,9 @@
                             $('#display_mobile').text(mobile);
                             $('#otp_mobile_no').val(mobile);
                             $('#registration_form_section').fadeOut(300, function() {
-                                $('#otp_verification_section').fadeIn(300);
+                                $('#otp_verification_section').fadeIn(300, function() {
+                                    $(document).trigger('otp_section_shown');
+                                });
                             });
                             Swal.fire({
                                 icon: 'success',
@@ -443,6 +454,89 @@
                 $('#otp_verification_section').fadeOut(300, function() {
                     $('#registration_form_section').fadeIn(300);
                 });
+            });
+
+            // OTP Input Handling
+            const $otpFields = $('.otp-field');
+            const $otpInput = $('#otp_input');
+
+            $otpFields.on('input', function(e) {
+                const $this = $(this);
+                const value = $this.val();
+
+                // Only allow numbers
+                if (!/^\d$/.test(value)) {
+                    $this.val('');
+                    return;
+                }
+
+                $this.css('border-color', '#3498db');
+                $this.css('background', '#f0f7ff');
+
+                if (value.length === 1) {
+                    $this.next('.otp-field').focus();
+                }
+                updateCombinedOtp();
+            });
+
+            $otpFields.on('keydown', function(e) {
+                const $this = $(this);
+                
+                if (e.key === 'Backspace') {
+                    if ($this.val() === '') {
+                        const $prev = $this.prev('.otp-field');
+                        $prev.focus().val('');
+                        $prev.css('border-color', '#e0e6ed');
+                        $prev.css('background', '#fff');
+                    } else {
+                        $this.val('');
+                        $this.css('border-color', '#e0e6ed');
+                        $this.css('background', '#fff');
+                    }
+                    updateCombinedOtp();
+                }
+            });
+
+            function updateCombinedOtp() {
+                let otp = '';
+                $otpFields.each(function() {
+                    otp += $(this).val();
+                });
+                $otpInput.val(otp);
+            }
+
+            // Auto focus first field when section is shown
+            $(document).on('otp_section_shown', function() {
+                setTimeout(() => $otpFields.first().focus(), 400);
+            });
+        });
+    </script>
+    <script>
+    // Simple JS to handle checkbox click and error visibility
+    document.addEventListener('DOMContentLoaded', function() {
+        const termsCheckbox = document.getElementById('terms_condition');
+        const errorMsg = document.querySelector('.terms_condition_error');
+        
+        // Show/hide error when checkbox is clicked
+        termsCheckbox.addEventListener('change', function() {
+            if (termsCheckbox.checked) {
+                errorMsg.style.display = 'none';
+            }
+        });
+        
+            // Prevent form submission if checkbox is not checked
+            const registerForm = document.getElementById('registration_form');
+            registerForm.addEventListener('submit', function(e) {
+                if (!termsCheckbox.checked) {
+                    e.preventDefault();
+                    errorMsg.style.display = 'flex';
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Missing Information',
+                        text: 'Please accept the Terms & Conditions to continue.',
+                        confirmButtonColor: '#e74c3c'
+                    });
+                }
             });
         });
     </script>

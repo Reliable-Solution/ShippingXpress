@@ -24,6 +24,7 @@
 @section('content')
 <form action="{{ route('admin.orders.store',['ordertype' => 'Reverse']) }}" method="POST" class="needs-validation" novalidate>
     @csrf
+    <input type="hidden" name="courier_category" value="{{ request('courier_category', 'B2C') }}">
     <div class="row">
         <div class="col-lg-12 mb-4">
             <div class="card">
@@ -40,10 +41,10 @@
                             @include('layouts.sections.input-error', [ 'field' => 'order_id' ])
                         </div>
                         <div class="form-group col-lg-3">
-                            <label>{{ __('Order Type') }}</label>
-                            <select id="paymenttype" required="" name="payment_method" class="form-control">
-                                <option value="reverse" {{ old('payment_method') == "reverse" ? "selected" : "" }}>{{ __('Reverse') }}</option>
-                                <!-- <option  value="reverse">Reverse</option> -->
+                            <label>{{ __('Courier Type') }}</label>
+                            <select id="courier_type" required="" name="payment_method" class="form-control">
+                                <option value="forward">{{ __('Forward') }}</option>
+                                <option value="reverse" selected>{{ __('Reverse') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
                         </div>
@@ -817,6 +818,12 @@
             var tmpID = this.id.split('billing_')[1];
             $(this).val(biil ? $("#" + tmpID).val() : "");
         });
+    });
+
+    $('#courier_type').on('change', function() {
+        if ($(this).val() === 'forward') {
+            window.location.href = "{{ route('admin.orders.create') }}?courier_category={{ request('courier_category', 'B2C') }}";
+        }
     });
 </script>
 @endsection

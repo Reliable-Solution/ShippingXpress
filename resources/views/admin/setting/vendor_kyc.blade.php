@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "KYC Details";
+@endphp
+
 @section('title', 'My KYC Details')
 
 @section('content')

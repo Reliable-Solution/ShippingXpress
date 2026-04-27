@@ -202,7 +202,7 @@ class SettingController extends Controller
                     })
                     ->addColumn('action', function($row){
                         $loginUrl = route('admin.loginAsVendor', $row->id);
-                        $editUrl = route('admin.vendorEdit', $row->id);
+                        $editUrl = route('admin.vendorEdit', ['id' => $row->id, 'redirect_to' => 'vendorIndex']);
                         return '<div class="action-buttons">' .
                             '<a href="' . $editUrl . '" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit-alt"></i></a>' .
                             '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class="btn-action btn-delete" title="Delete"><i class="bx bx-trash-alt"></i></a>' .
@@ -578,14 +578,15 @@ class SettingController extends Controller
         abort(403, 'You are not allowed to access this page.');
     }
 
-    public function vendorEdit($id)
+    public function vendorEdit(Request $request, $id)
     {
         if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {
             $vendor = User::findOrFail($id);
             $rateCarts = RateCart::all();
             $vendorRateCarts = VendorRateCart::where('vendor_id', $vendor->id)->get();
             $vendorRateCartAssignment = VendorRateCartAssignment::where('vendor_id', $vendor->id)->first();
-            return view('admin.setting.vendor_edit', compact('vendor', 'rateCarts', 'vendorRateCarts', 'vendorRateCartAssignment'));
+            $redirectTo = $request->query('redirect_to', 'vendorIndex');
+            return view('admin.setting.vendor_edit', compact('vendor', 'rateCarts', 'vendorRateCarts', 'vendorRateCartAssignment', 'redirectTo'));
         }
         abort(403, 'You are not allowed to access this page.');
     }
@@ -620,9 +621,11 @@ class SettingController extends Controller
             try {
                 DB::beginTransaction();
 
+                $redirectRoute = $request->input('redirect_to', 'vendorIndex') === 'pendingClients' ? 'admin.pendingClients' : 'admin.vendorIndex';
+
                 $vendor = User::with('vendorDetails')->where('id', $id)->where('type', 1)->first();
                 if (!$vendor) {
-                    return redirect()->route('admin.vendorIndex')->with('error', 'Vendor not found');
+                    return redirect()->route($redirectRoute)->with('error', 'Vendor not found');
                 }
 
                 // Update user details
@@ -745,7 +748,7 @@ class SettingController extends Controller
                         );
 
                         DB::commit();
-                        return redirect()->route('admin.vendorIndex')->with('success', 'Vendor updated successfully with custom rate cart');
+                        return redirect()->route($redirectRoute)->with('success', 'Vendor updated successfully with custom rate cart');
                     } else {
                         // For non-custom rate carts, delete existing custom entries and create assignment
                         VendorRateCart::where('vendor_id', $vendor->id)->delete();
@@ -762,7 +765,7 @@ class SettingController extends Controller
                         \Log::info('Vendor rate cart assignment created:', ['vendor_id' => $vendor->id, 'rate_cart_id' => $rateCartId]);
 
                         DB::commit();
-                        return redirect()->route('admin.vendorIndex')->with('success', 'Vendor updated successfully with rate cart: ' . $rateCart->name);
+                        return redirect()->route($redirectRoute)->with('success', 'Vendor updated successfully with rate cart: ' . $rateCart->name);
                     }
                 }
 
@@ -998,7 +1001,7 @@ class SettingController extends Controller
                         }
                     })
                     ->addColumn('action', function($row){
-                        $editBtn = '<a href="'.route('admin.vendorEdit', $row->id).'" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit"></i></a>';
+                        $editBtn = '<a href="'.route('admin.vendorEdit', ['id' => $row->id, 'redirect_to' => 'pendingClients']).'" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit"></i></a>';
                         $deleteBtn = '<a href="javascript:void(0)" class="btn-action btn-delete delete-vendor" data-id="'.$row->id.'" title="Delete"><i class="bx bx-trash"></i></a>';
                         return '<div class="action-buttons">' . $editBtn . $deleteBtn . '</div>';
                     })
