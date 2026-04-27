@@ -455,7 +455,14 @@ class CourierOrderController extends Controller
             $query->where('courier_category', $request->courier_category);
         }
         if ($request->filled('courier_company')) {
-            $query->where('courier_company', $request->courier_company);
+            $courierCompany = $request->courier_company;
+            if ($courierCompany === 'dtdc_surface') {
+                $query->whereIn('courier_company', ['dtdc_surface', 'dtdc_air', 'dtdc']);
+            } elseif ($courierCompany === 'delhivery') {
+                $query->whereIn('courier_company', ['delhivery', 'delhivery_air']);
+            } else {
+                $query->where('courier_company', $courierCompany);
+            }
         }
 
         return $query;
@@ -474,15 +481,14 @@ class CourierOrderController extends Controller
             'in_transit' => (clone $query)->whereIn('courier_status', [5, 6])->count(),
             'out_for_delivery' => (clone $query)->where('courier_status', 7)->count(),
             'delivered' => (clone $query)->where('courier_status', 8)->count(),
-            'rto_all' => (clone $query)->whereIn('courier_status', [9, 10, 11, 12, 13, 14])->count(),
+            'rto_all' => (clone $query)->whereIn('courier_status', [9, 10, 11, 12, 13])->count(),
+            'ndr' => (clone $query)->where('courier_status', 14)->count(),
             'all' => (clone $query)->count(),
             'cancelled' => (clone $query)->where('courier_status', 2)->count(),
             'lost' => (clone $query)->where('courier_status', 15)->count(),
             'damaged' => (clone $query)->where('courier_status', 16)->count(),
             'rto_in_transit' => (clone $query)->whereIn('courier_status', [10, 11, 12])->count(),
             'rto_delivered' => (clone $query)->where('courier_status', 13)->count(),
-            'rto_lost' => (clone $query)->where('courier_status', 14)->count(),
-            'rto_damaged' => (clone $query)->where('courier_status', 17)->count(),
         ];
     }
 
@@ -505,7 +511,7 @@ class CourierOrderController extends Controller
             }
         }
 
-        $couriers = ['xpressbees', 'delhivery', 'ekart', 'dtdc_surface', 'dtdc_air', 'delhivery_air'];
+        $couriers = ['xpressbees', 'delhivery', 'ekart', 'dtdc_surface', 'dtdc_air', 'delhivery_air', 'dtdc'];
         $counts = [];
         
         // Group by courier_company to get counts in one query

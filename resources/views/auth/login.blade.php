@@ -16,34 +16,36 @@
         --glass-border: rgba(255, 255, 255, 0.4);
     }
 
-    body {
-        font-family: 'Inter', sans-serif;
+    html, body {
         margin: 0;
-        height: 100vh;
+        padding: 0;
+        height: 100%;
+        overflow: hidden; /* No scrollbars ever */
+        font-family: 'Inter', sans-serif;
         background: linear-gradient(135deg, #fefefe 0%, #f7f6f2 100%);
-        position: relative;
-        overflow: hidden;
     }
 
-    /* Ambient Background blobs */
     .bg-blob {
-        position: absolute;
+        position: fixed;
         width: 600px;
         height: 600px;
         background: radial-gradient(circle, rgba(236, 24, 66, 0.08) 0%, transparent 70%);
-        z-index: -1;
+        z-index: 0;
+        pointer-events: none;
     }
 
     .blob-1 { top: -200px; right: -200px; }
     .blob-2 { bottom: -200px; left: -100px; }
 
     .login-container {
-        height: 100vh;
+        position: fixed;
+        inset: 0; /* top/right/bottom/left: 0 */
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 20px;
-        overflow-y: auto; /* Allow internal scroll only if card exceeds viewport */
+        z-index: 1;
+        padding: 16px;
+        box-sizing: border-box;
     }
 
     .login-card {
@@ -54,59 +56,65 @@
         -webkit-backdrop-filter: blur(25px);
         border: 1px solid var(--glass-border);
         border-radius: 32px;
-        padding: 48px;
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.05);
-        animation: fadeIn 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        box-sizing: border-box;
+
+        /* This is the key — card padding shrinks with viewport height */
+        padding: clamp(16px, 3.5vh, 48px) clamp(20px, 4vw, 48px);
     }
 
     @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(20px); }
+        from { opacity: 0; transform: translateY(16px); }
         to { opacity: 1; transform: translateY(0); }
     }
 
     .brand-logo {
         text-align: center;
-        margin-bottom: 32px;
+        /* Margin shrinks on short screens */
+        margin-bottom: clamp(8px, 2vh, 28px);
     }
 
     .brand-logo img {
-        height: 150px;
+        /* Logo height scales with viewport height, not just viewport width */
+        height: clamp(60px, 10vh, 150px);
         width: auto;
     }
 
     .login-header {
         text-align: center;
-        margin-bottom: 32px;
+        margin-bottom: clamp(12px, 2.5vh, 32px);
     }
 
     .login-header h1 {
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-weight: 800;
-        font-size: 28px;
+        font-size: clamp(18px, 2.5vh, 28px);
         color: var(--secondary);
-        margin-bottom: 12px;
+        margin: 0 0 6px;
         letter-spacing: -0.5px;
     }
 
     .login-header p {
         color: #718096;
-        font-size: 15px;
-        line-height: 1.5;
+        font-size: clamp(12px, 1.6vh, 15px);
+        line-height: 1.4;
+        margin: 0;
     }
 
     .form-group {
-        margin-bottom: 24px;
+        margin-bottom: clamp(10px, 2vh, 24px);
     }
 
     .form-label {
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-weight: 700;
-        font-size: 13px;
+        font-size: 12px;
         text-transform: uppercase;
         letter-spacing: 0.5px;
         color: #4a5568;
         display: block;
-        margin-bottom: 10px;
+        margin-bottom: 8px;
     }
 
     .input-control {
@@ -114,10 +122,12 @@
         background: rgba(255, 255, 255, 0.8);
         border: 1.5px solid rgba(226, 232, 240, 0.8);
         border-radius: 12px;
-        padding: 14px 18px;
-        font-size: 15px;
+        /* Input height shrinks on short screens */
+        padding: clamp(9px, 1.5vh, 14px) 18px;
+        font-size: clamp(13px, 1.8vh, 15px);
         transition: all 0.3s;
         color: var(--secondary);
+        box-sizing: border-box;
     }
 
     .input-control:focus {
@@ -141,12 +151,10 @@
         transition: color 0.3s;
     }
 
-    .password-toggle:hover {
-        color: var(--primary);
-    }
+    .password-toggle:hover { color: var(--primary); }
 
     .forgot-link {
-        font-size: 13px;
+        font-size: 12px;
         color: var(--primary);
         text-decoration: none;
         font-weight: 600;
@@ -157,17 +165,18 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        font-size: 14px;
+        font-size: clamp(12px, 1.6vh, 14px);
         color: #4a5568;
         cursor: pointer;
         user-select: none;
     }
 
     .remember-me input {
-        width: 18px;
-        height: 18px;
+        width: 16px;
+        height: 16px;
         accent-color: var(--primary);
         cursor: pointer;
+        flex-shrink: 0;
     }
 
     .btn-submit {
@@ -175,31 +184,30 @@
         background: var(--primary);
         color: white;
         border: none;
-        padding: 16px;
+        /* Button height shrinks on short screens */
+        padding: clamp(10px, 1.8vh, 16px);
         border-radius: 14px;
         font-family: 'Plus Jakarta Sans', sans-serif;
         font-weight: 700;
-        font-size: 16px;
+        font-size: clamp(13px, 1.8vh, 16px);
         cursor: pointer;
         transition: all 0.3s;
-        box-shadow: 0 10px 20px rgba(236, 24, 66, 0.2);
-        margin-top: 8px;
+        box-shadow: 0 8px 20px rgba(236, 24, 66, 0.2);
+        margin-top: 4px;
     }
 
     .btn-submit:hover {
         background: var(--primary-dark);
         transform: translateY(-2px);
-        box-shadow: 0 15px 30px rgba(236, 24, 66, 0.3);
+        box-shadow: 0 12px 28px rgba(236, 24, 66, 0.3);
     }
 
-    .btn-submit:active {
-        transform: translateY(0);
-    }
+    .btn-submit:active { transform: translateY(0); }
 
     .footer-links {
-        margin-top: 32px;
+        margin-top: clamp(10px, 2vh, 32px);
         text-align: center;
-        font-size: 14px;
+        font-size: clamp(12px, 1.6vh, 14px);
         color: #718096;
     }
 
@@ -210,15 +218,11 @@
         margin-left: 4px;
     }
 
-    .footer-links a:hover {
-        text-decoration: underline;
-    }
+    .footer-links a:hover { text-decoration: underline; }
 
-    @media (max-width: 480px) {
-        .login-card {
-            padding: 32px 24px;
-            border-radius: 24px;
-        }
+    /* Hide subtitle text on very short screens to save space */
+    @media (max-height: 620px) {
+        .login-header p { display: none; }
     }
 </style>
 @endsection
@@ -245,27 +249,30 @@
 
             <div class="form-group">
                 <label class="form-label" for="email">Email Address</label>
-                <input type="email" class="input-control" id="email" name="email" placeholder="name@company.com" autofocus value="{{ old('email') }}" required autocomplete="username">
+                <input type="email" class="input-control" id="email" name="email"
+                    placeholder="name@company.com" autofocus
+                    value="{{ old('email') }}" required autocomplete="username">
                 @error('email')
-                    <p style="color: var(--primary); font-size: 13px; margin-top: 8px;">{{ $message }}</p>
+                    <p style="color: var(--primary); font-size: 13px; margin-top: 6px;">{{ $message }}</p>
                 @enderror
             </div>
 
             <div class="form-group">
-                <div style="overflow: hidden; margin-bottom: 10px;">
+                <div style="overflow: hidden; margin-bottom: 8px;">
                     <label class="form-label" style="float: left;" for="password">Password</label>
                     @if (Route::has('password.request'))
                         <a href="{{ route('password.request') }}" class="forgot-link">Forgot?</a>
                     @endif
                 </div>
                 <div class="password-wrapper">
-                    <input type="password" id="password" class="input-control" name="password" placeholder="••••••••" required autocomplete="current-password">
+                    <input type="password" id="password" class="input-control" name="password"
+                        placeholder="••••••••" required autocomplete="current-password">
                     <span class="password-toggle" id="togglePassword">
                         <i class="far fa-eye-slash"></i>
                     </span>
                 </div>
                 @error('password')
-                    <p style="color: var(--primary); font-size: 13px; margin-top: 8px;">{{ $message }}</p>
+                    <p style="color: var(--primary); font-size: 13px; margin-top: 6px;">{{ $message }}</p>
                 @enderror
             </div>
 

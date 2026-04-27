@@ -405,7 +405,7 @@
             <h2>Ready to Scale Your Logistics?</h2>
             <p>Join the Shipping Xpress Network today and experience the difference.</p>
             <div class="d-flex justify-content-center gap-3">
-                <a href="{{ config('app.url') }}/register" class="btn btn-light rounded-pill px-5 py-3 fw-bold btn-lg" style="background-color: #fdfcfcff;color: #000000; border-radius: 50px; width: 200px;">Register Now</a>
+                <!-- <a href="{{ config('app.url') }}/register" class="btn btn-light rounded-pill px-5 py-3 fw-bold btn-lg" style="background-color: #fdfcfcff;color: #000000; border-radius: 50px; width: 200px;">Register Now</a> -->
                 <!-- <a href="{{ config('app.url') }}/login" class="btn btn-outline-light rounded-pill px-5 py-3 fw-bold btn-lg">Vendor Login</a> -->
             </div>
         </div>
