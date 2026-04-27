@@ -31,6 +31,7 @@ class RateCalculatorRequest extends FormRequest
             'breadth' => 'required|numeric|min:1',
             'order_value' => 'required_if:order_type,Cod|nullable|numeric|min:0',
             'order_type' => 'required|in:Prepaid,Cod',
+            'vendor_id' => 'nullable|exists:users,id',
         ];
     }
 

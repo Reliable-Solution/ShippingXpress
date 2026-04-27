@@ -72,8 +72,8 @@ class HomeController extends Controller
       $totalRTO           = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (9, 10, 11, 12, 13) $str $categoryStr $vendorData");
       $RTOShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=9 $str $categoryStr $vendorData");
       $NDRShipment        = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=14 $str $categoryStr $vendorData");
-      $RTO_delivered = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=13 $str $categoryStr $vendorData");
-      $RTO_in_transit = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (10, 11, 12) $str $categoryStr $vendorData");
+      $RTO_delivered      = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status=13 $str $categoryStr $vendorData");
+      $RTO_in_transit     = DB::select("SELECT count(id) as total_record FROM couriers where is_deleted = 0 AND courier_status IN (10, 11, 12) $str $categoryStr $vendorData");
 
       $todayRegisterVendorRequests = DB::select("SELECT COUNT(*) as total_record FROM users WHERE type = 1 AND is_verify = '0' AND DATE(created_at) = CURDATE()");
       $totalPendingVendorRequests = DB::select("SELECT COUNT(*) as total_record FROM users WHERE type = 1 AND is_verify = '0'");
@@ -334,7 +334,7 @@ class HomeController extends Controller
 
       $demoVideos = DemoVideo::where('status', '1')->get();
 
-      return view('admin.dashboard',compact('demoVideos','chartDates','chartManifested','chartPicked','chartDelivered','chartReturned','priceDistribution','weightDistribution','totalWeightShipments','statePerformance','productStats','pendingCount','todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio', 'vendorTotalDue'));
+      return view('admin.dashboard',compact('demoVideos','chartDates','chartManifested','chartPicked','chartDelivered','chartReturned','priceDistribution','weightDistribution','totalWeightShipments','statePerformance','productStats','pendingCount','todayRegisterVendorRequests', 'totalPendingVendorRequests', 'lostShipments', 'NDRShipment', 'RTOShipment','totalShipments','deliveredShipments','totalRevenue','totalRTO','totalPendingShipments','totalReadytoPickupShipments','inTransitShipments','outForDeliveryShipments','returnInTransitShipments','cancelledShipments', 'deliveryRatio', 'vendorTotalDue', 'RTO_delivered'));
     }
     abort(403, 'You are not allowed to access this page.');
   }
