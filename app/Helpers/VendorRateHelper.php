@@ -132,7 +132,7 @@ class VendorRateHelper
                     
                     $finalRate = $baseRate;
                     $upperType = strtoupper($courierType);
-                    if (($upperType === 'COD' || $upperType === 'PREPAID') && $price > 2000) {
+                    if ($upperType === 'COD' && $price > 2000) {
                         $codChargeAmount = ($price <= $codAmount) ? $codCharge : ($codCharge + (($price - $codAmount) * $codPercent / 100));
                         $finalRate += $codChargeAmount;
                         if ($codChargeAmountOut !== null) $codChargeAmountOut = $codChargeAmount;
@@ -176,7 +176,7 @@ class VendorRateHelper
                 
                 // NEW COD Calculation Logic
                 $upperType = strtoupper($courierType);
-                if (($upperType === 'COD' || $upperType === 'PREPAID') && $price > 2000) {
+                if ($upperType === 'COD' && $price > 2000) {
                     // Try to find the correct weight slab for COD charges
                     $details = $rateItem->rate_details;
                     uksort($details, function($a, $b) {

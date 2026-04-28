@@ -292,7 +292,7 @@ $moduleName = 'Edit Order';
             <div class="card mb-4">
                 <div class="card-body">
                     <button type="submit" class="btn btn-primary">{{ __('Update Order') }}</button>
-                    <a href="{{ route('admin.orders.show', $courier->id) }}" class="btn btn-secondary">{{ __('Cancel') }}</a>
+                    <a href="{{ route('admin.orders.index') }}" class="btn btn-secondary">{{ __('Cancel') }}</a>
                 </div>
             </div>
         </div>

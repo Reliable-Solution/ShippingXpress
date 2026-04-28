@@ -47,8 +47,8 @@ $moduleName = 'Create Order';
                         <div class="form-group col-lg-3" style="display: none;">
                             <label>{{ __('Courier Category') }}</label>
                             <select id="courier_category" required="" name="courier_category" class="form-control">
-                                <option value="B2C" {{ (request('category') == 'B2C' || old('courier_category', $clonedOrder->courier_category ?? 'B2C') == 'B2C') ? 'selected' : '' }}>{{ __('B2C (Business to Consumer)') }}</option>
-                                <option value="B2B" {{ (request('category') == 'B2B' || old('courier_category', $clonedOrder->courier_category ?? '') == 'B2B') ? 'selected' : '' }}>{{ __('B2B (Business to Business)') }}</option>
+                                <option value="B2C" {{ (request('courier_category') == 'B2C' || old('courier_category', $clonedOrder->courier_category ?? 'B2C') == 'B2C') ? 'selected' : '' }}>{{ __('B2C (Business to Consumer)') }}</option>
+                                <option value="B2B" {{ (request('courier_category') == 'B2B' || old('courier_category', $clonedOrder->courier_category ?? '') == 'B2B') ? 'selected' : '' }}>{{ __('B2B (Business to Business)') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'courier_category' ])
                         </div>
@@ -515,7 +515,7 @@ $moduleName = 'Create Order';
             var category = $('#courier_category').val();
 
             if (category === 'B2C' && courierType === 'reverse') {
-                window.location.href = "{{ route('admin.reverseQcOrderCreate') }}";
+                window.location.href = "{{ route('admin.reverseQcOrderCreate') }}?courier_category=" + category;
             }
         });
 

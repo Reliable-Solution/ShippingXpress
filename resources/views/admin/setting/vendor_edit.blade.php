@@ -52,6 +52,7 @@ $moduleName = 'Client Manegement';
                     <div class="col-lg-12">
                         <form action="{{ route('admin.updateVendor', $vendor->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
+                        <input type="hidden" name="redirect_to" value="{{ $redirectTo ?? 'vendorIndex' }}">
                             <div class="row g-3">
                                 <!-- Basic Information Section -->
                                 <div class="col-12">
@@ -98,13 +99,18 @@ $moduleName = 'Client Manegement';
                                     @endif
                                 </div>
                                 <div class="col-md-6">
-                                    <label for="password" class="form-label">{{ __('Password') }}</label>
-                                    <input type="text" class="form-control" id="password" name="password" placeholder="Enter Password" value="{{ $vendor->plain_password }}">
-                                    @if($errors->has('password'))
-                                        <div class="error">{{ $errors->first('password') }}</div>
-                                    @endif
-                                    <small class="text-muted">Leave blank to keep current password</small>
-                                </div>
+                                     <label for="password" class="form-label">{{ __('Password') }}</label>
+                                     <div class="input-group">
+                                         <input type="password" class="form-control" id="password" name="password" placeholder="Enter Password" value="{{ $vendor->plain_password }}">
+                                         <button class="btn btn-outline-secondary toggle-password" type="button" onclick="togglePasswordVisibility('password')">
+                                             <i class="fa fa-eye-slash"></i>
+                                         </button>
+                                     </div>
+                                     @if($errors->has('password'))
+                                         <div class="error">{{ $errors->first('password') }}</div>
+                                     @endif
+                                     <small class="text-muted">Leave blank to keep current password</small>
+                                 </div>
                                 <div class="col-md-6">
                                     <label for="profile_photo" class="form-label">{{ __('Client Image') }}</label>
                                     <input type="file" class="form-control" id="profile_photo" name="profile_photo_path" accept="image/*" onchange="previewImage(this)">
@@ -384,5 +390,21 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+window.togglePasswordVisibility = function(inputId) {
+    const input = document.getElementById(inputId);
+    const button = event.currentTarget;
+    const icon = button.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    }
+};
 </script>
 @endsection

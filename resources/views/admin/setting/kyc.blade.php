@@ -114,7 +114,7 @@ $moduleName = 'Client Management';
     <div class="modal-content">
       <div class="modal-header">
         <h5 class="modal-title">Edit KYC Details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <!-- <button type="button" class="btn-close" data-bs-dismiss="modal"></button> -->
       </div>
       <form id="kycForm" enctype="multipart/form-data">
         @csrf
@@ -242,9 +242,9 @@ $moduleName = 'Client Management';
                   </select>
                 </div>
                 <div class="col-md-12 mb-3">
-                  <label class="form-label">Bank Passbook/Cancelled Cheque (Max 2 images)</label>
+                  <label class="form-label">Bank Passbook</label>
                   <input type="file" class="form-control" name="id_proof[]" multiple accept="image/*">
-                  <small class="text-muted">Upload up to 2 images</small>
+                  <!-- <small class="text-muted">Upload up to 2 images</small> -->
                   <div id="bank_passbook_preview" class="mt-2"></div>
                 </div>
               </div>

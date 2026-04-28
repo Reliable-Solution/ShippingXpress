@@ -28,17 +28,17 @@ $moduleName = 'Rate Card';
         <table class="datatables-basic admin-table table table-bordered border-top mb-0">
           <thead class="table-header">
             <tr>
-              <th>Sr</th>
-              <th>Name</th>
+              <th data-name="sr">Sr</th>
+              <th data-name="name">Name</th>
               {{-- <th>Type</th>
               <th>COD Amount</th> --}}
-              <th>Actions</th>
+              <th data-name="actions">Actions</th>
             </tr>
           </thead>
           <tbody>
             @forelse($rateCarts as $key => $cart)
               <tr>
-                <td>{{ $key + 1 }}</td>
+                <td class="sr-col"></td>
                <td>{{ $cart->name }}</td>
                 {{-- <td>{{ $cart->type }}</td>
                 <td>{{ number_format($cart->cod_amount ?? 0, 2) }}</td> --}}
@@ -76,9 +76,27 @@ $moduleName = 'Rate Card';
 <script src="{{asset('assets/js/datatables-bootstrap5.js')}}"></script>
 <script>
 $(document).ready(function() {
-  $('.datatables-basic').DataTable({
+  var table = $('.datatables-basic').DataTable({
     responsive: true,
     dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+    columnDefs: [
+      { 
+        targets: 0, 
+        name: 'sr',
+        orderable: false, 
+        searchable: false 
+      },
+      {
+        targets: 1,
+        name: 'name'
+      },
+      {
+        targets: 2,
+        name: 'actions',
+        orderable: false,
+        searchable: false
+      }
+    ],
     displayLength: 25,
     lengthMenu: [25, 50, 100, 500, 1000],
     buttons: [],
@@ -89,6 +107,36 @@ $(document).ready(function() {
       }
     }
   });
+
+  function updateSequence() {
+    var info = table.page.info();
+    // Try to find the column by name 'sr'
+    var srCol = table.column('sr:name', {search:'applied', order:'applied'});
+    if (srCol.any()) {
+      srCol.nodes().each(function (cell, i) {
+          cell.innerHTML = i + 1;
+      });
+    } else {
+      // Fallback: find by class if name matching fails after reorder
+      table.rows({search:'applied', order:'applied'}).every(function(rowIdx, tableLoop, rowLoop) {
+        $(this.node()).find('.sr-col').html(rowLoop + 1);
+      });
+    }
+  }
+
+  // Bind to all relevant DataTables events
+  table.on('order.dt search.dt draw.dt column-reorder.dt', updateSequence);
+  
+  // Hook into the custom column configuration modal
+  $('#columnConfigModal').on('hidden.bs.modal', function() {
+    setTimeout(updateSequence, 100);
+  });
+
+  // Catch the initial load and any deferred reordering from column-visibility.js
+  setTimeout(updateSequence, 500);
+  
+  // Initial call
+  updateSequence();
 });
 </script>
 @endsection

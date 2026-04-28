@@ -4168,7 +4168,11 @@ class XpressbeeController extends Controller
 
     public function showRateCalculator()
     {
-        return view('admin.rate_calculator');
+        $vendors = [];
+        if (Auth::user()->type != 1) {
+            $vendors = \App\Models\User::where('type', 1)->orderBy('name')->get();
+        }
+        return view('admin.rate_calculator', compact('vendors'));
     }
 
     public function showRateCalculator2(RateCalculatorRequest $request)
@@ -4178,224 +4182,79 @@ class XpressbeeController extends Controller
                 // Get validated data
                 $validatedData = $request->validated();
 
-                // Prepare data for API calls
-                $origin = $validatedData['origin_pincode'];
-                $destination = $validatedData['destination_pincode'];
+                // Prepare data for calculation
+                $originPincode = $validatedData['origin_pincode'];
+                $destPincode = $validatedData['destination_pincode'];
                 $weight = $validatedData['weight'];
-                // Convert weight to gram if provided in kg
-                $weightInGram = $validatedData['weight'] * 1000;
-
-                $length = $validatedData['length'];
-                $height = $validatedData['height'];
-                $breadth = $validatedData['breadth'];
-                $cod_amount = $validatedData['order_value'] ?? '';
-                $payment_method = ($validatedData['order_type'] == 'Cod') ? 'COD' : 'Pre-paid';
-                $cod = ($validatedData['order_type'] == 'Cod') ? 'yes' : 'no';
-
-                $results = [];
-                $messages = [];
-                $rates = [];
-
-                // 1. Xpressbee Rate Calculation
-                $_GET['type'] = 'token';
-                $token = $this->token_generate($_GET['type']);
-
-                if (!empty($token)) {
-                    $XpressbeeRateCalculateUrl = config('variables.XpressbeeRateCalculateUrlTest');
-                    $SettingData = DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-
-                    if (!empty($SettingData) && $SettingData[0]->xpressbess_live_api_use == 1) {
-                        $XpressbeeRateCalculateUrl = config('variables.XpressbeeRateCalculateUrlLive');
-                    }
-
-                    $curl = curl_init();
-                    curl_setopt_array($curl, array(
-                        CURLOPT_URL => $XpressbeeRateCalculateUrl,
-                        CURLOPT_RETURNTRANSFER => true,
-                        CURLOPT_ENCODING => '',
-                        CURLOPT_MAXREDIRS => 10,
-                        CURLOPT_TIMEOUT => 0,
-                        CURLOPT_FOLLOWLOCATION => true,
-                        CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                        CURLOPT_CUSTOMREQUEST => 'POST',
-                        CURLOPT_POSTFIELDS => json_encode([
-                            'order_type_user' => 'ecom',
-                            'origin' => $origin,
-                            'destination' => $destination,
-                            'weight' => $weight,
-                            'length' => $length,
-                            'height' => $height,
-                            'breadth' => $breadth,
-                            'cod_amount' => $cod_amount,
-                            'cod' => $cod
-                        ]),
-                        CURLOPT_HTTPHEADER => array(
-                            'Content-Type: application/json',
-                            'Authorization: Bearer ' . $token,
-                            'Cookie: ci_session=g8trdq9d53t1m4g1eqdgmip6id5fsm7a'
-                        ),
-                        CURLOPT_SSL_VERIFYHOST => false,
-                        CURLOPT_SSL_VERIFYPEER => false,
-                    ));
-
-                    $result = json_decode(curl_exec($curl));
-                    curl_close($curl);
-
-                    if (isset($result->status) && $result->status) {
-                        $results[] = [
-                            'name' => 'Xpressbee',
-                            'price' => $result->message[0]->total_price ?? 0,
-                            'type' => 'xpressbee'
-                        ];
-                        $messages[] = 'Xpressbee rate calculated successfully';
-                    } else {
-                        $messages[] = isset($result->message) ? $result->message : 'Error in Xpressbee API';
-                    }
-                } else {
-                    $messages[] = 'Failed to generate Xpressbee token';
-                }
-
-                // 2. Delhivery Express Rate Calculation
-                $delhiveryRateCalculateUrl = config('variables.delhiveryRateCalculateUrlTest');
-                $delhiveryAPIToken = config('variables.delhiveryAPITokenTest');
-                $SettingData = DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-
-                if (!empty($SettingData) && $SettingData[0]->delhivery_live_api_use == 1) {
-                    $delhiveryRateCalculateUrl = config('variables.delhiveryRateCalculateUrlLive');
-                    $delhiveryAPIToken = config('variables.delhiveryAPITokenLive');
-                }
-
-                $curl = curl_init();
-                curl_setopt_array($curl, array(
-                    CURLOPT_URL => $delhiveryRateCalculateUrl . $weightInGram . '&o_pin=' . $origin . '&d_pin=' . $destination . '&ss=Delivered&pt=' . $payment_method,
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_ENCODING => '',
-                    CURLOPT_MAXREDIRS => 10,
-                    CURLOPT_TIMEOUT => 0,
-                    CURLOPT_FOLLOWLOCATION => true,
-                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                    CURLOPT_CUSTOMREQUEST => 'GET',
-                    CURLOPT_HTTPHEADER => array(
-                        'Content-Type: application/json',
-                        'accept: application/json',
-                        'Authorization: Token ' . $delhiveryAPIToken
-                    ),
-                    CURLOPT_SSL_VERIFYHOST => false,
-                    CURLOPT_SSL_VERIFYPEER => false,
-                ));
-
-                $result = json_decode(curl_exec($curl));
-                curl_close($curl);
-
-                if (isset($result->error)) {
-                    $messages[] = $result->error;
-                } else if (isset($result[0]->total_amount) && $result[0]->total_amount > 0) {
-                    $results[] = [
-                        'name' => 'Delhivery Express',
-                        'price' => $result[0]->total_amount,
-                        'type' => 'delhivery_express'
-                    ];
-                    $messages[] = 'Delhivery Express rate calculated successfully';
-                } else {
-                    $messages[] = 'Error in Delhivery Express API';
-                }
-
-                // 3. Delhivery Surface Rate Calculation
-                $delhiverySurfaceRateCalculateUrl = config('variables.delhiverySARFACERateCalculateUrlTest');
-                $delhiveryAPIToken = config('variables.delhiveryAPITokenTest');
-                $SettingData = DB::select("SELECT * FROM `general_settings` ORDER BY id DESC LIMIT 1");
-
-                if (!empty($SettingData) && $SettingData[0]->delhivery_live_api_use == 1) {
-                    $delhiverySurfaceRateCalculateUrl = config('variables.delhiverySARFACERateCalculateUrlLive');
-                    $delhiveryAPIToken = config('variables.delhiveryAPITokenLive');
-                }
-
-                $curl = curl_init();
-                curl_setopt_array($curl, array(
-                    CURLOPT_URL => $delhiverySurfaceRateCalculateUrl . $weightInGram . '&o_pin=' . $origin . '&d_pin=' . $destination . '&ss=Delivered&pt=' . $payment_method,
-                    CURLOPT_RETURNTRANSFER => true,
-                    CURLOPT_ENCODING => '',
-                    CURLOPT_MAXREDIRS => 10,
-                    CURLOPT_TIMEOUT => 0,
-                    CURLOPT_FOLLOWLOCATION => true,
-                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
-                    CURLOPT_CUSTOMREQUEST => 'GET',
-                    CURLOPT_HTTPHEADER => array(
-                        'Content-Type: application/json',
-                        'accept: application/json',
-                        'Authorization: Token ' . $delhiveryAPIToken
-                    ),
-                    CURLOPT_SSL_VERIFYHOST => false,
-                    CURLOPT_SSL_VERIFYPEER => false,
-                ));
-
-                $result = json_decode(curl_exec($curl));
-                curl_close($curl);
-
-                if (isset($result->error)) {
-                    $messages[] = $result->error;
-                } else if (isset($result[0]->total_amount) && $result[0]->total_amount > 0) {
-                    $results[] = [
-                        'name' => 'Delhivery Surface',
-                        'price' => $result[0]->total_amount,
-                        'type' => 'delhivery_surface'
-                    ];
-                    $messages[] = 'Delhivery Surface rate calculated successfully';
-                } else {
-                    $messages[] = 'Error in Delhivery Surface API';
-                }
-
-                // Prepare response
-                if (!empty($results)) {
-                    $response = [
-                        'status' => true,
-                        'data' => [
-                            'origin' => $origin,
-                            'destination' => $destination,
-                            'weight' => $weight,
-                            'dimensions' => $length . 'x' . $breadth . 'x' . $height . ' cm',
-                            'order_type' => $validatedData['order_type'],
-                            'cod_amount' => $cod_amount
-                        ],
-                        'message' => implode(', ', $messages)
-                    ];
-
-                    // Add individual price fields for each courier
-                    foreach ($results as $rate) {
-                        switch ($rate['type']) {
-                            case 'xpressbee':
-                                $response['data']['xpressbee_price'] = $rate['price'];
-                                $response['data']['xpressbee_name'] = $rate['name'];
-                                break;
-                            case 'delhivery_express':
-                                $response['data']['delhivery_express_price'] = $rate['price'];
-                                $response['data']['delhivery_express_name'] = $rate['name'];
-                                break;
-                            case 'delhivery_surface':
-                                $response['data']['delhivery_surface_price'] = $rate['price'];
-                                $response['data']['delhivery_surface_name'] = $rate['name'];
-                                break;
-                        }
-                    }
-                } else {
-                    $response = [
+                $weightInGrams = $weight * 1000;
+                
+                $orderValue = $validatedData['order_value'] ?? 0;
+                $orderType = strtolower($validatedData['order_type']); // prepaid or cod
+                
+                // Determine Vendor ID
+                $vendorId = Auth::user()->type == 1 ? Auth::id() : ($validatedData['vendor_id'] ?? null);
+                
+                if (Auth::user()->type != 1 && !$vendorId) {
+                    return response()->json([
                         'status' => false,
-                        'data' => [],
-                        'message' => implode(', ', $messages)
-                    ];
+                        'message' => 'Please select a vendor'
+                    ]);
                 }
 
-                return response()->json($response);
+                $couriers = [
+                    ['name' => 'Ekart Logistics', 'shipping_type' => 'surface', 'key' => 'ekart'],
+                    ['name' => 'Xpressbees', 'shipping_type' => 'surface', 'key' => 'xpressbees'],
+                    ['name' => 'Delhivery Air', 'shipping_type' => 'air', 'key' => 'delhivery_air'],
+                    ['name' => 'Delhivery Surface', 'shipping_type' => 'surface', 'key' => 'delhivery_surface'],
+                    ['name' => 'DTDC AIR', 'shipping_type' => 'air', 'key' => 'dtdc_air'],
+                    ['name' => 'DTDC Surface', 'shipping_type' => 'surface', 'key' => 'dtdc_surface'],
+                ];
 
-            } catch (Exception $e) {
+                $calculatedRates = [];
+                foreach ($couriers as $courier) {
+                    $rate = \App\Helpers\VendorRateHelper::calculateShippingRate(
+                        $vendorId,
+                        $weightInGrams,
+                        $orderValue,
+                        $orderType,
+                        $courier['shipping_type'],
+                        $originPincode,
+                        $destPincode,
+                        null,
+                        $courier['name']
+                    );
+
+                    if ($rate > 0) {
+                        $calculatedRates[$courier['key']] = [
+                            'name' => $courier['name'],
+                            'price' => $rate
+                        ];
+                    }
+                }
+
+                return response()->json([
+                    'status' => true,
+                    'data' => array_merge([
+                        'origin' => $originPincode,
+                        'destination' => $destPincode,
+                        'weight' => $weight,
+                        'dimensions' => $validatedData['length'] . 'x' . $validatedData['height'] . 'x' . $validatedData['breadth'],
+                        'order_type' => ucfirst($orderType),
+                        'cod_amount' => $orderValue,
+                    ], $calculatedRates)
+                ]);
+
+            } catch (\Exception $e) {
+                \Log::error('Rate Calculation Error: ' . $e->getMessage());
                 return response()->json([
                     'status' => false,
-                    'data' => [],
-                    'message' => 'An error occurred while calculating the rate: ' . $e->getMessage()
+                    'message' => 'Error: ' . $e->getMessage()
                 ]);
             }
         }
     }
+
+
 
     /**
      * Bulk Xpressbee Order Create (AJAX for each order)

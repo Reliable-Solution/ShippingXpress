@@ -8,6 +8,19 @@ $moduleName = "Rate Calculator"
 
 @section('page-style')
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+    .select2-container .select2-selection--single {
+        height: 38px !important;
+        border: 1px solid #d9dee3;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 38px !important;
+    }
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px !important;
+    }
+</style>
 @endsection
 
 @section('content')
@@ -23,6 +36,24 @@ $moduleName = "Rate Calculator"
 
                     <form id="rateCalculatorForm">
                         @csrf
+                        @if(isset($vendors) && count($vendors) > 0)
+                        <div class="row mb-3">
+                            <div class="col-md-12">
+                                <label for="vendor_id" class="form-label">Select Vendor</label>
+                                <div class="input-group">
+                                    <!-- <span class="input-group-text"><i class="fas fa-user"></i></span> -->
+                                    <select class="form-select select2" id="vendor_id" name="vendor_id">
+                                        <option value="">Select Vendor</option>
+                                        @foreach($vendors as $vendor)
+                                            <option value="{{ $vendor->id }}">{{ $vendor->name }} ({{ $vendor->email }})</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="invalid-feedback" id="vendor_id_error"></div>
+                            </div>
+                        </div>
+                        @endif
+
                         <div class="row mb-3">
                             <div class="col-md-4">
                                 <label for="origin_pincode" class="form-label">Origin Pincode</label>
@@ -96,34 +127,40 @@ $moduleName = "Rate Calculator"
 
                     <!-- Results Section -->
                     <div id="results-container" class="mt-4" style="display: none;">
-                        <div class="card border-success">
-                            <div class="card-header bg-success text-white">
-                                <h5 class="mb-0"><i class="fas fa-check-circle me-2"></i>Rate Calculation Results</h5>
+                        <div class="card border-primary">
+                            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0 text-white"><i class="fas fa-check-circle me-2"></i>Rate Calculation Results</h5>
+                                <span class="badge bg-light text-primary" id="result-order-type-badge"></span>
                             </div>
                             <div class="card-body">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <h6 class="fw-bold">Shipment Details:</h6>
-                                        <table class="table table-sm">
-                                            <tr><td><strong>Origin:</strong></td><td id="result-origin"></td></tr>
-                                            <tr><td><strong>Destination:</strong></td><td id="result-destination"></td></tr>
-                                            <tr><td><strong>Weight:</strong></td><td id="result-weight"></td></tr>
-                                            <tr><td><strong>Dimensions:</strong></td><td id="result-dimensions"></td></tr>
-                                            <tr><td><strong>Order Type:</strong></td><td id="result-order-type"></td></tr>
-                                            <tr><td><strong>COD Amount:</strong></td><td id="result-cod-amount"></td></tr>
-                                        </table>
+                                <div class="row mb-4">
+                                    <div class="col-md-4">
+                                        <p class="mb-1 text-muted small">Route</p>
+                                        <h6 class="fw-bold"><span id="result-origin"></span> <i class="fas fa-arrow-right mx-2 text-primary small"></i> <span id="result-destination"></span></h6>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="text-center">
-                                            <h6 class="fw-bold text-success">Calculated Rate</h6>
-                                            <div class="display-4 text-success" id="result-xpressbee-price">₹0</div>
-                                            <p class="text-muted" id="result-xpressbee-courier-name">Xpressbee</p>
-                                            <div class="display-4 text-primary mt-4" id="result-delhivery-express-price">₹0</div>
-                                            <p class="text-muted" id="result-delhivery-express-courier-name">Delhivery Express</p>
-                                            <div class="display-4 text-info mt-4" id="result-delhivery-surface-price">₹0</div>
-                                            <p class="text-muted" id="result-delhivery-surface-courier-name">Delhivery Surface</p>
-                                        </div>
+                                    <div class="col-md-4">
+                                        <p class="mb-1 text-muted small">Weight & Dimensions</p>
+                                        <h6 class="fw-bold"><span id="result-weight"></span> (<span id="result-dimensions"></span>)</h6>
                                     </div>
+                                    <div class="col-md-4">
+                                        <p class="mb-1 text-muted small">Order Value</p>
+                                        <h6 class="fw-bold" id="result-cod-amount"></h6>
+                                    </div>
+                                </div>
+
+                                <div class="table-responsive">
+                                    <table class="table table-hover border">
+                                        <thead class="table-light">
+                                            <tr>
+                                                <th>Courier Partner</th>
+                                                <th>Shipping Type</th>
+                                                <th class="text-end">Rate (incl. all charges)</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="rates-table-body">
+                                            <!-- Dynamic rows will be inserted here -->
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -136,8 +173,14 @@ $moduleName = "Rate Calculator"
 @endsection
 
 @section('page-script')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
+    // Initialize Select2
+    $('.select2').select2({
+        width: '100%'
+    });
+
     // Handle order type change to show/hide order value requirement
     $('#order_type').change(function() {
         if ($(this).val() === 'Cod') {
@@ -213,6 +256,7 @@ $(document).ready(function() {
     // Function to clear results
     function clearResults() {
         $('#results-container').hide();
+        $('#rates-table-body').empty();
     }
 
     // Function to display validation errors
@@ -250,36 +294,43 @@ $(document).ready(function() {
         $('#result-destination').text(data.destination);
         $('#result-weight').text(data.weight + ' KG');
         $('#result-dimensions').text(data.dimensions);
-        $('#result-order-type').text(data.order_type);
+        $('#result-order-type-badge').text(data.order_type);
         $('#result-cod-amount').text(data.cod_amount > 0 ? '₹' + data.cod_amount : 'N/A');
 
-        // Xpressbee
-        if (typeof data.xpressbee_price !== 'undefined') {
-            $('#result-xpressbee-price').text('₹' + data.xpressbee_price);
-            $('#result-xpressbee-courier-name').text(data.xpressbee_name);
-        } else {
-            $('#result-xpressbee-price').text('Not available');
-            $('#result-xpressbee-courier-name').text('Xpressbee');
+        var couriers = [
+            { key: 'ekart', name: 'Ekart Logistics', type: 'Surface' },
+            { key: 'xpressbees', name: 'Xpressbees', type: 'Surface' },
+            { key: 'delhivery_air', name: 'Delhivery Air', type: 'Air' },
+            { key: 'delhivery_surface', name: 'Delhivery Surface', type: 'Surface' },
+            { key: 'dtdc_air', name: 'DTDC Air', type: 'Air' },
+            { key: 'dtdc_surface', name: 'DTDC Surface', type: 'Surface' }
+        ];
+
+        var html = '';
+        couriers.forEach(function(courier) {
+            if (data[courier.key]) {
+                html += `
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="avatar avatar-sm me-2">
+                                    <span class="avatar-initial rounded bg-label-primary"><i class="fas fa-truck"></i></span>
+                                </div>
+                                <span class="fw-bold text-dark">${courier.name}</span>
+                            </div>
+                        </td>
+                        <td><span class="badge bg-label-${courier.type === 'Air' ? 'info' : 'warning'}">${courier.type}</span></td>
+                        <td class="text-end fw-bold text-primary" style="font-size: 1.1rem;">₹${data[courier.key].price}</td>
+                    </tr>
+                `;
+            }
+        });
+
+        if (html === '') {
+            html = '<tr><td colspan="3" class="text-center text-muted">No rates found for the selected criteria.</td></tr>';
         }
 
-        // Delhivery Express
-        if (typeof data.delhivery_express_price !== 'undefined') {
-            $('#result-delhivery-express-price').text('₹' + data.delhivery_express_price).show();
-            $('#result-delhivery-express-courier-name').text(data.delhivery_express_name).show();
-        } else {
-            $('#result-delhivery-express-price').text('Not available');
-            $('#result-delhivery-express-courier-name').text('Delhivery Express');
-        }
-
-        // Delhivery Surface
-        if (typeof data.delhivery_surface_price !== 'undefined') {
-            $('#result-delhivery-surface-price').text('₹' + data.delhivery_surface_price).show();
-            $('#result-delhivery-surface-courier-name').text(data.delhivery_surface_name).show();
-        } else {
-            $('#result-delhivery-surface-price').text('Not available');
-            $('#result-delhivery-surface-courier-name').text('Delhivery Surface');
-        }
-
+        $('#rates-table-body').html(html);
         $('#results-container').show();
     }
 });

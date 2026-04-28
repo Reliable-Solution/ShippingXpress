@@ -1051,20 +1051,6 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 </div>
 @endif
 
-<!-- KYC Warning Message -->
-{{-- @if(Auth::user()->type == 1 && Auth::user()->is_verify == '0')
-<div class="alert alert-warning alert-dismissible mb-4" role="alert">
-    <div class="d-flex align-items-center">
-        <div class="alert-icon me-3">
-            <i class="fas fa-exclamation-triangle"></i>
-        </div>
-        <div class="flex-grow-1">
-            <strong>You don't have approval to access this module.</strong>
-        </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-    </div>
-</div>
-@endif --}}
 <!-- Date & Category Selection Box -->
 <div class="mb-1 m-4 py-3 bg-white rounded-lg shadow-sm border-b border-gray-200">
     <div class="px-4">
@@ -1132,957 +1118,850 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
 <!-- Key Metrics Section -->
 <div id="tab-overview" class="tab-content">
-<div class="mb-4 bg-white rounded-lg shadow-sm">
-    <div class="border-b border-gray-200 px-4 py-2">
-        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fas fa-chart-line text-blue-600"></i>Key Metrics
-        </h2>
-    </div>
-
-    <div class="px-4 py-2">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            <!-- Manifested -->
-            <div class="p-2 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-semibold text-gray-700">Manifested</h3>
-                    <i class="fas fa-box text-blue-600" style="font-size: 1rem;"></i>
-                </div>
-                <div class="text-m font-bold text-gray-800">{{$totalShipments[0]->total_record ?? 0}}</div>
-                <div class="text-xs text-gray-600 mt-1">Total shipments booked</div>
-            </div>
-
-            <!-- Picked % -->
-            <div class="p-2 border border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-semibold text-gray-700">Picked %</h3>
-                    <i class="fas fa-check text-green-600" style="font-size: 1rem;"></i>
-                </div>
-                <div class="text-m font-bold text-gray-800">{{ round(($totalReadytoPickupShipments[0]->total_record ?? 0) / max($totalShipments[0]->total_record ?? 1, 1) * 100, 1) }}%</div>
-                <div class="text-xs text-gray-600 mt-1">Ready to pickup</div>
-            </div>
-
-            <!-- Delivery % -->
-            <div class="p-2 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-semibold text-gray-700">Delivery %</h3>
-                    <i class="fas fa-truck text-purple-600" style="font-size: 1rem;"></i>
-                </div>
-                <div class="text-m font-bold text-gray-800">{{ $deliveryRatio }}%</div>
-                <div class="text-xs text-gray-600 mt-1">Successful deliveries</div>
-            </div>
-
-            <!-- RTO % -->
-            <div class="p-2 border border-gray-200 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-semibold text-gray-700">RTO %</h3>
-                    <i class="fas fa-history text-orange-600" style="font-size: 1rem;"></i>
-                </div>
-                <div class="text-m font-bold text-gray-800">{{ round(($RTOShipment[0]->total_record ?? 0) / max($totalShipments[0]->total_record ?? 1, 1) * 100, 1) }}%</div>
-                <div class="text-xs text-gray-600 mt-1">Return to origin</div>
-            </div>
-
-            <!-- In TAT % -->
-            <div class="p-2 border border-gray-200 rounded-lg hover:border-cyan-500 hover:bg-cyan-50 transition">
-                <div class="flex items-center justify-between mb-2">
-                    <h3 class="text-xs font-semibold text-gray-700">In TAT %</h3>
-                    <i class="fas fa-clock text-cyan-600" style="font-size: 1rem;"></i>
-                </div>
-                <div class="text-m font-bold text-gray-800">85.4%</div>
-                <div class="text-xs text-gray-600 mt-1">Within promised time</div>
-            </div>
+    <div class="mb-4 bg-white rounded-lg shadow-sm">
+        <div class="border-b border-gray-200 px-4 py-2">
+            <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-chart-line text-blue-600"></i>Key Metrics
+            </h2>
         </div>
-    </div>
-</div>
 
-<!-- Action Required Section -->
-<div class="mb-4 bg-white rounded-lg shadow-sm">
-    <div class="border-b border-gray-200 px-4 py-3">
-        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fas fa-exclamation-circle text-red-600"></i>Action Required
-        </h2>
-    </div>
-
-    <div class="px-4 py-3">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <!-- Pending Shipments -->
-            <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'book']) : route('admin.shipments', ['type' => 'book']) }}" class="text-decoration-none">
-                <div class="p-2 border border-gray-200 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition">
+        <div class="px-4 py-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                <!-- Manifested -->
+                <div class="p-2 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition">
                     <div class="flex items-center justify-between mb-2">
-                        <h3 class="text-xs font-semibold text-gray-700">Pending Shipments</h3>
-                        <i class="fas fa-hourglass-half text-orange-600" style="font-size: 1rem;"></i>
+                        <h3 class="text-xs font-semibold text-gray-700">Manifested</h3>
+                        <i class="fas fa-box text-blue-600" style="font-size: 1rem;"></i>
                     </div>
-                    <div class="text-m font-bold text-gray-800">{{$totalPendingShipments[0]->total_record ?? 0}}</div>
-                    <div class="text-xs text-gray-600 mt-1">Total awaiting processing</div>
+                    <div class="text-m font-bold text-gray-800">{{$totalShipments[0]->total_record ?? 0}}</div>
+                    <div class="text-xs text-gray-600 mt-1">Total shipments booked</div>
                 </div>
-            </a>
 
-            <!-- In Transit -->
-            <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'inTransit']) : route('admin.shipments', ['type' => 'inTransit']) }}" class="text-decoration-none">
+                <!-- Picked % -->
+                <div class="p-2 border border-gray-200 rounded-lg hover:border-green-500 hover:bg-green-50 transition">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-semibold text-gray-700">Picked %</h3>
+                        <i class="fas fa-check text-green-600" style="font-size: 1rem;"></i>
+                    </div>
+                    <div class="text-m font-bold text-gray-800">{{ round(($totalReadytoPickupShipments[0]->total_record ?? 0) / max($totalShipments[0]->total_record ?? 1, 1) * 100, 1) }}%</div>
+                    <div class="text-xs text-gray-600 mt-1">Ready to pickup</div>
+                </div>
+
+                <!-- Delivery % -->
                 <div class="p-2 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition">
                     <div class="flex items-center justify-between mb-2">
-                        <h3 class="text-xs font-semibold text-gray-700">In Transit</h3>
+                        <h3 class="text-xs font-semibold text-gray-700">Delivery %</h3>
                         <i class="fas fa-truck text-purple-600" style="font-size: 1rem;"></i>
                     </div>
-                    <div class="text-m font-bold text-gray-800">{{$inTransitShipments[0]->total_record ?? 0}}</div>
-                    <div class="text-xs text-gray-600 mt-1">Currently on the way</div>
+                    <div class="text-m font-bold text-gray-800">{{ $deliveryRatio }}%</div>
+                    <div class="text-xs text-gray-600 mt-1">Successful deliveries</div>
                 </div>
-            </a>
 
-            <!-- NDR Shipments -->
-            <a href="{{ Auth::user()->type == 1 ? route('admin.ndrShipments', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="text-decoration-none">
-                <div class="p-2 border border-gray-200 rounded-lg hover:border-red-500 hover:bg-red-50 transition">
+                <!-- RTO % -->
+                <div class="p-2 border border-gray-200 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition">
                     <div class="flex items-center justify-between mb-2">
-                        <h3 class="text-xs font-semibold text-gray-700">NDR</h3>
-                        <i class="fas fa-exclamation-circle text-red-600" style="font-size: 1rem;"></i>
+                        <h3 class="text-xs font-semibold text-gray-700">RTO %</h3>
+                        <i class="fas fa-history text-orange-600" style="font-size: 1rem;"></i>
                     </div>
-                    <div class="text-m font-bold text-gray-800">{{$NDRShipment[0]->total_record ?? 0}}</div>
-                    <div class="text-xs text-gray-600 mt-1">Action required</div>
+                    <div class="text-m font-bold text-gray-800">{{ round(($RTOShipment[0]->total_record ?? 0) / max($totalShipments[0]->total_record ?? 1, 1) * 100, 1) }}%</div>
+                    <div class="text-xs text-gray-600 mt-1">Return to origin</div>
                 </div>
-            </a>
 
-            <!-- RTO Shipments -->
-            <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rto']) : route('admin.shipments', ['type' => 'rto']) }}" class="text-decoration-none">
-                <div class="p-2 border border-gray-200 rounded-lg hover:border-yellow-500 hover:bg-yellow-50 transition">
+                <!-- In TAT % -->
+                <div class="p-2 border border-gray-200 rounded-lg hover:border-cyan-500 hover:bg-cyan-50 transition">
                     <div class="flex items-center justify-between mb-2">
-                        <h3 class="text-xs font-semibold text-gray-700">RTO</h3>
-                        <i class="fas fa-history text-yellow-600" style="font-size: 1rem;"></i>
+                        <h3 class="text-xs font-semibold text-gray-700">In TAT %</h3>
+                        <i class="fas fa-clock text-cyan-600" style="font-size: 1rem;"></i>
                     </div>
-                    <div class="text-m font-bold text-gray-800">{{$RTOShipment[0]->total_record ?? 0}}</div>
-                    <div class="text-xs text-gray-600 mt-1">Returning to origin</div>
+                    <div class="text-m font-bold text-gray-800">85.4%</div>
+                    <div class="text-xs text-gray-600 mt-1">Within promised time</div>
                 </div>
-            </a>
+            </div>
         </div>
     </div>
-</div>
+
+<!-- Action Required Section -->
+    <div class="mb-4 bg-white rounded-lg shadow-sm">
+        <div class="border-b border-gray-200 px-4 py-3">
+            <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-exclamation-circle text-red-600"></i>Action Required
+            </h2>
+        </div>
+
+        <div class="px-4 py-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <!-- Pending Shipments -->
+                <div class="text-decoration-none">
+                    <div class="p-2 border border-gray-200 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-semibold text-gray-700">Pending Shipments</h3>
+                            <i class="fas fa-hourglass-half text-orange-600" style="font-size: 1rem;"></i>
+                        </div>
+                        <div class="text-m font-bold text-gray-800">{{$totalPendingShipments[0]->total_record ?? 0}}</div>
+                        <div class="text-xs text-gray-600 mt-1">Total awaiting processing</div>
+                    </div>
+                </div>
+
+                <!-- In Transit -->
+                <div class="text-decoration-none">
+                    <div class="p-2 border border-gray-200 rounded-lg hover:border-purple-500 hover:bg-purple-50 transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-semibold text-gray-700">In Transit</h3>
+                            <i class="fas fa-truck text-purple-600" style="font-size: 1rem;"></i>
+                        </div>
+                        <div class="text-m font-bold text-gray-800">{{$inTransitShipments[0]->total_record ?? 0}}</div>
+                        <div class="text-xs text-gray-600 mt-1">Currently on the way</div>
+                    </div>
+                </div>
+
+                <!-- NDR Shipments -->
+                <div class="text-decoration-none">
+                    <div class="p-2 border border-gray-200 rounded-lg hover:border-red-500 hover:bg-red-50 transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-semibold text-gray-700">NDR</h3>
+                            <i class="fas fa-exclamation-circle text-red-600" style="font-size: 1rem;"></i>
+                        </div>
+                        <div class="text-m font-bold text-gray-800">{{$NDRShipment[0]->total_record ?? 0}}</div>
+                        <div class="text-xs text-gray-600 mt-1">Action required</div>
+                    </div>
+                </div>
+
+                <!-- RTO Shipments -->
+                <div class="text-decoration-none">
+                    <div class="p-2 border border-gray-200 rounded-lg hover:border-yellow-500 hover:bg-yellow-50 transition">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-semibold text-gray-700">RTO</h3>
+                            <i class="fas fa-history text-yellow-600" style="font-size: 1rem;"></i>
+                        </div>
+                        <div class="text-m font-bold text-gray-800">{{$RTOShipment[0]->total_record ?? 0}}</div>
+                        <div class="text-xs text-gray-600 mt-1">Returning to origin</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
 
 <!-- Shipments Status Section with Toggle -->
-<div class="mb-4 bg-white rounded-lg shadow-sm">
-    <div class="border-b border-gray-200 px-4 py-3 flex items-center justify-between">
-        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fas fa-list-check text-blue-600"></i>Shipments Status
-        </h2>
+    <div class="mb-4 bg-white rounded-lg shadow-sm">
+        <div class="border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+            <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-list-check text-blue-600"></i>Shipments Status
+            </h2>
 
-        <!-- Toggle Button -->
-        <div class="flex gap-2">
-            <button id="forwardToggle" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition" onclick="toggleStatus('forward')">
-                <i class="fas fa-arrow-right mr-1"></i>Forward
-            </button>
-            <button id="reverseToggle" class="px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition" onclick="toggleStatus('reverse')">
-                <i class="fas fa-arrow-left mr-1"></i>Reverse
-            </button>
-        </div>
-    </div>
-
-    <div class="px-4 py-4">
-        <!-- Forward Shipments Table -->
-        <div id="forwardStatus" class="status-toggle-section">
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-gray-50 sticky top-0 z-10">
-                        <tr class="border-b-2 border-gray-300">
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Status</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Cancelled</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Pickup Pending</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">In Transit</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">OFD</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Delivered</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">NDR</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">RTO In Transit</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="border-b border-gray-100 hover:bg-gray-50">
-                            <td class="px-4 py-2 font-medium text-gray-800"># Shipments</td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'cancel']) : route('admin.shipments', ['type' => 'cancel']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$cancelledShipments[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'book']) : route('admin.shipments', ['type' => 'book']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$totalPendingShipments[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'inTransit']) : route('admin.shipments', ['type' => 'inTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$inTransitShipments[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'outForDelivery']) : route('admin.shipments', ['type' => 'outForDelivery']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$outForDeliveryShipments[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'delivered']) : route('admin.shipments', ['type' => 'delivered']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$deliveredShipments[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.ndrShipments', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$NDRShipment[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoInTransit']) : route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$returnInTransitShipments[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 font-bold text-gray-900">
-                                {{($cancelledShipments[0]->total_record ?? 0) + ($totalPendingShipments[0]->total_record ?? 0) + ($inTransitShipments[0]->total_record ?? 0) + ($outForDeliveryShipments[0]->total_record ?? 0) + ($deliveredShipments[0]->total_record ?? 0) + ($NDRShipment[0]->total_record ?? 0) + ($returnInTransitShipments[0]->total_record ?? 0)}}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
+            <!-- Toggle Button -->
+            <div class="flex gap-2">
+                <button id="forwardToggle" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition" onclick="toggleStatus('forward')">
+                    <i class="fas fa-arrow-right mr-1"></i>Forward
+                </button>
+                <button id="reverseToggle" class="px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition" onclick="toggleStatus('reverse')">
+                    <i class="fas fa-arrow-left mr-1"></i>Reverse
+                </button>
             </div>
         </div>
 
-        <!-- Reverse Shipments Table -->
-        <div id="reverseStatus" class="status-toggle-section hidden">
-            <div class="overflow-x-auto">
-                <table class="w-full text-sm">
-                    <thead class="bg-gray-50 sticky top-0 z-10">
-                        <tr class="border-b-2 border-gray-300">
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Status</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Cancelled</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Pickup Pending</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">In Transit</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">OFD</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">NDR</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Delivered</th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Lost </th>
-                            <th class="px-4 py-2 text-left font-bold text-gray-900">Total</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr class="border-b border-gray-100 hover:bg-gray-50">
-                            <td class="px-4 py-2 font-medium text-gray-800"># Shipments</td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'cancelled']) : route('admin.shipments', ['type' => 'cancelled']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$cancelledShipments[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <span class="text-gray-700 font-semibold">0</span>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoInTransit']) : route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$returnInTransitShipments[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <span class="text-gray-700 font-semibold">0</span>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.ndrShipments', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$NDRShipment[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoDelivered']) : route('admin.shipments', ['type' => 'rtoDelivered']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$RTO_delivered[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 text-gray-700">
-                                <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'lost']) : route('admin.shipments', ['type' => 'lost']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                    {{$lostShipments[0]->total_record ?? 0}}
-                                </a>
-                            </td>
-                            <td class="px-4 py-2 font-bold text-gray-900">
-                                {{($cancelledShipments[0]->total_record ?? 0) + ($returnInTransitShipments[0]->total_record ?? 0) + ($NDRShipment[0]->total_record ?? 0) + ($lostShipments[0]->total_record ?? 0)}}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-function toggleStatus(type) {
-    const forwardStatus = document.getElementById('forwardStatus');
-    const reverseStatus = document.getElementById('reverseStatus');
-    const forwardToggle = document.getElementById('forwardToggle');
-    const reverseToggle = document.getElementById('reverseToggle');
-
-    if (type === 'forward') {
-        forwardStatus.classList.remove('hidden');
-        reverseStatus.classList.add('hidden');
-        forwardToggle.classList.remove('bg-gray-100', 'text-gray-600');
-        forwardToggle.classList.add('bg-blue-600', 'text-white');
-        reverseToggle.classList.remove('bg-blue-600', 'text-white');
-        reverseToggle.classList.add('bg-gray-100', 'text-gray-600');
-    } else if (type === 'reverse') {
-        forwardStatus.classList.add('hidden');
-        reverseStatus.classList.remove('hidden');
-        reverseToggle.classList.remove('bg-gray-100', 'text-gray-600');
-        reverseToggle.classList.add('bg-blue-600', 'text-white');
-        forwardToggle.classList.remove('bg-blue-600', 'text-white');
-        forwardToggle.classList.add('bg-gray-100', 'text-gray-600');
-    }
-}
-</script>
-
-<!-- Analytics Charts Section -->
-<div class="mb-4 bg-white rounded-lg shadow-sm">
-    <div class="border-b border-gray-200 px-4 py-3">
-        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fas fa-chart-bar text-blue-600"></i> Analytics
-        </h2>
-    </div>
-
-    <div class="px-4 py-3">
-        <div class="grid grid-cols-1 gap-4">
-            <!-- Overview Chart -->
-            <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-                <div class="p-2 border-b border-gray-200">
-                    <div class="flex justify-between items-start mb-3">
-                        <div>
-                            <h3 class="text-sm font-bold text-gray-800">Shipments Daily Trends</h3>
-                            {{-- <p class="text-xs text-gray-500 mt-1">Last 30 days performance</p> --}}
-                        </div>
-                        {{-- <p class="text-xs font-semibold text-gray-600">Today</p> --}}
-                    </div>
-
-                    <!-- Metrics Below Title -->
-                    <div class="flex flex-wrap gap-6">
-                        <!-- Manifested -->
-                        <div class="flex items-center gap-3">
-                            <span class="w-1 h-8 rounded" style="background-color: #10B981;"></span>
-                            <div>
-                                <p class="text-xs text-gray-600 font-medium">Manifested</p>
-                                <p class="text-m font-bold text-gray-900">{{$totalShipments[0]->total_record ?? 0}}</p>
-                            </div>
-                        </div>
-
-                        <!-- Picked -->
-                        <div class="flex items-center gap-3">
-                            <span class="w-1 h-8 rounded" style="background-color: #F59E0B;"></span>
-                            <div>
-                                <p class="text-xs text-gray-600 font-medium">Picked</p>
-                                <p class="text-m font-bold text-gray-900">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</p>
-                            </div>
-                        </div>
-
-                        <!-- Delivered -->
-                        <div class="flex items-center gap-3">
-                            <span class="w-1 h-8 rounded" style="background-color: #8B5CF6;"></span>
-                            <div>
-                                <p class="text-xs text-gray-600 font-medium">Delivered</p>
-                                <p class="text-m font-bold text-gray-900">{{$deliveredShipments[0]->total_record ?? 0}}</p>
-                            </div>
-                        </div>
-
-                        <!-- Returned -->
-                        <div class="flex items-center gap-3">
-                            <span class="w-1 h-8 rounded" style="background-color: #EF4444;"></span>
-                            <div>
-                                <p class="text-xs text-gray-600 font-medium">Returned</p>
-                                <p class="text-m font-bold text-gray-900">{{$RTOShipment[0]->total_record ?? 0}}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Chart -->
-                <div class="p-1">
-                    <div id="overviewChart" style="height: 180px;"></div>
-                </div>
-            </div>
-
-            <!-- Status Distribution Chart - Full Width -->
-            {{-- <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-                <div class="p-4 border-b border-gray-200">
-                    <h3 class="text-sm font-bold text-gray-800">Shipment Status Distribution</h3>
-                </div>
-                <div class="p-4">
-                    <div id="statusChart" style="height: 260px;"></div>
-                </div>
-            </div> --}}
-
-            <!-- Performance Metrics -->
-            {{-- <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-4 border border-gray-200">
-                <h3 class="text-sm font-bold text-gray-800 mb-3">Performance Metrics (%)</h3>
-                <div id="performanceChart" style="height: 300px;"></div>
-            </div> --}}
-
-            <!-- Delivery Progress -->
-            {{-- <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-4 border border-gray-200">
-                <h3 class="text-sm font-bold text-gray-800 mb-3">Delivery Progress</h3>
-                <div id="progressChart" style="height: 300px;"></div>
-            </div> --}}
-        </div>
-    </div>
-</div>
-
-<!-- Courier and Shipment Statistics Section -->
-<div class="mb-4 bg-white rounded-lg shadow-sm">
-    <div class="border-b border-gray-200 px-4 py-3 flex items-center justify-between">
-        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fas fa-chart-table text-blue-600"></i>Courier and Shipment Statistics
-        </h2>
-        {{-- <button class="px-3 py-2 text-sm text-blue-600 border border-blue-600 rounded hover:bg-blue-50 transition flex items-center gap-2">
-            <i class="fas fa-download"></i>Export
-        </button> --}}
-    </div>
-
-    <div class="px-4 py-3">
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead class="bg-gray-50 sticky top-0 z-10">
-                    <tr class="border-b-2 border-gray-300">
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">Courier</th>
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">
-                            <i class=" text-blue-600 mr-1"></i>Manifested
-                        </th>
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">
-                            <i class="fas fa-ban text-gray-600 mr-1"></i>Cancelled
-                        </th>
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">Pickup Pending</th>
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">In Transit</th>
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">Out For Delivery</th>
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">NDR</th>
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">Delivered</th>
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">RTO In Transit</th>
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">RTO Delivered</th>
-                        <th class="px-4 py-2 text-left font-bold text-gray-900">Lost / Damaged</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="border-b border-gray-100 hover:bg-gray-50">
-                        <td class="px-4 py-2 font-semibold text-gray-800">Shipping Xpress</td>
-                        <td class="px-4 py-2 text-gray-700">{{$totalShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 text-gray-700">{{$cancelledShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 text-gray-700">{{$totalPendingShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 text-gray-700">{{$inTransitShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 text-gray-700">{{$outForDeliveryShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 text-gray-700">{{$NDRShipment[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 text-gray-700">{{$deliveredShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 text-gray-700">{{$returnInTransitShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 text-gray-700">{{$totalRTO[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 text-gray-700">{{$lostShipments[0]->total_record ?? 0}}</td>
-                    </tr>
-                    <tr class="bg-gray-50 border-b border-gray-200">
-                        <td class="px-4 py-2 font-bold text-gray-800">Total</td>
-                        <td class="px-4 py-2 font-bold text-gray-900">{{$totalShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 font-bold text-gray-900">{{$cancelledShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 font-bold text-gray-900">{{$totalPendingShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 font-bold text-gray-900">{{$inTransitShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 font-bold text-gray-900">{{$outForDeliveryShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 font-bold text-gray-900">{{$NDRShipment[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 font-bold text-gray-900">{{$deliveredShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 font-bold text-gray-900">{{$returnInTransitShipments[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 font-bold text-gray-900">{{$totalRTO[0]->total_record ?? 0}}</td>
-                        <td class="px-4 py-2 font-bold text-gray-900">{{$lostShipments[0]->total_record ?? 0}}</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-<!-- Delivery Performance Section -->
-<div class="mb-4 bg-white rounded-lg shadow-sm">
-    <div class="border-b border-gray-200 px-4 py-2">
-        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fas fa-tachometer-alt text-blue-600"></i>Delivery Performance
-        </h2>
-    </div>
-
-    <div class="px-4 py-2">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Average OFD Per Day -->
-            <div class="p-2 border border-gray-200 rounded-lg">
-                <div class="flex items-start justify-between mb-3">
-                    <div>
-                        <p class="text-sm text-gray-600 font-medium">Average OFD Per Day
-                            <i class="fas fa-info-circle text-gray-400 ml-1" title="Out For Delivery average per day"></i>
-                        </p>
-                        <p class="text-m font-bold text-gray-900 mt-2">
-                            {{ round(($outForDeliveryShipments[0]->total_record ?? 0) / 30, 1) }}
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-1 bg-green-50 px-3 py-2 rounded">
-                        <i class="fas fa-arrow-up text-green-600 text-sm"></i>
-                        <span class="text-m font-semibold text-green-600">{{ round(($outForDeliveryShipments[0]->total_record ?? 0) / max($totalShipments[0]->total_record ?? 1, 1) * 100, 1) }}%</span>
-                    </div>
-                </div>
-                {{-- <div class="text-xs text-gray-500">Based on 30 days average</div> --}}
-            </div>
-
-            <!-- Average NDR Per Day -->
-            <div class="p-2 border border-gray-200 rounded-lg">
-                <div class="flex items-start justify-between mb-3">
-                    <div>
-                        <p class="text-sm text-gray-600 font-medium">Average NDR Per Day
-                            <i class="fas fa-info-circle text-gray-400 ml-1" title="No Delivery Reason average per day"></i>
-                        </p>
-                        <p class="text-m font-bold text-gray-900 mt-2">
-                            {{ round(($NDRShipment[0]->total_record ?? 0) / 30, 1) }}
-                        </p>
-                    </div>
-                    <div class="flex items-center gap-1 bg-orange-50 px-3 py-2 rounded">
-                        <i class="fas fa-arrow-down text-orange-600 text-sm"></i>
-                        <span class="text-m font-semibold text-orange-600">{{ round(($NDRShipment[0]->total_record ?? 0) / max($totalShipments[0]->total_record ?? 1, 1) * 100, 1) }}%</span>
-                    </div>
-                </div>
-                {{-- <div class="text-xs text-gray-500">Based on 30 days average</div> --}}
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- State Performance Section -->
-<div class="mb-4 bg-white rounded-lg shadow-sm">
-    {{-- <div class="border-b border-gray-200 px-4 py-2 flex items-center justify-between">
-        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fas fa-map text-blue-600"></i>State Performance Analytics
-        </h2>
-        <select id="stateSelect" class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
-            <option value="">From All States</option>
-            <option value="karnataka">Karnataka</option>
-            <option value="maharashtra">Maharashtra</option>
-            <option value="tamilnadu">Tamil Nadu</option>
-            <option value="telangana">Telangana</option>
-            <option value="uttarpradesh">Uttar Pradesh</option>
-            <option value="delhi">Delhi</option>
-            <option value="gujrat">Gujarat</option>
-            <option value="westbengal">West Bengal</option>
-            <option value="punjab">Punjab</option>
-            <option value="rajasthan">Rajasthan</option>
-        </select>
-    </div> --}}
-
-    <div class="px-4 py-3">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <!-- State Performance Table -->
-            <div class="lg:col-span-2">
-                <div class="overflow-x-auto max-h-96 overflow-y-auto">
+        <div class="px-4 py-4">
+            <!-- Forward Shipments Table -->
+            <div id="forwardStatus" class="status-toggle-section">
+                <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 sticky top-0 z-10">
                             <tr class="border-b-2 border-gray-300">
-                                <th class="px-4 py-2 text-left font-bold text-gray-900">State</th>
-                                <th class="px-4 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-arrow-up text-blue-500 mr-1"></i>Manifested
-                                </th>
-                                <th class="px-4 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-box text-green-500 mr-1"></i>Picked
-                                </th>
-                                <th class="px-4 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-truck text-orange-500 mr-1"></i>Delivery Attempted
-                                </th>
-                                <th class="px-4 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-undo text-red-500 mr-1"></i>RTO
-                                </th>
-                                <th class="px-4 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-clock text-purple-500 mr-1"></i>In TAT %
-                                </th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Status</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Cancelled</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Pickup Pending</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">In Transit</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">OFD</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Delivered</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">NDR</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">RTO In Transit</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Total</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                <td class="px-4 py-3 font-semibold text-gray-800">All India</td>
-                                <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalShipments[0]->total_record ?? 0}}</td>
-                                <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</td>
-                                <td class="px-4 py-3 text-gray-700 font-semibold">{{$outForDeliveryShipments[0]->total_record ?? 0}}</td>
-                                <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalRTO[0]->total_record ?? 0}}</td>
-                                <td class="px-4 py-3 text-gray-700 font-semibold">{{ $deliveryRatio }}%</td>
-                            </tr>
-                            @forelse($statePerformance as $state)
-                            <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                <td class="px-4 py-2 text-gray-800">{{$state->state ?? 'N/A'}}</td>
-                                <td class="px-4 py-2 text-gray-700">{{$state->manifested ?? 0}}</td>
-                                <td class="px-4 py-2 text-gray-700">{{$state->picked ?? 0}}</td>
-                                <td class="px-4 py-2 text-gray-700">{{$state->delivery_attempted ?? 0}}</td>
-                                <td class="px-4 py-2 text-gray-700">{{$state->rto ?? 0}}</td>
-                                <td class="px-4 py-2 text-gray-700">{{$state->tat_percentage ?? 0}}%</td>
-                            </tr>
-                            @empty
-                            <tr class="border-b border-gray-100">
-                                <td colspan="6" class="px-4 py-3 text-center text-gray-500">No state data available</td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- India State Performance Grid -->
-            <div class="lg:col-span-1">
-                <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200 h-full overflow-y-auto max-h-96">
-                    <h3 class="text-sm font-bold text-gray-900 mb-3">Performance Status</h3>
-
-                    @php
-                        $excellent = collect($statePerformance)->filter(function($s) { return $s->tat_percentage >= 90; });
-                        $good = collect($statePerformance)->filter(function($s) { return $s->tat_percentage >= 80 && $s->tat_percentage < 90; });
-                        $average = collect($statePerformance)->filter(function($s) { return $s->tat_percentage < 80; });
-                    @endphp
-
-                    <!-- Excellent Performance -->
-                    <div class="mb-4">
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                            <span class="text-xs font-semibold text-gray-800">Excellent (90-100%)</span>
-                        </div>
-                        @foreach($excellent as $state)
-                        <div class="text-xs text-gray-700 mb-1 pl-5">
-                            <i class="fas fa-check-circle text-green-600 mr-1"></i>
-                            <span class="font-medium">{{$state->state}}</span>: {{$state->tat_percentage}}%
-                        </div>
-                        @endforeach
-                        @if($excellent->isEmpty())
-                        <div class="text-xs text-gray-500 pl-5">-</div>
-                        @endif
-                    </div>
-
-                    <!-- Good Performance -->
-                    <div class="mb-4">
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                            <span class="text-xs font-semibold text-gray-800">Good (80-90%)</span>
-                        </div>
-                        @foreach($good as $state)
-                        <div class="text-xs text-gray-700 mb-1 pl-5">
-                            <i class="fas fa-arrow-right text-yellow-600 mr-1"></i>
-                            <span class="font-medium">{{$state->state}}</span>: {{$state->tat_percentage}}%
-                        </div>
-                        @endforeach
-                        @if($good->isEmpty())
-                        <div class="text-xs text-gray-500 pl-5">-</div>
-                        @endif
-                    </div>
-
-                    <!-- Average Performance -->
-                    <div>
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                            <span class="text-xs font-semibold text-gray-800">Average (&lt;80%)</span>
-                        </div>
-                        @foreach($average as $state)
-                        <div class="text-xs text-gray-700 mb-1 pl-5">
-                            <i class="fas fa-exclamation-circle text-red-600 mr-1"></i>
-                            <span class="font-medium">{{$state->state}}</span>: {{$state->tat_percentage}}%
-                        </div>
-                        @endforeach
-                        @if($average->isEmpty())
-                        <div class="text-xs text-gray-500 pl-5">-</div>
-                        @endif
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-
-<!-- Product Information Section -->
-<div class="mb-4 bg-white rounded-lg shadow-sm">
-    <div class="border-b border-gray-200 px-4 py-2 flex items-center justify-between">
-        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fas fa-box text-blue-600"></i> Product Information
-        </h2>
-        {{-- <div class="flex items-center gap-2">
-            <button class="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white hover:bg-gray-50">Export</button>
-        </div> --}}
-    </div>
-
-    <div class="px-4 py-3">
-        <div class="overflow-x-auto max-h-96 overflow-y-auto">
-            <table class="w-full text-sm">
-                <thead class="bg-gray-50 sticky top-0 z-10">
-                    <tr class="border-b-2 border-gray-200">
-                        <th class="px-4 py-3 text-left font-bold text-gray-900">Product</th>
-                        <th class="px-4 py-3 text-left font-bold text-gray-900">Manifested</th>
-                        <th class="px-4 py-3 text-left font-bold text-gray-900">Cancelled</th>
-                        <th class="px-4 py-3 text-left font-bold text-gray-900">Pickup Pending</th>
-                        <th class="px-4 py-3 text-left font-bold text-gray-900">In Transit</th>
-                        <th class="px-4 py-3 text-left font-bold text-gray-900">Out For Delivery</th>
-                        <th class="px-4 py-3 text-left font-bold text-gray-900">NDR</th>
-                        <th class="px-4 py-3 text-left font-bold text-gray-900">Delivered</th>
-                        <th class="px-4 py-3 text-left font-bold text-gray-900">RTO In Transit</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($productStats as $p)
-                    <tr class="border-b border-gray-100 hover:bg-gray-50">
-                        <td class="px-4 py-2 text-gray-800">{{ $p->product }}</td>
-                        <td class="px-4 py-2 text-gray-700">{{ $p->manifested ?? 0 }}</td>
-                        <td class="px-4 py-2 text-gray-700">{{ $p->cancelled ?? 0 }}</td>
-                        <td class="px-4 py-2 text-gray-700">{{ $p->pickup_pending ?? 0 }}</td>
-                        <td class="px-4 py-2 text-gray-700">{{ $p->in_transit ?? 0 }}</td>
-                        <td class="px-4 py-2 text-gray-700">{{ $p->out_for_delivery ?? 0 }}</td>
-                        <td class="px-4 py-2 text-gray-700">{{ $p->ndr ?? 0 }}</td>
-                        <td class="px-4 py-2 text-gray-700">{{ $p->delivered ?? 0 }}</td>
-                        <td class="px-4 py-2 text-gray-700">{{ $p->rto_in_transit ?? 0 }}</td>
-                    </tr>
-                    @empty
-                    <tr>
-                        <td colspan="9" class="px-4 py-3 text-center text-gray-500">No product data available</td>
-                    </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-
-<!-- Shipment Distribution Section -->
-<div class="mb-4 bg-white rounded-lg shadow-sm">
-    <div class="border-b border-gray-200 px-4 py-3">
-        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fas fa-chart-bar text-blue-600"></i>Shipment Distribution
-        </h2>
-    </div>
-
-    <div class="px-4 py-4">
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Price and Payment Type Distribution -->
-            <div>
-                <h3 class="text-sm font-bold text-gray-800 mb-4">Price and Payment Type Distribution</h3>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
-                        <thead class="bg-gray-50">
-                            <tr class="border-b-2 border-gray-200">
-                                <th class="px-3 py-3 text-left font-bold text-gray-900">Price Slab</th>
-                                <th class="px-3 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-box text-blue-500 mr-1"></i>Total Shipments
-                                </th>
-                                <th class="px-3 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-dollar-sign text-green-500 mr-1"></i>COD Shipments
-                                </th>
-                                <th class="px-3 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-credit-card text-purple-500 mr-1"></i>Prepaid Shipments
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($priceDistribution as $price)
-                            <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                <td class="px-3 py-2 text-gray-800 font-medium">{{ $price->price_slab }}</td>
-                                <td class="px-3 py-2 text-gray-700">{{ $price->total_shipments ?? 0 }}</td>
-                                <td class="px-3 py-2 text-gray-700">{{ $price->cod_shipments ?? 0 }}</td>
-                                <td class="px-3 py-2 text-gray-700">{{ $price->prepaid_shipments ?? 0 }}</td>
-                            </tr>
-                            @empty
-                            <tr>
-                                <td colspan="4" class="px-3 py-3 text-center text-gray-500">No price data available</td>
-                            </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <!-- Weight Distribution -->
-            <div>
-                <h3 class="text-sm font-bold text-gray-800 mb-4">Weight Distribution</h3>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-sm">
-                        <thead class="bg-gray-50">
-                            <tr class="border-b-2 border-gray-200">
-                                <th class="px-3 py-3 text-left font-bold text-gray-900">Weight Slab</th>
-                                <th class="px-3 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-box text-blue-500 mr-1"></i>Total Shipments
-                                </th>
-                                <th class="px-3 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-percent text-orange-500 mr-1"></i>Shipment Percent
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($weightDistribution as $weight)
-                            <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                <td class="px-3 py-2 text-gray-800 font-medium">{{ $weight->weight_slab }}</td>
-                                <td class="px-3 py-2 text-gray-700">{{ $weight->total_shipments ?? 0 }}</td>
-                                <td class="px-3 py-2 text-gray-700">
-                                    @php
-                                        $percentage = $totalWeightShipments > 0 ? round(($weight->total_shipments / $totalWeightShipments) * 100, 2) : 0;
-                                    @endphp
-                                    {{ $percentage }}%
+                                <td class="px-4 py-2 font-medium text-gray-800"># Shipments</td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'cancel']) : route('admin.shipments', ['type' => 'cancel']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$cancelledShipments[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'book']) : route('admin.shipments', ['type' => 'book']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$totalPendingShipments[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'inTransit']) : route('admin.shipments', ['type' => 'inTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$inTransitShipments[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'outForDelivery']) : route('admin.shipments', ['type' => 'outForDelivery']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$outForDeliveryShipments[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'delivered']) : route('admin.shipments', ['type' => 'delivered']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$deliveredShipments[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.ndrShipments', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$NDRShipment[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoInTransit']) : route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$returnInTransitShipments[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 font-bold text-gray-900">
+                                    {{($cancelledShipments[0]->total_record ?? 0) + ($totalPendingShipments[0]->total_record ?? 0) + ($inTransitShipments[0]->total_record ?? 0) + ($outForDeliveryShipments[0]->total_record ?? 0) + ($deliveredShipments[0]->total_record ?? 0) + ($NDRShipment[0]->total_record ?? 0) + ($returnInTransitShipments[0]->total_record ?? 0)}}
                                 </td>
                             </tr>
-                            @empty
-                            <tr>
-                                <td colspan="3" class="px-3 py-3 text-center text-gray-500">No weight data available</td>
-                            </tr>
-                            @endforelse
                         </tbody>
                     </table>
                 </div>
             </div>
-        </div>
-    </div>
-    
-</div>
 
-@if(Auth::user()->type == 1 && count($demoVideos) > 0)
-<div class="row mt-4">
-    <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">{{ __('Demo Videos') }}</h5>
-            </div>
-            <div class="card-body">
-                <div class="row g-4">
-                    @foreach($demoVideos as $video)
-                    <div class="col-md-4 col-sm-6 text-center">
-                        <div class="border rounded p-3 h-100 d-flex flex-column">
-                            <h6 class="mb-3">{{ $video->title }}</h6>
-                            <div class="mt-auto">
-                                <a href="{{ asset($video->video_url) }}" target="_blank" class="btn btn-sm btn-outline-primary w-100">
-                                    <i class="bx bx-play-circle me-1"></i> Watch Video
-                                </a>
-                            </div>
-                        </div>
-                    </div>
-                    @endforeach
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-@endif
-
-
-<!-- State Performance Section -->
-{{-- <div class="mb-4 bg-white rounded-lg shadow-sm">
-    <div class="border-b border-gray-200 px-4 py-3 flex items-center justify-between">
-        <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fas fa-map text-blue-600"></i>State Performance Analytics
-        </h2>
-        <select id="stateSelect" class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
-            <option value="">From All States</option>
-            <option value="karnataka">Karnataka</option>
-            <option value="maharashtra">Maharashtra</option>
-            <option value="tamilnadu">Tamil Nadu</option>
-            <option value="telangana">Telangana</option>
-            <option value="uttarpradesh">Uttar Pradesh</option>
-            <option value="delhi">Delhi</option>
-            <option value="gujrat">Gujarat</option>
-            <option value="westbengal">West Bengal</option>
-            <option value="punjab">Punjab</option>
-            <option value="rajasthan">Rajasthan</option>
-        </select>
-    </div>
-
-    <div class="px-4 py-4">
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <!-- State Performance Table -->
-            <div class="lg:col-span-2">
-                <div class="overflow-x-auto max-h-96 overflow-y-auto">
+            <!-- Reverse Shipments Table -->
+            <div id="reverseStatus" class="status-toggle-section hidden">
+                <div class="overflow-x-auto">
                     <table class="w-full text-sm">
                         <thead class="bg-gray-50 sticky top-0 z-10">
                             <tr class="border-b-2 border-gray-300">
-                                <th class="px-4 py-3 text-left font-bold text-gray-900">State</th>
-                                <th class="px-4 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-arrow-up text-blue-500 mr-1"></i>Manifested
-                                </th>
-                                <th class="px-4 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-box text-green-500 mr-1"></i>Picked
-                                </th>
-                                <th class="px-4 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-truck text-orange-500 mr-1"></i>Delivery Attempted
-                                </th>
-                                <th class="px-4 py-3 text-left font-bold text-gray-900">
-                                    <i class="fas fa-clock text-purple-500 mr-1"></i>In TAT %
-                                </th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Status</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Cancelled</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Pickup Pending</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">In Transit</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">OFD</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">NDR</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Delivered</th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Lost </th>
+                                <th class="px-4 py-2 text-left font-bold text-gray-900">Total</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                <td class="px-4 py-3 font-semibold text-gray-800">All India</td>
-                                <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalShipments[0]->total_record ?? 0}}</td>
-                                <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</td>
-                                <td class="px-4 py-3 text-gray-700 font-semibold">{{$outForDeliveryShipments[0]->total_record ?? 0}}</td>
-                                <td class="px-4 py-3 text-gray-700 font-semibold">{{ $deliveryRatio }}%</td>
+                                <td class="px-4 py-2 font-medium text-gray-800"># Shipments</td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'cancelled']) : route('admin.shipments', ['type' => 'cancelled']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$cancelledShipments[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <span class="text-gray-700 font-semibold">0</span>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoInTransit']) : route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$returnInTransitShipments[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <span class="text-gray-700 font-semibold">0</span>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.ndrShipments', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$NDRShipment[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoDelivered']) : route('admin.shipments', ['type' => 'rtoDelivered']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$RTO_delivered[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 text-gray-700">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'lost']) : route('admin.shipments', ['type' => 'lost']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$lostShipments[0]->total_record ?? 0}}
+                                    </a>
+                                </td>
+                                <td class="px-4 py-2 font-bold text-gray-900">
+                                    {{($cancelledShipments[0]->total_record ?? 0) + ($returnInTransitShipments[0]->total_record ?? 0) + ($NDRShipment[0]->total_record ?? 0) + ($lostShipments[0]->total_record ?? 0)}}
+                                </td>
                             </tr>
-                            @forelse($statePerformance as $state)
-                            <tr class="border-b border-gray-100 hover:bg-gray-50">
-                                <td class="px-4 py-3 text-gray-800">{{$state->state ?? 'N/A'}}</td>
-                                <td class="px-4 py-3 text-gray-700">{{$state->manifested ?? 0}}</td>
-                                <td class="px-4 py-3 text-gray-700">{{$state->picked ?? 0}}</td>
-                                <td class="px-4 py-3 text-gray-700">{{$state->delivery_attempted ?? 0}}</td>
-                                <td class="px-4 py-3 text-gray-700">{{$state->tat_percentage ?? 0}}%</td>
-                            </tr>
-                            @empty
-                            <tr class="border-b border-gray-100">
-                                <td colspan="5" class="px-4 py-3 text-center text-gray-500">No state data available</td>
-                            </tr>
-                            @endforelse
                         </tbody>
                     </table>
                 </div>
             </div>
+        </div>
+    </div>
 
-            <!-- India State Performance Grid -->
-            <div class="lg:col-span-1">
-                <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200 h-full overflow-y-auto max-h-96">
-                    <h3 class="text-sm font-bold text-gray-900 mb-3">Performance Status</h3>
+    <script>
+    function toggleStatus(type) {
+        const forwardStatus = document.getElementById('forwardStatus');
+        const reverseStatus = document.getElementById('reverseStatus');
+        const forwardToggle = document.getElementById('forwardToggle');
+        const reverseToggle = document.getElementById('reverseToggle');
 
-                    @php
-                        $excellent = collect($statePerformance)->filter(function($s) { return $s->tat_percentage >= 90; });
-                        $good = collect($statePerformance)->filter(function($s) { return $s->tat_percentage >= 80 && $s->tat_percentage < 90; });
-                        $average = collect($statePerformance)->filter(function($s) { return $s->tat_percentage < 80; });
-                    @endphp
+        if (type === 'forward') {
+            forwardStatus.classList.remove('hidden');
+            reverseStatus.classList.add('hidden');
+            forwardToggle.classList.remove('bg-gray-100', 'text-gray-600');
+            forwardToggle.classList.add('bg-blue-600', 'text-white');
+            reverseToggle.classList.remove('bg-blue-600', 'text-white');
+            reverseToggle.classList.add('bg-gray-100', 'text-gray-600');
+        } else if (type === 'reverse') {
+            forwardStatus.classList.add('hidden');
+            reverseStatus.classList.remove('hidden');
+            reverseToggle.classList.remove('bg-gray-100', 'text-gray-600');
+            reverseToggle.classList.add('bg-blue-600', 'text-white');
+            forwardToggle.classList.remove('bg-blue-600', 'text-white');
+            forwardToggle.classList.add('bg-gray-100', 'text-gray-600');
+        }
+    }
+    </script>
 
-                    <!-- Excellent Performance -->
-                    <div class="mb-4">
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="w-3 h-3 rounded-full bg-green-500"></div>
-                            <span class="text-xs font-semibold text-gray-800">Excellent (90-100%)</span>
+    <!-- Analytics Charts Section -->
+    <div class="mb-4 bg-white rounded-lg shadow-sm">
+        <div class="border-b border-gray-200 px-4 py-3">
+            <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-chart-bar text-blue-600"></i> Analytics
+            </h2>
+        </div>
+
+        <div class="px-4 py-3">
+            <div class="grid grid-cols-1 gap-4">
+                <!-- Overview Chart -->
+                <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-2 border-b border-gray-200">
+                        <div class="flex justify-between items-start mb-3">
+                            <div>
+                                <h3 class="text-sm font-bold text-gray-800">Shipments Daily Trends</h3>
+                                {{-- <p class="text-xs text-gray-500 mt-1">Last 30 days performance</p> --}}
+                            </div>
+                            {{-- <p class="text-xs font-semibold text-gray-600">Today</p> --}}
                         </div>
-                        @foreach($excellent as $state)
-                        <div class="text-xs text-gray-700 mb-1 pl-5">
-                            <i class="fas fa-check-circle text-green-600 mr-1"></i>
-                            <span class="font-medium">{{$state->state}}</span>: {{$state->tat_percentage}}%
+
+                        <!-- Metrics Below Title -->
+                        <div class="flex flex-wrap gap-6">
+                            <!-- Manifested -->
+                            <div class="flex items-center gap-3">
+                                <span class="w-1 h-8 rounded" style="background-color: #10B981;"></span>
+                                <div>
+                                    <p class="text-xs text-gray-600 font-medium">Manifested</p>
+                                    <p class="text-m font-bold text-gray-900">{{$totalShipments[0]->total_record ?? 0}}</p>
+                                </div>
+                            </div>
+
+                            <!-- Picked -->
+                            <div class="flex items-center gap-3">
+                                <span class="w-1 h-8 rounded" style="background-color: #F59E0B;"></span>
+                                <div>
+                                    <p class="text-xs text-gray-600 font-medium">Picked</p>
+                                    <p class="text-m font-bold text-gray-900">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</p>
+                                </div>
+                            </div>
+
+                            <!-- Delivered -->
+                            <div class="flex items-center gap-3">
+                                <span class="w-1 h-8 rounded" style="background-color: #8B5CF6;"></span>
+                                <div>
+                                    <p class="text-xs text-gray-600 font-medium">Delivered</p>
+                                    <p class="text-m font-bold text-gray-900">{{$deliveredShipments[0]->total_record ?? 0}}</p>
+                                </div>
+                            </div>
+
+                            <!-- Returned -->
+                            <div class="flex items-center gap-3">
+                                <span class="w-1 h-8 rounded" style="background-color: #EF4444;"></span>
+                                <div>
+                                    <p class="text-xs text-gray-600 font-medium">Returned</p>
+                                    <p class="text-m font-bold text-gray-900">{{$RTOShipment[0]->total_record ?? 0}}</p>
+                                </div>
+                            </div>
                         </div>
-                        @endforeach
-                        @if($excellent->isEmpty())
-                        <div class="text-xs text-gray-500 pl-5">-</div>
-                        @endif
                     </div>
 
-                    <!-- Good Performance -->
-                    <div class="mb-4">
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
-                            <span class="text-xs font-semibold text-gray-800">Good (80-90%)</span>
-                        </div>
-                        @foreach($good as $state)
-                        <div class="text-xs text-gray-700 mb-1 pl-5">
-                            <i class="fas fa-arrow-right text-yellow-600 mr-1"></i>
-                            <span class="font-medium">{{$state->state}}</span>: {{$state->tat_percentage}}%
-                        </div>
-                        @endforeach
-                        @if($good->isEmpty())
-                        <div class="text-xs text-gray-500 pl-5">-</div>
-                        @endif
+                    <!-- Chart -->
+                    <div class="p-1">
+                        <div id="overviewChart" style="height: 180px;"></div>
                     </div>
+                </div>
 
-                    <!-- Average Performance -->
-                    <div>
-                        <div class="flex items-center gap-2 mb-2">
-                            <div class="w-3 h-3 rounded-full bg-red-500"></div>
-                            <span class="text-xs font-semibold text-gray-800">Average (&lt;80%)</span>
+                <!-- Status Distribution Chart - Full Width -->
+                {{-- <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-4 border-b border-gray-200">
+                        <h3 class="text-sm font-bold text-gray-800">Shipment Status Distribution</h3>
+                    </div>
+                    <div class="p-4">
+                        <div id="statusChart" style="height: 260px;"></div>
+                    </div>
+                </div> --}}
+
+                <!-- Performance Metrics -->
+                {{-- <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-4 border border-gray-200">
+                    <h3 class="text-sm font-bold text-gray-800 mb-3">Performance Metrics (%)</h3>
+                    <div id="performanceChart" style="height: 300px;"></div>
+                </div> --}}
+
+                <!-- Delivery Progress -->
+                {{-- <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg p-4 border border-gray-200">
+                    <h3 class="text-sm font-bold text-gray-800 mb-3">Delivery Progress</h3>
+                    <div id="progressChart" style="height: 300px;"></div>
+                </div> --}}
+            </div>
+        </div>
+    </div>
+
+    <!-- Courier and Shipment Statistics Section -->
+    <div class="mb-4 bg-white rounded-lg shadow-sm">
+        <div class="border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+            <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-chart-table text-blue-600"></i>Courier and Shipment Statistics
+            </h2>
+            {{-- <button class="px-3 py-2 text-sm text-blue-600 border border-blue-600 rounded hover:bg-blue-50 transition flex items-center gap-2">
+                <i class="fas fa-download"></i>Export
+            </button> --}}
+        </div>
+
+        <div class="px-4 py-3">
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 sticky top-0 z-10">
+                        <tr class="border-b-2 border-gray-300">
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">Courier</th>
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">
+                                <i class=" text-blue-600 mr-1"></i>Manifested
+                            </th>
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">
+                                <i class="fas fa-ban text-gray-600 mr-1"></i>Cancelled
+                            </th>
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">Pickup Pending</th>
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">In Transit</th>
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">Out For Delivery</th>
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">NDR</th>
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">Delivered</th>
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">RTO In Transit</th>
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">RTO Delivered</th>
+                            <th class="px-4 py-2 text-left font-bold text-gray-900">Lost / Damaged</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                            <td class="px-4 py-2 font-semibold text-gray-800">Shipping Xpress</td>
+                            <td class="px-4 py-2 text-gray-700">{{$totalShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$cancelledShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$totalPendingShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$inTransitShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$outForDeliveryShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$NDRShipment[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$deliveredShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$returnInTransitShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$totalRTO[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$lostShipments[0]->total_record ?? 0}}</td>
+                        </tr>
+                        <tr class="bg-gray-50 border-b border-gray-200">
+                            <td class="px-4 py-2 font-bold text-gray-800">Total</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$totalShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$cancelledShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$totalPendingShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$inTransitShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$outForDeliveryShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$NDRShipment[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$deliveredShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$returnInTransitShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$totalRTO[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$lostShipments[0]->total_record ?? 0}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delivery Performance Section -->
+    <div class="mb-4 bg-white rounded-lg shadow-sm">
+        <div class="border-b border-gray-200 px-4 py-2">
+            <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-tachometer-alt text-blue-600"></i>Delivery Performance
+            </h2>
+        </div>
+
+        <div class="px-4 py-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Average OFD Per Day -->
+                <div class="p-2 border border-gray-200 rounded-lg">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <p class="text-sm text-gray-600 font-medium">Average OFD Per Day
+                                <i class="fas fa-info-circle text-gray-400 ml-1" title="Out For Delivery average per day"></i>
+                            </p>
+                            <p class="text-m font-bold text-gray-900 mt-2">
+                                {{ round(($outForDeliveryShipments[0]->total_record ?? 0) / 30, 1) }}
+                            </p>
                         </div>
-                        @foreach($average as $state)
-                        <div class="text-xs text-gray-700 mb-1 pl-5">
-                            <i class="fas fa-exclamation-circle text-red-600 mr-1"></i>
-                            <span class="font-medium">{{$state->state}}</span>: {{$state->tat_percentage}}%
+                        <div class="flex items-center gap-1 bg-green-50 px-3 py-2 rounded">
+                            <i class="fas fa-arrow-up text-green-600 text-sm"></i>
+                            <span class="text-m font-semibold text-green-600">
+                                @php
+                                    $totalShipmentsCount = $totalShipments[0]->total_record ?? 0;
+                                    $ofdCount = $outForDeliveryShipments[0]->total_record ?? 0;
+
+                                    $avgOfdPerDay = $ofdCount / 30;
+                                    $avgTotalPerDay = $totalShipmentsCount / 30;
+
+                                    $ofdPercent = $avgTotalPerDay > 0
+                                        ? round(($avgOfdPerDay / $avgTotalPerDay) * 100, 1)
+                                        : 0;
+                                @endphp
+                                {{ $ofdPercent }}%
+                            </span>
                         </div>
-                        @endforeach
-                        @if($average->isEmpty())
-                        <div class="text-xs text-gray-500 pl-5">-</div>
-                        @endif
+                    </div>
+                    <div class="text-xs text-gray-500">
+                        {{ $ofdPercent }}% of daily shipments are OFD
+                    </div>
+                </div>
+                <!-- Average NDR Per Day -->
+                <div class="p-2 border border-gray-200 rounded-lg">
+                    <div class="flex items-start justify-between mb-3">
+                        <div>
+                            <p class="text-sm text-gray-600 font-medium">Average NDR Per Day
+                                <i class="fas fa-info-circle text-gray-400 ml-1" title="No Delivery Reason average per day"></i>
+                            </p>
+                            <p class="text-m font-bold text-gray-900 mt-2">
+                                {{ round(($NDRShipment[0]->total_record ?? 0) / 30, 1) }}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-1 bg-orange-50 px-3 py-2 rounded">
+                            <i class="fas fa-arrow-down text-orange-600 text-sm"></i>
+                            <span class="text-m font-semibold text-orange-600">
+                                @php
+                                    $totalShipmentsCount = $totalShipments[0]->total_record ?? 0;
+                                    $ndrCount = $NDRShipment[0]->total_record ?? 0;
+
+                                    $avgNdrPerDay = $ndrCount / 30;
+                                    $avgTotalPerDay = $totalShipmentsCount / 30;
+
+                                    $ndrPercent = $avgTotalPerDay > 0
+                                        ? round(($avgNdrPerDay / $avgTotalPerDay) * 100, 1)
+                                        : 0;
+                                @endphp
+                                {{ $ndrPercent }}%
+                            </span>
+                        </div>
+                    </div>
+                    <div class="text-xs text-gray-500">
+                        {{ $ndrPercent }}% of daily shipments are NDR
                     </div>
                 </div>
             </div>
         </div>
     </div>
-</div> --}}
+
+    <!-- State Performance Section -->
+    <div class="mb-4 bg-white rounded-lg shadow-sm">
+        {{-- <div class="border-b border-gray-200 px-4 py-2 flex items-center justify-between">
+            <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-map text-blue-600"></i>State Performance Analytics
+            </h2>
+            <select id="stateSelect" class="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:border-blue-500">
+                <option value="">From All States</option>
+                <option value="karnataka">Karnataka</option>
+                <option value="maharashtra">Maharashtra</option>
+                <option value="tamilnadu">Tamil Nadu</option>
+                <option value="telangana">Telangana</option>
+                <option value="uttarpradesh">Uttar Pradesh</option>
+                <option value="delhi">Delhi</option>
+                <option value="gujrat">Gujarat</option>
+                <option value="westbengal">West Bengal</option>
+                <option value="punjab">Punjab</option>
+                <option value="rajasthan">Rajasthan</option>
+            </select>
+        </div> --}}
+
+        <div class="px-4 py-3">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <!-- State Performance Table -->
+                <div class="lg:col-span-2">
+                    <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50 sticky top-0 z-10">
+                                <tr class="border-b-2 border-gray-300">
+                                    <th class="px-4 py-2 text-left font-bold text-gray-900">State</th>
+                                    <th class="px-4 py-3 text-left font-bold text-gray-900">
+                                        <i class="fas fa-arrow-up text-blue-500 mr-1"></i>Manifested
+                                    </th>
+                                    <th class="px-4 py-3 text-left font-bold text-gray-900">
+                                        <i class="fas fa-box text-green-500 mr-1"></i>Picked
+                                    </th>
+                                    <th class="px-4 py-3 text-left font-bold text-gray-900">
+                                        <i class="fas fa-truck text-orange-500 mr-1"></i>Delivery Attempted
+                                    </th>
+                                    <th class="px-4 py-3 text-left font-bold text-gray-900">
+                                        <i class="fas fa-undo text-red-500 mr-1"></i>RTO
+                                    </th>
+                                    <th class="px-4 py-3 text-left font-bold text-gray-900">
+                                        <i class="fas fa-clock text-purple-500 mr-1"></i>In TAT %
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="px-4 py-3 font-semibold text-gray-800">All India</td>
+                                    <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalShipments[0]->total_record ?? 0}}</td>
+                                    <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</td>
+                                    <td class="px-4 py-3 text-gray-700 font-semibold">{{$outForDeliveryShipments[0]->total_record ?? 0}}</td>
+                                    <td class="px-4 py-3 text-gray-700 font-semibold">{{$totalRTO[0]->total_record ?? 0}}</td>
+                                    <td class="px-4 py-3 text-gray-700 font-semibold">{{ $deliveryRatio }}%</td>
+                                </tr>
+                                @forelse($statePerformance as $state)
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="px-4 py-2 text-gray-800">{{$state->state ?? 'N/A'}}</td>
+                                    <td class="px-4 py-2 text-gray-700">{{$state->manifested ?? 0}}</td>
+                                    <td class="px-4 py-2 text-gray-700">{{$state->picked ?? 0}}</td>
+                                    <td class="px-4 py-2 text-gray-700">{{$state->delivery_attempted ?? 0}}</td>
+                                    <td class="px-4 py-2 text-gray-700">{{$state->rto ?? 0}}</td>
+                                    <td class="px-4 py-2 text-gray-700">{{$state->tat_percentage ?? 0}}%</td>
+                                </tr>
+                                @empty
+                                <tr class="border-b border-gray-100">
+                                    <td colspan="6" class="px-4 py-3 text-center text-gray-500">No state data available</td>
+                                </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- India State Performance Grid -->
+                <div class="lg:col-span-1">
+                    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-4 rounded-lg border border-blue-200 h-full overflow-y-auto max-h-96">
+                        <h3 class="text-sm font-bold text-gray-900 mb-3">Performance Status</h3>
+
+                        @php
+                            $excellent = collect($statePerformance)->filter(function($s) { return $s->tat_percentage >= 90; });
+                            $good = collect($statePerformance)->filter(function($s) { return $s->tat_percentage >= 80 && $s->tat_percentage < 90; });
+                            $average = collect($statePerformance)->filter(function($s) { return $s->tat_percentage < 80; });
+                        @endphp
+
+                        <!-- Excellent Performance -->
+                        <div class="mb-4">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                                <span class="text-xs font-semibold text-gray-800">Excellent (90-100%)</span>
+                            </div>
+                            @foreach($excellent as $state)
+                            <div class="text-xs text-gray-700 mb-1 pl-5">
+                                <i class="fas fa-check-circle text-green-600 mr-1"></i>
+                                <span class="font-medium">{{$state->state}}</span>: {{$state->tat_percentage}}%
+                            </div>
+                            @endforeach
+                            @if($excellent->isEmpty())
+                            <div class="text-xs text-gray-500 pl-5">-</div>
+                            @endif
+                        </div>
+
+                        <!-- Good Performance -->
+                        <div class="mb-4">
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                                <span class="text-xs font-semibold text-gray-800">Good (80-90%)</span>
+                            </div>
+                            @foreach($good as $state)
+                            <div class="text-xs text-gray-700 mb-1 pl-5">
+                                <i class="fas fa-arrow-right text-yellow-600 mr-1"></i>
+                                <span class="font-medium">{{$state->state}}</span>: {{$state->tat_percentage}}%
+                            </div>
+                            @endforeach
+                            @if($good->isEmpty())
+                            <div class="text-xs text-gray-500 pl-5">-</div>
+                            @endif
+                        </div>
+
+                        <!-- Average Performance -->
+                        <div>
+                            <div class="flex items-center gap-2 mb-2">
+                                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                                <span class="text-xs font-semibold text-gray-800">Average (&lt;80%)</span>
+                            </div>
+                            @foreach($average as $state)
+                            <div class="text-xs text-gray-700 mb-1 pl-5">
+                                <i class="fas fa-exclamation-circle text-red-600 mr-1"></i>
+                                <span class="font-medium">{{$state->state}}</span>: {{$state->tat_percentage}}%
+                            </div>
+                            @endforeach
+                            @if($average->isEmpty())
+                            <div class="text-xs text-gray-500 pl-5">-</div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Product Information Section -->
+    <div class="mb-4 bg-white rounded-lg shadow-sm">
+        <div class="border-b border-gray-200 px-4 py-2 flex items-center justify-between">
+            <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-box text-blue-600"></i> Product Information
+            </h2>
+            {{-- <div class="flex items-center gap-2">
+                <button class="px-3 py-2 text-sm border border-gray-300 rounded-lg bg-white hover:bg-gray-50">Export</button>
+            </div> --}}
+        </div>
+
+        <div class="px-4 py-3">
+            <div class="overflow-x-auto max-h-96 overflow-y-auto">
+                <table class="w-full text-sm">
+                    <thead class="bg-gray-50 sticky top-0 z-10">
+                        <tr class="border-b-2 border-gray-200">
+                            <th class="px-4 py-3 text-left font-bold text-gray-900">Product</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-900">Manifested</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-900">Cancelled</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-900">Pickup Pending</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-900">In Transit</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-900">Out For Delivery</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-900">NDR</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-900">Delivered</th>
+                            <th class="px-4 py-3 text-left font-bold text-gray-900">RTO In Transit</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($productStats as $p)
+                        <tr class="border-b border-gray-100 hover:bg-gray-50">
+                            <td class="px-4 py-2 text-gray-800">{{ $p->product }}</td>
+                            <td class="px-4 py-2 text-gray-700">{{ $p->manifested ?? 0 }}</td>
+                            <td class="px-4 py-2 text-gray-700">{{ $p->cancelled ?? 0 }}</td>
+                            <td class="px-4 py-2 text-gray-700">{{ $p->pickup_pending ?? 0 }}</td>
+                            <td class="px-4 py-2 text-gray-700">{{ $p->in_transit ?? 0 }}</td>
+                            <td class="px-4 py-2 text-gray-700">{{ $p->out_for_delivery ?? 0 }}</td>
+                            <td class="px-4 py-2 text-gray-700">{{ $p->ndr ?? 0 }}</td>
+                            <td class="px-4 py-2 text-gray-700">{{ $p->delivered ?? 0 }}</td>
+                            <td class="px-4 py-2 text-gray-700">{{ $p->rto_in_transit ?? 0 }}</td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="9" class="px-4 py-3 text-center text-gray-500">No product data available</td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Shipment Distribution Section -->
+    <div class="mb-4 bg-white rounded-lg shadow-sm">
+        <div class="border-b border-gray-200 px-4 py-3">
+            <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-chart-bar text-blue-600"></i>Shipment Distribution
+            </h2>
+        </div>
+
+        <div class="px-4 py-4">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Price and Payment Type Distribution -->
+                <div>
+                    <h3 class="text-sm font-bold text-gray-800 mb-4">Price and Payment Type Distribution</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50">
+                                <tr class="border-b-2 border-gray-200">
+                                    <th class="px-3 py-3 text-left font-bold text-gray-900">Price Slab</th>
+                                    <th class="px-3 py-3 text-left font-bold text-gray-900">
+                                        <i class="fas fa-box text-blue-500 mr-1"></i>Total Shipments
+                                    </th>
+                                    <th class="px-3 py-3 text-left font-bold text-gray-900">
+                                        <i class="fas fa-dollar-sign text-green-500 mr-1"></i>COD Shipments
+                                    </th>
+                                    <th class="px-3 py-3 text-left font-bold text-gray-900">
+                                        <i class="fas fa-credit-card text-purple-500 mr-1"></i>Prepaid Shipments
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($priceDistribution as $price)
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="px-3 py-2 text-gray-800 font-medium">{{ $price->price_slab }}</td>
+                                    <td class="px-3 py-2 text-gray-700">{{ $price->total_shipments ?? 0 }}</td>
+                                    <td class="px-3 py-2 text-gray-700">{{ $price->cod_shipments ?? 0 }}</td>
+                                    <td class="px-3 py-2 text-gray-700">{{ $price->prepaid_shipments ?? 0 }}</td>
+                                </tr>
+                                @empty
+                                <tr>
+                                    <td colspan="4" class="px-3 py-3 text-center text-gray-500">No price data available</td>
+                                </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Weight Distribution -->
+                <div>
+                    <h3 class="text-sm font-bold text-gray-800 mb-4">Weight Distribution</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm">
+                            <thead class="bg-gray-50">
+                                <tr class="border-b-2 border-gray-200">
+                                    <th class="px-3 py-3 text-left font-bold text-gray-900">Weight Slab</th>
+                                    <th class="px-3 py-3 text-left font-bold text-gray-900">
+                                        <i class="fas fa-box text-blue-500 mr-1"></i>Total Shipments
+                                    </th>
+                                    <th class="px-3 py-3 text-left font-bold text-gray-900">
+                                        <i class="fas fa-percent text-orange-500 mr-1"></i>Shipment Percent
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @forelse($weightDistribution as $weight)
+                                <tr class="border-b border-gray-100 hover:bg-gray-50">
+                                    <td class="px-3 py-2 text-gray-800 font-medium">{{ $weight->weight_slab }}</td>
+                                    <td class="px-3 py-2 text-gray-700">{{ $weight->total_shipments ?? 0 }}</td>
+                                    <td class="px-3 py-2 text-gray-700">
+                                        @php
+                                            $percentage = $totalWeightShipments > 0 ? round(($weight->total_shipments / $totalWeightShipments) * 100, 2) : 0;
+                                        @endphp
+                                        {{ $percentage }}%
+                                    </td>
+                                </tr>
+                                @empty
+                                <tr>
+                                    <td colspan="3" class="px-3 py-3 text-center text-gray-500">No weight data available</td>
+                                </tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+    </div>
+
+    @if(Auth::user()->type == 1 && count($demoVideos) > 0)
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ __('Demo Videos') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        @foreach($demoVideos as $video)
+                        <div class="col-md-4 col-sm-6 text-center">
+                            <div class="border rounded p-3 h-100 d-flex flex-column">
+                                <h6 class="mb-3">{{ $video->title }}</h6>
+                                <div class="mt-auto">
+                                    <a href="{{ asset($video->video_url) }}" target="_blank" class="btn btn-sm btn-outline-primary w-100">
+                                        <i class="bx bx-play-circle me-1"></i> Watch Video
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+
 </div>
 
 
@@ -2133,7 +2012,7 @@ function toggleStatus(type) {
                     <h3 class="text-xs font-semibold text-gray-700">Pending Pickup</h3>
                     <i class="fas fa-hourglass-half text-yellow-600"></i>
                 </div>
-                <div class="text-m font-bold text-gray-900">0</div>
+                <div class="text-m font-bold text-gray-900">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</div>
                 <div class="text-xs text-gray-600 mt-2">Awaiting pickup</div>
             </div>
         </div>
@@ -2288,7 +2167,7 @@ function toggleStatus(type) {
                     <h3 class="text-xs font-semibold text-gray-700">RTO Delivered</h3>
                     <i class="fas fa-undo text-indigo-600"></i>
                 </div>
-                <div class="text-m font-bold text-gray-900">{{$totalRTO[0]->total_record ?? 0}}</div>
+                <div class="text-m font-bold text-gray-900">{{$RTO_delivered[0]->total_record ?? 0}}</div>
                 <div class="text-xs text-gray-600 mt-2">Dispatch completed</div>
             </div>
 
@@ -2298,7 +2177,7 @@ function toggleStatus(type) {
                     <h3 class="text-xs font-semibold text-gray-700">RTO %</h3>
                     <i class="fas fa-percent text-red-600"></i>
                 </div>
-                <div class="text-m font-bold text-gray-900">{{ round(($RTOShipment[0]->total_record ?? 0) / max($totalShipments[0]->total_record ?? 1, 1) * 100, 1) }}%</div>
+                <div class="text-m font-bold text-gray-900">{{ round((($RTOShipment[0]->total_record ?? 0) / max($totalShipments[0]->total_record ?? 1, 1) * 100), 1) }}%</div>
                 <div class="text-xs text-gray-600 mt-2">Out of total shipments</div>
             </div>
         </div>

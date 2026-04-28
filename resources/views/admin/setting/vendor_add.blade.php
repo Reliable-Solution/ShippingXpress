@@ -100,7 +100,12 @@ $moduleName = 'Client Management';
                                 </div>
                                 <div class="col-md-6">
                                     <label for="password" class="form-label">{{ __('Password') }}<span style="color: red;">*</span></label>
-                                    <input type="text" class="form-control" id="password" name="password" placeholder="Enter Password" required>
+                                    <div class="input-group">
+                                        <input type="password" class="form-control" id="password" name="password" placeholder="Enter Password" required>
+                                        <button class="btn btn-outline-secondary toggle-password" type="button" onclick="togglePasswordVisibility('password')">
+                                            <i class="fa fa-eye-slash"></i>
+                                        </button>
+                                    </div>
                                     @if($errors->has('password'))
                                         <div class="error">{{ $errors->first('password') }}</div>
                                     @endif
@@ -329,5 +334,21 @@ document.getElementById('vendorForm').addEventListener('submit', function(e) {
     // Allow form submission
     return true;
 });
+
+window.togglePasswordVisibility = function(inputId) {
+    const input = document.getElementById(inputId);
+    const button = event.currentTarget;
+    const icon = button.querySelector('i');
+    
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.remove('fa-eye-slash');
+        icon.classList.add('fa-eye');
+    } else {
+        input.type = 'password';
+        icon.classList.remove('fa-eye');
+        icon.classList.add('fa-eye-slash');
+    }
+};
 </script>
 @endsection

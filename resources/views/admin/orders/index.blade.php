@@ -1054,7 +1054,6 @@ div.dataTables_scroll {
                         data: 'created_date',
                         name: 'created_date',
                     },
-                    @if(Auth::user()->type != 1)
                     {
                         data: 'vendor_order_no',
                         name: 'vendor_order_no',
@@ -1070,19 +1069,12 @@ div.dataTables_scroll {
                             return result;
                         }
                     },
-                    @endif
                     {
                         data: 'products',
                         name: 'products',
                         orderable: true,
                         searchable: true,
                         render: function(data, type, row, meta) {
-                            if (type === 'display') {
-                                return '<div class="editable-cell" data-id="' + row.id + '" data-field="name" data-table="courier_products">' +
-                                    '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
-                                    '<input type="text" class="form-control cell-input d-none" value="' + data + '" style="width:200px;display:inline-block;">' +
-                                    '</div>';
-                            }
                             return data;
                         }
                     },
@@ -1092,12 +1084,6 @@ div.dataTables_scroll {
                         orderable: true,
                         searchable: true,
                         render: function(data, type, row, meta) {
-                            if (type === 'display') {
-                                return '<div class="editable-cell" data-id="' + row.id + '" data-field="sku" data-table="courier_products">' +
-                                    '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
-                                    '<input type="text" class="form-control cell-input d-none" value="' + data + '" style="width:200px;display:inline-block;">' +
-                                    '</div>';
-                            }
                             return data;
                         }
                     },
@@ -1105,12 +1091,6 @@ div.dataTables_scroll {
                         data: 'grand_total',
                         name: 'grand_total',
                         render: function(data, type, row, meta) {
-                            if (type === 'display') {
-                                return '<div class="editable-cell" data-id="' + row.id + '" data-field="amount" data-table="courier_products">' +
-                                    '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
-                                    '<input type="number" class="form-control cell-input d-none" value="' + data + '" style="width:100px;display:inline-block;" min="0">' +
-                                    '</div>';
-                            }
                             return data;
                         }
                     },
