@@ -263,10 +263,189 @@
 
     .cta-box h2 { font-size: 3.5rem; margin-bottom: 24px; }
     .cta-box p { font-size: 1.25rem; opacity: 0.9; margin-bottom: 40px; }
+    
+    .btn-cta-light {
+        background: var(--white);
+        color: var(--primary) !important;
+        padding: 16px 40px;
+        border-radius: 100px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-cta-light:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+        color: var(--primary-dark) !important;
+        background: #f8f9fa;
+    }
+    
+    .btn-cta-outline {
+        background: transparent;
+        color: var(--white) !important;
+        padding: 14px 40px; /* slightly less padding to account for border */
+        border-radius: 100px;
+        font-weight: 800;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        border: 2px solid rgba(255,255,255,0.4);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .btn-cta-outline:hover {
+        background: rgba(255,255,255,0.1);
+        border-color: var(--white);
+        transform: translateY(-3px);
+    }
+
     .courier-logo-item img {
         width: 150px;
         height: 150px;
         object-fit: contain;
+    }
+
+    /* Tracking Form CSS */
+    .track-form-card {
+      background: #fff;
+      border-radius: 28px;
+      box-shadow: 0 8px 32px rgba(80, 80, 160, 0.10);
+      padding: 36px 32px 28px 32px;
+      margin-top: 24px;
+      margin-bottom: 24px;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+      border: none;
+    }
+    .track-form-card .trackby-label {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: #222;
+      margin-bottom: 12px;
+      display: block;
+    }
+    .track-form-card .trackby-options {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .track-form-card .form-check-label {
+      font-weight: 500;
+      color: #444;
+      margin-left: 4px;
+      font-size: 1rem;
+    }
+    .track-form-card .form-check-input:checked {
+      background-color: var(--primary);
+      border-color: var(--primary);
+    }
+    .track-form-card .form-control {
+      border-radius: 8px;
+      font-size: 1.08rem;
+      padding: 0.7rem 1rem;
+      border: 1.5px solid #e0e0e0;
+      background: #fafbfc;
+      margin-bottom: 0.5rem;
+      width: 100%;
+    }
+    .track-form-card .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 0.15rem rgba(236, 24, 66, .10);
+      background: #fff;
+      outline: none;
+    }
+    .track-form-card .error {
+      color: #d32f2f;
+      font-size: 0.98rem;
+      margin-bottom: 0.5rem;
+      margin-top: -0.2rem;
+    }
+    .track-form-card .btn-track {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1.15rem;
+      border-radius: 8px;
+      padding: 0.7rem 0;
+      width: 100%;
+      margin-top: 0.2rem;
+      margin-bottom: 1.2rem;
+      transition: background 0.2s;
+    }
+    .track-form-card .btn-track:hover {
+      background: var(--primary-dark);
+      color: #fff;
+    }
+    .track-form-card .divider {
+      border: none;
+      border-top: 1.5px solid #ececec;
+      margin: 1.5rem 0 1.2rem 0;
+    }
+    .track-form-card .bottomContentWrapper h3 {
+      font-size: 1.13rem;
+      font-weight: 700;
+      color: #222;
+      margin-bottom: 0.3rem;
+    }
+    .track-form-card .bottomContentWrapper p {
+      color: #666;
+      font-size: 1rem;
+      margin-bottom: 0;
+    }
+    .main-container {
+      display: flex;
+      gap: 32px;
+      padding: 40px 24px;
+      max-width: 1400px;
+      margin: auto;
+    }
+    .order-info-card, .tracking-history-card {
+      background: #fff;
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.07);
+      padding: 28px 24px;
+      z-index: 99;
+    }
+    .order-info-card { width: 370px; min-width: 300px; display: flex; flex-direction: column; gap: 12px; height: fit-content; }
+    .order-info-card h3, .tracking-history-card h3 { margin-top: 0; font-size: 20px; color: #222; font-weight: 600; margin-bottom: 18px; }
+    .info-row { font-size: 16px; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+    .info-row span { color: #444; min-width: 140px; display: inline-block; }
+    .info-row b { color: #222; background: #ffe6c1; padding: 2px 6px; border-radius: 4px; font-weight: 600; font-size: 15px; }
+    .shipping-solution { margin-top: 32px; padding: 12px 0 0 0; border-top: 1px solid #f0f0f0; text-align: left; }
+    .shipping-solution img { height: 28px; vertical-align: middle; }
+    .tracking-history-card { flex: 1; min-width: 350px; padding-bottom: 40px; }
+    .timeline { margin-top: 10px; border-left: 3px solid #e0e6ed; padding-left: 32px; position: relative; }
+    .timeline-event { display: flex; align-items: flex-start; margin-bottom: 38px; position: relative; min-height: 48px; }
+    .timeline-icon { position: absolute; left: -49px; top: 0; background: #2196f3; color: #fff; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 2px 6px rgba(33, 150, 243, 0.12); }
+    .timeline-content { flex: 1; min-width: 0; }
+    .event-title { font-weight: 600; font-size: 16px; color: #222; margin-bottom: 2px; }
+    .event-location { color: #2196f3; font-size: 14px; margin-bottom: 2px; }
+    .event-desc { color: #666; font-size: 14px; margin-bottom: 2px; }
+    .event-time { min-width: 140px; text-align: right; color: #888; font-size: 13px; margin-left: 16px; white-space: nowrap; }
+    .custom-message { padding: 12px 18px; border-radius: 8px; font-size: 16px; font-weight: 500; display: flex; align-items: center; margin-bottom: 15px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.05); }
+    .custom-message.success { background-color: #e6f9ec; color: #2e7d32; border-left: 5px solid #2e7d32; }
+    .custom-message .icon { margin-right: 10px; font-size: 18px; }
+    .custom-message.error { background-color: #fdecea; color: #d32f2f; border-left: 5px solid #d32f2f; }
+    @media (max-width: 900px) {
+      .main-container { flex-direction: column; gap: 24px; padding: 16px; }
+      .order-info-card { width: 100%; min-width: 0; }
+      .tracking-history-card { min-width: 0; }
+    }
+    @media (max-width: 768px) {
+      .timeline-event { display: block; }
+      .event-time { text-align: start !important; margin-left: 0 !important; }
+    }
+    @media (max-width: 600px) {
+      .track-form-card { padding: 18px 6vw; max-width: 98vw; }
     }
 
     @media (max-width: 768px) {
@@ -298,6 +477,43 @@
                 <img src="{{ asset('frontend/img/hero_premium.png') }}" alt="ShippingXpress Dashboard" class="img-fluid" style="filter: drop-shadow(0 20px 50px var(--primary-glow));">
             </div> -->
         </div>
+    </div>
+</section>
+
+<!-- Tracking Section -->
+<section class="tracking-section" style="padding: 80px 0; background: #fff; border-bottom: 1px solid rgba(0,0,0,0.05);" id="track-shipment">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 mb-5 mb-lg-0" data-aos="fade-right">
+                <span class="section-label">Real-Time Tracking</span>
+                <h2 class="mb-4" style="font-size: 3.5rem; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; line-height: 1.1; color: var(--charcoal);">Track your <br> <span style="color: var(--primary);">orders easily</span></h2>
+                <p style="font-size: 1.15rem; color: var(--mid-grey); line-height: 1.6; margin-bottom: 20px;">Just enter your AWB tracking number &amp; it’s done. Stay updated with the real-time status of your shipments directly from our platform.</p>
+                <img src="{{ asset('frontend/img/tracking.png') }}" class="img-fluid mt-4" style="max-width: 80%; border-radius: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.05);" alt="Track Shipment">
+            </div>
+            <div class="col-lg-6" data-aos="fade-left">
+                <div class="track-form-card m-0" style="max-width: 100%; margin: 0;">
+                  <form id="idForm" action="" method="POST" autocomplete="off">
+                    @csrf
+                    <label class="trackby-label">Track By:</label>
+                    <div class="trackby-options mb-2">
+                      <div class="form-check form-check-inline">
+                        <input class="form-check-input" type="radio" name="track_by" id="track_by_awb" value="awb" checked autocomplete="off">
+                        <label class="form-check-label" for="track_by_awb">AWB Number</label>
+                      </div>
+                    </div>
+                    <input type="text" class="form-control" id="awb_number" name="awb_number" placeholder="Enter AWB number" value="{{ isset($_GET['awbno'])?$_GET['awbno']:'' }}" required>
+                    <button type="submit" class="btn btn-track btn-disable mt-3">Track now</button>
+                    <!-- <hr class="divider"> -->
+                    <!-- <div class="bottomContentWrapper">
+                        <h3>Can’t Find Your Order Details?</h3>
+                        <p>We sent your AWB tracking number to you via Email &amp; SMS upon order confirmation.</p>
+                    </div> -->
+                  </form>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="main-container tracking-data-append" style="padding-top: 0; padding-bottom: 0;">
     </div>
 </section>
 
@@ -404,9 +620,13 @@
         <div class="cta-box" data-aos="zoom-in">
             <h2>Ready to Scale Your Logistics?</h2>
             <p>Join the Shipping Xpress Network today and experience the difference.</p>
-            <div class="d-flex justify-content-center gap-3">
-                <!-- <a href="{{ config('app.url') }}/register" class="btn btn-light rounded-pill px-5 py-3 fw-bold btn-lg" style="background-color: #fdfcfcff;color: #000000; border-radius: 50px; width: 200px;">Register Now</a> -->
-                <!-- <a href="{{ config('app.url') }}/login" class="btn btn-outline-light rounded-pill px-5 py-3 fw-bold btn-lg">Vendor Login</a> -->
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="{{ config('app.url') }}/login" class="btn-cta-light">
+                    Login
+                </a>
+                <a href="{{ config('app.url') }}/register" class="btn-cta-light">
+                    Register Now
+                </a>
             </div>
         </div>
     </div>
@@ -424,5 +644,56 @@
             });
         });
     });
+</script>
+<script>
+  // Tracking form submit
+  $("#idForm").submit(function(e) {
+    e.preventDefault();
+    $('.btn-disable').prop('disabled', true);
+    var form = $(this);
+    $.ajax({
+        type: "POST",
+        url: "{{ route('public.track_order_ajax') }}",
+        data: form.serialize(),
+        success: function(result)
+        {
+          $('.btn-disable').prop('disabled', false);
+          if (result.message) {
+              if(result.status){
+                var successElement = $('<div class="custom-message success"><span class="icon">✔</span> Tracking Detail Found Successfully</div>');
+                $('#awb_number').after(successElement);
+
+                setTimeout(function() {
+                  successElement.remove();
+                  $('.tracking-data-append').attr('tabindex', -1).focus();
+                }, 2500);
+              }else{
+                var successElement = $('<div class="custom-message error"><span class="icon">✖</span> Tracking Number Not Found or Invalid</div>');
+                $('#awb_number').after(successElement);
+
+                setTimeout(function() {
+                  successElement.remove();
+                }, 2500);
+              }
+            }
+          $('.tracking-data-append').empty();
+          if (result.status && result.data && result.data.trackingDetail) {
+              $('.tracking-data-append').append(result.data.trackingDetail);
+          }
+        },
+        error: function(result) 
+        {
+          $('.btn-disable').prop('disabled', false);
+          alert(result.message);
+        }
+    });
+  });
+  $(document).ready(function(){
+      var awbNo = $('#awb_number').val();
+      if(awbNo !="")
+      {
+        $('.btn-track').click();
+      }
+  });
 </script>
 @endpush

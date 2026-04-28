@@ -252,20 +252,20 @@ class WarehouseController extends Controller
             $warehouse->update($data);
 
             // Call logistics API if logistics partner is selected
-            if (!empty($warehouse->logisticsName)) {
-                $result = $this->addLogisticsAddress($warehouse);
+            // if (!empty($warehouse->logisticsName)) {
+            //     $result = $this->addLogisticsAddress($warehouse);
                 
-                if ($result && isset($result['status']) && $result['status'] === false) {
-                    DB::rollBack();
-                    // Delete new logo if it was uploaded
-                    if ($newLogo && file_exists(public_path($newLogo))) {
-                        unlink(public_path($newLogo));
-                    }
-                    return redirect()->back()
-                        ->withInput()
-                        ->with('error', 'Logistics API Error: ' . ($result['message'] ?? 'Unknown error'));
-                }
-            }
+            //     if ($result && isset($result['status']) && $result['status'] === false) {
+            //         DB::rollBack();
+            //         // Delete new logo if it was uploaded
+            //         if ($newLogo && file_exists(public_path($newLogo))) {
+            //             unlink(public_path($newLogo));
+            //         }
+            //         return redirect()->back()
+            //             ->withInput()
+            //             ->with('error', 'Logistics API Error: ' . ($result['message'] ?? 'Unknown error'));
+            //     }
+            // }
 
             // If success, delete old logo if new one was uploaded
             if ($newLogo && $oldLogo && file_exists(public_path($oldLogo))) {

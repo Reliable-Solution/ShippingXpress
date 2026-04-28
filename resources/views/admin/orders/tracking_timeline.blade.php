@@ -33,7 +33,7 @@
         </div>
         <div class="col-md-3 col-6 mb-3">
             <div class="info-label text-muted small uppercase">Weight</div>
-            <div class="info-value fw-bold">{{ $courier->weight }} kg</div>
+            <div class="info-value fw-bold">{{ $courier->weight }} grams</div>
         </div>
     </div>
     

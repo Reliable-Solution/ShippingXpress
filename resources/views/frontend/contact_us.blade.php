@@ -4,11 +4,11 @@
 
 @section('content')
 <!-- Hero Section -->
-<section class="contact-hero" style="padding: 160px 0 80px; background: linear-gradient(135deg, #141413 0%, #2d3436 100%); position: relative; overflow: hidden; color: white;">
+<section class="contact-hero" style="padding: 160px 0 80px; background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%); position: relative; overflow: hidden; color: #000000;">
     <div class="container text-center">
         <span style="color: #ec1842; text-transform: uppercase; font-weight: 700; letter-spacing: 2px; font-size: 14px; margin-bottom: 12px; display: block;">Get In Touch</span>
         <h1 style="font-size: 4rem; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; line-height: 1.1; margin-bottom: 24px;">We're Here to <span style="color: #ec1842;">Help</span></h1>
-        <p style="font-size: 1.2rem; opacity: 0.7; max-width: 700px; margin: 0 auto 40px; font-weight: 300; line-height: 1.8;">Have questions about our services or need assistance with your shipments? Reach out to our dedicated team of logistics experts.</p>
+        <p style="font-size: 1.2rem; opacity: 0.7; max-width: 700px;  font-weight: 300; line-height: 1.8;">Have questions about our services or need assistance with your shipments? Reach out to our dedicated team of logistics experts.</p>
     </div>
 </section>
 
