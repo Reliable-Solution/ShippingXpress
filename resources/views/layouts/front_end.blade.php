@@ -227,7 +227,7 @@
         @stack('jscripts')
     </div>
 
-    <script data-cfasync="false" src="{{ asset('frontend/js/email-decode.min.js') }}"></script>
+    <!-- <script data-cfasync="false" src="{{ asset('frontend/js/email-decode.min.js') }}"></script> -->
     <script>
         if (window.matchMedia("(max-width: 767px)").matches) {
                 const firstMenuItem = document.querySelector("#main_menu li:first-child");

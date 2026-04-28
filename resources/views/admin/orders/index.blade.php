@@ -484,12 +484,14 @@ div.dataTables_scroll {
                             <th>{{ __('SKU') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 8 : 7 }}" data-title="SKU"></i></th>
                             <th>{{ __('Payment') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 9 : 8 }}" data-title="Payment"></i></th>
                             <th>{{ __('Transport Mode') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 10 : 9 }}" data-title="Transport Mode"></i></th>
-                            <th>{{ __('Shipping Charges') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 11 : 10 }}" data-title="Shipping Charges"></i></th>
-                            <th>{{ __('Method') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 12 : 11 }}" data-title="Method"></i></th>
-                            <th>{{ __('Customer') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 13 : 12 }}" data-title="Customer"></i></th>
-                            <th>{{ __('Phone') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 14 : 13 }}" data-title="Phone"></i></th>
-                            <th>{{ __('Address') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 15 : 14 }}" data-title="Address"></i></th>
-                            <th>{{ __('Weight') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 16 : 15 }}" data-title="Weight"></i></th>
+                            @if(Auth::user()->type != 1)
+                            <th>{{ __('Shipping Charges') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="11" data-title="Shipping Charges"></i></th>
+                            @endif
+                            <th>{{ __('Method') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 12 : 10 }}" data-title="Method"></i></th>
+                            <th>{{ __('Customer') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 13 : 11 }}" data-title="Customer"></i></th>
+                            <th>{{ __('Phone') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 14 : 12 }}" data-title="Phone"></i></th>
+                            <th>{{ __('Address') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 15 : 13 }}" data-title="Address"></i></th>
+                            <th>{{ __('Weight') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 16 : 14 }}" data-title="Weight"></i></th>
                             <th data-orderable="false">{{ __('label') }}</th>
                             <th data-orderable="false">{{ __('Action') }}</th>
                         </tr>
@@ -1054,6 +1056,7 @@ div.dataTables_scroll {
                         data: 'created_date',
                         name: 'created_date',
                     },
+                    @if(Auth::user()->type != 1)
                     {
                         data: 'vendor_order_no',
                         name: 'vendor_order_no',
@@ -1069,6 +1072,7 @@ div.dataTables_scroll {
                             return result;
                         }
                     },
+                    @endif
                     {
                         data: 'products',
                         name: 'products',
@@ -1101,7 +1105,7 @@ div.dataTables_scroll {
                             return data;
                         }
                     },
-
+                    @if(Auth::user()->type != 1)
                     {
                         data: 'shipping_charges',
                         name: 'shipping_charges',
@@ -1109,13 +1113,14 @@ div.dataTables_scroll {
                             return data;
                         }
                     },
+                    @endif
                     {
                         data: 'payment_method',
                         name: 'payment_method',
                         render: function(data, type, row) {
-                            if (row.transport_mode == 'SURFACE') {
+                            if (row.transport_mode == 'Surface') {
                                 return data + ' <br><i class="fa fa-truck" style="color: #ec1842;" aria-hidden="true"></i>';
-                            } else if (row.transport_mode == 'AIR') {
+                            } else if (row.transport_mode == 'Express') {
                                 return data + ' <br><i class="fa fa-plane" style="color: #ec1842;" aria-hidden="true"></i>';
                             } else {
                                 return data;

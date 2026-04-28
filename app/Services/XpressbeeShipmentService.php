@@ -516,7 +516,6 @@ class XpressbeeShipmentService
         $statusMap = [
 
             'PP' => 1,      // Pending Pickup
-            'RT' => 9,      // Ready for Pickup / Manifest Received
 
             'IT' => 5,      // In Transit
 
@@ -524,11 +523,13 @@ class XpressbeeShipmentService
 
             'DL' => 8,      // Delivered
 
-            'EX' => 14,     // Exception / NDR
+            'RT' => 9,      // Ready for Pickup / Manifest Received
 
             'RT-IT' => 10,  // RTO In Transit
 
             'RT-DL' => 13,  // RTO Delivered
+            
+            'EX' => 14,     // Exception / NDR
 
         ];
 

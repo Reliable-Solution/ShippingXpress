@@ -131,59 +131,59 @@
 </section>
 
 <!-- FAQ Section -->
-<section style="padding: 100px 0; background: #fff;">
+<section style="padding: 100px 0; background: #f7f6f2;">
     <div class="container">
         <div class="text-center mb-5">
-            <span style="color: #ec1842; text-transform: uppercase; font-weight: 700; letter-spacing: 2px; font-size: 14px; margin-bottom: 12px; display: block;">FAQ</span>
+            <span style="color: #ec1842; text-transform: uppercase; font-weight: 700; letter-spacing: 2px; font-size: 24px; margin-bottom: 12px; display: block;">FAQ</span>
             <h2 style="font-size: 3rem; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: #141413;">Common Questions</h2>
         </div>
         <div class="row justify-content-center">
             <div class="col-lg-8">
-                <div class="accordion" id="faqAccordion">
-                    <div class="accordion-item" style="border: none; border-bottom: 1px solid rgba(0,0,0,0.05); margin-bottom: 10px;">
+                <div class="accordion custom-accordion" id="faqAccordion">
+                    <div class="accordion-item">
                         <h2 class="accordion-header" id="headingOne">
-                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" style="background: none; color: #141413; font-weight: 700; padding: 25px 0; font-size: 1.1rem;">
-                                Q. How can I track my shipment?
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                                How can I track my shipment?
                             </button>
                         </h2>
-                        <div id="collapseOne" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
-                            <div class="accordion-body" style="padding: 0 0 25px; color: #6b7280; line-height: 1.7;">
+                        <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
                                 Enter your tracking ID on our website or mobile app to see real-time delivery status.
                             </div>
                         </div>
                     </div>
-                    <div class="accordion-item" style="border: none; border-bottom: 1px solid rgba(0,0,0,0.05); margin-bottom: 10px;">
+                    <div class="accordion-item">
                         <h2 class="accordion-header" id="headingTwo">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" style="background: none; color: #141413; font-weight: 700; padding: 25px 0; font-size: 1.1rem;">
-                                Q. Do you provide same-day delivery?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                                Do you provide same-day delivery?
                             </button>
                         </h2>
-                        <div id="collapseTwo" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                            <div class="accordion-body" style="padding: 0 0 25px; color: #6b7280; line-height: 1.7;">
+                        <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
                                 Yes, same-day and next-day delivery options are available in select cities.
                             </div>
                         </div>
                     </div>
-                    <div class="accordion-item" style="border: none; border-bottom: 1px solid rgba(0,0,0,0.05); margin-bottom: 10px;">
+                    <div class="accordion-item">
                         <h2 class="accordion-header" id="headingThree">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" style="background: none; color: #141413; font-weight: 700; padding: 25px 0; font-size: 1.1rem;">
-                                Q. What items can I ship?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                                What items can I ship?
                             </button>
                         </h2>
-                        <div id="collapseThree" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                            <div class="accordion-body" style="padding: 0 0 25px; color: #6b7280; line-height: 1.7;">
+                        <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
                                 From small parcels to large cargo — documents, gifts, products, and more (except restricted goods).
                             </div>
                         </div>
                     </div>
-                    <div class="accordion-item" style="border: none; border-bottom: 1px solid rgba(0,0,0,0.05); margin-bottom: 10px;">
+                    <div class="accordion-item">
                         <h2 class="accordion-header" id="headingFour">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" style="background: none; color: #141413; font-weight: 700; padding: 25px 0; font-size: 1.1rem;">
-                                Q. Can businesses integrate with Shipping Express?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                                Can businesses integrate with Shipping Express?
                             </button>
                         </h2>
-                        <div id="collapseFour" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
-                            <div class="accordion-body" style="padding: 0 0 25px; color: #6b7280; line-height: 1.7;">
+                        <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                            <div class="accordion-body">
                                 Absolutely. We offer API integration for eCommerce and ERP systems for seamless shipping automation.
                             </div>
                         </div>
@@ -206,12 +206,36 @@
 
 @push('styles')
 <style>
-    .accordion-button:not(.collapsed) {
-        box-shadow: none;
+    .custom-accordion .accordion-item {
+        background-color: #fff;
+        border: 1px solid rgba(0,0,0,0.05);
+        border-radius: 16px !important;
+        margin-bottom: 16px;
+        overflow: hidden;
+        transition: all 0.3s ease;
     }
-    .accordion-button:focus {
-        border-color: transparent;
-        box-shadow: none;
+    .custom-accordion .accordion-item:hover {
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+    }
+    .custom-accordion .accordion-button {
+        background-color: #fff;
+        color: #141413;
+        font-weight: 700;
+        font-size: 1.1rem;
+        padding: 24px;
+        box-shadow: none !important;
+        border: none !important;
+        outline: none !important;
+    }
+    .custom-accordion .accordion-button:not(.collapsed) {
+        color: #ec1842;
+        background-color: #fff;
+        box-shadow: none !important;
+    }
+    .custom-accordion .accordion-body {
+        padding: 0 24px 24px;
+        color: #6b7280;
+        line-height: 1.7;
     }
     .courier-logo-item:hover img {
         transform: scale(1.1);

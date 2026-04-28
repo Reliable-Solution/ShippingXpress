@@ -729,39 +729,34 @@ class DelhiveryShipmentService
             }
             return 10; // RTO In Transit
         }
-        
-        // Priority 2: Check for NDR/Undelivered status
-        // if ($scanType === 'UD') {
-        //     // Undelivered - this is NDR
-        //     if (stripos($scanStatus, 'Undelivered') !== false || 
-        //         stripos($instructions, 'unavailable') !== false ||
-        //         stripos($instructions, 'rejected') !== false ||
-        //         stripos($instructions, 'failed') !== false ||
-        //         stripos($instructions, 'attempt') !== false) {
-        //         return 14; // NDR
-        //     }
-        // }
-        
+
+        // Priority 2: Check for Pending + specific EOD status codes → NDR (14)
+        $ndrStatusCodes = ['EOD-74', 'EOD-15', 'EOD-104', 'EOD-43', 'EOD-86', 'EOD-11', 'EOD-69', 'EOD-6'];
+
+        if ($scanStatus === 'Pending' && in_array($statusCode, $ndrStatusCodes)) {
+            return 14; // NDR - Failed delivery attempt with EOD code
+        }
+
         // Priority 3: Use Scan status for normal flow
         $scanStatusMap = [
             'Manifested' => 1,      // Order Booked
             'In Transit' => 5,      // In Transit
             'Dispatched' => 7,      // Out for Delivery
             'Delivered' => 8,       // Delivered
-            'Pending' => 14,         // Pending delivery attempt
+            'Pending' => 14,        // Pending delivery attempt
         ];
-        
+
         if (!empty($scanStatus) && isset($scanStatusMap[$scanStatus])) {
             return $scanStatusMap[$scanStatus];
         }
-        
+
         // Priority 4: Fallback to main status
         $statusMap = [
             'Manifested' => 1,      // Order Booked
             'In Transit' => 5,      // In Transit
             'Dispatched' => 7,      // Out for Delivery
             'Delivered' => 8,       // Delivered
-            'Pending' => 14,         // Pending delivery attempt
+            'Pending' => 14,        // Pending delivery attempt
         ];
 
         return $statusMap[$delhiveryStatus] ?? 0;

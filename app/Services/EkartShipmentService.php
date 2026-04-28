@@ -851,11 +851,13 @@ class EkartShipmentService
     protected function mapEkartStatusToCourierStatus($ekartStatus)
     {
         $statusMap = [
-            'shipment_created' => 1,      // Order Booked
+            'shipment_created' => 1,
+            'shipment_expected' => 1,
             'pickup_scheduled' => 3,      // Ready for Pickup
             'out_for_pickup' => 4,        // Picked Up
             'pickup_complete' => 4,       // Picked Up
-            'in_transit' => 5,            // In Transit
+            'in_transit' => 5, 
+            'shipment_expected' => 5,           // In Transit
             'out_for_delivery' => 7,      // Out for Delivery
             'deliverey' => 8,             // Delivered
             'rto_in_transit' => 10,       // RTO In Transit

@@ -11,7 +11,7 @@
     }
     @page {
         size: 100mm 100mm;
-        margin: 0;
+        margin: 0 !important;
     }
     @media print {
         .no-print {
@@ -19,6 +19,10 @@
         }
         .label-container {
             page-break-after: always;
+            page-break-inside: avoid;
+        }
+        .label-container:last-child {
+            page-break-after: auto;
         }
     }
     .label-container {
@@ -153,7 +157,7 @@
                             @break
 
                         @case('ekart')
-                            <img src="{{ asset('img/' . $order->courier_logo) }}" style="max-height: 40px; width: auto;" alt="Logo">
+                            <img src="{{ asset('img/' . $order->courier_logo) }}" style="max-height: 60px; width: auto;" alt="Logo">
                             @break
 
                         @case('dtdc')
@@ -168,7 +172,7 @@
                             <img src="{{ asset('img/' . $order->courier_logo) }}" style="max-height: 50px; width: auto;" alt="Logo">
                     @endswitch
 
-                    <div style="font-size: 8px;">{{ $order->transport_mode ?? 'Surface' }}</div>
+                    <div style="font-size: 8px; padding-left: 6px">{{ $order->transport_mode ?? 'Surface' }}</div>
                 @endif                    
                 </div>
                 </div>
@@ -246,7 +250,7 @@
                         @endif
                     </div>
                     @if(isset($order->label_note) && $order->label_note != '')
-                    <div class="footer">
+                    <div class="footer-section">
                         <div style="width: 100%; color: #000000ff; font-size: 10px;">
                             {{ $order->label_note }}
                         </div>

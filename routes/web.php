@@ -38,6 +38,7 @@ Route::get('/orderDataFetch', [HomeController::class,'orderDataFetch'])->name('o
 Route::get('/trackOrder', [HomeController::class,'trackOrder'])->name('trackOrder');
 Route::get('/track-order-url/{awb_number?}', [HomeController::class, 'trackOrderWithAwb'])->name('trackOrderWithAwb');
 Route::post('/trackorderajax', [HomeController::class,'xpressbee_track_order_ajax'])->name('trackorderajax');
+Route::post('/public/track_order_ajax', [\App\Http\Controllers\TrackingController::class, 'trackOrderAjax'])->name('public.track_order_ajax');
 
 Route::middleware([
     'auth:sanctum',

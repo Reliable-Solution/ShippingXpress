@@ -11,7 +11,7 @@
     }
     @page {
         size: 100mm 150mm;
-        margin: 0;
+        margin: 0 !important;
     }
     @media print {
         .no-print {
@@ -19,6 +19,10 @@
         }
         .label-container {
             page-break-after: always;
+            page-break-inside: avoid;
+        }
+        .label-container:last-child {
+            page-break-after: auto;
         }
     }
     .label-container {
