@@ -95,10 +95,66 @@ $moduleName = "Weight Discrepancies"
         background-color: #f8f9fa;
     }
 
-    /* Fix table width */
+    /* Fix table width and container overflow */
     #weight-discrepancies-table {
         width: 100% !important;
         table-layout: auto;
+    }
+
+    .table-container {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        position: relative;
+    }
+
+    .card-datatable {
+        width: 100% !important;
+        overflow-x: hidden;
+    }
+
+    @media (max-width: 575.98px) {
+        /* Pagination Mobile Fix */
+        .dataTables_paginate {
+            display: flex !important;
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+            gap: 2px !important;
+            padding: 10px 5px !important;
+            width: 100% !important;
+            overflow: hidden !important;
+        }
+
+        .dataTables_paginate .paginate_button {
+            padding: 5px 8px !important;
+            font-size: 10px !important;
+            margin: 0 !important;
+            border-radius: 4px !important;
+            min-width: 30px !important;
+            text-align: center !important;
+        }
+
+        .dataTables_paginate .paginate_button.previous,
+        .dataTables_paginate .paginate_button.next {
+            font-weight: bold !important;
+            padding: 5px 10px !important;
+        }
+
+        @media (max-width: 380px) {
+            .dataTables_paginate .paginate_button:not(.previous):not(.next):not(.active) {
+                display: none !important;
+            }
+        }
+
+        .dataTables_info {
+            font-size: 11px !important;
+            text-align: center !important;
+            margin-bottom: 5px !important;
+            width: 100% !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
     }
 </style>
 @endsection
@@ -155,7 +211,7 @@ $moduleName = "Weight Discrepancies"
         <h5 class="card-title mb-0">{{ $moduleName }}</h5>
     </div>
 
-    <div class="card-datatable table-responsive">
+    <div class="card-datatable table-container">
         <table id="weight-discrepancies-table" class="admin-table table table-bordered border-top" style="width: 100% !important;">
             <thead class="table-header">
                 <tr>
@@ -373,12 +429,19 @@ $(document).ready(function() {
                     class: 'text-center'
                 }
             ],
+            responsive: false,
+            scrollX: false,
             displayLength: 10,
             lengthMenu: [10, 25, 50, 100],
-            dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 text-end"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+            pagingType: 'simple_numbers',
+            dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-container"t><"row p-2"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
             language: {
                 search: "Search:",
                 searchPlaceholder: "Search...",
+                paginate: {
+                    previous: 'previous',
+                    next: 'next'
+                }
             }
         });
 

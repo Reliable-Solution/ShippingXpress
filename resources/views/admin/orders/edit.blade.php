@@ -17,14 +17,14 @@
                             <i class="fas fa-edit"></i> {{ __('Edit Order') }} #{{ $courier->order_id }}
                         </h4>
                     </div>
-                    <div class="col-md-6 text-end">
+                    <!-- <div class="col-md-6 text-end">
                         <a href="{{ route('admin.orders.show', $courier->id) }}" class="btn btn-secondary">
                             <i class="fas fa-eye"></i> {{ __('View') }}
                         </a>
                         <button type="button" class="btn btn-danger" onclick="deleteOrder({{ $courier->id }})">
                             <i class="fas fa-trash"></i> {{ __('Delete') }}
                         </button>
-                    </div>
+                    </div> -->
                 </div>
             </div>
 

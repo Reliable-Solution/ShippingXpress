@@ -114,11 +114,11 @@ $moduleName = "Rate Calculator"
                             </div>
                         </div>
                         <div class="row mt-4">
-                            <div class="col text-center">
-                                <button type="submit" class="btn btn-primary px-4 py-2" id="calculateBtn">
+                            <div class="col-12 d-flex flex-column flex-sm-row justify-content-center align-items-stretch align-items-sm-center gap-2">
+                                <button type="submit" class="btn btn-primary btn-lg px-4" id="calculateBtn">
                                     <i class="fas fa-calculator me-2"></i>Calculate
                                 </button>
-                                <button type="button" class="btn btn-secondary px-4 py-2 ms-2" id="resetBtn">
+                                <button type="button" class="btn btn-secondary btn-lg px-4" id="resetBtn">
                                     <i class="fas fa-redo me-2"></i>Reset
                                 </button>
                             </div>

@@ -106,23 +106,23 @@ class PickUpRequestController extends Controller
                         '<span class="badge bg-success">Closed</span>';
                 })
                 ->addColumn('action', function ($row) {
-                    return '
+                    return '<div class="action-buttons d-flex gap-2">
                         <a href="' . route('admin.pickup-requests.edit', $row->id) . '"
-                        class="btn-action btn-edit" title="Edit">
+                            class="btn-action btn-edit" title="Edit">
                             <i class="bx bx-edit-alt"></i>
                         </a>
                         <form action="' . route('admin.pickup-requests.destroy', $row->id) . '"
                             method="POST"
-                            style="display:inline-block;">
+                            class="d-inline-block">
                             ' . csrf_field() . '
                             ' . method_field('DELETE') . '
                             <button type="submit"
                                     class="btn-action btn-delete" title="Delete"
                                     onclick="return confirm(\'Are you sure you want to delete this pickup request?\')">
-                                <i class="bx bx-trash "></i>
+                                <i class="bx bx-trash"></i>
                             </button>
                         </form>
-                    ';
+                    </div>';
                 })
                 ->rawColumns(['pickup_datetime', 'status', 'action'])
                 ->make(true);

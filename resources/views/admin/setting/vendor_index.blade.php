@@ -157,7 +157,7 @@ $moduleName = 'Client Management ';
       <input type="hidden" id="to_date" name="to_date" value="">
       <input type="hidden" id="user_filter" name="user_id" value="">
 
-      <div class="card-datatable table-responsive">
+      <div class="card-datatable table-container">
         <table class="datatables-basic admin-table table table-bordered border-top">
           <thead class="table-header">
             <tr>
@@ -411,7 +411,7 @@ $moduleName = 'Client Management ';
         ],
         displayLength: 50,
         lengthMenu: [50, 75, 100, 250],
-        dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
         scrollX: false
       });
 

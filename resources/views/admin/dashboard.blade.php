@@ -1052,7 +1052,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 @endif
 
 <!-- Date & Category Selection Box -->
-<div class="mb-1 m-4 py-3 bg-white rounded-lg shadow-sm border-b border-gray-200">
+<div class="mb-1 m-2 sm:m-4 py-3 bg-white rounded-lg shadow-sm border-b border-gray-200">
     <div class="px-4">
         <div class="row align-items-end g-3">
             <div class="col-md-5">
@@ -1085,7 +1085,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 <!-- eKart Style Dashboard Layout -->
 
 <!-- Tabs Navigation Section -->
-<div class="mb-1 m-4 py-3 bg-white rounded-lg shadow-sm border-b border-gray-200 ">
+<div class="mb-1 m-2 sm:m-4 py-3 bg-white rounded-lg shadow-sm border-b border-gray-200 ">
     <div class="px-2">
         <div class="flex flex-wrap gap-1 border-b border-gray-200">
             <!-- Overview Tab -->
@@ -1126,7 +1126,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
         </div>
 
         <div class="px-4 py-2">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
                 <!-- Manifested -->
                 <div class="p-2 border border-gray-200 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition">
                     <div class="flex items-center justify-between mb-2">
@@ -1189,7 +1189,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
         </div>
 
         <div class="px-4 py-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
                 <!-- Pending Shipments -->
                 <div class="text-decoration-none">
                     <div class="p-2 border border-gray-200 rounded-lg hover:border-orange-500 hover:bg-orange-50 transition">
@@ -1243,17 +1243,17 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
 <!-- Shipments Status Section with Toggle -->
     <div class="mb-4 bg-white rounded-lg shadow-sm">
-        <div class="border-b border-gray-200 px-4 py-3 flex items-center justify-between">
+        <div class="border-b border-gray-200 px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <h2 class="text-base font-bold text-gray-800 flex items-center gap-2">
                 <i class="fas fa-list-check text-blue-600"></i>Shipments Status
             </h2>
 
             <!-- Toggle Button -->
-            <div class="flex gap-2">
-                <button id="forwardToggle" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition" onclick="toggleStatus('forward')">
+            <div class="flex gap-2 w-full sm:w-auto">
+                <button id="forwardToggle" class="flex-1 sm:flex-none px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition" onclick="toggleStatus('forward')">
                     <i class="fas fa-arrow-right mr-1"></i>Forward
                 </button>
-                <button id="reverseToggle" class="px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition" onclick="toggleStatus('reverse')">
+                <button id="reverseToggle" class="flex-1 sm:flex-none px-4 py-2 text-sm font-semibold text-gray-600 bg-gray-100 rounded-lg hover:bg-gray-200 transition" onclick="toggleStatus('reverse')">
                     <i class="fas fa-arrow-left mr-1"></i>Reverse
                 </button>
             </div>

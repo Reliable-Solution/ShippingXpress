@@ -18,54 +18,47 @@ $moduleName = 'Rate Card';
 
 @section('content')
 <div class="row">
-  <div class="col-lg-12 mb-4 order-0">
     <div class="card">
       <div class="card-header d-flex justify-content-between align-items-center">
         <h5 class="mb-0">Rate Card</h5>
         <a href="{{ route('admin.rate_carts.create') }}" class="btn btn-primary">Add New Rate Card</a>
       </div>
-      <div class="table-responsive">
-        <table class="datatables-basic admin-table table table-bordered border-top mb-0">
-          <thead class="table-header">
-            <tr>
-              <th data-name="sr">Sr</th>
-              <th data-name="name">Name</th>
-              {{-- <th>Type</th>
-              <th>COD Amount</th> --}}
-              <th data-name="actions">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @forelse($rateCarts as $key => $cart)
+      <div class="card-body">
+        <div class="table-container">
+          <table class="datatables-basic admin-table table table-bordered border-top mb-0">
+            <thead class="table-header">
               <tr>
-                <td class="sr-col"></td>
-               <td>{{ $cart->name }}</td>
-                {{-- <td>{{ $cart->type }}</td>
-                <td>{{ number_format($cart->cod_amount ?? 0, 2) }}</td> --}}
-                <td>
-                  @if($cart->name == 'custom')
-                  -
-                  @else
-                    <div class="action-buttons">
-                      <a href="{{ route('admin.rate_carts.edit', $cart->id) }}" class="btn-action btn-edit" title="Edit">
-                        <i class="bx bx-edit"></i>
-                      </a>
-                      <form action="{{ route('admin.rate_carts.destroy', $cart->id) }}" method="POST" style="display:inline-block;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn-action btn-delete" title="Delete" onclick="return confirm('Are you sure?')">
-                          <i class="bx bx-trash"></i>
-                        </button>
-                      </form>
-                    </div>
-                  @endif
-                </td>
+                <th data-name="sr">SR</th>
+                <th data-name="name">NAME</th>
+                <th data-name="actions">ACTIONS</th>
               </tr>
-            @empty
-              <tr><td colspan="4">No rate carts found.</td></tr>
-            @endforelse
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              @forelse($rateCarts as $rateCart)
+                <tr>
+                  <td class="sr-col">{{ $loop->iteration }}</td>
+                  <td>{{ $rateCart->name }}</td>
+                  <td>
+                    <div class="action-buttons d-flex gap-2">
+                        <a href="{{ route('admin.rate_carts.edit', $rateCart->id) }}" class="btn-action btn-edit" title="Edit">
+                            <i class="bx bx-edit-alt"></i>
+                        </a>
+                        <form action="{{ route('admin.rate_carts.destroy', $rateCart->id) }}" method="POST" class="d-inline-block">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn-action btn-delete" title="Delete" onclick="return confirm('Are you sure you want to delete this rate card?')">
+                                <i class="bx bx-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                  </td>
+                </tr>
+              @empty
+                <tr><td colspan="4">No rate carts found.</td></tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -77,8 +70,9 @@ $moduleName = 'Rate Card';
 <script>
 $(document).ready(function() {
   var table = $('.datatables-basic').DataTable({
-    responsive: true,
-    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+    responsive: false,
+    scrollX: false,
+    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
     columnDefs: [
       { 
         targets: 0, 

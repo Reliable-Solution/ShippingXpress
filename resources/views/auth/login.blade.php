@@ -276,12 +276,12 @@
                 @enderror
             </div>
 
-            <div class="form-group">
+            <!-- <div class="form-group">
                 <label class="remember-me">
                     <input type="checkbox" id="remember" name="remember">
                     Remember me
                 </label>
-            </div>
+            </div> -->
 
             <button class="btn-submit" type="submit">Sign In to Dashboard</button>
         </form>

@@ -6,6 +6,25 @@ $moduleName = 'create Warehouse';
 
 @section('title', 'Add Warehouse')
 
+@section('vendor-style')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+  .select2-container--default .select2-selection--single {
+    height: 48px;
+    border: 1px solid #d9dee3;
+    border-radius: 0.5rem;
+    padding-top: 10px;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 46px;
+  }
+</style>
+@endsection
+
+@section('vendor-script')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+@endsection
+
 @section('content')
 @if (\Session::has('success') && !\Session::has('error'))
 <div class="alert alert-success alert-dismissible" role="alert">
@@ -289,13 +308,12 @@ $moduleName = 'create Warehouse';
             </div>
           </div>
 
-          {{-- Submit Buttons --}}
-          <div class="mt-4">
-            <button type="submit" class="btn btn-primary btn-lg">
-              <i class="bx bx-save"></i> Save Warehouse
+          <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
+            <button type="submit" class="btn btn-primary btn-lg flex-fill">
+              <i class="bx bx-save me-1"></i> Save Warehouse
             </button>
-            <a href="{{ route('admin.warehouses.index') }}" class="btn btn-outline-secondary btn-lg">
-              <i class="bx bx-arrow-back"></i> Cancel
+            <a href="{{ route('admin.warehouses.index') }}" class="btn btn-outline-secondary btn-lg flex-fill">
+              <i class="bx bx-arrow-back me-1"></i> Cancel
             </a>
           </div>
         </form>
@@ -382,6 +400,12 @@ document.addEventListener('DOMContentLoaded', function() {
     if (labelNoteInput) {
         document.getElementById('preview-note-section').style.display = labelNoteInput.value ? 'table-row' : 'none';
     }
+    // Initialize Select2 for Vendor selection
+    $('#contact_name').select2({
+        placeholder: 'Select Vendor',
+        allowClear: true,
+        width: '100%'
+    });
 });
 </script>
 @endsection
