@@ -25,7 +25,7 @@
     }
 
     h1, h2, h3, h4 {
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'monospace' !important;
         font-weight: 800;
         letter-spacing: -0.03em;
     }

@@ -41,23 +41,58 @@ $moduleName = "Product Master"
         object-fit: cover;
     }
     
-    /* Fix for dropdown clipping in responsive table */
+    .table-container {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        position: relative;
+    }
     .card-datatable {
-        padding-bottom: 100px !important; /* Add space for the dropdown */
-        margin-bottom: -100px !important;
+        width: 100% !important;
+        overflow-x: hidden;
     }
-    
-    .table-responsive {
-        overflow: visible !important;
-    }
-    
-    .dataTables_wrapper .table-responsive {
-        overflow: visible !important;
-    }
-    
-    /* Ensure the table itself doesn't have restrictive overflow */
-    .admin-table.table-bordered {
-        overflow: visible !important;
+
+    @media (max-width: 575.98px) {
+        /* Pagination & Info Styling (Mobile Only) */
+        .dataTables_paginate {
+            display: flex !important;
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+            gap: 2px !important;
+            padding: 10px 5px !important;
+            width: 100% !important;
+            overflow: hidden !important;
+        }
+
+        .dataTables_paginate .paginate_button {
+            padding: 5px 8px !important;
+            font-size: 10px !important;
+            margin: 0 !important;
+            border-radius: 4px !important;
+            min-width: 30px !important;
+            text-align: center !important;
+        }
+
+        .dataTables_paginate .paginate_button.previous,
+        .dataTables_paginate .paginate_button.next {
+            font-weight: bold !important;
+            padding: 5px 10px !important;
+        }
+
+        /* Hide all page numbers except the active one on mobile to match Pending Client UI */
+        .dataTables_paginate .paginate_button:not(.previous):not(.next):not(.active) {
+            display: none !important;
+        }
+
+        .dataTables_info {
+            font-size: 11px !important;
+            text-align: center !important;
+            margin-bottom: 5px !important;
+            width: 100% !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
     }
 </style>
 @endsection
@@ -78,7 +113,7 @@ $moduleName = "Product Master"
         </a>
     </div>
 
-    <div class="card-datatable table-responsive text-nowrap">
+    <div class="table-container">
         <table id="products-table" class="admin-table table table-bordered border-top" style="width: 100%;">
             <thead class="table-header">
                 <tr>
@@ -126,18 +161,20 @@ $moduleName = "Product Master"
                     { data: 'status_badge', name: 'status' },
                     { data: 'action', name: 'action', orderable: false, searchable: false, class: 'text-center' }
                 ],
-                order: [[2, 'asc']],
+                ordering: false,
                 displayLength: 25,
-                lengthMenu: [25, 50, 100 ,500 ,1000],
-                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6 text-end"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
-                columnDefs: [
-                    { "orderable": false, "targets": "_all" } // Disable header click sorting to prevent conflicts with filter icons
-                ],
+                lengthMenu: [25, 50, 100, 500, 1000],
+                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-container"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+                pagingType: 'simple_numbers',
                 language: {
                     search: "Search:",
                     searchPlaceholder: "Search products...",
-                    processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
-                }
+                    processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> ',
+                    paginate: {
+                        previous: 'previous',
+                        next: 'next'
+                    }
+                },
             });
 
             // Initialize Column Filters with the current table instance

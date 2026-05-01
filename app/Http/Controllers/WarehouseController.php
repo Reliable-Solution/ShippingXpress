@@ -131,25 +131,18 @@ class WarehouseController extends Controller
                            '<small class="text-muted">' . $row->country . ' - ' . $row->zip_code . '</small>';
                 })
                 ->addColumn('action', function ($row) {
-
-                    return '
-                    <a href="' . route('admin.warehouses.edit', $row->id) . '"
-                        class="btn-action btn-edit" title="Edit">
-                            <i class="bx bx-edit-alt "></i>
+                    return '<div class="action-buttons d-flex gap-2">
+                        <a href="' . route('admin.warehouses.edit', $row->id) . '" class="btn-action btn-edit" title="Edit">
+                            <i class="bx bx-edit-alt"></i>
                         </a>
-
-                        <form action="' . route('admin.warehouses.destroy', $row->id) . '"
-                            method="POST"
-                            style="display:inline-block;">
+                        <form action="' . route('admin.warehouses.destroy', $row->id) . '" method="POST" class="d-inline-block">
                             ' . csrf_field() . '
                             ' . method_field('DELETE') . '
-                            <button type="submit"
-                                    class="btn-action btn-delete" title="Delete"
-                                    onclick="return confirm(\'Are you sure you want to delete this warehouse?\')">
+                            <button type="submit" class="btn-action btn-delete" title="Delete" onclick="return confirm(\'Are you sure you want to delete this warehouse?\')">
                                 <i class="bx bx-trash"></i>
                             </button>
                         </form>
-                    ';
+                    </div>';
                 })
 
 

@@ -107,15 +107,13 @@
                         </div>
                     </div>
 
-                    <div class="row mt-4">
-                        <div class="col-12">
-                            <button type="submit" class="btn btn-primary me-2">
+                    <div class="d-flex flex-column flex-sm-row gap-3">
+                            <button type="submit" class="btn btn-primary btn-md flex-fill">
                                 <i class="bx bx-save me-1"></i>{{ __('Create Credit Note') }}
                             </button>
-                            <a href="{{ route('admin.credit-notes.index') }}" class="btn btn-outline-secondary">
+                            <a href="{{ route('admin.credit-notes.index') }}" class="btn btn-outline-secondary btn-md flex-fill">
                                 <i class="bx bx-x me-1"></i>{{ __('Cancel') }}
                             </a>
-                        </div>
                     </div>
                 </form>
             </div>

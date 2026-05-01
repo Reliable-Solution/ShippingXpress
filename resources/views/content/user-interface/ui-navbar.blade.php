@@ -206,14 +206,14 @@
                       <label class="form-label" for="exampleDropdownFormPassword1">Password</label>
                       <input type="password" class="form-control" id="exampleDropdownFormPassword1" placeholder="Password" />
                     </div>
-                    <div class="mb-3">
+                    <!-- <div class="mb-3">
                       <div class="form-check">
                         <input type="checkbox" class="form-check-input" id="dropdownCheck" />
                         <label class="form-check-label" for="dropdownCheck">
                           Remember me
                         </label>
                       </div>
-                    </div>
+                    </div> -->
                     <button type="submit" class="btn btn-primary">Sign in</button>
                   </form>
                 </div>
@@ -307,14 +307,14 @@
                       <label class="form-label" for="exampleDropdownFormPassword2">Password</label>
                       <input type="password" class="form-control" id="exampleDropdownFormPassword2" placeholder="Password" />
                     </div>
-                    <div class="mb-3">
+                    <!-- <div class="mb-3">
                       <div class="form-check">
                         <input type="checkbox" class="form-check-input" id="dropdownCheck1" />
                         <label class="form-check-label" for="dropdownCheck1">
                           Remember me
                         </label>
                       </div>
-                    </div>
+                    </div> -->
                     <button type="submit" class="btn btn-primary">Sign in</button>
                   </form>
                 </div>

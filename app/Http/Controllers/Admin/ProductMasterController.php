@@ -97,26 +97,17 @@ class ProductMasterController extends Controller
                     $method = method_field('DELETE');
 
                     return '
-                    <div class="dropdown">
-                        <button type="button" class="btn p-0 dropdown-toggle hide-arrow" data-bs-toggle="dropdown" data-bs-boundary="viewport">
-                            <i class="bx bx-dots-vertical-rounded"></i>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-end">
-                            <li>
-                                <a class="dropdown-item" href="' . $editUrl . '">
-                                    <i class="bx bx-edit-alt me-1"></i> Edit
-                                </a>
-                            </li>
-                            <li>
-                                <form action="' . $deleteUrl . '" method="POST" onsubmit="return confirm(\'Are you sure you want to delete this product?\')">
-                                    ' . $csrf . '
-                                    ' . $method . '
-                                    <button type="submit" class="dropdown-item text-danger">
-                                        <i class="bx bx-trash me-1"></i> Delete
-                                    </button>
-                                </form>
-                            </li>
-                        </ul>
+                    <div class="action-buttons d-flex gap-2">
+                        <a href="' . $editUrl . '" class="btn-action btn-edit" title="Edit">
+                            <i class="bx bx-edit-alt"></i>
+                        </a>
+                        <form action="' . $deleteUrl . '" method="POST" class="d-inline-block mb-0">
+                            ' . $csrf . '
+                            ' . $method . '
+                            <button type="submit" class="btn-action btn-delete" title="Delete" onclick="return confirm(\'Are you sure you want to delete this product?\')">
+                                <i class="bx bx-trash"></i>
+                            </button>
+                        </form>
                     </div>';
                 })
                 ->rawColumns(['checkbox', 'image', 'product_name_styled', 'product_sku_styled', 'product_price_formatted', 'virtual_product_badge', 'status_badge', 'action'])

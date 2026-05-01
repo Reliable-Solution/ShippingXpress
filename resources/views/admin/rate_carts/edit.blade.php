@@ -7,6 +7,22 @@ $moduleName = 'Edit Rate Card';
 @section('title', 'Edit Rate Cart')
 
 @section('content')
+<style>
+  @media (max-width: 768px) {
+    .rate-table th, .rate-table td {
+      padding: 0.5rem 0.25rem !important;
+      font-size: 0.75rem !important;
+    }
+    .rate-table input.form-control {
+      padding: 0.4rem 0.5rem !important;
+      font-size: 0.8rem !important;
+      min-width: 80px;
+    }
+    .card-header h6 {
+      font-size: 0.9rem;
+    }
+  }
+</style>
 
 @php
 $companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air', 'DTDC Surface', 'DTDC AIR'];
@@ -83,7 +99,7 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air'
                           <input type="number" step="0.1"
                             name="companies[{{ $companyIndex }}][rate_details][{{ $weight }}][weight]"
                             value="{{ $weight }}"
-                            class="form-control form-control-lg weight-input"
+                            class="form-control weight-input"
                             required>
                         </td>
 
@@ -92,7 +108,7 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air'
                               <input type="text"
                               name="companies[{{ $companyIndex }}][rate_details][{{ $weight }}][{{ $zone }}]"
                               value="{{ $rates[$zone] ?? '' }}"
-                              class="form-control form-control-lg"
+                              class="form-control"
                               placeholder="00|00"
                               required>
                           </td>
@@ -120,17 +136,18 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air'
                       <tr>
                         <td>
                           <input type="number" step="0.1"
-                            name="companies[{{ $companyIndex }}][rate_details][0.5][weight]"
-                            value="0.5"
-                            class="form-control form-control-lg weight-input"
+                            name="companies[{{ $companyIndex }}][rate_details][{{ $weight ?? '0.5' }}][weight]"
+                            value="{{ $weight ?? '0.5' }}"
+                            class="form-control weight-input"
                             required>
                         </td>
 
                         @foreach(['within_city','within_state','metro','roi','ne_jk','cod_charges'] as $zone)
                           <td>
                               <input type="text"
-                              name="companies[{{ $companyIndex }}][rate_details][0.5][{{ $zone }}]"
-                              class="form-control form-control-lg"
+                              name="companies[{{ $companyIndex }}][rate_details][{{ $weight ?? '0.5' }}][{{ $zone }}]"
+                              value="{{ $rates[$zone] ?? '' }}"
+                              class="form-control"
                               placeholder="00|00"
                               required>
                           </td>
@@ -198,7 +215,7 @@ document.querySelectorAll('.add-row').forEach(button => {
       <td>
         <input type="number" step="0.1"
           name="companies[${companyIndex}][rate_details][${uniqueKey}][weight]"
-          class="form-control form-control-lg weight-input"
+          class="form-control weight-input"
           placeholder="0.5"
           data-key="${uniqueKey}"
           required>
@@ -208,7 +225,7 @@ document.querySelectorAll('.add-row').forEach(button => {
         <td>
           <input type="text"
             name="companies[${companyIndex}][rate_details][${uniqueKey}][${zone}]"
-            class="form-control form-control-lg"
+            class="form-control"
             placeholder="20|12"
             required>
         </td>

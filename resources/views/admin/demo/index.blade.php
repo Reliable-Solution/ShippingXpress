@@ -13,25 +13,59 @@ $moduleName = "Demo Video";
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/buttons.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/vendor/css/rowgroup.bootstrap5.css') }}" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
-<style>
-    /* Fix for dropdown clipping in responsive table */
+<style>   
+    .table-container {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        position: relative;
+    }
     .card-datatable {
-        overflow: visible !important;
-        padding-bottom: 100px !important; /* Add space for the dropdown */
-        margin-bottom: -100px !important;
+        width: 100% !important;
+        overflow-x: hidden;
     }
-    
-    .table-responsive {
-        overflow: visible !important;
-    }
-    
-    .dataTables_wrapper .table-responsive {
-        overflow: visible !important;
-    }
-    
-    /* Ensure the table itself doesn't have restrictive overflow */
-    .admin-table.table-bordered {
-        overflow: visible !important;
+
+    @media (max-width: 575.98px) {
+        /* Pagination & Info Styling (Mobile Only) */
+        .dataTables_paginate {
+            display: flex !important;
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+            gap: 2px !important;
+            padding: 10px 5px !important;
+            width: 100% !important;
+            overflow: hidden !important;
+        }
+
+        .dataTables_paginate .paginate_button {
+            padding: 5px 8px !important;
+            font-size: 10px !important;
+            margin: 0 !important;
+            border-radius: 4px !important;
+            min-width: 30px !important;
+            text-align: center !important;
+        }
+
+        .dataTables_paginate .paginate_button.previous,
+        .dataTables_paginate .paginate_button.next {
+            font-weight: bold !important;
+            padding: 5px 10px !important;
+        }
+
+        /* Hide all page numbers except the active one on mobile to match Pending Client UI */
+        .dataTables_paginate .paginate_button:not(.previous):not(.next):not(.active) {
+            display: none !important;
+        }
+
+        .dataTables_info {
+            font-size: 11px !important;
+            text-align: center !important;
+            margin-bottom: 5px !important;
+            width: 100% !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
     }
 </style>
 @endsection
@@ -51,7 +85,7 @@ $moduleName = "Demo Video";
     </div>
     @endif
 
-    <div class="card-datatable table-responsive">
+    <div class="table-container">
         <table id="demo-videos-table" class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
             <thead>
                 <tr>
@@ -87,14 +121,19 @@ $moduleName = "Demo Video";
                     { data: 'status', name: 'status' },
                     { data: 'action', name: 'action', orderable: false, searchable: false }
                 ],
-                order: [[1, 'asc']],
+                ordering: false,
                 displayLength: 25,
                 lengthMenu: [25, 50, 100, 500, 1000],
+                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-container"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+                pagingType: 'simple_numbers',
                 language: {
                     search: '',
-                    searchPlaceholder: 'Search Videos'
+                    searchPlaceholder: 'Search Videos',
+                    paginate: {
+                        previous: 'previous',
+                        next: 'next'
+                    }
                 },
-                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
             });
 
             // Adjust search field style to match layout

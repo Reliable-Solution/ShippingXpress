@@ -102,12 +102,12 @@ $moduleName = 'Ticket';
             </div>
           </div>
           
-          <div class="mt-4">
+          <div class="mt-4 d-flex flex-column flex-sm-row gap-2">
             <button type="submit" class="btn btn-primary btn-lg">
-              <i class="bx bx-plus"></i> Create Ticket
+              <i class="bx bx-plus me-1"></i> Create Ticket
             </button>
             <a href="{{ route('admin.tickets.index') }}" class="btn btn-outline-secondary btn-lg">
-              <i class="bx bx-arrow-back"></i> Cancel
+              <i class="bx bx-arrow-back me-1"></i> Cancel
             </a>
           </div>
         </form>

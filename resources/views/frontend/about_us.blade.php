@@ -9,7 +9,7 @@
         <div class="row align-items-center">
             <div class="col-lg-6">
                 <span style="color: #ec1842; text-transform: uppercase; font-weight: 700; letter-spacing: 2px; font-size: 14px; margin-bottom: 12px; display: block;">About Shipping Xpress</span>
-                <h1 style="font-size: 4rem; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: #141413; line-height: 1.1; margin-bottom: 24px;">Delivering Success Through <span style="color: #ec1842;">Smarter</span> Logistics</h1>
+                <h1 style="font-size: 4rem; font-family: 'monospace' !important; font-weight: 800; color: #141413; line-height: 1.1; margin-bottom: 24px;">Delivering Success Through <span style="color: #ec1842;">Smarter</span> Logistics</h1>
                 <p style="font-size: 1.2rem; color: #9a9a94; margin-bottom: 40px; font-weight: 300; line-height: 1.8;">With more than a decade of experience, we worry about the details so you don't have to. When you work with us, you can be sure that your logistics meet every standard of excellence.</p>
                 <div class="d-flex gap-3">
                     <a href="{{ route('create') }}" class="btn" style="background: #ec1842; color: white; padding: 16px 36px; border-radius: 100px; font-weight: 700; text-decoration: none; box-shadow: 0 10px 20px rgba(236, 24, 66, 0.15);">Get Started</a>
@@ -33,7 +33,7 @@
     <div class="container">
         <div class="row justify-content-center text-center mb-5">
             <div class="col-lg-8">
-                <h2 style="font-size: 3rem; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: #141413; margin-bottom: 24px;">Our Vision</h2>
+                <h2 style="font-size: 3rem; font-family: 'monospace' !important; font-weight: 800; color: #141413; margin-bottom: 24px;">Our Vision</h2>
                 <p style="font-size: 1.25rem; color: #4b5563; line-height: 1.8;">At ShippingXpress, our vision is to redefine the shipping and logistics experience through reliability, innovation, and customer satisfaction. We aim to become a global leader in seamless delivery solutions — ensuring every package reaches its destination safely, on time, and with complete transparency. By integrating smart technology and sustainable practices, we’re shaping the future of modern logistics.</p>
             </div>
         </div>
@@ -45,7 +45,7 @@
     <div class="container">
         <div class="text-center mb-5">
             <span style="color: #ec1842; text-transform: uppercase; font-weight: 700; letter-spacing: 2px; font-size: 14px; margin-bottom: 12px; display: block;">Our DNA</span>
-            <h2 style="font-size: 3rem; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: #141413;">Our Core Values</h2>
+            <h2 style="font-size: 3rem; font-family: 'monospace' !important ; font-weight: 800; color: #141413;">Our Core Values</h2>
         </div>
         <div class="row g-4">
             <div class="col-md-4" style="margin-top: 20px; margin-bottom: 20px;">
@@ -135,7 +135,7 @@
     <div class="container">
         <div class="text-center mb-5">
             <span style="color: #ec1842; text-transform: uppercase; font-weight: 700; letter-spacing: 2px; font-size: 24px; margin-bottom: 12px; display: block;">FAQ</span>
-            <h2 style="font-size: 3rem; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; color: #141413;">Common Questions</h2>
+            <h2 style="font-size: 3rem; font-family: 'monospace' !important; font-weight: 800; color: #141413;">Common Questions</h2>
         </div>
         <div class="row justify-content-center">
             <div class="col-lg-8">

@@ -35,8 +35,8 @@ class GenerateCodPayout extends Command
         $this->info('Starting COD Payout Generation (Aggregated)...');
         Log::info('COD Payout Generation: START');
 
-        // 1. Fetch delivered/RTO delivered COD orders that are pending remittance
-        $couriers = Courier::whereIn('courier_status', [8, 13])
+        // 1. Fetch delivered COD orders that are pending remittance
+        $couriers = Courier::where('courier_status', 8)
             ->where('payment_method', 'COD')
             ->where('remittances_status', 'Pending')
             ->where('is_deleted', 0)

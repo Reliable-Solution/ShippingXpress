@@ -489,9 +489,9 @@ table.dataTable:not(#orders-table) thead [class*="sorting"]::after,
 /* Adjust header padding for all tables except Orders */
 table.dataTable:not(#orders-table) thead th,
 table.dataTable:not(#orders-table) thead td,
-table.dataTable:not(#orders-table) thead > tr > th.sorting,
-table.dataTable:not(#orders-table) thead > tr > th.sorting_asc,
-table.dataTable:not(#orders-table) thead > tr > th.sorting_desc {
+table.dataTable:not(#orders-table) thead>tr>th.sorting,
+table.dataTable:not(#orders-table) thead>tr>th.sorting_asc,
+table.dataTable:not(#orders-table) thead>tr>th.sorting_desc {
     padding-right: 12px !important;
 }
 

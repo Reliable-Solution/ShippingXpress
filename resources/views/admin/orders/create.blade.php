@@ -472,7 +472,7 @@ $moduleName = 'Create Order';
                     <input type="hidden" id="hyperlocal_address" name="hyperlocal_address" value="">
                     <input type="hidden" id="postal_code" name="postal_code" value="">
                     <button type="submit" name="submit" class="btn btn-primary">{{ __('Save') }}</button>&nbsp;
-                    <a href="javascript: window.history.back();" name="cancel" class="btn btn-danger">{{ __('Cancel') }}</a>
+                    <a href="javascript: window.history.back();" name="cancel" class="btn btn-secondary flex-fill">{{ __('Cancel') }}</a>
                 </div>
             </div>
         </div>

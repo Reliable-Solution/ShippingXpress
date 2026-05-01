@@ -37,11 +37,79 @@ $moduleName = 'Orders';
         }
 
         .order-card-header {
-            padding: 15px 0px !important;
+            padding: 15px 10px !important;
         }
 
         .all-order {
             padding: 10px !important;
+        }
+
+        /* Pagination Mobile Fix */
+        .dataTables_paginate {
+            display: flex !important;
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+            gap: 2px !important;
+            padding: 10px 5px !important;
+            width: 100% !important;
+            overflow: hidden !important;
+        }
+
+        .dataTables_paginate .paginate_button {
+            padding: 5px 8px !important;
+            font-size: 10px !important;
+            margin: 0 !important;
+            border-radius: 4px !important;
+            min-width: 30px !important;
+            text-align: center !important;
+        }
+
+        .dataTables_paginate .paginate_button.previous,
+        .dataTables_paginate .paginate_button.next {
+            font-weight: bold !important;
+            padding: 5px 10px !important;
+        }
+
+        @media (max-width: 380px) {
+            .dataTables_paginate .paginate_button:not(.previous):not(.next):not(.active) {
+                display: none !important;
+            }
+        }
+
+        .dataTables_info {
+            font-size: 11px !important;
+            text-align: center !important;
+            margin-bottom: 5px !important;
+            width: 100% !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
+
+        /* Move floating settings button higher on mobile to avoid overlap */
+        .column-config-btn {
+            bottom: 20px !important;
+            right: 20px !important;
+            width: 50px !important;
+            height: 50px !important;
+        }
+
+        .column-config-btn i {
+            font-size: 22px !important;
+        }
+
+        .card-datatable {
+            padding-bottom: 80px !important;
+            /* Space for floating button */
+        }
+
+        /* Status Filter Mobile Tweaks */
+        .status-filter-card {
+            min-width: 130px !important;
+        }
+
+        .status-filter-container {
+            padding-bottom: 5px !important;
         }
     }
 
@@ -215,34 +283,35 @@ $moduleName = 'Orders';
         z-index: 10;
         position: relative;
     }
-    
+
     /* Completely disable column reordering */
     .dataTables_wrapper .no-reorder {
         cursor: default !important;
     }
-    
+
     .dataTables_wrapper th {
         cursor: default !important;
     }
-    
+
     /* Disable any ColReorder styling */
     .DTCR_clonedTable,
     .DTCR_pointer {
         display: none !important;
-    }  
-    
+    }
+
     /* Fix dropdown clipping in datatables */
-div.dataTables_scrollBody {
-    overflow: visible !important;
-}
+    div.dataTables_scrollBody {
+        overflow: visible !important;
+    }
 
-div.dataTables_scroll {
-    overflow: visible !important;
-}
+    div.dataTables_scroll {
+        overflow: visible !important;
+    }
 
-.dataTables_wrapper {
-    overflow: visible !important;
-}</style>
+    .dataTables_wrapper {
+        overflow: visible !important;
+    }
+</style>
 @endsection
 
 
@@ -302,12 +371,12 @@ div.dataTables_scroll {
                                         </li>
                                     </ul>
                                 </div>
-                                
+
                                 <!-- Update Status Button -->
                                 <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="modal" data-bs-target="#updateStatusModal">
                                     <i class="bx bx-refresh me-1"></i>{{ __('Update Status') }}
                                 </button>
-                                
+
                                 <!-- Create Order Dropdown -->
                                 <div class="dropdown">
                                     <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
@@ -329,49 +398,57 @@ div.dataTables_scroll {
                             </div>
                         </div>
 
-                        <!-- Export and Create Order in Mobile View -->
-                        <div class="col-12 d-md-none d-flex justify-content-between align-items-center mt-2">
-                            <!-- Export Buttons -->
-                            <div class="dropdown">
-                                <button class="btn btn-outline-primary dropdown-toggle me-2" data-bs-toggle="dropdown">
-                                    <i class="bx bx-download me-1"></i>{{ __('Export') }}
-                                </button>
-                                <ul class="dropdown-menu">
-                                    <li>
-                                        <a class="dropdown-item" href="javascript:void(0)" id="exportPDF">
-                                            <i class="bx bxs-file-pdf me-1 text-danger"></i>{{ __('Export PDF') }}
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item" href="javascript:void(0)" id="exportExcel">
-                                            <i class="bx bxs-file me-1 text-success"></i>{{ __('Export Excel') }}
-                                        </a>
-                                    </li>
-                                </ul>
-                            </div>
-                            
-                            <!-- Update Status Button -->
-                            <button class="btn btn-outline-warning me-2" data-bs-toggle="modal" data-bs-target="#updateStatusModal">
-                                <i class="bx bx-refresh me-1"></i>{{ __('Update Status') }}
-                            </button>
+                        <!-- Export, Update Status, and Create Order in Mobile View -->
+                        <div class="col-12 d-md-none mt-2">
+                            <div class="d-flex flex-column gap-2">
+                                <div class="row g-2 px-0 mx-0">
+                                    <!-- Export Buttons -->
+                                    <div class="col-6 px-0 pe-1">
+                                        <div class="dropdown w-100">
+                                            <button class="btn btn-outline-primary btn-lg dropdown-toggle w-100 px-1" data-bs-toggle="dropdown" style="font-size: 0.85rem;">
+                                                <i class="bx bx-download me-1"></i>{{ __('Export') }}
+                                            </button>
+                                            <ul class="dropdown-menu">
+                                                <li>
+                                                    <a class="dropdown-item" href="javascript:void(0)" id="exportPDF">
+                                                        <i class="bx bxs-file-pdf me-1 text-danger"></i>{{ __('Export PDF') }}
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    <a class="dropdown-item" href="javascript:void(0)" id="exportExcel">
+                                                        <i class="bx bxs-file me-1 text-success"></i>{{ __('Export Excel') }}
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                        </div>
+                                    </div>
 
-                            <!-- Create Order Dropdown -->
-                            <div class="dropdown">
-                                <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
-                                    {{ __('Create Order') }}
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li>
-                                        <a class="dropdown-item" href="{{ route('admin.orders.create', ['category' => 'B2C']) }}">
-                                            <i class="fas fa-plus me-1"></i>{{ __('Create B2C Order') }}
-                                        </a>
-                                    </li>
-                                    <li>
-                                        <a class="dropdown-item" href="{{ route('admin.orders.create', ['category' => 'B2B']) }}">
-                                            <i class="fas fa-plus me-1"></i>{{ __('Create B2B Order') }}
-                                        </a>
-                                    </li>
-                                </ul>
+                                    <!-- Update Status Button -->
+                                    <div class="col-6 px-0 ps-1">
+                                        <button class="btn btn-outline-warning1 btn-lg w-100 px-1" data-bs-toggle="modal" data-bs-target="#updateStatusModal" style="font-size: 0.85rem;">
+                                            <i class="bx bx-refresh me-1"></i>{{ __('Update Status') }}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- Create Order Dropdown -->
+                                <div class="dropdown w-100">
+                                    <button class="btn btn-primary btn-lg dropdown-toggle w-100" data-bs-toggle="dropdown">
+                                        <i class="bx bx-plus me-1"></i>{{ __('Create Order') }}
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end w-100">
+                                        <li>
+                                            <a class="dropdown-item" href="{{ route('admin.orders.create', ['category' => 'B2C']) }}">
+                                                <i class="fas fa-plus me-1"></i>{{ __('Create B2C Order') }}
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="{{ route('admin.orders.create', ['category' => 'B2B']) }}">
+                                                <i class="fas fa-plus me-1"></i>{{ __('Create B2B Order') }}
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -381,7 +458,7 @@ div.dataTables_scroll {
             <!-- Status Toggles -->
             <div class="card-header border-bottom py-2 order-status-header">
                 <div class="d-flex align-items-center">
-                    <div class="d-flex align-items-center gap-3 status-filter-container flex-grow-1">
+                    <div class="d-flex align-items-center gap-3 status-filter-container flex-grow-1 overflow-auto">
                         @php
                         $activeStatus = request('courier_status', '0');
                         @endphp
@@ -410,9 +487,9 @@ div.dataTables_scroll {
                         @endforeach
                     </div>
 
-                    <div class="dropdown more-status-dropdown ms-3">
-                        <button class="btn btn-outline-secondary dropdown-toggle py-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bx bx-dots-horizontal-rounded me-1"></i> More
+                    <div class="dropdown more-status-dropdown ms-2">
+                        <button class="btn btn-outline-secondary dropdown-toggle py-2 px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bx bx-dots-horizontal-rounded"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow">
                             <li><a class="dropdown-item status-filter-item" href="javascript:void(0)" data-status="15">Lost ({{ $statusCounts['lost'] }})</a></li>
@@ -431,13 +508,13 @@ div.dataTables_scroll {
 
             <!-- Courier Sub-filters -->
             <div class="card-header py-2 border-bottom courier-filter-header" style="display: none; background-color: #f8f9fa;">
-                <div class="d-flex align-items-center gap-2 overflow-auto courier-filter-container px-2">
-                    <span class="text-muted small fw-bold me-2">COURlER:</span>
-                    <button class="btn btn-sm btn-outline-primary courier-filter-btn active" data-courier="">All</button>
-                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn" data-courier="xpressbees">Xpressbees (<span class="count">0</span>)</button>
-                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn" data-courier="delhivery">Delhivery (<span class="count">0</span>)</button>
-                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn" data-courier="ekart">Ekart (<span class="count">0</span>)</button>
-                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn" data-courier="dtdc_surface">DTDC (<span class="count">0</span>)</button>
+                <div class="d-flex align-items-center gap-2 overflow-auto courier-filter-container px-2 pb-1" style="scrollbar-width: none; -ms-overflow-style: none;">
+                    <span class="text-muted small fw-bold me-2 text-nowrap">COURIER:</span>
+                    <button class="btn btn-sm btn-outline-primary courier-filter-btn active text-nowrap" data-courier="">All</button>
+                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn text-nowrap" data-courier="xpressbees">Xpressbees (<span class="count">0</span>)</button>
+                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn text-nowrap" data-courier="delhivery">Delhivery (<span class="count">0</span>)</button>
+                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn text-nowrap" data-courier="ekart">Ekart (<span class="count">0</span>)</button>
+                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn text-nowrap" data-courier="dtdc_surface">DTDC (<span class="count">0</span>)</button>
                 </div>
             </div>
 
@@ -451,21 +528,21 @@ div.dataTables_scroll {
             <!-- Filter Section Removed - Now using Popovers -->
 
             <div class="card-datatable">
-                <div id="bulk-actions" class="mb-3 p-3" style="display: none;">
-                    <button type="button" class="btn btn-primary" id="bulk-ship-btn">
-                        <i class="bx bx-package me-1"></i>Bulk Ship Now
+                <div id="bulk-actions" class="mb-3 p-3 overflow-auto gap-2 pb-2 d-none" style="scrollbar-width: none; -ms-overflow-style: none;">
+                    <button type="button" class="btn btn-primary text-nowrap" id="bulk-ship-btn">
+                        <i class="bx bx-package me-1"></i>Bulk Ship
                     </button>
-                    <button type="button" class="btn btn-primary" id="bulk-label-btn">
+                    <button type="button" class="btn btn-primary text-nowrap" id="bulk-label-btn">
                         <i class="bx bx-printer me-1"></i>Bulk Label
                     </button>
-                    <button type="button" class="btn btn-primary" id="bulk-cancel-btn">
+                    <button type="button" class="btn btn-primary text-nowrap" id="bulk-cancel-btn">
                         <i class="bx bx-x-circle me-1"></i>Bulk Cancel
                     </button>
-                    <button type="button" class="btn btn-primary" id="bulk-update-btn">
+                    <button type="button" class="btn btn-primary text-nowrap" id="bulk-update-btn">
                         <i class="bx bx-refresh me-1"></i>Bulk Update
                     </button>
-                    <button type="button" class="btn btn-primary" id="bulk-manifest-btn">
-                        <i class="bx bx-file me-1"></i>Download Manifest
+                    <button type="button" class="btn btn-primary text-nowrap" id="bulk-manifest-btn">
+                        <i class="bx bx-file me-1"></i>Manifest
                     </button>
                 </div>
                 <table id="orders-table" class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
@@ -508,9 +585,9 @@ div.dataTables_scroll {
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="exampleModalLongTitle">Ship Your Package Now</h5>
-                <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
+                <!-- <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
-                </button>
+                </button> -->
             </div>
             <form id="idForm" action="" method="POST">
                 @csrf
@@ -617,7 +694,7 @@ div.dataTables_scroll {
                         <p class="text-white-50 mb-0 small">Select provider for bulk shipment</p>
                     </div>
                 </div>
-                <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+                <!-- <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button> -->
             </div>
             <div class="modal-body p-4">
                 <div class="mb-4">
@@ -653,11 +730,11 @@ div.dataTables_scroll {
                     </div>
                 </div>
             </div>
-            <div class="modal-footer border-0 p-4 pt-0 d-flex justify-content-between">
-                <button type="button" class="btn btn-outline-secondary px-4 py-2 rounded-3 fw-semibold border-2" data-bs-dismiss="modal" style="min-width: 120px;">
+            <div class="modal-footer border-0 p-4 pt-0 d-flex gap-2">
+                <button type="button" class="btn btn-outline-secondary flex-fill py-2 rounded-3 fw-semibold border-2" data-bs-dismiss="modal">
                     Cancel
                 </button>
-                <button type="button" class="btn btn-primary px-4 py-2 rounded-3 fw-bold shadow-sm" id="update-courier-company-btn" style="min-width: 140px; background: linear-gradient(135deg, #8b8b8b 0%, #3f42ef 100%); border: none;">
+                <button type="button" class="btn btn-primary flex-fill py-2 rounded-3 fw-bold shadow-sm" id="update-courier-company-btn" style="background: linear-gradient(135deg, #8b8b8b 0%, #3f42ef 100%); border: none;">
                     <i class="bx bx-check-double me-1"></i> Confirm & Ship
                 </button>
             </div>
@@ -715,17 +792,17 @@ div.dataTables_scroll {
                     <!-- Left Side: Order Details -->
                     <div class="col-lg-4 bg-light p-4 border-end">
                         <h6 class="fw-bold text-dark border-bottom pb-2 mb-3">Order Details</h6>
-                        
+
                         <div class="mb-3">
                             <label class="text-muted small text-uppercase fw-bold d-block mb-1">Pickup From</label>
                             <p id="modal-pickup-from" class="mb-0 fw-semibold text-dark">Loading...</p>
                         </div>
-                        
+
                         <div class="mb-3">
                             <label class="text-muted small text-uppercase fw-bold d-block mb-1">Deliver To</label>
                             <p id="modal-deliver-to" class="mb-0 fw-semibold text-dark">Loading...</p>
                         </div>
-                        
+
                         <div class="row mb-3">
                             <div class="col-6 border-end">
                                 <label class="text-muted small text-uppercase fw-bold d-block mb-1">Order Value</label>
@@ -736,7 +813,7 @@ div.dataTables_scroll {
                                 <p id="modal-payment-mode" class="mb-0 fw-bold text-dark">Loading...</p>
                             </div>
                         </div>
-                        
+
                         <div class="bg-white p-3 rounded-3 shadow-sm border mt-3" id="modal-eway-bill-container" style="display: none;">
                             <label class="text-muted small text-uppercase fw-bold d-block mb-1">E-way Bill Number</label>
                             <div class="input-group input-group-merge">
@@ -745,17 +822,17 @@ div.dataTables_scroll {
                             </div>
                             <small class="text-info fs-tiny mt-1 d-block"><i class="bx bx-info-circle me-1"></i>Required for orders above ₹50,000</small>
                         </div>
-                        
+
                         <input type="hidden" id="modal-order-id">
                     </div>
-                    
+
                     <!-- Right Side: Courier List -->
                     <div class="col-lg-8 p-0">
                         <div class="p-3 border-bottom d-flex justify-content-between align-items-center bg-white sticky-top">
                             <h6 class="mb-0 fw-bold"><span id="courier-count">0</span> Couriers Found</h6>
                             <span class="badge bg-label-info">Real-time Rates</span>
                         </div>
-                        
+
                         <div id="courier-list-container" class="p-0" style="max-height: 500px; overflow-y: auto;">
                             <!-- Courier rows will be appended here -->
                             <div class="text-center py-5">
@@ -810,36 +887,45 @@ div.dataTables_scroll {
     #sticky-scrollbar-inner {
         height: 1px;
     }
+
     /* Shipment Selection Modal Styles */
     #shipmentPartnerModal .courier-row {
         transition: all 0.2s ease-in-out;
         cursor: default;
     }
+
     #shipmentPartnerModal .courier-row:hover {
         background-color: #f8f9fa;
         transform: translateX(5px);
     }
+
     #shipmentPartnerModal .courier-logo-container {
         border: 1px solid #eee;
         transition: border-color 0.2s;
     }
+
     #shipmentPartnerModal .courier-row:hover .courier-logo-container {
         border-color: #696cff;
     }
+
     #shipmentPartnerModal .badge {
         font-weight: 600;
         letter-spacing: 0.3px;
     }
+
     #shipmentPartnerModal .sticky-top {
         z-index: 10;
         top: 0;
     }
+
     #shipmentPartnerModal .fs-tiny {
         font-size: 0.75rem;
     }
+
     .hover-bg-light:hover {
         background-color: #f8f9fa !important;
     }
+
     .transition-all {
         transition: all 0.3s ease;
     }
@@ -921,7 +1007,7 @@ div.dataTables_scroll {
                 <h5 class="modal-title">
                     <i class="bx bx-refresh me-2"></i>{{ __('Update Order Status') }}
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <!-- <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button> -->
             </div>
             <form id="updateStatusForm">
                 @csrf
@@ -954,9 +1040,9 @@ div.dataTables_scroll {
                         </select>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
-                    <button type="submit" class="btn btn-primary" id="updateStatusBtn">
+                <div class="modal-footer d-flex gap-2">
+                    <button type="button" class="btn btn-secondary flex-fill" data-bs-dismiss="modal">{{ __('Cancel') }}</button>
+                    <button type="submit" class="btn btn-primary flex-fill" id="updateStatusBtn">
                         <i class="bx bx-check me-1"></i>{{ __('Update Status') }}
                     </button>
                 </div>
@@ -977,7 +1063,7 @@ div.dataTables_scroll {
 
     $(function() {
         'use strict';
-        
+
         $('.select2').select2({
             width: '100%'
         });
@@ -989,10 +1075,12 @@ div.dataTables_scroll {
             if ($.fn.DataTable.isDataTable(dt_basic_table)) {
                 dt_basic_table.DataTable().destroy();
             }
-            
+
             // Disable ColReorder globally before initialization
-            $.fn.dataTable.ColReorder = function() { return this; };
-            
+            $.fn.dataTable.ColReorder = function() {
+                return this;
+            };
+
             dt_basic = dt_basic_table.DataTable({
                 processing: true,
                 serverSide: true,
@@ -1056,7 +1144,6 @@ div.dataTables_scroll {
                         data: 'created_date',
                         name: 'created_date',
                     },
-                    @if(Auth::user()->type != 1)
                     {
                         data: 'vendor_order_no',
                         name: 'vendor_order_no',
@@ -1064,15 +1151,14 @@ div.dataTables_scroll {
                             var name = row.vendor && row.vendor.name ? row.vendor.name : '-';
                             var mobile = row.vendor && row.vendor.mobile_no ? row.vendor.mobile_no : '';
                             var company = row.vendor && row.vendor.company ? row.vendor.company : '';
-                            
+
                             var result = '<strong>' + name + '</strong>';
                             if (mobile) result += '<br><small class="text-muted">' + mobile + '</small>';
                             if (company) result += '<br><small class="text-muted">' + company + '</small>';
-                            
+
                             return result;
                         }
                     },
-                    @endif
                     {
                         data: 'products',
                         name: 'products',
@@ -1105,7 +1191,6 @@ div.dataTables_scroll {
                             return data;
                         }
                     },
-                    @if(Auth::user()->type != 1)
                     {
                         data: 'shipping_charges',
                         name: 'shipping_charges',
@@ -1113,7 +1198,6 @@ div.dataTables_scroll {
                             return data;
                         }
                     },
-                    @endif
                     {
                         data: 'payment_method',
                         name: 'payment_method',
@@ -1203,8 +1287,8 @@ div.dataTables_scroll {
                             var data = $.map(columns, function(col, i) {
                                 return col.title ?
                                     '<div class="dt-card-item">' +
-                                        '<div class="dt-card-label">' + col.title + '</div>' +
-                                        '<div class="dt-card-value">' + col.data + '</div>' +
+                                    '<div class="dt-card-label">' + col.title + '</div>' +
+                                    '<div class="dt-card-value">' + col.data + '</div>' +
                                     '</div>' :
                                     '';
                             }).join('');
@@ -1222,8 +1306,10 @@ div.dataTables_scroll {
                 deferRender: true,
                 scrollX: false,
                 responsive: false,
-                columnDefs: [
-                    { "orderable": false, "targets": "_all" } // Disable header click sorting to prevent conflicts with filter icons
+                columnDefs: [{
+                        "orderable": false,
+                        "targets": "_all"
+                    } // Disable header click sorting to prevent conflicts with filter icons
                 ],
                 language: {
                     processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
@@ -1270,7 +1356,7 @@ div.dataTables_scroll {
             }
 
             $('.courier-filter-header').show();
-            
+
             // Fetch counts
             $.ajax({
                 url: "{{ route('admin.orders.getCourierCounts') }}",
@@ -1298,7 +1384,7 @@ div.dataTables_scroll {
                 }
             });
         }
-        
+
         // Initial call
         updateCourierFilters();
 
@@ -1426,7 +1512,7 @@ div.dataTables_scroll {
     function openShipModal(orderId) {
         $('#modal-order-id').val(orderId);
         $('#shipmentPartnerModal').modal('show');
-        
+
         // Reset modal state
         $('#courier-list-container').html(`
             <div class="text-center py-5">
@@ -1441,7 +1527,9 @@ div.dataTables_scroll {
         $.ajax({
             url: "{{ route('admin.orders.getOrderShipmentRates') }}",
             type: "GET",
-            data: { id: orderId },
+            data: {
+                id: orderId
+            },
             success: function(response) {
                 if (response.status) {
                     // Update Order Details
@@ -1450,7 +1538,7 @@ div.dataTables_scroll {
                     $('#modal-order-value').text(response.order_details.value);
                     $('#modal-payment-mode').text(response.order_details.payment_mode);
                     $('#modal-applicable-weight').text(response.order_details.weight);
-                    
+
                     // Show/Hide E-way Bill Field
                     if (response.order_details.raw_value > 50000) {
                         $('#modal-eway-bill-container').show();
@@ -1464,14 +1552,14 @@ div.dataTables_scroll {
                     // Update Courier List
                     let courierHtml = '';
                     response.rates.forEach(function(courier) {
-                        let logoClass = courier.key.includes('ekart') ? 'ekart' : 
-                                      (courier.key.includes('delhivery') ? 'delhivery' : 
-                                      (courier.key.includes('xpressbees') ? 'xpressbees' : 'dtdc'));
-                        
+                        let logoClass = courier.key.includes('ekart') ? 'ekart' :
+                            (courier.key.includes('delhivery') ? 'delhivery' :
+                                (courier.key.includes('xpressbees') ? 'xpressbees' : 'dtdc'));
+
                         let logoPath = "{{ asset('img/') }}/" + (
-                            logoClass === 'delhivery' ? 'delhivery-logo-png_seeklogo-356432.png' : 
-                            (logoClass === 'ekart' ? 'ekart-logo-png_seeklogo-664179.png' : 
-                            (logoClass === 'xpressbees' ? 'Logo.png' : 'file-5fd13c93-273e-47f7-9e9d-2c24c1c6f3d8.jpg'))
+                            logoClass === 'delhivery' ? 'delhivery-logo-png_seeklogo-356432.png' :
+                            (logoClass === 'ekart' ? 'ekart-logo-png_seeklogo-664179.png' :
+                                (logoClass === 'xpressbees' ? 'Logo.png' : 'file-5fd13c93-273e-47f7-9e9d-2c24c1c6f3d8.jpg'))
                         );
 
                         courierHtml += `
@@ -1813,10 +1901,10 @@ div.dataTables_scroll {
     function toggleBulkActions() {
         var checkedRows = $('.row-checkbox:checked');
         var checkedCount = checkedRows.length;
-        
+
         if (checkedCount > 0) {
-            $('#bulk-actions').show();
-            
+            $('#bulk-actions').removeClass('d-none').addClass('d-flex');
+
             // Logic for Bulk Manifest and Bulk Ship buttons
             var showManifest = true;
             var showBulkShip = true;
@@ -1827,14 +1915,14 @@ div.dataTables_scroll {
                     if (rowData.courier_status == 0 || rowData.courier_status == "0") {
                         showManifest = false;
                     }
-                    
+
                     // Bulk Ship Now button should only show for weight_status == 1 and courier_status == 0
                     if (rowData.weight_status != 1 || (rowData.courier_status != 0 && rowData.courier_status != "0")) {
                         showBulkShip = false;
                     }
                 }
             });
-            
+
             if (showManifest) {
                 $('#bulk-manifest-btn').show();
             } else {
@@ -1847,7 +1935,7 @@ div.dataTables_scroll {
                 $('#bulk-ship-btn').hide();
             }
         } else {
-            $('#bulk-actions').hide();
+            $('#bulk-actions').removeClass('d-flex').addClass('d-none');
         }
     }
 
@@ -2000,7 +2088,7 @@ div.dataTables_scroll {
                 if (rowData.transport_mode) {
                     transportModes.add(rowData.transport_mode.toUpperCase());
                 }
-                
+
                 // Calculate total value based on payment method
                 var amount = 0;
                 if (rowData.payment_method === 'COD') {
@@ -2533,23 +2621,23 @@ div.dataTables_scroll {
             }
         });
     });
-    
+
     // Update Status Form Submission
     $('#updateStatusForm').on('submit', function(e) {
         e.preventDefault();
-        
+
         var awbNumber = $('#awb_number_input').val().trim();
         var courierStatus = $('#courier_status_select').val();
         var $btn = $('#updateStatusBtn');
         var originalHtml = $btn.html();
-        
+
         if (!awbNumber || !courierStatus) {
             toastr.error('Please fill in all required fields');
             return;
         }
-        
+
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Updating...');
-        
+
         $.ajax({
             url: "{{ route('admin.orders.updateStatusByAwb') }}",
             type: 'POST',
@@ -2560,12 +2648,12 @@ div.dataTables_scroll {
             },
             success: function(response) {
                 $btn.prop('disabled', false).html(originalHtml);
-                
+
                 if (response.status) {
                     toastr.success(response.message);
                     $('#updateStatusModal').modal('hide');
                     $('#updateStatusForm')[0].reset();
-                    
+
                     // Reload the DataTable to show updated status
                     if (typeof dt_basic !== 'undefined') {
                         dt_basic.ajax.reload(null, false);
@@ -2576,19 +2664,19 @@ div.dataTables_scroll {
             },
             error: function(xhr) {
                 $btn.prop('disabled', false).html(originalHtml);
-                
+
                 var errorMsg = 'Failed to update status';
                 if (xhr.responseJSON && xhr.responseJSON.message) {
                     errorMsg = xhr.responseJSON.message;
                 } else if (xhr.responseJSON && xhr.responseJSON.error) {
                     errorMsg = xhr.responseJSON.error;
                 }
-                
+
                 toastr.error(errorMsg);
             }
         });
     });
-    
+
     // Reset form when modal is closed
     $('#updateStatusModal').on('hidden.bs.modal', function() {
         $('#updateStatusForm')[0].reset();

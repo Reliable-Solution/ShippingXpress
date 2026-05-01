@@ -171,7 +171,7 @@ $moduleName = 'Credit Notes';
                             <div class="d-flex flex-wrap gap-2">
                                 <!-- Export Buttons -->
                                 <div class="dropdown">
-                                    <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                                    <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
                                         <i class="bx bx-download me-1"></i>{{ __('Export') }}
                                     </button>
                                     <ul class="dropdown-menu">
@@ -190,7 +190,7 @@ $moduleName = 'Credit Notes';
                                 
                                 @if(Auth::user()->type == 0)
                                 <!-- Create Credit Note Button ---->
-                                <a href="{{ route('admin.credit-notes.create') }}" class="btn btn-primary">
+                                <a href="{{ route('admin.credit-notes.create') }}" class="btn btn-sm btn-primary">
                                     <i class="bx bx-plus me-1"></i>{{ __('Create Credit Note') }}
                                 </a>
                                 @endif
@@ -200,7 +200,7 @@ $moduleName = 'Credit Notes';
                         <!-- Export and Create Credit Note in Mobile View ---->
                         <div class="col-12 d-md-none d-flex justify-content-between align-items-center mt-2">
                             <div class="dropdown">
-                                <button class="btn btn-outline-primary dropdown-toggle me-2" data-bs-toggle="dropdown">
+                                <button class="btn btn-sm btn-outline-primary dropdown-toggle me-2" data-bs-toggle="dropdown">
                                     <i class="bx bx-download me-1"></i>{{ __('Export') }}
                                 </button>
                                 <ul class="dropdown-menu">
@@ -218,7 +218,7 @@ $moduleName = 'Credit Notes';
                             </div>
 
                             @if(Auth::user()->type == 0)
-                            <a href="{{ route('admin.credit-notes.create') }}" class="btn btn-primary">
+                            <a href="{{ route('admin.credit-notes.create') }}" class="btn btn-sm btn-primary">
                                 <i class="bx bx-plus me-1"></i>{{ __('Create Credit Note') }}
                             </a>
                             @endif

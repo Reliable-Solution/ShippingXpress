@@ -63,7 +63,7 @@ $moduleName = 'Warehouse';
         <input type="hidden" id="from_date" name="from_date" value="">
         <input type="hidden" id="to_date" name="to_date" value="">
 
-        <div class="table-responsive">
+        <div class="table-container">
           <table class="datatables-basic admin-table table table-bordered table-hover border-top">
             <thead class="table-header">
               <tr>
@@ -139,8 +139,9 @@ $(document).ready(function() {
       { data: 'is_default', name: 'is_default', orderable: false, searchable: false },
       { data: 'action', name: 'action', orderable: false, searchable: false }
     ],
-    responsive: true,
-    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+    responsive: false,
+    scrollX: false,
+    dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
     displayLength: 25,
     lengthMenu: [25, 50, 100, 500, 1000],
     buttons: [],

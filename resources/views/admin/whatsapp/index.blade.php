@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "WhatsApp Configuration"
+@endphp
+
 @section('title', __('WhatsApp Setting'))
 @section('vendor-style')
 <style>
@@ -12,9 +16,38 @@
     }
     .btn-label-secondary:hover { background-color: #ffd8cc; color: #ff7b4d; }
     .bg-label-primary { background-color: #e7e7ff; color: #696cff; }
-    .form-switch .form-check-input { width: 3em; height: 1.5em; cursor: pointer; }
+    
+    /* Improved Switch Styling */
+    .form-switch .form-check-input { 
+        width: 3.5em; 
+        height: 1.7em; 
+        cursor: pointer; 
+        margin-top: 0;
+    }
+    .form-switch {
+        padding-left: 1px;
+        min-height: 1.7rem;
+    }
+    .form-switch .form-check-label {
+        margin-top: 0.2rem;
+    }
+
     .modal-backdrop.show { opacity: 0.2; }
     .form-control:focus, .form-select:focus { border-color: #ff2d55; box-shadow: 0 0 0 0.25rem rgba(255, 45, 85, 0.1); }
+
+    /* Responsive adjustments for service cards */
+    @media (max-width: 767.98px) {
+        .notification-card .card-body {
+            flex-direction: column;
+            align-items: flex-start !important;
+            gap: 1.5rem;
+        }
+        .service-actions {
+            width: 100%;
+            justify-content: space-between !important;
+            gap: 1rem !important;
+        }
+    }
 </style>
 @endsection
 
@@ -50,15 +83,15 @@
                             <input type="text" class="form-control" id="api_phone_number" name="api_phone_number" value="{{ old('api_phone_number', $setting->api_phone_number) }}">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold d-block" for="is_enabled">{{ __('Enable WhatsApp Notifications') }}</label>
-                            <div class="form-check form-switch mt-2">
+                            <label class="form-label fw-semibold d-block mb-2" for="is_enabled">{{ __('Enable WhatsApp Notifications') }}</label>
+                            <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="is_enabled" name="is_enabled" {{ $setting->is_enabled ? 'checked' : '' }}>
-                                <label class="form-check-label ms-2" for="is_enabled">{{ __('Enabled') }}</label>
+                                <label class="form-check-label ms-2 fw-bold" for="is_enabled">{{ __('Enabled') }}</label>
                             </div>
                         </div>
                     </div>
                     <div class="mt-4">
-                        <button type="submit" class="btn btn-dark fw-bold px-4 py-2 border-0" style="background: black;">{{ __('Save Settings') }}</button>
+                        <button type="submit" class="btn btn-primary btn-md px-5 fw-bold">{{ __('Save Settings') }}</button>
                     </div>
                 </form>
             </div>
@@ -81,25 +114,25 @@
                             <p class="text-muted mb-0 small">{{ $type->message_template }}</p>
                         </div>
                         
-                        <div class="d-flex align-items-center gap-5">
-                            <div class="fw-bold text-dark h5 mb-0">₹{{ number_format($type->price, 2) }}</div>
-                            
-                            <button class="btn btn-label-secondary btn-sm edit-status-type px-3 py-1 fw-semibold" 
-                                    data-id="{{ $type->id }}" 
-                                    data-name="{{ $type->name }}"
-                                    data-template="{{ $type->message_template }}"
-                                    data-price="{{ $type->price }}"
-                                    data-free="{{ $type->is_free ? 'Free' : 'Paid' }}"
-                                    data-enabled="{{ $type->is_enabled ? 1 : 0 }}"
-                                    data-recommended="{{ $type->is_recommended ? 1 : 0 }}">
-                                <i class="bx bx-edit-alt me-1"></i> {{ __('Edit') }}
-                            </button>
-                            
-                            <div class="form-check form-switch mb-0">
-                                <input class="form-check-input toggle-status" type="checkbox" data-id="{{ $type->id }}" {{ $type->is_enabled ? 'checked' : '' }}>
-                                <label class="form-check-label ms-2 fw-bold small text-uppercase">{{ $type->is_enabled ? 'ON' : 'OFF' }}</label>
-                            </div>
+                    <div class="service-actions d-flex align-items-center gap-4 me-md-5">
+                        <div class="fw-bold text-dark h5 mb-0">₹{{ number_format($type->price, 2) }}</div>
+                        
+                        <button class="btn btn-label-secondary btn-sm edit-status-type px-3 py-1 fw-semibold" 
+                                data-id="{{ $type->id }}" 
+                                data-name="{{ $type->name }}"
+                                data-template="{{ $type->message_template }}"
+                                data-price="{{ $type->price }}"
+                                data-free="{{ $type->is_free ? 'Free' : 'Paid' }}"
+                                data-enabled="{{ $type->is_enabled ? 1 : 0 }}"
+                                data-recommended="{{ $type->is_recommended ? 1 : 0 }}">
+                            <i class="bx bx-edit-alt me-1"></i> {{ __('Edit') }}
+                        </button>
+                        
+                        <div class="form-check form-switch mb-0">
+                            <input class="form-check-input toggle-status" type="checkbox" data-id="{{ $type->id }}" {{ $type->is_enabled ? 'checked' : '' }}>
+                            <label class="form-check-label ms-2 fw-bold small text-uppercase">{{ $type->is_enabled ? 'ON' : 'OFF' }}</label>
                         </div>
+                    </div>
                     </div>
                 </div>
             @endforeach

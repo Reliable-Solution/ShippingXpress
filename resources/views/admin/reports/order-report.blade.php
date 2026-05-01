@@ -99,9 +99,57 @@ $moduleName = "Order Report"
     }
 
     /* ✅ For tablet & desktop, keep default table style */
-    @media (min-width: 768px) {
-        .dt-card {
+    .table-container {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        position: relative;
+    }
+    .card-datatable {
+        width: 100% !important;
+        overflow-x: hidden;
+    }
+
+    @media (max-width: 575.98px) {
+        /* Pagination & Info Styling (Mobile Only) */
+        .dataTables_paginate {
+            display: flex !important;
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+            gap: 2px !important;
+            padding: 10px 5px !important;
+            width: 100% !important;
+            overflow: hidden !important;
+        }
+
+        .dataTables_paginate .paginate_button {
+            padding: 5px 8px !important;
+            font-size: 10px !important;
+            margin: 0 !important;
+            border-radius: 4px !important;
+            min-width: 30px !important;
+            text-align: center !important;
+        }
+
+        .dataTables_paginate .paginate_button.previous,
+        .dataTables_paginate .paginate_button.next {
+            font-weight: bold !important;
+            padding: 5px 10px !important;
+        }
+
+        /* Hide all page numbers except the active one on mobile to match Pending Client UI */
+        .dataTables_paginate .paginate_button:not(.previous):not(.next):not(.active) {
             display: none !important;
+        }
+
+        .dataTables_info {
+            font-size: 11px !important;
+            text-align: center !important;
+            margin-bottom: 5px !important;
+            width: 100% !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
     }
 </style>
@@ -190,7 +238,7 @@ $moduleName = "Order Report"
 
 
 
-            <div class="card-datatable table-responsive">
+            <div class="table-container">
                     <!-- Hidden inputs for pop-over date filters -->
                     <input type="hidden" id="from_date">
                     <input type="hidden" id="to_date">
@@ -382,12 +430,17 @@ $moduleName = "Order Report"
                 ordering: false,
                 displayLength: 25,
                 lengthMenu: [25, 50, 100, 500, 1000],
-                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-container"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
                 deferRender: true,
                 scrollX: false,
                 responsive: false,
+                pagingType: 'simple_numbers',
                 language: {
-                    processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> '
+                    processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span> ',
+                    paginate: {
+                        previous: 'previous',
+                        next: 'next'
+                    }
                 },
                 initComplete: function() {
                     initColumnFilters(dt_basic);

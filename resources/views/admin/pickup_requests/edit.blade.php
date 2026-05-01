@@ -2,6 +2,25 @@
 
 @section('title', 'Edit Pickup Request')
 
+@section('vendor-style')
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<style>
+  .select2-container--default .select2-selection--single {
+    height: 48px;
+    border: 1px solid #d9dee3;
+    border-radius: 0.5rem;
+    padding-top: 10px;
+  }
+  .select2-container--default .select2-selection--single .select2-selection__arrow {
+    height: 46px;
+  }
+</style>
+@endsection
+
+@section('vendor-script')
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+@endsection
+
 @section('content')
 <div class="row">
   <div class="col-lg-10 mx-auto">
@@ -121,13 +140,12 @@
             </div>
           </div>
 
-          {{-- Submit Buttons --}}
-          <div class="mt-4">
-            <button type="submit" class="btn btn-primary btn-lg">
-              <i class="bx bx-save"></i> Update Pickup Request
+          <div class="d-flex flex-column flex-sm-row gap-2 mt-3">
+            <button type="submit" class="btn btn-primary btn-md flex-fill">
+              <i class="bx bx-save me-1"></i> Update Pickup Request
             </button>
-            <a href="{{ route('admin.pickup-requests.index') }}" class="btn btn-outline-secondary btn-lg">
-              <i class="bx bx-arrow-back"></i> Cancel
+            <a href="{{ route('admin.pickup-requests.index') }}" class="btn btn-outline-secondary btn-md flex-fill">
+              <i class="bx bx-arrow-back me-1"></i> Cancel
             </a>
           </div>
         </form>
@@ -138,15 +156,27 @@
 @endsection
 
 @section('page-script')
-@if(auth()->user()->type == 0)
 <script>
 $(document).ready(function() {
+    // Initialize Select2
+    $('#user_id').select2({
+        placeholder: 'Select Client',
+        allowClear: true
+    });
+
+    $('#warehouse_location').select2({
+        placeholder: 'Select Warehouse',
+        allowClear: true
+    });
+
+    @if(auth()->user()->type == 0)
     $('#user_id').change(function() {
         var userId = $(this).val();
         var warehouseSelect = $('#warehouse_location');
 
         if (userId) {
             warehouseSelect.html('<option value="">Loading...</option>');
+            warehouseSelect.trigger('change');
 
             $.ajax({
                 url: '/pickup-requests/get-warehouses',
@@ -158,16 +188,19 @@ $(document).ready(function() {
                         var displayText = warehouse.warehouse_name + ', ' + warehouse.address + ', ' + warehouse.city + ', ' + warehouse.state;
                         warehouseSelect.append('<option value="' + warehouse.warehouse_name + '">' + displayText + '</option>');
                     });
+                    warehouseSelect.trigger('change');
                 },
                 error: function() {
                     warehouseSelect.html('<option value="">Error loading warehouses</option>');
+                    warehouseSelect.trigger('change');
                 }
             });
         } else {
             warehouseSelect.html('<option value="">Select Warehouse</option>');
+            warehouseSelect.trigger('change');
         }
     });
+    @endif
 });
 </script>
-@endif
 @endsection

@@ -8436,6 +8436,13 @@ label.btn {
   background: rgba(0, 0, 0, 0)
 }
 
+.btn-outline-warning1 {
+  color: #ec1842;
+  border-color: #ec1842;
+  background: rgba(0, 0, 0, 0)
+}
+
+
 .btn-outline-warning:hover {
   color: #fff !important;
   background-color: #e69a00 !important;

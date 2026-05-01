@@ -15,53 +15,58 @@ $moduleName = 'Billing Invoice'
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
-<style>
-    .select2-container .select2-selection--single {
-        height: 38px !important;
+<style>   
+.table-container {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        position: relative;
+    }
+    .card-datatable {
+        width: 100% !important;
+        overflow-x: hidden;
     }
 
-    .select2-container--default .select2-selection--single .select2-selection__rendered {
-        line-height: 38px !important;
-    }
-
-    .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 38px !important;
-    }
-
-    @media (max-width: 767px) {
-        .dt-card {
-            background: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            padding: 12px 15px;
-            margin: 10px 0;
-            border-left: 4px solid #007bff;
-            border-right: 4px solid #007bff;
+    @media (max-width: 575.98px) {
+        /* Pagination & Info Styling (Mobile Only) */
+        .dataTables_paginate {
+            display: flex !important;
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+            gap: 2px !important;
+            padding: 10px 5px !important;
+            width: 100% !important;
+            overflow: hidden !important;
         }
 
-        .dt-card-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px dashed #dee2e6;
-            padding: 6px 0;
+        .dataTables_paginate .paginate_button {
+            padding: 5px 8px !important;
+            font-size: 10px !important;
+            margin: 0 !important;
+            border-radius: 4px !important;
+            min-width: 30px !important;
+            text-align: center !important;
         }
 
-        .dt-card-item:last-child {
-            border-bottom: none;
+        .dataTables_paginate .paginate_button.previous,
+        .dataTables_paginate .paginate_button.next {
+            font-weight: bold !important;
+            padding: 5px 10px !important;
         }
 
-        .dt-card-label {
-            font-weight: 600;
-            color: #6c757d;
-            font-size: 13px;
+        /* Hide all page numbers except the active one on mobile to match Pending Client UI */
+        .dataTables_paginate .paginate_button:not(.previous):not(.next):not(.active) {
+            display: none !important;
         }
 
-        .dt-card-value {
-            font-weight: 500;
-            color: #212529;
-            text-align: right;
-            font-size: 13px;
+        .dataTables_info {
+            font-size: 11px !important;
+            text-align: center !important;
+            margin-bottom: 5px !important;
+            width: 100% !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
         }
     }
 </style>
@@ -103,10 +108,7 @@ $moduleName = 'Billing Invoice'
                 </div>
             </div> -->
 
-            <div class="card-datatable">
-                    <!-- Hidden inputs for pop-over date filters -->
-                    <input type="hidden" id="from_date">
-                    <input type="hidden" id="to_date">
+            <div class="table-container">
                 <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
                     <thead class="table-header">
                         <tr>
@@ -252,12 +254,17 @@ $moduleName = 'Billing Invoice'
                 ordering: false,
                 pageLength: 25,
                 lengthMenu: [25, 50, 100, 500, 1000],
-                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-responsive"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+                dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-container"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
                 deferRender: true,
                 scrollX: false,
                 responsive: false,
+                pagingType: 'simple_numbers',
                 language: {
-                    processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span>'
+                    processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i><span class="sr-only">Loading...</span>',
+                    paginate: {
+                        previous: 'previous',
+                        next: 'next'
+                    }
                 },
                 initComplete: function() {
                     var dt = this.api();

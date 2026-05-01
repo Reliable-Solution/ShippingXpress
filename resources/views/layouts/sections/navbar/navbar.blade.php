@@ -7,32 +7,63 @@ $navbarDetached = ($navbarDetached ?? '');
   /* Custom Navbar Redesign Styles */
   #layout-navbar {
     background-color: #000 !important;
-    padding: 2.00rem 4.0rem !important;
+    padding: 1rem 0.75rem !important; /* Even smaller mobile padding */
     color: #fff !important;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 0 0 1.5rem 1.5rem !important;
-    margin: 0 1.2rem !important;
-    width: calc(100% - 2.4rem) !important;
-    /* box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3) !important; */
+    margin: 0 0.25rem !important; /* Even smaller mobile margin */
+    width: calc(100% - 0.5rem) !important;
+  }
+
+  @media (min-width: 1200px) {
+    #layout-navbar {
+      padding: 2.00rem 4.0rem !important;
+      margin: 0 1.2rem !important;
+      width: calc(100% - 2.4rem) !important;
+    }
   }
 
   .module-badge-text {
     color: #fff !important;
-    font-size: 1.25rem !important;
+    font-size: 0.75rem !important; /* Smaller on tiny screens */
     font-weight: 700 !important;
     letter-spacing: 0.5px;
     text-transform: capitalize;
+    display: inline-block; /* Show on mobile now */
+    max-width: 80px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 400px) {
+    .module-badge-text {
+      font-size: 0.9rem !important;
+      max-width: none;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .module-badge-text {
+      font-size: 1.25rem !important;
+    }
   }
 
   .nav-pill-white {
     background-color: #fff !important;
     color: #000 !important;
     border-radius: 50rem !important;
-    padding: 0.5rem 1.25rem !important;
+    padding: 0.2rem 0.4rem !important; /* Smaller mobile padding */
     display: flex;
     align-items: center;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
     transition: all 0.2s ease-in-out;
+  }
+
+  @media (min-width: 768px) {
+    .nav-pill-white {
+      padding: 0.4rem 0.75rem !important;
+    }
   }
 
   .nav-pill-white:hover {
@@ -68,44 +99,90 @@ $navbarDetached = ($navbarDetached ?? '');
   }
 
   .quick-action-pill {
-    height: 42px;
+    height: 34px !important;
     border: none !important;
     font-weight: 600 !important;
-    padding: 0 1.5rem !important;
+    padding: 0 0.75rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  @media (min-width: 768px) {
+    .quick-action-pill {
+      height: 42px !important;
+      padding: 0 1.5rem !important;
+      font-size: 1rem !important;
+    }
   }
 
   .wallet-pill {
-    height: 42px;
-    padding: 0.35rem 1rem 0.35rem 0.35rem !important;
+    height: 34px !important;
+    padding: 0.2rem 0.6rem 0.2rem 0.2rem !important;
+  }
+
+  @media (min-width: 768px) {
+    .wallet-pill {
+      height: 42px !important;
+      padding: 0.35rem 1rem 0.35rem 0.35rem !important;
+    }
   }
 
   .wallet-icon-box {
-    background-color: #e91e63 !important; /* Premium pink/red like in image */
+    background-color: #e91e63 !important;
     color: #fff !important;
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
     display: flex;
     align-items: center;
     justify-content: center;
-    margin-right: 10px;
+    margin-right: 5px;
+  }
+
+  @media (min-width: 768px) {
+    .wallet-icon-box {
+      width: 28px;
+      height: 28px;
+      margin-right: 6px;
+    }
   }
 
   .wallet-amount {
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.75rem;
     color: #000 !important;
+  }
+
+  @media (min-width: 768px) {
+    .wallet-amount {
+      font-size: 0.9rem;
+    }
   }
 
   .user-name-text {
     color: #fff !important;
     font-weight: 600;
-    margin-right: 10px;
-    font-size: 0.9rem;
+    margin-right: 8px;
+    font-size: 0.8rem;
+  }
+
+  @media (min-width: 768px) {
+    .user-name-text {
+      margin-right: 10px;
+      font-size: 0.95rem;
+    }
   }
 
   .avatar img {
     border: 2px solid rgba(255, 255, 255, 0.2);
+    width: 36px !important;
+    height: 38px !important;
+  }
+
+  @media (min-width: 768px) {
+    .avatar img {
+      width: 42px !important;
+      height: 42px !important;
+    }
   }
 
   .search-divider-v {
@@ -116,43 +193,113 @@ $navbarDetached = ($navbarDetached ?? '');
   }
 
   /* Reset some theme defaults */
-  .layout-navbar .navbar-nav .nav-link {
-    color: #fff;
+  .bg-system { background-color: #f3e5f5; color: #9c27b0; }
+
+  /* Notification Dropdown Enhancements */
+  .notification-dropdown {
+    width: 350px;
+    max-width: 95vw;
+    right: -10px !important;
+    border-radius: 1rem !important;
   }
   
-  .bg-navbar-theme {
-    background-color: transparent !important;
+  @media (max-width: 400px) {
+    .notification-dropdown {
+      width: 300px;
+    }
   }
 
   .notification-item {
-    transition: background 0.2s;
-    border-bottom: 1px solid #f0f0f0;
-    padding: 12px 16px;
+    transition: all 0.2s;
+    border-bottom: 1px solid #f3f4f6;
+    padding: 1rem;
     display: block;
     text-decoration: none;
-    color: #333;
+    color: #374151;
   }
+  
   .notification-item:hover {
-    background-color: #f8f9fa;
-    color: #333;
+    background-color: #f9fafb;
+    color: #111827;
   }
+  
   .notification-item.unread {
-    background-color: #fff4f6;
+    background-color: #fdf2f8; /* Very light pink/red for unread */
+    border-left: 3px solid #e91e63;
   }
+  
   .notification-icon-box {
-    width: 36px;
-    height: 36px;
-    border-radius: 8px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
     margin-right: 12px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
   }
   .bg-wallet { background-color: #e3f2fd; color: #2196f3; }
   .bg-order { background-color: #e8f5e9; color: #4caf50; }
   .bg-ticket { background-color: #fff3e0; color: #ff9800; }
   .bg-system { background-color: #f3e5f5; color: #9c27b0; }
+
+  @media (max-width: 575.98px) {
+    .navbar-nav .nav-item {
+      margin-right: 0.15rem !important; /* Even smaller gap */
+    }
+    .quick-action-pill i, 
+    #notificationBell i {
+      font-size: 1rem !important; /* Slightly smaller icons to fit */
+    }
+    .wallet-icon-box i {
+      font-size: 0.75rem !important;
+    }
+  }
+
+  @media (max-width: 450px) {
+    .navbar-nav .nav-item {
+      margin-right: 0.4rem !important;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .navbar-nav .nav-item {
+      margin-right: 1.25rem !important;
+    }
+  }
+
+  @media (max-width: 400px) {
+    .quick-action-pill {
+      width: 36px !important;
+      height: 36px !important;
+      padding: 0 !important;
+      border-radius: 50% !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    .quick-action-pill i.bx-chevron-down, 
+    .quick-action-pill span {
+      display: none !important;
+    }
+    .mobile-icon-only {
+      display: inline-block !important;
+    }
+  }
+
+  .mobile-icon-only {
+    display: none;
+  }
+
+  @media (max-width: 360px) {
+    .wallet-pill {
+      display: none !important; /* Hide wallet on extremely small screens */
+    }
+    #layout-navbar {
+      padding: 0.75rem 0.5rem !important;
+    }
+  }
 </style>
 
 <!-- Navbar -->
@@ -199,10 +346,11 @@ $navbarDetached = ($navbarDetached ?? '');
         </li>
 
         <!-- Quick Actions Pill -->
-        <li class="nav-item dropdown me-3">
+        <li class="nav-item dropdown me-md-3">
           <button class="nav-pill-white quick-action-pill dropdown-toggle hide-arrow" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <span>Quick Actions</span>
-            <i class="bx bx-chevron-down ms-2"></i>
+            <i class="bx bx-plus mobile-icon-only fs-4"></i>
+            <span class="d-none d-sm-inline">Quick Actions</span>
+            <i class="bx bx-chevron-down ms-sm-2"></i>
           </button>
           <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
             <li>
@@ -255,32 +403,32 @@ $navbarDetached = ($navbarDetached ?? '');
 
         <!-- Wallet Balance Pill (Vendors only) -->
         @if(auth()->user()->type == 1)
-        <li class="nav-item me-3">
+        <li class="nav-item wallet-pill-item me-md-3">
           <a href="{{ route('admin.vendorPaymentRequests') }}" class="nav-pill-white wallet-pill text-decoration-none" title="Recharge Wallet & View Balance">
             <div class="wallet-icon-box">
-              <i class="bx bx-wallet fs-5"></i>
+              <i class="bx bx-wallet" style="font-size: 1rem;"></i>
             </div>
-            <span class="wallet-amount">₹{{ number_format(auth()->user()->wallet_balance ?? 0, 2) }}</span>
+            <span class="wallet-amount">₹{{ number_format(auth()->user()->wallet_balance ?? 0, 0) }}</span>
           </a>
         </li>
         @endif
 
         <!-- Notifications Pill -->
-        <li class="nav-item dropdown me-3">
+        <li class="nav-item dropdown me-md-3">
           <button class="nav-pill-white quick-action-pill dropdown-toggle hide-arrow position-relative" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="notificationBell">
             <i class="bx bx-bell fs-4"></i>
             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none" id="notificationBadge" style="margin-top: 5px; margin-left: -5px;">
               0
             </span>
           </button>
-          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 py-0 overflow-hidden" style="width: 350px;">
-            <li class="dropdown-header bg-light py-3 border-bottom">
+          <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0 py-0 overflow-hidden notification-dropdown">
+            <li class="dropdown-header bg-white py-3 border-bottom">
               <div class="d-flex justify-content-between align-items-center">
                 <h6 class="mb-0 fw-bold text-dark">Notifications</h6>
                 <a href="javascript:void(0)" class="text-primary small" id="markAllReadBtn">Mark all as read</a>
               </div>
             </li>
-            <li class="notification-list overflow-auto" style="max-height: 400px;" id="notificationList">
+            <li class="notification-list overflow-auto" style="max-height: 70vh;" id="notificationList">
               <div class="p-4 text-center text-muted">
                 <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
                 <span class="ms-2">Loading...</span>
@@ -298,11 +446,11 @@ $navbarDetached = ($navbarDetached ?? '');
         <li class="nav-item navbar-dropdown dropdown-user dropdown">
           <a class="nav-link dropdown-toggle hide-arrow d-flex align-items-center p-0" href="javascript:void(0);" data-bs-toggle="dropdown">
             <span class="user-name-text d-none d-md-inline">{{ auth()->user()->name }}</span>
-            <div class="avatar avatar-online">
+            <div class="avatar">
               @if(auth()->user()->profile_photo_path)
-                <img src="{{ asset(auth()->user()->profile_photo_path) }}" alt class="w-px-40 h-auto rounded-circle">
+                <img src="{{ asset(auth()->user()->profile_photo_path) }}" alt class="rounded-circle">
               @else
-                <img src="{{ auth()->user()->profile_photo_url }}" alt class="w-px-40 h-auto rounded-circle">
+                <img src="{{ auth()->user()->profile_photo_url }}" alt class="rounded-circle">
               @endif
             </div>
           </a>
@@ -311,7 +459,7 @@ $navbarDetached = ($navbarDetached ?? '');
               <a class="dropdown-item py-2" href="javascript:void(0);">
                 <div class="d-flex align-items-center">
                   <div class="flex-shrink-0 me-3">
-                    <div class="avatar avatar-online">
+                    <div class="avatar">
                       <img src="{{ auth()->user()->profile_photo_path ? asset(auth()->user()->profile_photo_path) : auth()->user()->profile_photo_url }}" alt class="w-px-40 h-auto rounded-circle">
                     </div>
                   </div>
@@ -324,7 +472,7 @@ $navbarDetached = ($navbarDetached ?? '');
             </li>
             <li><div class="dropdown-divider"></div></li>
             <li><a class="dropdown-item" href="{{ route('admin.profileUpdate') }}"><i class='bx bx-user me-2'></i> My Profile</a></li>
-            <li><a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-cog me-2'></i> Settings</a></li>
+            <!-- <li><a class="dropdown-item" href="javascript:void(0);"><i class='bx bx-cog me-2'></i> Settings</a></li> -->
             @if(session()->has('admin_user_id'))
             <li><div class="dropdown-divider"></div></li>
             <li><a class="dropdown-item" href="{{ route('admin.switchBackToAdmin') }}"><i class='bx bx-user me-2'></i> Switch to Admin</a></li>

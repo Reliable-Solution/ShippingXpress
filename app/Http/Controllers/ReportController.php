@@ -508,7 +508,7 @@ class ReportController extends Controller
                 })
                 ->addColumn('action', function ($row) {
                     return '<button type="button" class="btn btn-sm btn-primary approve-btn" data-id="' . $row->id . '" data-status="' . $row->payment_status . '" data-notes="' . ($row->notes ?? '') . '">
-                                <i class="bx bx-check me-1"></i>Approve Request
+                                Approve
                             </button>';
                 })
                 ->rawColumns(['payment_status_badge', 'action'])

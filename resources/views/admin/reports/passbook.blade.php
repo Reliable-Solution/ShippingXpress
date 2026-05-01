@@ -17,28 +17,58 @@ $moduleName = "PassBook"
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 
 <style>
-    .select2-container .select2-selection--single {
-        height: 38px !important;
+    .table-container {
+        width: 100% !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        position: relative;
     }
-    .select2-container--default .select2-selection--single .select2-selection__rendered {
-        line-height: 38px !important;
+    .card-datatable {
+        width: 100% !important;
+        overflow-x: hidden;
     }
-    .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 38px !important;
-    }
-    
-    /* Copy order-report mobile styles */
-    @media (max-width: 767px) {
-        .dt-card {
-            background: #ffffff;
-            border-radius: 12px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            padding: 12px 15px;
-            margin: 10px 0;
-            border-left: 4px solid #007bff;
-            border-right: 4px solid #007bff;
+
+    @media (max-width: 575.98px) {
+        /* Pagination & Info Styling (Mobile Only) */
+        .dataTables_paginate {
+            display: flex !important;
+            justify-content: center !important;
+            flex-wrap: wrap !important;
+            gap: 2px !important;
+            padding: 10px 5px !important;
+            width: 100% !important;
+            overflow: hidden !important;
         }
-        /* ... other mobile styles from order-report ... */
+
+        .dataTables_paginate .paginate_button {
+            padding: 5px 8px !important;
+            font-size: 10px !important;
+            margin: 0 !important;
+            border-radius: 4px !important;
+            min-width: 30px !important;
+            text-align: center !important;
+        }
+
+        .dataTables_paginate .paginate_button.previous,
+        .dataTables_paginate .paginate_button.next {
+            font-weight: bold !important;
+            padding: 5px 10px !important;
+        }
+
+        /* Hide all page numbers except the active one on mobile to match Pending Client UI */
+        .dataTables_paginate .paginate_button:not(.previous):not(.next):not(.active) {
+            display: none !important;
+        }
+
+        .dataTables_info {
+            font-size: 11px !important;
+            text-align: center !important;
+            margin-bottom: 5px !important;
+            width: 100% !important;
+            white-space: nowrap !important;
+            overflow: hidden !important;
+            text-overflow: ellipsis !important;
+        }
     }
 </style>
 @endsection
@@ -75,29 +105,27 @@ $moduleName = "PassBook"
                     </div>
                 </div>
             </div> -->
-                <div class="card-datatable">
-                <div class="table-responsive" style="overflow-x: auto;">
-                    <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
-                        <thead class="table-header">
-                            <tr>
-                                <th style="width:10px;">Sr No</th>
-                                <th>
-                                    Vendor Name
-                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Vendor"></i>
-                                </th>
-                                <th>
-                                    Email
-                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Email"></i>
-                                </th>
-                                <th>
-                                    Wallet Balance
-                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Balance"></i>
-                                </th>
-                                <th style="width:150px;">Action</th>
-                            </tr>
-                        </thead>
-                    </table>
-                </div>
+            <div class="table-container">
+                <table class="datatables-basic admin-table table table-bordered border-top" style="width: 100%;">
+                    <thead class="table-header">
+                        <tr>
+                            <th style="width:10px;">Sr No</th>
+                            <th>
+                                Vendor Name
+                                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Vendor"></i>
+                            </th>
+                            <th>
+                                Email
+                                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Email"></i>
+                            </th>
+                            <th>
+                                Wallet Balance
+                                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Balance"></i>
+                            </th>
+                            <th style="width:150px;">Action</th>
+                        </tr>
+                    </thead>
+                </table>
             </div>
         </div>
     </div>
@@ -138,9 +166,14 @@ $(function() {
         order: [],
         pageLength: 25,
         lengthMenu: [10, 25, 50, 100],
-        dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>t<"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        dom: '<"row p-2 border-bottom"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>><"table-container"t><"row p-2 border-top"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>',
+        pagingType: 'simple_numbers',
         language: {
-            processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i>'
+            processing: '<i class="fa fa-spinner fa-spin fa-2x fa-fw"></i>',
+            paginate: {
+                previous: 'previous',
+                next: 'next'
+            }
         },
         initComplete: function() {
             var dt = this.api();

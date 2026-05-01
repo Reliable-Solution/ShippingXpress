@@ -124,8 +124,8 @@ $moduleName = "Rate Card Group";
               </select>
             </div>
 
-            <div class="col-md-4 d-flex align-items-end">
-              <button type="submit" class="btn btn-primary btn-lg me-2">
+            <div class="col-md-4 d-flex flex-column flex-sm-row align-items-stretch align-items-sm-end gap-2">
+              <button type="submit" class="btn btn-primary btn-lg">
                 <i class="bx bx-search"></i> Compare Rates
               </button>
               @if($request->vendor_id || $request->weight)
