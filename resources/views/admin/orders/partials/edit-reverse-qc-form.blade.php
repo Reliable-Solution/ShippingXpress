@@ -4,6 +4,7 @@
     @csrf
     @method('PUT')
     <input type="hidden" name="couriersDataId" value="{{ $courier->id }}">
+    <input type="hidden" name="couriersShippingDataId" value="{{ $courier->shippingDetail->id ?? '' }}">
     <input type="hidden" name="couriersBillingDataId" value="{{ $courier->billingDetail->id ?? '' }}">
     <input type="hidden" name="Productid" value="{{ $courier->products->first()->id ?? '' }}">
     <input type="hidden" name="qcQuestionId" value="{{ $courier->qcQuestion->id ?? '' }}">

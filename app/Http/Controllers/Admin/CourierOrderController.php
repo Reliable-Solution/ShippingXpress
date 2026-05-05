@@ -1048,22 +1048,22 @@ class CourierOrderController extends Controller
 
         $resonse = DB::transaction(function () use ($request) {
             if ($request->courier_type == 'reverse') {
-                // echo "<pre>";print_r($_POST);die;
-                $courier = new Courier();
                 $courier = Courier::find($request->couriersDataId);
+                if (!$courier) {
+                    return redirect()->back()->with('error', __('Order not found.'));
+                }
                 $courier->vendor_id = $request->vendor_id;
                 $courier->courier_category = $request->courier_category;
                 $courier->seller_name = $request->seller_name ?? '';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
                 $courier->warehouse_id = $request->warehouse_id;
-                // $courier->weight = $request->weight * 1000;
                 $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
                 $courier->length = $request->length;
                 $courier->breadth = $request->breadth;
                 $courier->height = $request->height;
-                $courier->volumetric_weight = $request->volumetric_weight; // In Grams
-                $courier->vol_weight = $request->vol_weight; // In KG
+                $courier->volumetric_weight = $request->volumetric_weight;
+                $courier->vol_weight = $request->vol_weight;
                 $courier->shipping_charges = $request->shipping_charges;
                 $courier->cod_charges = $request->cod_charges;
                 $courier->cod_amt = $request->cod_amt ?? 0;
@@ -1071,23 +1071,26 @@ class CourierOrderController extends Controller
                 $courier->discount = $request->discount;
                 $courier->save();
 
-                $courierShippingDetail = new CourierShippingDetail();
-                $courierShippingDetail = CourierShippingDetail::find($request->couriersBillingDataId);
-                $courierShippingDetail->first_name = $request->shipping_name;
-                $courierShippingDetail->last_name = $request->shipping_lname;
-                $courierShippingDetail->company_name = $request->shipping_company_name;
-                $courierShippingDetail->address_1 = $request->shipping_address_1;
-                $courierShippingDetail->address_2 = $request->shipping_address_2;
-                $courierShippingDetail->pin_code = $request->shipping_pincode;
-                $courierShippingDetail->city = $request->shipping_city;
-                $courierShippingDetail->state = $request->shipping_state;
-                $courierShippingDetail->phone = $request->shipping_phone;
-                $courierShippingDetail->Alternative_phoneno = $request->shipping_Alternative_phoneno;
-                $courierShippingDetail->save();
+                $courierShippingDetail = CourierShippingDetail::find($request->couriersShippingDataId);
+                if (!$courierShippingDetail) {
+                    $courierShippingDetail = CourierShippingDetail::where('courier_id', $courier->id)->first();
+                }
+                
+                if ($courierShippingDetail) {
+                    $courierShippingDetail->first_name = $request->shipping_name;
+                    $courierShippingDetail->last_name = $request->shipping_lname;
+                    $courierShippingDetail->company_name = $request->shipping_company_name;
+                    $courierShippingDetail->address_1 = $request->shipping_address_1;
+                    $courierShippingDetail->address_2 = $request->shipping_address_2;
+                    $courierShippingDetail->pin_code = $request->shipping_pincode;
+                    $courierShippingDetail->city = $request->shipping_city;
+                    $courierShippingDetail->state = $request->shipping_state;
+                    $courierShippingDetail->phone = $request->shipping_phone;
+                    $courierShippingDetail->Alternative_phoneno = $request->shipping_Alternative_phoneno;
+                    $courierShippingDetail->save();
+                }
 
-                $courierProduct = new CourierProduct();
                 $courierProduct = CourierProduct::find($request->Productid);
-                // If Productid not found, try to get the first product of the courier
                 if (!$courierProduct) {
                     $courierProduct = CourierProduct::where('courier_id', $courier->id)->first();
                 }
@@ -1099,63 +1102,69 @@ class CourierOrderController extends Controller
                 }
 
                 if ($request->qcQuestionId != "") {
-                    $courierQCQuestion = new courier_qc_question();
                     $courierQCQuestion = courier_qc_question::find($request->qcQuestionId);
-                    $courierQCQuestion->product_category_id = $request->order_category_id;
-                    $courierQCQuestion->used_product = $request->product_usage;
-                    $courierQCQuestion->damaged_product = $request->product_damage;
-                    $courierQCQuestion->match_brand_name = $request->brandname;
-                    $courierQCQuestion->match_product_size = $request->productsize;
-                    $courierQCQuestion->match_product_color = $request->productcolor;
-                    if ($request->hasFile('product_img_1')) {
-                        $image = $request->product_img_1;
-                        $logo1 = $image->getClientOriginalName();
-                        $image->move(public_path('img'), $logo1);
-                        $courierQCQuestion->image1 = 'img/' . $logo1;
+                    if (!$courierQCQuestion) {
+                        $courierQCQuestion = courier_qc_question::where('courier_id', $courier->id)->first();
                     }
-                    if ($request->hasFile('product_img_2')) {
-                        $image = $request->product_img_2;
-                        $logo2 = $image->getClientOriginalName();
-                        $image->move(public_path('img'), $logo2);
-                        $courierQCQuestion->image2 = 'img/' . $logo2;
-                    }
-                    if ($request->hasFile('product_img_3')) {
-                        $image = $request->product_img_3;
-                        $logo3 = $image->getClientOriginalName();
-                        $image->move(public_path('img'), $logo3);
-                        $courierQCQuestion->image3 = 'img/' . $logo3;
-                    }
-                    if ($request->hasFile('product_img_4')) {
-                        $image = $request->product_img_4;
-                        $logo4 = $image->getClientOriginalName();
-                        $image->move(public_path('img'), $logo4);
-                        $courierQCQuestion->image4 = 'img/' . $logo4;
-                    }
+                    
+                    if ($courierQCQuestion) {
+                        $courierQCQuestion->product_category_id = $request->order_category_id;
+                        $courierQCQuestion->used_product = $request->product_usage;
+                        $courierQCQuestion->damaged_product = $request->product_damage;
+                        $courierQCQuestion->match_brand_name = $request->brandname;
+                        $courierQCQuestion->match_product_size = $request->productsize;
+                        $courierQCQuestion->match_product_color = $request->productcolor;
+                        if ($request->hasFile('product_img_1')) {
+                            $image = $request->product_img_1;
+                            $logo1 = $image->getClientOriginalName();
+                            $image->move(public_path('img'), $logo1);
+                            $courierQCQuestion->image1 = 'img/' . $logo1;
+                        }
+                        if ($request->hasFile('product_img_2')) {
+                            $image = $request->product_img_2;
+                            $logo2 = $image->getClientOriginalName();
+                            $image->move(public_path('img'), $logo2);
+                            $courierQCQuestion->image2 = 'img/' . $logo2;
+                        }
+                        if ($request->hasFile('product_img_3')) {
+                            $image = $request->product_img_3;
+                            $logo3 = $image->getClientOriginalName();
+                            $image->move(public_path('img'), $logo3);
+                            $courierQCQuestion->image3 = 'img/' . $logo3;
+                        }
+                        if ($request->hasFile('product_img_4')) {
+                            $image = $request->product_img_4;
+                            $logo4 = $image->getClientOriginalName();
+                            $image->move(public_path('img'), $logo4);
+                            $courierQCQuestion->image4 = 'img/' . $logo4;
+                        }
 
-                    if (isset($request->qccheck))
-                        $courierQCQuestion->courier_qc_status = 0;
-                    else
-                        $courierQCQuestion->courier_qc_status = 1;
-
-                    $courierQCQuestion->save();
+                        if (isset($request->qccheck)) {
+                            $courierQCQuestion->courier_qc_status = 0;
+                        } else {
+                            $courierQCQuestion->courier_qc_status = 1;
+                        }
+                        $courierQCQuestion->save();
+                    }
                 }
                 return true;
             } else {
-                $courier = new Courier();
                 $courier = Courier::find($request->couriersDataId);
+                if (!$courier) {
+                    return redirect()->back()->with('error', __('Order not found.'));
+                }
                 $courier->vendor_id = $request->vendor_id;
                 $courier->courier_category = $request->courier_category;
                 $courier->seller_name = $request->seller_name ?? '';
                 $courier->courier_type = $request->courier_type;
                 $courier->payment_method = $request->payment_method;
                 $courier->warehouse_id = $request->warehouse_id;
-                // $courier->weight = $request->weight * 1000;
                 $courier->weight = (ceil($request->weight * 2) / 2) * 1000;
                 $courier->length = $request->length;
                 $courier->breadth = $request->breadth;
                 $courier->height = $request->height;
-                $courier->volumetric_weight = $request->volumetric_weight; // In Grams
-                $courier->vol_weight = $request->vol_weight; // In KG
+                $courier->volumetric_weight = $request->volumetric_weight;
+                $courier->vol_weight = $request->vol_weight;
                 $courier->shipping_charges = $request->shipping_charges;
                 $courier->cod_charges = $request->cod_charges;
                 $courier->cod_amt = $request->cod_amt ?? 0;
@@ -1165,52 +1174,65 @@ class CourierOrderController extends Controller
                 $courier->awb_number = $request->awb_number;
                 $courier->save();
 
-                $courierShippingDetail = new CourierShippingDetail();
                 $courierShippingDetail = CourierShippingDetail::find($request->couriersShippingDataId);
-                $courierShippingDetail->first_name = $request->shipping_name;
-                $courierShippingDetail->last_name = $request->shipping_lname;
-                $courierShippingDetail->company_name = $request->shipping_company_name;
-                $courierShippingDetail->address_1 = $request->shipping_address_1;
-                $courierShippingDetail->address_2 = $request->shipping_address_2;
-                $courierShippingDetail->pin_code = $request->shipping_pincode;
-                $courierShippingDetail->city = $request->shipping_city;
-                $courierShippingDetail->state = $request->shipping_state;
-                $courierShippingDetail->phone = $request->shipping_phone;
-                $courierShippingDetail->Alternative_phoneno = $request->shipping_Alternative_phoneno;
-                $courierShippingDetail->save();
+                if (!$courierShippingDetail) {
+                    $courierShippingDetail = CourierShippingDetail::where('courier_id', $courier->id)->first();
+                }
+                
+                if ($courierShippingDetail) {
+                    $courierShippingDetail->first_name = $request->shipping_name;
+                    $courierShippingDetail->last_name = $request->shipping_lname;
+                    $courierShippingDetail->company_name = $request->shipping_company_name;
+                    $courierShippingDetail->address_1 = $request->shipping_address_1;
+                    $courierShippingDetail->address_2 = $request->shipping_address_2;
+                    $courierShippingDetail->pin_code = $request->shipping_pincode;
+                    $courierShippingDetail->city = $request->shipping_city;
+                    $courierShippingDetail->state = $request->shipping_state;
+                    $courierShippingDetail->phone = $request->shipping_phone;
+                    $courierShippingDetail->Alternative_phoneno = $request->shipping_Alternative_phoneno;
+                    $courierShippingDetail->save();
+                }
 
-                $courierBillingDetail = new CourierBillingDetail();
                 $courierBillingDetail = CourierBillingDetail::find($request->couriersBillingDataId);
-                $courierBillingDetail->courier_id = $courier->id;
-                if ($request->toshipping_checkbox) {
-                    $courierBillingDetail->same_as_shipping = "YES"; // enum
-                } else {
-                    $courierBillingDetail->same_as_shipping = "NO"; // enum
+                if (!$courierBillingDetail) {
+                    $courierBillingDetail = CourierBillingDetail::where('courier_id', $courier->id)->first();
                 }
-                $courierBillingDetail->first_name = $request->billing_name;
-                $courierBillingDetail->last_name = $request->billing_lname;
-                $courierBillingDetail->company_name = $request->billing_company_name;
-                $courierBillingDetail->address_1 = $request->billing_address_1;
-                $courierBillingDetail->address_2 = $request->billing_address_2;
-                $courierBillingDetail->pin_code = $request->billing_pincode;
-                $courierBillingDetail->city = $request->billing_city;
-                $courierBillingDetail->state = $request->billing_state;
-                $courierBillingDetail->phone = $request->billing_phone;
-                $courierBillingDetail->Alternative_phoneNo = $request->billing_Alternative_phoneNo;
-                $courierBillingDetail->gst_number = $request->billing_gst_number;
-                $courierBillingDetail->save();
-
-                foreach ($request->products as $key => $product) {
-                    $courierProduct = new CourierProduct();
-                    $courierProduct = CourierProduct::find($product['Productid']);
-                    $courierProduct->courier_id = $courier->id;
-                    $courierProduct->name = $product['product_name'];
-                    $courierProduct->qty = $product['product_qty'] ?? 1;
-                    $courierProduct->amount = $product['product_price'];
-                    $courierProduct->sku = $product['product_sku'] ?? NULL;
-                    $courierProduct->save();
+                
+                if ($courierBillingDetail) {
+                    $courierBillingDetail->courier_id = $courier->id;
+                    if ($request->toshipping_checkbox) {
+                        $courierBillingDetail->same_as_shipping = "YES";
+                    } else {
+                        $courierBillingDetail->same_as_shipping = "NO";
+                    }
+                    $courierBillingDetail->first_name = $request->billing_name;
+                    $courierBillingDetail->last_name = $request->billing_lname;
+                    $courierBillingDetail->company_name = $request->billing_company_name;
+                    $courierBillingDetail->address_1 = $request->billing_address_1;
+                    $courierBillingDetail->address_2 = $request->billing_address_2;
+                    $courierBillingDetail->pin_code = $request->billing_pincode;
+                    $courierBillingDetail->city = $request->billing_city;
+                    $courierBillingDetail->state = $request->billing_state;
+                    $courierBillingDetail->phone = $request->billing_phone;
+                    $courierBillingDetail->Alternative_phoneNo = $request->billing_Alternative_phoneNo;
+                    $courierBillingDetail->gst_number = $request->billing_gst_number;
+                    $courierBillingDetail->save();
                 }
 
+                if (isset($request->products) && is_array($request->products)) {
+                    foreach ($request->products as $key => $product) {
+                        $courierProduct = CourierProduct::find($product['Productid']);
+                        if (!$courierProduct) {
+                            continue; 
+                        }
+                        $courierProduct->courier_id = $courier->id;
+                        $courierProduct->name = $product['product_name'];
+                        $courierProduct->qty = $product['product_qty'] ?? 1;
+                        $courierProduct->amount = $product['product_price'];
+                        $courierProduct->sku = $product['product_sku'] ?? NULL;
+                        $courierProduct->save();
+                    }
+                }
                 return true;
             }
         });

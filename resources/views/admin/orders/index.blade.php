@@ -1144,6 +1144,7 @@ $moduleName = 'Orders';
                         data: 'created_date',
                         name: 'created_date',
                     },
+                    @if(auth()->user()->type == 0)
                     {
                         data: 'vendor_order_no',
                         name: 'vendor_order_no',
@@ -1159,6 +1160,7 @@ $moduleName = 'Orders';
                             return result;
                         }
                     },
+                    @endif
                     {
                         data: 'products',
                         name: 'products',
@@ -1191,6 +1193,7 @@ $moduleName = 'Orders';
                             return data;
                         }
                     },
+                    @if(auth()->user()->type == 0)
                     {
                         data: 'shipping_charges',
                         name: 'shipping_charges',
@@ -1198,6 +1201,7 @@ $moduleName = 'Orders';
                             return data;
                         }
                     },
+                    @endif
                     {
                         data: 'payment_method',
                         name: 'payment_method',
