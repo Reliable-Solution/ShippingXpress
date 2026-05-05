@@ -23,6 +23,9 @@ $moduleName = 'Dashboard';
       font-size: 0.8rem !important;
     }
   }
+  .column-config-btn {
+    display: none !important;
+  }
 </style>
 
 <style>
