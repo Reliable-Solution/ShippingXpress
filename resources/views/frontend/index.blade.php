@@ -19,7 +19,7 @@
 
     /* Override body if needed */
     body {
-        font-family: 'Inter', sans-serif;
+        font-family: 'monospace' !important;
         background-color: var(--off-white);
         color: var(--charcoal);
     }
@@ -35,7 +35,7 @@
 
     /* Hero Section */
     .premium-hero {
-        padding: 160px 0 100px;
+        padding: 150px 0 150px;
         background: linear-gradient(135deg, #fefefe 0%, #f7f6f2 100%);
         position: relative;
         overflow: hidden;
@@ -135,7 +135,7 @@
     /* Courier Strip */
     .courier-strip {
         background: white;
-        padding: 80px 0;
+        padding: 40px 0;
         border-bottom: 1px solid rgba(0,0,0,0.05);
     }
 
@@ -182,8 +182,57 @@
         opacity: 1;
     }
 
+    /* Mobile Logo Carousel */
+    @media (max-width: 768px) {
+        .courier-logos {
+            position: relative;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0 !important;
+        }
+        .courier-logo-item {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+            visibility: hidden;
+        }
+        .courier-logo-item.active-logo {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        .courier-strip {
+            background: white;
+            padding: 40px 0;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        /* Benefits Slider */
+        .benefits-slider-container {
+            position: relative;
+            overflow: hidden;
+            margin: 0 -15px;
+            padding: 0 15px;
+        }
+        .benefit-grid {
+            display: flex !important;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            gap: 0 !important;
+        }
+        .benefit-card {
+            flex: 0 0 100%;
+            margin: 0;
+            padding: 40px 30px !important;
+        }
+    }
+
     /* Benefits Section */
-    .benefits-section { padding: 100px 0; }
+    .benefits-section { padding: 50px 0; }
 
     .section-label {
         color: var(--primary);
@@ -195,7 +244,7 @@
         display: block;
     }
 
-    .section-title { font-size: 3rem; margin-bottom: 60px; }
+    .section-title { font-size: 3rem; margin-bottom: 30px; }
 
     .benefit-grid {
         display: grid;
@@ -233,10 +282,10 @@
     .benefit-card p { color: var(--mid-grey); line-height: 1.7; font-size: 15px; }
 
     /* Dark Feature Section */
-    .features-dark {
+    .features-dark { 
         background: var(--charcoal);
         color: white;
-        padding: 100px 0;
+        padding: 20px 0;
         border-radius: 60px;
         margin: 0 20px;
     }
@@ -246,22 +295,105 @@
     .feature-item h4 { font-size: 24px; margin-bottom: 12px; }
     .feature-item p { color: rgba(255,255,255,0.6); }
 
+    @media (max-width: 576px) {
+        .features-dark {
+            padding: 60px 20px;
+            margin: 0 10px;
+            border-radius: 40px;
+        }
+        .feature-item h4 {
+            font-size: 18px;
+        }
+        .feature-item p {
+            font-size: 13px;
+        }
+        .features-dark h2 {
+            font-size: 2rem !important;
+        }
+
+    }
+
     /* CTA Section */
     .cta-final {
-        padding: 100px 0;
-        text-align: center;
+        padding: 60px 0;
+        background: #fff;
     }
 
     .cta-box {
         background: var(--primary);
-        padding: 80px;
-        border-radius: 50px;
+        padding: 80px 40px;
+        border-radius: 40px;
         color: white;
+        text-align: center;
         position: relative;
         overflow: hidden;
+        box-shadow: 0 40px 80px rgba(0,0,0,0.15);
     }
 
-    .cta-box h2 { font-size: 3.5rem; margin-bottom: 24px; }
+    .cta-box h2 { 
+        font-size: 3.5rem; 
+        margin-bottom: 24px; 
+        color: white; 
+    }
+    
+    .cta-box p {
+        font-size: 1.2rem;
+        color: rgba(255,255,255,0.7);
+        margin-bottom: 40px;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .btn-cta-white {
+        background: white;
+        color: var(--charcoal);
+        padding: 15px 40px;
+        border-radius: 100px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: inline-block;
+    }
+
+    .btn-cta-white:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(255,255,255,0.1);
+        color: var(--primary);
+    }
+
+    .btn-cta-outline {
+        border: 2px solid rgba(255,255,255,0.2);
+        color: white;
+        padding: 15px 40px;
+        border-radius: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: all 0.3s;
+        display: inline-block;
+    }
+
+    .btn-cta-outline:hover {
+        background: rgba(255,255,255,0.1);
+        border-color: white;
+        color: white;
+    }
+
+    @media (max-width: 768px) {
+        .cta-box h2 { font-size: 2.2rem; }
+        .cta-box { padding: 60px 20px; }
+        .cta-box .d-flex {
+            gap: 15px !important;
+        }
+        .btn-cta-white, .btn-cta-outline {
+            width: 100% !important;
+            margin-bottom: 10px !important;
+            border-radius: 50px;
+
+        }
+
+
+    }
     .cta-box p { font-size: 1.25rem; opacity: 0.9; margin-bottom: 40px; }
     
     .btn-cta-light {
@@ -451,9 +583,52 @@
     @media (max-width: 768px) {
         .hero-h1 { font-size: 3rem; }
         .benefit-grid { grid-template-columns: 1fr; }
-        .main-cta-group { flex-direction: column; }
+        .main-cta-group { flex-direction: column; align-items: center; gap: 12px; }
         .cta-box { padding: 40px 20px; }
         .cta-box h2 { font-size: 2.5rem; }
+        
+        .premium-hero {
+            padding: 100px 0 60px;
+        }
+        
+        .hero-content .col-lg-6.order-2 {
+            margin-top: 40px !important; /* Smaller margin for mobile text */
+        }
+    }
+
+    /* Hero Image Wrapper */
+    .hero-image-wrapper {
+        position: relative;
+        border-radius: 40px;
+        overflow: hidden;
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.15);
+        max-height: 600px; /* Slightly taller to accommodate more of the portrait image */
+        border: 8px solid rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(10px);
+        transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        background: linear-gradient(135deg, #ffffff 0%, #f7f6f2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        /* margin-top: 4rem; */
+    }
+
+    .hero-image-wrapper img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+        transition: transform 0.6s ease;
+    }
+
+    .hero-image-wrapper:hover {
+        transform: translateY(-10px) scale(1.02);
+    }
+
+    .hero-image-wrapper:hover img {
+        transform: scale(1.1);
     }
 </style>
 @endpush
@@ -464,7 +639,7 @@
     <div class="hero-glow"></div>
     <div class="container hero-content">
         <div class="row align-items-center">
-            <div class="col-lg-6" data-aos="fade-up" data-aos-duration="1000">
+            <div class="col-lg-6 order-2 order-lg-1" data-aos="fade-up" data-aos-duration="1000" style="margin-top:100px">
                 <span class="hero-badge">📦 Next-Gen Logistics Gateway</span>
                 <h1 class="hero-h1">Empowering India's eCommerce <span>Network</span></h1>
                 <p class="hero-p">Simplify your end-to-end logistics with our AI-powered multi-courier platform. Trusted by thousands of growing brands.</p>
@@ -473,15 +648,17 @@
                     <a href="#benefits" class="btn-outline-dark">Explore Benefits</a>
                 </div>
             </div>
-            <!-- <div class="col-lg-6 mt-5 mt-lg-0 text-center" data-aos="zoom-in" data-aos-delay="200">
-                <img src="{{ asset('frontend/img/hero_premium.png') }}" alt="ShippingXpress Dashboard" class="img-fluid" style="filter: drop-shadow(0 20px 50px var(--primary-glow));">
-            </div> -->
+            <div class="col-lg-6 mt-5 mt-lg-0 text-center order-1 order-lg-2" data-aos="zoom-in" data-aos-delay="200">
+                <div class="hero-image-wrapper">
+                    <img src="{{ asset('frontend/img/landing_page.png') }}" alt="ShippingXpress Dashboard">
+                </div>
+            </div>
         </div>
     </div>
 </section>
 
 <!-- Tracking Section -->
-<section class="tracking-section" style="padding: 80px 0; background: #fff; border-bottom: 1px solid rgba(0,0,0,0.05);" id="track-shipment">
+<section class="tracking-section" style="padding: 40px 0; background: #fff; border-bottom: 1px solid rgba(0,0,0,0.05);" id="track-shipment">
     <div class="container">
         <div class="row align-items-center">
             <div class="col-lg-6 mb-5 mb-lg-0" data-aos="fade-right">
@@ -549,29 +726,31 @@
             <h2 class="section-title">Built for Everyone in the <span>Supply Chain</span></h2>
         </div>
 
-        <div class="benefit-grid">
-            <!-- For Vendors/Sellers -->
-            <div class="benefit-card" data-aos="fade-up" data-aos-delay="100">
-                <div class="benefit-icon"><i class="fas fa-store"></i></div>
-                <h3>For Sellers & Vendors</h3>
-                <p>Scale your brand with 19,000+ pin codes at your fingertips. Compare 4 top couriers in one view, reduce RTO with AI NDR, and manage recharges via COD utilization.</p>
-                <div class="mt-4"><a href="{{ config('app.url') }}/register" class="red-link">Get Started →</a></div>
-            </div>
+        <div class="benefits-slider-container">
+            <div class="benefit-grid" id="benefitGrid">
+                <!-- For Vendors/Sellers -->
+                <div class="benefit-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="benefit-icon"><i class="fas fa-store"></i></div>
+                    <h3>For Sellers & Vendors</h3>
+                    <p>Scale your brand with 19,000+ pin codes at your fingertips. Compare 4 top couriers in one view, reduce RTO with AI NDR, and manage recharges via COD utilization.</p>
+                    <div class="mt-4"><a href="{{ config('app.url') }}/register" class="red-link">Get Started →</a></div>
+                </div>
 
-            <!-- For Enterprise Clients -->
-            <div class="benefit-card" data-aos="fade-up" data-aos-delay="200">
-                <div class="benefit-icon"><i class="fas fa-building"></i></div>
-                <h3>For Enterprise Clients</h3>
-                <p>Unlock robust shipping APIs, bulk order processing, and custom reporting. Our white-label tracking pages and dedicated support teams are built for high volumes.</p>
-                <div class="mt-4"><a href="{{ config('app.url') }}/register" class="red-link">Partner with Us →</a></div>
-            </div>
+                <!-- For Enterprise Clients -->
+                <div class="benefit-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="benefit-icon"><i class="fas fa-building"></i></div>
+                    <h3>For Enterprise Clients</h3>
+                    <p>Unlock robust shipping APIs, bulk order processing, and custom reporting. Our white-label tracking pages and dedicated support teams are built for high volumes.</p>
+                    <div class="mt-4"><a href="{{ config('app.url') }}/register" class="red-link">Partner with Us →</a></div>
+                </div>
 
-            <!-- For Business Growth -->
-            <div class="benefit-card" data-aos="fade-up" data-aos-delay="300">
-                <div class="benefit-icon"><i class="fas fa-chart-line"></i></div>
-                <h3>For Strategic Growth</h3>
-                <p>Experience up to 20% conversion increase with our one-click checkout and 12% shipping cost reduction via smart routing. Data-backed intelligence at every step.</p>
-                <div class="mt-4"><a href="{{ config('app.url') }}/register" class="red-link">Grow Faster →</a></div>
+                <!-- For Business Growth -->
+                <div class="benefit-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="benefit-icon"><i class="fas fa-chart-line"></i></div>
+                    <h3>For Strategic Growth</h3>
+                    <p>Experience up to 20% conversion increase with our one-click checkout and 12% shipping cost reduction via smart routing. Data-backed intelligence at every step.</p>
+                    <div class="mt-4"><a href="{{ config('app.url') }}/register" class="red-link">Grow Faster →</a></div>
+                </div>
             </div>
         </div>
     </div>
@@ -581,29 +760,29 @@
 <section class="features-dark">
     <div class="container">
         <div class="row align-items-center">
-            <div class="col-lg-5" data-aos="fade-right">
+            <div class="col-lg-5 text-center text-lg-start" data-aos="fade-right">
                 <span class="section-label" style="color: var(--primary);">Advanced Architecture</span>
                 <h2 class="mb-4 text-white" style="font-size: 2.5rem;">Intelligence That Moves Your <span>Business</span></h2>
                 <p class="mb-5" style="color: rgba(255,255,255,0.6);">Shipping Xpress Network is more than just shipping; it's an AI-driven ecosystem designed for the modern merchant.</p>
             </div>
             <div class="col-lg-7">
-                <div class="row">
-                    <div class="col-md-6 feature-item" data-aos="fade-up" data-aos-delay="100">
+                <div class="row g-3">
+                    <div class="col-6 col-md-6 feature-item" data-aos="fade-up" data-aos-delay="100">
                         <span class="feature-num">01</span>
                         <h4>Sense AI</h4>
                         <p>Reduces RTO rates and improves delivery accuracy using verified address autofill and automated IVR confirmation.</p>
                     </div>
-                    <div class="col-md-6 feature-item" data-aos="fade-up" data-aos-delay="200">
+                    <div class="col-6 col-md-6 feature-item" data-aos="fade-up" data-aos-delay="200">
                         <span class="feature-num">02</span>
                         <h4>Trends Engine</h4>
                         <p>Real-time market intelligence and consumer behavior data to help you stay ahead of logistics trends.</p>
                     </div>
-                    <div class="col-md-6 feature-item" data-aos="fade-up" data-aos-delay="300">
+                    <div class="col-6 col-md-6 feature-item" data-aos="fade-up" data-aos-delay="300">
                         <span class="feature-num">03</span>
                         <h4>Engage 360</h4>
                         <p>A WhatsApp-centric marketing platform for automated customer communication and post-purchase engagement.</p>
                     </div>
-                    <div class="col-md-6 feature-item" data-aos="fade-up" data-aos-delay="400">
+                    <div class="col-6 col-md-6 feature-item" data-aos="fade-up" data-aos-delay="400">
                         <span class="feature-num">04</span>
                         <h4>Unified Wallet</h4>
                         <p>Seamlessly utilize your COD balance for recharges or withdraw via Razorpay. Fluid cash flow for your brand.</p>
@@ -618,14 +797,14 @@
 <section class="cta-final">
     <div class="container">
         <div class="cta-box" data-aos="zoom-in">
-            <h2>Ready to Scale Your Logistics?</h2>
-            <p>Join the Shipping Xpress Network today and experience the difference.</p>
-            <div class="d-flex justify-content-center gap-3 flex-wrap">
-                <a href="{{ config('app.url') }}/login" class="btn-cta-light">
-                    Login
-                </a>
-                <a href="{{ config('app.url') }}/register" class="btn-cta-light">
+            <h2>Ready to Scale Your <span>Logistics?</span></h2>
+            <p>Join the Shipping Xpress Network today and experience the difference of AI-powered shipping at scale.</p>
+            <div class="d-flex justify-content-center flex-column flex-sm-row gap-3">
+                <a href="{{ config('app.url') }}/register" class="btn-cta-white">
                     Register Now
+                </a>
+                <a href="{{ config('app.url') }}/login" class="btn-cta-outline">
+                    Sign In
                 </a>
             </div>
         </div>
@@ -644,6 +823,50 @@
             });
         });
     });
+
+    // Mobile Logo Carousel Logic
+    function initLogoCarousel() {
+        if (window.innerWidth <= 768) {
+            const logos = document.querySelectorAll('.courier-logo-item');
+            if (logos.length === 0) return;
+
+            let currentIndex = 0;
+            
+            // Set first logo active
+            logos[currentIndex].classList.add('active-logo');
+
+            setInterval(() => {
+                logos[currentIndex].classList.remove('active-logo');
+                currentIndex = (currentIndex + 1) % logos.length;
+                logos[currentIndex].classList.add('active-logo');
+            }, 3000); // Change every 3 seconds
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initLogoCarousel);
+
+    // Benefits Slider Logic (Auto-slide only)
+    function initBenefitsSlider() {
+        if (window.innerWidth <= 768) {
+            const grid = document.getElementById('benefitGrid');
+            const cards = grid ? grid.querySelectorAll('.benefit-card') : [];
+            
+            if (!grid || cards.length === 0) return;
+
+            let currentIndex = 0;
+
+            function updateSlider() {
+                grid.style.transform = `translateX(-${currentIndex * 100}%)`;
+            }
+
+            setInterval(() => {
+                currentIndex = (currentIndex + 1) % cards.length;
+                updateSlider();
+            }, 4000); // Slide every 4 seconds
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', initBenefitsSlider);
 </script>
 <script>
   // Tracking form submit

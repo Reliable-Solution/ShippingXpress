@@ -3,7 +3,7 @@
         background-color: #000000;
         color: #ffffff;
         padding: 80px 0 40px;
-        font-family: 'Inter', sans-serif;
+        font-family: 'monospace'!important;
     }
 
     .footer-grid {
@@ -14,7 +14,7 @@
 
     .footer-col h3.footer-title {
         color: #ffffff;
-        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-family: 'monospace'!important;
         font-size: 20px;
         font-weight: 700;
         margin-bottom: 10px;

@@ -221,13 +221,22 @@ class CourierOrderController extends Controller
                     return $row->transport_mode;
                 })
                 ->addColumn('billing_detail.first_name', function ($row) {
-                    return $row->billingDetail->first_name ?? '';
+                    return $row->shippingDetail->first_name ?? $row->billingDetail->first_name ?? '';
                 })
                 ->addColumn('billing_detail.phone', function ($row) {
-                    return $row->billingDetail->phone ?? '';
+                    return $row->shippingDetail->phone ?? $row->billingDetail->phone ?? '';
                 })
                 ->addColumn('billing_detail.address_1', function ($row) {
-                    return $row->billingDetail->address_1 ?? '';
+                    return $row->shippingDetail->address_1 ?? $row->billingDetail->address_1 ?? '';
+                })
+                ->addColumn('billing_detail.city', function ($row) {
+                    return $row->shippingDetail->city ?? $row->billingDetail->city ?? '';
+                })
+                ->addColumn('billing_detail.state', function ($row) {
+                    return $row->shippingDetail->state ?? $row->billingDetail->state ?? '';
+                })
+                ->addColumn('billing_detail.pin_code', function ($row) {
+                    return $row->shippingDetail->pin_code ?? $row->billingDetail->pin_code ?? '';
                 })
                 ->addColumn('weight', function ($row) {
                     $weight = $row->weight / 1000; // Convert grams to kg
@@ -411,7 +420,7 @@ class CourierOrderController extends Controller
         $userType = Auth::user()->type;
         $type = $request->input('type', '');
 
-        $query = Courier::with(['billingDetail', 'firstProduct', 'products', 'vendor'])
+        $query = Courier::with(['billingDetail', 'shippingDetail', 'firstProduct', 'products', 'vendor'])
             ->where('is_deleted', 0)
             ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total');
 
@@ -929,7 +938,7 @@ class CourierOrderController extends Controller
             $courierBillingDetail->address_2 = $request->shipping_address_2;
             $courierBillingDetail->pin_code = $request->shipping_pincode;
             $courierBillingDetail->city = $request->shipping_city;
-            $courierBillingDetail->state = $request->billing_state;
+            $courierBillingDetail->state = $request->billing_state ?? $request->shipping_state;
             $courierBillingDetail->phone = $request->shipping_phone;
             $courierBillingDetail->Alternative_phoneNo = $request->shipping_Alternative_phoneno;
             $courierBillingDetail->gst_number = $request->billing_gst_number;
@@ -1030,7 +1039,7 @@ class CourierOrderController extends Controller
         $vendorData = \App\Models\User::where('type', 1)->get();
 
         // Check if ReverseQC order
-        if ($courier->qccheck == 1 || $courier->courier_type == 'reverse') {
+        if ($courier->qccheck == 1 || $courier->courier_type == 'reverse' || $courier->courier_type == 'QCReverse') {
             $product_categories = DB::table('product_categories')->get();
             return view('admin.orders.edit', compact('courier', 'product_categories', 'vendorData'));
         }
@@ -1047,7 +1056,7 @@ class CourierOrderController extends Controller
         $userType = Auth::user()->type;
 
         $resonse = DB::transaction(function () use ($request) {
-            if ($request->courier_type == 'reverse') {
+            if ($request->courier_type == 'reverse' || $request->courier_type == 'QCReverse') {
                 $courier = Courier::find($request->couriersDataId);
                 if (!$courier) {
                     return redirect()->back()->with('error', __('Order not found.'));
@@ -1089,6 +1098,23 @@ class CourierOrderController extends Controller
                     $courierShippingDetail->Alternative_phoneno = $request->shipping_Alternative_phoneno;
                     $courierShippingDetail->save();
                 }
+
+                $courierBillingDetail = CourierBillingDetail::where('courier_id', $courier->id)->first();
+                if (!$courierBillingDetail) {
+                    $courierBillingDetail = new CourierBillingDetail();
+                    $courierBillingDetail->courier_id = $courier->id;
+                }
+                $courierBillingDetail->first_name = $request->shipping_name;
+                $courierBillingDetail->last_name = $request->shipping_lname;
+                $courierBillingDetail->company_name = $request->shipping_company_name;
+                $courierBillingDetail->address_1 = $request->shipping_address_1;
+                $courierBillingDetail->address_2 = $request->shipping_address_2;
+                $courierBillingDetail->pin_code = $request->shipping_pincode;
+                $courierBillingDetail->city = $request->shipping_city;
+                $courierBillingDetail->state = $request->shipping_state;
+                $courierBillingDetail->phone = $request->shipping_phone;
+                $courierBillingDetail->Alternative_phoneNo = $request->shipping_Alternative_phoneno;
+                $courierBillingDetail->save();
 
                 $courierProduct = CourierProduct::find($request->Productid);
                 if (!$courierProduct) {
