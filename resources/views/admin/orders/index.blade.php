@@ -1059,7 +1059,8 @@ $moduleName = 'Orders';
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
     var dt_basic;
-    var currentStatus = '{{ request("courier_status", "0") }}';
+    var currentStatus = '{{ request("courier_status", request("awbno") ? "all" : "0") }}';
+    var globalSelectedIds = new Set();
 
     $(function() {
         'use strict';
@@ -1091,6 +1092,19 @@ $moduleName = 'Orders';
                 autoWidth: false, // Disable auto width calculation
                 retrieve: false, // Don't retrieve existing instance
                 destroy: true, // Destroy existing instance
+                drawCallback: function() {
+                    $('.row-checkbox').each(function() {
+                        if (globalSelectedIds.has($(this).val())) {
+                            $(this).prop('checked', true);
+                        }
+                    });
+                    
+                    // Update select-all state for the current page
+                    var allChecked = $('.row-checkbox').length > 0 && $('.row-checkbox:checked').length === $('.row-checkbox').length;
+                    $('#select-all').prop('checked', allChecked);
+                    
+                    toggleBulkActions();
+                },
                 initComplete: function() {
                     // Ensure ColReorder is not initialized after table creation
                     if (this.api().colReorder) {
@@ -1102,6 +1116,7 @@ $moduleName = 'Orders';
                     data: function(d) {
                         d.type = "{{ $type }}";
                         d.courier_status = currentStatus;
+                        d.awbno = "{{ request('awbno') }}";
                         d.from_date = $('#from_date').val();
                         d.to_date = $('#to_date').val();
                         d.vendor_id = $('#vendor_id').val();
@@ -1330,6 +1345,8 @@ $moduleName = 'Orders';
             $('.status-filter-item').removeClass('active');
             $(this).addClass('active');
             currentStatus = $(this).data('status');
+            globalSelectedIds.clear();
+            $('#select-all').prop('checked', false);
             updateCourierFilters();
             if (dt_basic) dt_basic.ajax.reload();
         });
@@ -1339,6 +1356,8 @@ $moduleName = 'Orders';
             $('.status-filter-item').removeClass('active');
             $(this).addClass('active');
             currentStatus = $(this).data('status');
+            globalSelectedIds.clear();
+            $('#select-all').prop('checked', false);
             updateCourierFilters();
             if (dt_basic) dt_basic.ajax.reload();
         });
@@ -1348,6 +1367,8 @@ $moduleName = 'Orders';
             $('.courier-filter-btn').removeClass('active btn-outline-primary').addClass('btn-outline-secondary');
             $(this).addClass('active btn-outline-primary').removeClass('btn-outline-secondary');
             $('#courier_company').val($(this).data('courier'));
+            globalSelectedIds.clear();
+            $('#select-all').prop('checked', false);
             if (dt_basic) dt_basic.ajax.reload();
         });
 
@@ -1434,11 +1455,25 @@ $moduleName = 'Orders';
 
         // --- Checkbox/Bulk Actions ---
         $(document).on('change', '#select-all', function() {
-            $('.row-checkbox').prop('checked', this.checked);
+            var isChecked = this.checked;
+            $('.row-checkbox').each(function() {
+                $(this).prop('checked', isChecked);
+                if (isChecked) {
+                    globalSelectedIds.add($(this).val());
+                } else {
+                    globalSelectedIds.delete($(this).val());
+                }
+            });
             toggleBulkActions();
         });
 
         $(document).on('change', '.row-checkbox', function() {
+            if (this.checked) {
+                globalSelectedIds.add($(this).val());
+            } else {
+                globalSelectedIds.delete($(this).val());
+            }
+            
             var allChecked = $('.row-checkbox:checked').length === $('.row-checkbox').length;
             $('#select-all').prop('checked', allChecked);
             toggleBulkActions();
@@ -1903,8 +1938,7 @@ $moduleName = 'Orders';
     });
 
     function toggleBulkActions() {
-        var checkedRows = $('.row-checkbox:checked');
-        var checkedCount = checkedRows.length;
+        var checkedCount = globalSelectedIds.size;
 
         if (checkedCount > 0) {
             $('#bulk-actions').removeClass('d-none').addClass('d-flex');
@@ -1912,6 +1946,10 @@ $moduleName = 'Orders';
             // Logic for Bulk Manifest and Bulk Ship buttons
             var showManifest = true;
             var showBulkShip = true;
+            var showBulkLabel = true;
+            var showBulkCancel = true;
+
+            var checkedRows = $('.row-checkbox:checked');
             checkedRows.each(function() {
                 var rowData = dt_basic.row($(this).closest('tr')).data();
                 if (rowData) {
@@ -1951,10 +1989,7 @@ $moduleName = 'Orders';
 
     // Handle Bulk Label Download
     $('#download-bulk-labels').on('click', function() {
-        var checkedIds = [];
-        $('.row-checkbox:checked').each(function() {
-            checkedIds.push($(this).val());
-        });
+        var checkedIds = Array.from(globalSelectedIds);
 
         if (checkedIds.length === 0) {
             toastr.error('Please select at least one order.');
@@ -1983,10 +2018,7 @@ $moduleName = 'Orders';
 
     // Bulk Manifest Button Click
     $('#bulk-manifest-btn').on('click', function() {
-        var selectedIds = [];
-        $('.row-checkbox:checked').each(function() {
-            selectedIds.push($(this).val());
-        });
+        var selectedIds = Array.from(globalSelectedIds);
 
         if (selectedIds.length === 0) {
             toastr.error('Please select at least one order');
@@ -2015,10 +2047,7 @@ $moduleName = 'Orders';
 
     // Bulk Update Button Click
     $('#bulk-update-btn').on('click', function() {
-        var selectedIds = [];
-        $('.row-checkbox:checked').each(function() {
-            selectedIds.push($(this).val());
-        });
+        var selectedIds = Array.from(globalSelectedIds);
 
         if (selectedIds.length === 0) {
             toastr.error('Please select at least one order');
@@ -2062,10 +2091,7 @@ $moduleName = 'Orders';
 
     // Bulk Cancel Button Click
     $('#bulk-cancel-btn').on('click', function() {
-        var selectedIds = [];
-        $('.row-checkbox:checked').each(function() {
-            selectedIds.push($(this).val());
-        });
+        var selectedIds = Array.from(globalSelectedIds);
 
         if (selectedIds.length === 0) {
             toastr.error('Please select at least one order');
@@ -2078,13 +2104,13 @@ $moduleName = 'Orders';
     });
 
     $('#bulk-ship-btn').on('click', function() {
-        var selectedIds = [];
+        var selectedIds = Array.from(globalSelectedIds);
         var transportModes = new Set();
         var totalValue = 0;
 
         $('.row-checkbox:checked').each(function() {
             var orderId = $(this).val();
-            selectedIds.push(orderId);
+            // We already have all IDs in selectedIds array
 
             // Get transport mode and amount from DataTables row data
             var rowData = dt_basic.row($(this).closest('tr')).data();
@@ -2156,10 +2182,7 @@ $moduleName = 'Orders';
     });
 
     $('#update-courier-company-btn').on('click', function() {
-        var selectedIds = [];
-        $('.row-checkbox:checked').each(function() {
-            selectedIds.push($(this).val());
-        });
+        var selectedIds = Array.from(globalSelectedIds);
 
         var logisticsCompany = $('#logistics-company').val();
         var ewayNo = $('#eway-no').val();

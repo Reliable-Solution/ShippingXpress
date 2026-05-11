@@ -105,7 +105,7 @@ $moduleName = ' NDR Shipments';
           <table id="ndr-shipments-table" class="datatables-basic admin-table table table-bordered border-top border-bottom">
             <thead class="table-header">
           <tr>
-            <th><input type="checkbox" name="select_all" id="select_all" class="styled" onclick="select_all(this);"></th>
+            <th>{{ __('Sr No.') }}</th>
             <th>
               {{ __('Order') }}
               <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="1" data-title="Order"></i>
@@ -138,6 +138,10 @@ $moduleName = ' NDR Shipments';
       </table>
 </div>
 </div>
+
+<input type="hidden" id="from_date" value="">
+<input type="hidden" id="to_date" value="">
+<input type="hidden" id="date_field" value="">
 
 <!-- model -->
 <div class="modal fade shipmentmodel bd-example-modal-lg" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
@@ -311,17 +315,17 @@ $moduleName = ' NDR Shipments';
           type: 'GET',
           data: function(d) {
             d.courier_company = '{{ $courier_company }}';
+            d.from_date = $('#from_date').val();
+            d.to_date = $('#to_date').val();
+            d.date_field = $('#date_field').val();
           }
         },
-        columns: [{
-            data: "",
-            visible: true,
-            searchable: false,
-            sortable: false,
+        columns: [
+          {
+            data: 'id',
+            name: 'id',
             render: function(data, type, row, meta) {
-              var button = '';
-              button = '<input type="checkbox" class="checkbox styled order-check-box" name="delete" id="' + row.id + '">';
-              return button;
+              return meta.row + 1;
             }
           },
           {

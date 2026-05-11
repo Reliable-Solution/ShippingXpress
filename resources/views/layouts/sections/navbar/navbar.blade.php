@@ -332,8 +332,8 @@ $navbarDetached = ($navbarDetached ?? '');
           <form action="" method="GET" id="navbar-dropdown-form">
             <div class="nav-pill-white search-pill">
               <select class="form-select shadow-none" id="navbar-dropdown">
-                <option value="{{ auth()->user()->type == 0 ? route('admin.shipments') : route('admin.vendorShipmentShow') }}">Search</option>
-                <option value="{{ auth()->user()->type == 0 ? route('admin.shipments') : route('admin.vendorShipmentShow') }}">Shipment</option>
+                <option value="{{ route('admin.orders.index') }}">Search</option>
+                <option value="{{ route('admin.orders.index') }}">Shipment</option>
                 <option value="{{ route('admin.track_order') }}">Tracking</option>
               </select>
               <div class="search-divider-v"></div>

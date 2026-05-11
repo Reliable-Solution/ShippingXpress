@@ -138,12 +138,12 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air'
           @endforeach
 
           {{-- Submit buttons --}}
-          <div class="mt-3">
-            <button type="submit" class="btn btn-primary btn-lg">
-              <i class="bx bx-save"></i> Save Rate Card
+          <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
+            <button type="submit" class="btn btn-primary btn-lg flex-fill">
+              <i class="bx bx-save me-1"></i> Save 
             </button>
-            <a href="{{ route('admin.rate_carts.index') }}" class="btn btn-outline-secondary btn-lg">
-              <i class="bx bx-arrow-back"></i> Cancel
+            <a href="{{ route('admin.rate_carts.index') }}" class="btn btn-outline-secondary btn-lg flex-fill">
+              <i class="bx bx-arrow-back me-1"></i> Cancel
             </a>
           </div>
         </form>

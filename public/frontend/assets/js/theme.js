@@ -231,7 +231,7 @@ var utils = {
 
 var detectorInit = function detectorInit() {
   var _window = window,
-      is = _window.is;
+    is = _window.is;
   var html = document.querySelector('html');
   is.opera() && addClass(html, 'opera');
   is.mobile() && addClass(html, 'mobile');
@@ -293,7 +293,7 @@ var navbarInit = function navbarInit() {
     var colorRgb = utils.hexToRgb(color);
 
     var _window$getComputedSt = window.getComputedStyle(navbar),
-        backgroundImage = _window$getComputedSt.backgroundImage;
+      backgroundImage = _window$getComputedSt.backgroundImage;
 
     var transition = 'background-color 0.35s ease';
     navbar.style.backgroundImage = 'none'; // Change navbar background color on scroll
@@ -377,4 +377,22 @@ var scrollToTop = function scrollToTop() {
 docReady(navbarInit);
 docReady(detectorInit);
 docReady(scrollToTop);
+
+/* -------------------------------------------------------------------------- */
+/*                               DataTables Scroll Fix                         */
+/* -------------------------------------------------------------------------- */
+docReady(function () {
+  if (typeof $ !== 'undefined') {
+    $(document).on('page.dt', function (e, settings) {
+      var tableElement = $(settings.nTable);
+      if (tableElement.length) {
+        window.scroll({
+          top: tableElement.offset().top - 500,
+          left: 0,
+          behavior: 'smooth'
+        });
+      }
+    });
+  }
+});
 //# sourceMappingURL=theme.js.map

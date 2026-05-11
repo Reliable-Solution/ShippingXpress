@@ -171,7 +171,7 @@ $moduleName = 'Credit Notes';
                             <div class="d-flex flex-wrap gap-2">
                                 <!-- Export Buttons -->
                                 <div class="dropdown">
-                                    <button class="btn btn-sm btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
+                                    <button class="btn btn-md btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
                                         <i class="bx bx-download me-1"></i>{{ __('Export') }}
                                     </button>
                                     <ul class="dropdown-menu">
@@ -200,7 +200,7 @@ $moduleName = 'Credit Notes';
                         <!-- Export and Create Credit Note in Mobile View ---->
                         <div class="col-12 d-md-none d-flex justify-content-between align-items-center mt-2">
                             <div class="dropdown">
-                                <button class="btn btn-sm btn-outline-primary dropdown-toggle me-2" data-bs-toggle="dropdown">
+                                <button class="btn btn-md btn-outline-primary dropdown-toggle me-2" data-bs-toggle="dropdown">
                                     <i class="bx bx-download me-1"></i>{{ __('Export') }}
                                 </button>
                                 <ul class="dropdown-menu">
