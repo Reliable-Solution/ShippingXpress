@@ -141,12 +141,80 @@
         header.site-header #main_menu li a {
             color: #2d3436 !important;
             font-weight: 700 !important;
-            font-family: 'Inter', sans-serif !important;
-            font-size: 14px !important;
+            font-family: 'monospace'!important;
+            font-size: 20px !important;
             text-transform: none !important;
             padding: 8px 8px !important;
             transition: color 0.3s ease !important;
             opacity: 1 !important;
+            transition: all 0.3s ease !important;
+        }
+
+        /* Mobile Navbar Adjustments */
+        @media (max-width: 768px) {
+            header.site-header {
+                background: rgba(255, 255, 255, 0.98) !important;
+                backdrop-filter: blur(10px) !important;
+                -webkit-backdrop-filter: blur(10px) !important;
+                padding: 10px 0 !important;
+                box-shadow: 0 2px 15px rgba(0,0,0,0.08) !important;
+            }
+            header.site-header .menuWrapper {
+                padding: 0 10px !important;
+                gap: 8px !important;
+            }
+            header.site-header .logo img {
+                height: 35px !important;
+                width: auto !important;
+            }
+            header.site-header .mainMenu {
+                display: none !important;
+            }
+            header.site-header .appLogins {
+                flex: 0 0 auto !important;
+            }
+            header.site-header .appLogins ul {
+                gap: 5px !important;
+            }
+            header.site-header .appLogins .login-link {
+                padding: 6px 10px !important;
+                font-size: 11px !important;
+                background: white !important;
+                color: #ec1842 !important;
+                border: 1px solid #ec1842 !important;
+                border-radius: 8px !important;
+                text-decoration: none !important;
+                font-weight: 700 !important;
+                white-space: nowrap !important;
+            }
+            header.site-header .appLogins .register-btn {
+                padding: 6px 12px !important;
+                font-size: 11px !important;
+                border-radius: 8px !important;
+                white-space: nowrap !important;
+            }
+            header.site-header,
+            header.site-header.fixedTopHeading,
+            header.site-header.active,
+            header.site-header.subMenu,
+            header.site-header.fixed-header {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                width: 100% !important;
+                background: transparent !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                z-index: 9999 !important;
+                padding: 15px 0 !important;
+                height: auto !important;
+                display: block !important;
+                transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
+                box-shadow: none !important;
+                border: none !important;
+                outline: none !important;
+            }
+
         }
 
         header.site-header #main_menu li a:hover {
@@ -180,7 +248,7 @@
             display: inline-block !important;
             transition: all 0.3s ease !important;
             border: none !important;
-            font-family: 'Plus Jakarta Sans', sans-serif !important;
+            font-family: 'monospace'!important;
             box-shadow: 0 4px 15px rgba(236, 24, 66, 0.4) !important;
         }
 
