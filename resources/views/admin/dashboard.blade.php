@@ -1200,7 +1200,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
                             <h3 class="text-xs font-semibold text-gray-700">Pending Shipments</h3>
                             <i class="fas fa-hourglass-half text-orange-600" style="font-size: 1rem;"></i>
                         </div>
-                        <div class="text-m font-bold text-gray-800">{{$totalPendingShipments[0]->total_record ?? 0}}</div>
+                        <div class="text-m font-bold text-gray-800">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</div>
                         <div class="text-xs text-gray-600 mt-1">Total awaiting processing</div>
                     </div>
                 </div>
@@ -1284,37 +1284,37 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
                             <tr class="border-b border-gray-100 hover:bg-gray-50">
                                 <td class="px-4 py-2 font-medium text-gray-800"># Shipments</td>
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'cancel']) : route('admin.shipments', ['type' => 'cancel']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'cancel']) : route('admin.orders.index', ['type' => 'cancel']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$cancelledShipments[0]->total_record ?? 0}}
                                     </a>
                                 </td>
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'book']) : route('admin.shipments', ['type' => 'book']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
-                                        {{$totalPendingShipments[0]->total_record ?? 0}}
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'book']) : route('admin.orders.index', ['type' => 'book']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                        {{$totalReadytoPickupShipments[0]->total_record ?? 0}}
                                     </a>
                                 </td>
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'inTransit']) : route('admin.shipments', ['type' => 'inTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'inTransit']) : route('admin.orders.index', ['type' => 'inTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$inTransitShipments[0]->total_record ?? 0}}
                                     </a>
                                 </td>
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'outForDelivery']) : route('admin.shipments', ['type' => 'outForDelivery']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'outForDelivery']) : route('admin.orders.index', ['type' => 'outForDelivery']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$outForDeliveryShipments[0]->total_record ?? 0}}
                                     </a>
                                 </td>
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'delivered']) : route('admin.shipments', ['type' => 'delivered']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'delivered']) : route('admin.orders.index', ['type' => 'delivered']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$deliveredShipments[0]->total_record ?? 0}}
                                     </a>
                                 </td>
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.ndrShipments', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'actionRequired']) : route('admin.orders.index', ['type' => 'actionRequired']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$NDRShipment[0]->total_record ?? 0}}
                                     </a>
                                 </td>
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoInTransit']) : route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'rtoInTransit']) : route('admin.orders.index', ['type' => 'rtoInTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$returnInTransitShipments[0]->total_record ?? 0}}
                                     </a>
                                 </td>
@@ -1335,9 +1335,9 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
                             <tr class="border-b-2 border-gray-300">
                                 <th class="px-4 py-2 text-left font-bold text-gray-900">Status</th>
                                 <th class="px-4 py-2 text-left font-bold text-gray-900">Cancelled</th>
-                                <th class="px-4 py-2 text-left font-bold text-gray-900">Pickup Pending</th>
+                                <!-- <th class="px-4 py-2 text-left font-bold text-gray-900">Pickup Pending</th> -->
                                 <th class="px-4 py-2 text-left font-bold text-gray-900">In Transit</th>
-                                <th class="px-4 py-2 text-left font-bold text-gray-900">OFD</th>
+                                <!-- <th class="px-4 py-2 text-left font-bold text-gray-900">OFD</th> -->
                                 <th class="px-4 py-2 text-left font-bold text-gray-900">NDR</th>
                                 <th class="px-4 py-2 text-left font-bold text-gray-900">Delivered</th>
                                 <th class="px-4 py-2 text-left font-bold text-gray-900">Lost </th>
@@ -1348,33 +1348,33 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
                             <tr class="border-b border-gray-100 hover:bg-gray-50">
                                 <td class="px-4 py-2 font-medium text-gray-800"># Shipments</td>
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'cancelled']) : route('admin.shipments', ['type' => 'cancelled']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'cancelled']) : route('admin.orders.index', ['type' => 'cancelled']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$cancelledShipments[0]->total_record ?? 0}}
                                     </a>
                                 </td>
-                                <td class="px-4 py-2 text-gray-700">
+                                <!-- <td class="px-4 py-2 text-gray-700">
                                     <span class="text-gray-700 font-semibold">0</span>
-                                </td>
+                                </td> -->
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoInTransit']) : route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'rtoInTransit']) : route('admin.orders.index', ['type' => 'rtoInTransit']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$returnInTransitShipments[0]->total_record ?? 0}}
                                     </a>
                                 </td>
-                                <td class="px-4 py-2 text-gray-700">
+                                <!-- <td class="px-4 py-2 text-gray-700">
                                     <span class="text-gray-700 font-semibold">0</span>
-                                </td>
+                                </td> -->
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.ndrShipments', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'actionRequired']) : route('admin.orders.index', ['type' => 'actionRequired']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$NDRShipment[0]->total_record ?? 0}}
                                     </a>
                                 </td>
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoDelivered']) : route('admin.shipments', ['type' => 'rtoDelivered']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'rtoDelivered']) : route('admin.orders.index', ['type' => 'rtoDelivered']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$RTO_delivered[0]->total_record ?? 0}}
                                     </a>
                                 </td>
                                 <td class="px-4 py-2 text-gray-700">
-                                    <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'lost']) : route('admin.shipments', ['type' => 'lost']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
+                                    <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'lost']) : route('admin.orders.index', ['type' => 'lost']) }}" class="text-blue-600 hover:text-blue-800 font-semibold">
                                         {{$lostShipments[0]->total_record ?? 0}}
                                     </a>
                                 </td>
@@ -1544,26 +1544,26 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
                             <td class="px-4 py-2 font-semibold text-gray-800">Shipping Xpress</td>
                             <td class="px-4 py-2 text-gray-700">{{$totalShipments[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 text-gray-700">{{$cancelledShipments[0]->total_record ?? 0}}</td>
-                            <td class="px-4 py-2 text-gray-700">{{$totalPendingShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 text-gray-700">{{$inTransitShipments[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 text-gray-700">{{$outForDeliveryShipments[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 text-gray-700">{{$NDRShipment[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 text-gray-700">{{$deliveredShipments[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 text-gray-700">{{$returnInTransitShipments[0]->total_record ?? 0}}</td>
-                            <td class="px-4 py-2 text-gray-700">{{$totalRTO[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 text-gray-700">{{$RTO_delivered[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 text-gray-700">{{$lostShipments[0]->total_record ?? 0}}</td>
                         </tr>
                         <tr class="bg-gray-50 border-b border-gray-200">
                             <td class="px-4 py-2 font-bold text-gray-800">Total</td>
                             <td class="px-4 py-2 font-bold text-gray-900">{{$totalShipments[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 font-bold text-gray-900">{{$cancelledShipments[0]->total_record ?? 0}}</td>
-                            <td class="px-4 py-2 font-bold text-gray-900">{{$totalPendingShipments[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$totalReadytoPickupShipments[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 font-bold text-gray-900">{{$inTransitShipments[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 font-bold text-gray-900">{{$outForDeliveryShipments[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 font-bold text-gray-900">{{$NDRShipment[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 font-bold text-gray-900">{{$deliveredShipments[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 font-bold text-gray-900">{{$returnInTransitShipments[0]->total_record ?? 0}}</td>
-                            <td class="px-4 py-2 font-bold text-gray-900">{{$totalRTO[0]->total_record ?? 0}}</td>
+                            <td class="px-4 py-2 font-bold text-gray-900">{{$RTO_delivered[0]->total_record ?? 0}}</td>
                             <td class="px-4 py-2 font-bold text-gray-900">{{$lostShipments[0]->total_record ?? 0}}</td>
                         </tr>
                     </tbody>
@@ -2217,7 +2217,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     <!-- Row 1 - Changed to col-6 for mobile -->
     <!-- Total Shipments -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow') : route('admin.shipments') }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index') : route('admin.orders.index') }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-1">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2233,7 +2233,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
     <!-- Pending Consignments -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'book']) : route('admin.shipments', ['type' => 'book']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'book']) : route('admin.orders.index', ['type' => 'book']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-6">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2249,7 +2249,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
     <!-- Ready to Pickup -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'pendingPickup']) : route('admin.shipments', ['type' => 'pendingPickup']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'pendingPickup']) : route('admin.orders.index', ['type' => 'pendingPickup']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-7">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2265,7 +2265,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
     <!-- In Transit -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'inTransit']) : route('admin.shipments', ['type' => 'inTransit']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'inTransit']) : route('admin.orders.index', ['type' => 'inTransit']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-8">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2282,7 +2282,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     <!-- Row 2 -->
     <!-- Out For Delivery -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'outForDelivery']) : route('admin.shipments', ['type' => 'outForDelivery']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'outForDelivery']) : route('admin.orders.index', ['type' => 'outForDelivery']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-3">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2298,7 +2298,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
     <!-- Delivered Shipments -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'delivered']) : route('admin.shipments', ['type' => 'delivered']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'delivered']) : route('admin.orders.index', ['type' => 'delivered']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-2">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2314,7 +2314,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
     <!-- RTO -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rto']) : route('admin.shipments', ['type' => 'rto']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'rto']) : route('admin.orders.index', ['type' => 'rto']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-5">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2330,7 +2330,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
     <!-- Return In Transit -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoInTransit']) : route('admin.shipments', ['type' => 'rtoInTransit']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'rtoInTransit']) : route('admin.orders.index', ['type' => 'rtoInTransit']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-4">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2347,7 +2347,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     <!-- Row 3 -->
     <!-- RTO Delivered -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'rtoDelivered']) : route('admin.shipments', ['type' => 'rtoDelivered']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'rtoDelivered']) : route('admin.orders.index', ['type' => 'rtoDelivered']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-9">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2363,7 +2363,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
     <!-- NDR -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.ndrShipments', ['type' => 'actionRequired']) : route('admin.ndrShipments', ['type' => 'actionRequired']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'actionRequired']) : route('admin.orders.index', ['type' => 'actionRequired']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-10">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2379,7 +2379,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
     <!-- Cancelled -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'cancel']) : route('admin.shipments', ['type' => 'cancel']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'cancel']) : route('admin.orders.index', ['type' => 'cancel']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-11">
                 <div class="card-body">
                     <div class="icon-container">
@@ -2395,7 +2395,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 
     <!-- Lost -->
     <div class="col-6 col-sm-6 col-md-4 col-lg-3">
-        <a href="{{ Auth::user()->type == 1 ? route('admin.vendorShipmentShow', ['type' => 'lost']) : route('admin.shipments', ['type' => 'lost']) }}" class="dashboard-link">
+        <a href="{{ Auth::user()->type == 1 ? route('admin.orders.index', ['type' => 'lost']) : route('admin.orders.index', ['type' => 'lost']) }}" class="dashboard-link">
             <div class="card dashboard-card dashboard-card-12">
                 <div class="card-body">
                     <div class="icon-container">

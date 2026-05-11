@@ -38,6 +38,32 @@ class CourierOrderController extends Controller
     public function index(Request $request)
     {
         $userType = Auth::user()->type;
+        $type = $request->query('type', 'all');
+
+        // Map type to courier_status if courier_status is not provided for UI highlighting
+        if (!$request->has('courier_status')) {
+            if ($request->filled('awbno')) {
+                $request->merge(['courier_status' => 'all']);
+            } else {
+                $statusMap = [
+                    'cancel' => '2',
+                    'cancelled' => '2',
+                    'book' => '1,3,4',
+                    'pendingPickup' => '1',
+                    'inTransit' => '5,6',
+                    'outForDelivery' => '7',
+                    'delivered' => '8',
+                    'actionRequired' => '14',
+                    'rto' => '9,10,11,12,13',
+                    'rtoInTransit' => '10,11,12',
+                    'rtoDelivered' => '13',
+                    'lost' => '15',
+                ];
+                if (isset($statusMap[$type])) {
+                    $request->merge(['courier_status' => $statusMap[$type]]);
+                }
+            }
+        }
 
         if ($request->ajax()) {
             $type = $request->input('type', '');
@@ -433,8 +459,24 @@ class CourierOrderController extends Controller
         if (!$request->has('courier_status') || $request->courier_status == 'all') {
             if ($type == 'not-ship') {
                 $query->where('courier_status', 0);
-            } elseif ($type == 'cancel') {
+            } elseif ($type == 'cancel' || $type == 'cancelled') {
                 $query->where('courier_status', 2);
+            } elseif ($type == 'book') {
+                $query->whereIn('courier_status', [1, 3, 4]);
+            } elseif ($type == 'inTransit') {
+                $query->whereIn('courier_status', [5, 6]);
+            } elseif ($type == 'outForDelivery') {
+                $query->where('courier_status', 7);
+            } elseif ($type == 'delivered') {
+                $query->where('courier_status', 8);
+            } elseif ($type == 'actionRequired') {
+                $query->where('courier_status', 14);
+            } elseif ($type == 'rtoInTransit') {
+                $query->whereIn('courier_status', [10, 11, 12]);
+            } elseif ($type == 'rtoDelivered') {
+                $query->where('courier_status', 13);
+            } elseif ($type == 'lost') {
+                $query->where('courier_status', 15);
             }
         }
 
@@ -459,6 +501,19 @@ class CourierOrderController extends Controller
         }
         if ($request->filled('payment_method')) {
             $query->where('payment_method', $request->payment_method);
+        }
+
+        if ($request->filled('awbno')) {
+            $awbno = $request->awbno;
+            $query->where(function ($q) use ($awbno) {
+                $q->where('order_id', 'like', "%{$awbno}%")
+                    ->orWhere('awb_number', 'like', "%{$awbno}%")
+                    ->orWhere('vendor_order_no', 'like', "%{$awbno}%")
+                    ->orWhereHas('billingDetail', function ($q2) use ($awbno) {
+                        $q2->where('first_name', 'like', "%{$awbno}%")
+                            ->orWhere('phone', 'like', "%{$awbno}%");
+                    });
+            });
         }
         if ($request->filled('courier_category')) {
             $query->where('courier_category', $request->courier_category);
@@ -1763,13 +1818,54 @@ class CourierOrderController extends Controller
 
             return DataTables::of($query)
                 ->addIndexColumn()
+                ->filterColumn('order_id', function ($query, $keyword) {
+                    $query->where('couriers.order_id', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('awb_number', function ($query, $keyword) {
+                    $query->where('couriers.awb_number', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('payment_method', function ($query, $keyword) {
+                    $query->where('couriers.payment_method', 'like', "%{$keyword}%");
+                })
+                ->filterColumn('ndr_date', function ($query, $keyword) {
+                    $query->whereDate('couriers.ndr_date', $keyword);
+                })
+                ->filterColumn('products', function ($query, $keyword) {
+                    $query->whereHas('products', function ($q) use ($keyword) {
+                        $q->where('name', 'like', "%{$keyword}%");
+                    });
+                })
+                ->filterColumn('grand_total', function ($query, $keyword) {
+                    $query->whereRaw("CAST((SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$keyword}%"]);
+                })
+                ->filterColumn('billing_detail', function ($query, $keyword) {
+                    $query->whereHas('billingDetail', function ($q) use ($keyword) {
+                        $q->where('first_name', 'like', "%{$keyword}%")
+                            ->orWhere('phone', 'like', "%{$keyword}%")
+                            ->orWhere('address_1', 'like', "%{$keyword}%")
+                            ->orWhere('city', 'like', "%{$keyword}%")
+                            ->orWhere('state', 'like', "%{$keyword}%")
+                            ->orWhere('pin_code', 'like', "%{$keyword}%");
+                    });
+                })
                 ->filter(function ($query) use ($request) {
+                    // Date Range Filter (from hidden inputs)
+                    if ($request->filled('from_date') && $request->filled('to_date')) {
+                        $dateField = $request->input('date_field', 'created_at');
+                        if (in_array($dateField, ['ndr_date', 'created_at', 'updated_at'])) {
+                            $query->whereBetween("couriers.$dateField", [
+                                $request->from_date . ' 00:00:00',
+                                $request->to_date . ' 23:59:59'
+                            ]);
+                        }
+                    }
+
                     // Global Search
                     if ($search = $request->input('search.value')) {
                         $query->where(function ($q) use ($search) {
-                            $q->where('order_id', 'like', "%{$search}%")
-                                ->orWhere('awb_number', 'like', "%{$search}%")
-                                ->orWhere('ndr_reason', 'like', "%{$search}%")
+                            $q->where('couriers.order_id', 'like', "%{$search}%")
+                                ->orWhere('couriers.awb_number', 'like', "%{$search}%")
+                                ->orWhere('couriers.ndr_reason', 'like', "%{$search}%")
                                 ->orWhereHas('billingDetail', function ($q2) use ($search) {
                                     $q2->where('first_name', 'like', "%{$search}%")
                                         ->orWhere('phone', 'like', "%{$search}%");
@@ -1778,49 +1874,6 @@ class CourierOrderController extends Controller
                                     $q3->where('name', 'like', "%{$search}%");
                                 });
                         });
-                    }
-
-                    // Column Specific Search (Popovers)
-                    $columns = $request->input('columns');
-                    if (is_array($columns)) {
-                        foreach ($columns as $column) {
-                            $searchValue = $column['search']['value'] ?? null;
-                            if ($searchValue && $searchValue !== '') {
-                                $colName = $column['name'] ?? null;
-                                switch ($colName) {
-                                    case 'order_id':
-                                        $query->where('order_id', 'like', "%{$searchValue}%");
-                                        break;
-                                    case 'awb_number':
-                                        $query->where('awb_number', 'like', "%{$searchValue}%");
-                                        break;
-                                    case 'ndr_date':
-                                        $query->whereDate('ndr_date', $searchValue);
-                                        break;
-                                    case 'products':
-                                        $query->whereHas('products', function ($q) use ($searchValue) {
-                                            $q->where('name', 'like', "%{$searchValue}%");
-                                        });
-                                        break;
-                                    case 'grand_total':
-                                        $query->whereRaw("CAST((SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$searchValue}%"]);
-                                        break;
-                                    case 'payment_method':
-                                        $query->where('payment_method', 'like', "%{$searchValue}%");
-                                        break;
-                                    case 'billing_detail':
-                                        $query->whereHas('billingDetail', function ($q) use ($searchValue) {
-                                            $q->where('first_name', 'like', "%{$searchValue}%")
-                                                ->orWhere('phone', 'like', "%{$searchValue}%")
-                                                ->orWhere('address_1', 'like', "%{$searchValue}%")
-                                                ->orWhere('city', 'like', "%{$searchValue}%")
-                                                ->orWhere('state', 'like', "%{$searchValue}%")
-                                                ->orWhere('pin_code', 'like', "%{$searchValue}%");
-                                        });
-                                        break;
-                                }
-                            }
-                        }
                     }
                 })
                 ->addColumn('action', function ($row) {
