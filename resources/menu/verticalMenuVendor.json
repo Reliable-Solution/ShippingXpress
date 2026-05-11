@@ -36,7 +36,8 @@
       "url": "bulk-order",
       "name": "Bulk Orders",
       "icon": "menu-icon tf-icons bx bx-box",
-      "slug": "admin.bulkOrder.*"
+      "slug": "admin.bulkOrder.*",
+      "mobile_hide": true
     },
     {
       "url": "ndrShipments?type=actionRequired",

@@ -161,7 +161,7 @@ $moduleName = 'Credit Notes';
                     <div class="row align-items-center justify-content-between gx-0 px-0">
 
                         <!-- Credit Notes and + Button ---->
-                        <div class="col-12 d-flex justify-content-between align-items-center mb-2 d-md-none">
+                        <div class="col-6 d-flex justify-content-between align-items-center mb-2 d-md-none">
                             <h5 class="card-title mb-0">{{ __('Credit Notes') }}</h5>
                         </div>
 
@@ -198,8 +198,8 @@ $moduleName = 'Credit Notes';
                         </div>
 
                         <!-- Export and Create Credit Note in Mobile View ---->
-                        <div class="col-12 d-md-none d-flex justify-content-between align-items-center mt-2">
-                            <div class="dropdown">
+                        <div class="col-6 d-md-none d-flex justify-content-between align-items-center mt-2">
+                            <!-- <div class="dropdown">
                                 <button class="btn btn-md btn-outline-primary dropdown-toggle me-2" data-bs-toggle="dropdown">
                                     <i class="bx bx-download me-1"></i>{{ __('Export') }}
                                 </button>
@@ -215,10 +215,10 @@ $moduleName = 'Credit Notes';
                                         </a>
                                     </li>
                                 </ul>
-                            </div>
+                            </div> -->
 
                             @if(Auth::user()->type == 0)
-                            <a href="{{ route('admin.credit-notes.create') }}" class="btn btn-sm btn-primary">
+                            <a href="{{ route('admin.credit-notes.create') }}" class="btn btn-sm btn-primary" style="margin-bottom: 10px !important;">
                                 <i class="bx bx-plus me-1"></i>{{ __('Create Credit Note') }}
                             </a>
                             @endif
