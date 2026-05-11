@@ -325,7 +325,7 @@ $moduleName = ' NDR Shipments';
             data: 'id',
             name: 'id',
             render: function(data, type, row, meta) {
-              return meta.row + 1;
+              return meta.settings._iDisplayStart + meta.row + 1;
             }
           },
           {
