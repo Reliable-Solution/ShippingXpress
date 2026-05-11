@@ -29,7 +29,7 @@
     <div class="container">
         <div class="row justify-content-center text-center mb-5">
             <div class="col-lg-8">
-                <h2 style="font-size: 3rem; font-family: 'monospace' !important; font-weight: 800; color: #141413; margin-bottom: 24px;">Our Vision</h2>
+                <h2 style="font-size: 3rem; font-family: 'Plus Jakarta Sans', sans-serif !important; font-weight: 800; color: #141413; margin-bottom: 24px;">Our Vision</h2>
                 <p style="font-size: 1.25rem; color: #4b5563; line-height: 1.4;">At ShippingXpress, our vision is to redefine the shipping and logistics experience through reliability, innovation, and customer satisfaction. We aim to become a global leader in seamless delivery solutions — ensuring every package reaches its destination safely, on time, and with complete transparency. By integrating smart technology and sustainable practices, we’re shaping the future of modern logistics.</p>
             </div>
         </div>
@@ -41,7 +41,7 @@
     <div class="container">
         <div class="text-center mb-5">
             <span style="color: #ec1842; text-transform: uppercase; font-weight: 700; letter-spacing: 2px; font-size: 14px; margin-bottom: 12px; display: block;">Our DNA</span>
-            <h2 style="font-size: 3rem; font-family: 'monospace' !important ; font-weight: 800; color: #141413;">Our Core Values</h2>
+            <h2 style="font-size: 3rem; font-family: 'Plus Jakarta Sans', sans-serif !important; font-weight: 800; color: #141413;">Our Core Values</h2>
         </div>
         <div class="row g-4 core-values-slider">
             <div class="col-md-4">
@@ -232,7 +232,7 @@
     }
     .courier-intro h2 {
         font-size: 3rem;
-        font-family: 'monospace' !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
         font-weight: 800;
         color: #141413;
         margin-bottom: 16px;
@@ -353,7 +353,7 @@
     }
     .faq-title {
         font-size: 3.5rem;
-        font-family: 'monospace' !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
         font-weight: 800;
         color: #141413;
         margin-bottom: 20px;
@@ -471,7 +471,7 @@
     }
     .about-hero-title {
         font-size: 4rem;
-        font-family: 'monospace' !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
         font-weight: 800;
         color: #141413;
         line-height: 1.1;

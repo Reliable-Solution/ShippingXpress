@@ -77,6 +77,7 @@
                 <a href="{{ route('userlogout') }}" class="btn-sidebar-login">Logout</a>
             @else
                 <a href="{{ config('app.url') }}/login" class="btn-sidebar-login">Login</a>
+                <a href="{{ config('app.url') }}/register" class="btn-sidebar-register">Register</a>
             @endif
         </div>
     </div>
@@ -277,7 +278,6 @@
             z-index: 9998 !important;
             width: 100% !important;
             padding: 10px 15px !important;
-            background: #fff !important; /* Force background on home page top */
         }
         /* Explicitly show the hamburger on home page top */
         .site-header .header-right-actions.mobile-only-toggle {

@@ -9,11 +9,15 @@
 
     <meta name='robots' content='index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <style>
         img:is([sizes="auto" i], [sizes^="auto," i]) { contain-intrinsic-size: 3000px 1500px }
         body {
             padding-top: 0 !important;
             margin: 0 !important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
         }
     </style>
     <title>@yield('title', 'My Website')</title>
@@ -55,30 +59,22 @@
     <script src="{{ asset('frontend/js/utmcode.js') }}?ver=1752666721"></script>
     <meta name="generator" content="WP Rocket 3.18.3" data-wpr-features="wpr_minify_js wpr_lazyload_images wpr_oci wpr_image_dimensions wpr_minify_css wpr_cdn wpr_desktop" />
     <style>
-        header.site-header,
-        header.site-header.fixedTopHeading,
-        header.site-header.active,
-        header.site-header.subMenu,
-        header.site-header.fixed-header {
+        header.site-header {
             position: fixed !important;
             top: 0 !important;
             left: 0 !important;
             width: 100% !important;
-            background: transparent !important;
-            backdrop-filter: none !important;
-            -webkit-backdrop-filter: none !important;
             z-index: 999999 !important;
             padding: 15px 0 !important;
             height: auto !important;
             display: block !important;
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
-            box-shadow: none !important;
+            transition: all 0.3s ease-in-out !important;
+            background: transparent !important;
             border: none !important;
-            outline: none !important;
         }
 
         header.site-header.scrolled {
-            background: rgba(255, 255, 255, 0.8) !important;
+            background: #ffffff !important;
             backdrop-filter: blur(15px) !important;
             -webkit-backdrop-filter: blur(15px) !important;
             padding: 0.5px 0 !important;
@@ -141,7 +137,7 @@
         header.site-header #main_menu li a {
             color: #2d3436 !important;
             font-weight: 700 !important;
-            font-family: 'monospace'!important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
             font-size: 20px !important;
             text-transform: none !important;
             padding: 8px 8px !important;
@@ -153,11 +149,7 @@
         /* Mobile Navbar Adjustments */
         @media (max-width: 768px) {
             header.site-header {
-                background: rgba(255, 255, 255, 0.98) !important;
-                backdrop-filter: blur(10px) !important;
-                -webkit-backdrop-filter: blur(10px) !important;
                 padding: 10px 0 !important;
-                box-shadow: 0 2px 15px rgba(0,0,0,0.08) !important;
             }
             header.site-header .menuWrapper {
                 padding: 0 10px !important;
@@ -193,26 +185,18 @@
                 border-radius: 8px !important;
                 white-space: nowrap !important;
             }
-            header.site-header,
-            header.site-header.fixedTopHeading,
-            header.site-header.active,
-            header.site-header.subMenu,
-            header.site-header.fixed-header {
+            header.site-header {
+                padding: 10px 0 !important;
                 position: fixed !important;
                 top: 0 !important;
-                left: 0 !important;
-                width: 100% !important;
-                background: transparent !important;
-                backdrop-filter: none !important;
-                -webkit-backdrop-filter: none !important;
-                z-index: 9999 !important;
-                padding: 15px 0 !important;
-                height: auto !important;
-                display: block !important;
-                transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1) !important;
-                box-shadow: none !important;
-                border: none !important;
-                outline: none !important;
+                z-index: 999999 !important;
+            }
+            
+            header.site-header.scrolled {
+                background: #ffffff !important;
+                backdrop-filter: blur(15px) !important;
+                -webkit-backdrop-filter: blur(15px) !important;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.08) !important;
             }
 
         }
@@ -248,7 +232,7 @@
             display: inline-block !important;
             transition: all 0.3s ease !important;
             border: none !important;
-            font-family: 'monospace'!important;
+            font-family: 'Plus Jakarta Sans', sans-serif !important;
             box-shadow: 0 4px 15px rgba(236, 24, 66, 0.4) !important;
         }
 
@@ -357,7 +341,7 @@
                 const baseClasses = 'site-header srMenu fixed-header';
                 
                 const lockClasses = () => {
-                    const isScrolled = window.scrollY > 50;
+                    const isScrolled = window.scrollY > 1;
                     const targetClasses = isScrolled ? baseClasses + ' scrolled' : baseClasses;
                     if (header.className !== targetClasses) {
                         header.className = targetClasses;

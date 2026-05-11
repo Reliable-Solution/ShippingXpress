@@ -3,8 +3,6 @@
 @section('title', 'Shipping Xpress Network | India\'s Premium Logistics Gateway')
 
 @push('styles')
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
     :root {
@@ -19,13 +17,13 @@
 
     /* Override body if needed */
     body {
-        font-family: 'monospace' !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
         background-color: var(--off-white);
         color: var(--charcoal);
     }
 
     h1, h2, h3, h4 {
-        font-family: 'monospace' !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
         font-weight: 800;
         letter-spacing: -0.03em;
     }
@@ -418,8 +416,8 @@
     }
     
     .btn-cta-outline {
-        background: transparent;
-        color: var(--white) !important;
+        background: var(--white);
+        color: var(--charcoal) !important;
         padding: 14px 40px; /* slightly less padding to account for border */
         border-radius: 100px;
         font-weight: 800;
