@@ -61,10 +61,10 @@ class CreditNoteController extends Controller
                 $pdfUrl   = route('admin.credit-notes.exportPdf', $row->id);
                 $excelUrl = route('admin.credit-notes.exportExcel') . '?credit_note_id=' . $row->id;
 
-                $actions .= '<a href="' . $pdfUrl . '" class="btn-action btn-delete" title="Download PDF" style="padding:5px 8px;">';
+                $actions .= '<a href="' . $pdfUrl . '" class="btn-action btn-delete d-none d-lg-table-cell" title="Download PDF" style="padding:5px 8px;">';
                 $actions .= '<i class="fa fa-file-pdf"></i></a>';
 
-                $actions .= '<a href="' . $excelUrl . '" class="btn-action btn-view" title="Download Excel" style="padding:5px 8px;">';
+                $actions .= '<a href="' . $excelUrl . '" class="btn-action btn-view d-none d-lg-table-cell" title="Download Excel" style="padding:5px 8px;">';
                 $actions .= '<i class="bx bx-spreadsheet"></i></a>';
 
                 $actions .= '</div>';

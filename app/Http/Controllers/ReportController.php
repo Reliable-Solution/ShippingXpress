@@ -744,11 +744,11 @@ class ReportController extends Controller
                 ->addColumn('action', function ($row) {
                     return '
                         <a href="' .  route('admin.reports.invoice.pdf', $row->id) . '" 
-                        class="btn btn-sm btn-danger" target="_blank">
+                        class="btn btn-sm btn-danger d-none d-lg-inline-block" target="_blank">
                             <i class="bx bxs-file-pdf me-1"></i>PDF
                         </a>
                         <a href="' . route('admin.reports.invoice.excel', $row->id) . '" 
-                        class="btn btn-sm btn-success">
+                        class="btn btn-sm btn-success d-none d-lg-inline-block">
                             <i class="bx bxs-file me-1"></i>Excel
                         </a>                    ';
                 })

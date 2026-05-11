@@ -162,10 +162,10 @@ $moduleName = "Order Report"
             <div class="card-header border-bottom dataTables_custom_header order-card-header">
                 <div class="container-fluid">
                     <div class="row align-items-center justify-content-between gx-0 px-0">
-                        <div class="col-12 d-flex justify-content-between align-items-center mb-2 d-md-none">
+                        <div class="col-12 d-flex justify-content-between align-items-center mb-2 d-lg-none">
                             <h5 class="card-title mb-0">{{ __('Order Report') }}</h5>
                         </div>
-                        <div class="col-12 d-none d-md-flex justify-content-between align-items-center flex-wrap">
+                        <div class="col-12 d-none d-lg-flex justify-content-between align-items-center flex-wrap">
                             <h5 class="card-title mb-0">{{ __('Order Report') }}</h5>
                             <div class="d-flex gap-2">
                                 <button type="button" class="btn btn-outline-danger btn-sm" id="exportPDF">

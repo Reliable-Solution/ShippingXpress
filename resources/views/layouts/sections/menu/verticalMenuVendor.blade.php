@@ -48,7 +48,7 @@
                 @endphp
 
                 {{-- main menu --}}
-                <li class="menu-item {{ $activeClass }} {{ (isset($menu->disabled) && $menu->disabled == true) ? 'disabled' : '' }}">
+                <li class="menu-item {{ $activeClass }} {{ (isset($menu->disabled) && $menu->disabled == true) ? 'disabled' : '' }} {{ (isset($menu->mobile_hide) && $menu->mobile_hide == true) ? 'd-none d-lg-block' : '' }}">
                     <a href="{{ isset($menu->url) ? (Route::has($menu->url) ? route($menu->url) : url($menu->url)) : 'javascript:void(0);' }}"
                         class="{{ isset($menu->submenu) ? 'menu-link menu-toggle' : 'menu-link' }}"
                         @if (isset($menu->target) and !empty($menu->target)) target="_blank" @endif>

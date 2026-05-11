@@ -403,7 +403,7 @@ $moduleName = 'Orders';
                             <div class="d-flex flex-column gap-2">
                                 <div class="row g-2 px-0 mx-0">
                                     <!-- Export Buttons -->
-                                    <div class="col-6 px-0 pe-1">
+                                    <!-- <div class="col-6 px-0 pe-1">
                                         <div class="dropdown w-100">
                                             <button class="btn btn-outline-primary btn-lg dropdown-toggle w-100 px-1" data-bs-toggle="dropdown" style="font-size: 0.85rem;">
                                                 <i class="bx bx-download me-1"></i>{{ __('Export') }}
@@ -421,10 +421,10 @@ $moduleName = 'Orders';
                                                 </li>
                                             </ul>
                                         </div>
-                                    </div>
+                                    </div> -->
 
                                     <!-- Update Status Button -->
-                                    <div class="col-6 px-0 ps-1">
+                                    <div class="dropdown w-100">
                                         <button class="btn btn-outline-warning1 btn-lg w-100 px-1" data-bs-toggle="modal" data-bs-target="#updateStatusModal" style="font-size: 0.85rem;">
                                             <i class="bx bx-refresh me-1"></i>{{ __('Update Status') }}
                                         </button>
