@@ -18,5 +18,4 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
 
-Route::post('/shopify/webhook/{topic}', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])->name('shopify.webhook');
-Route::post('/shopify/callback', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])->name('shopify.webhook.generic');
+// Shopify webhooks moved to web.php
