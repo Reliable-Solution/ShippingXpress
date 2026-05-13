@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController; 
 use App\Http\Controllers\Admin\CourierOrderController;
 use App\Http\Controllers\Admin\XpressbeeController;
+use App\Http\Controllers\ShopifyController;
+use App\Http\Controllers\WordPressController;
 
 /*
 |--------------------------------------------------------------------------
@@ -48,6 +50,18 @@ Route::middleware([
     Route::get('/dashboard', [ HomeController::class, 'index' ])->name('dashboard');
     Route::get('/CourierWiseDaraGet', [ HomeController::class, 'getCourierWiseDataCount' ])->name('CourierWiseDaraGet');
     Route::get('/ProductWiseDaraGet', [ HomeController::class, 'getCourierProductWiseDataCount' ])->name('ProductWiseDaraGet');
+
+    // Shopify Integration Routes
+    Route::get('/shopify/connect', [ShopifyController::class, 'connect'])->name('shopify.connect');
+    Route::get('/shopify/callback', [ShopifyController::class, 'callback'])->name('shopify.callback');
+    Route::get('/shopify/sync', [ShopifyController::class, 'syncOrders'])->name('shopify.sync');
+    
+    // WordPress/WooCommerce Integration Routes
+    Route::post('/wordpress/connect', [WordPressController::class, 'connect'])->name('wordpress.connect');
+    Route::get('/wordpress/sync', [WordPressController::class, 'syncOrders'])->name('wordpress.sync');
+
+    // Integrations Page
+    Route::get('/integrations', [App\Http\Controllers\Admin\SettingController::class, 'integrations'])->name('admin.integrations');
 });
  
 // Third-party APIs 

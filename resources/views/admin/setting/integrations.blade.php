@@ -1,0 +1,118 @@
+@extends('layouts/contentNavbarLayout')
+
+@section('title', __('Integrations'))
+
+@section('content')
+<div class="row">
+  <div class="col-lg-12 mb-4 order-0">
+    <div class="card">
+      <div class="card-header border-bottom">
+        <h5 class="card-title mb-0">{{ __('Integrations') }}</h5>
+      </div>
+      <div class="card-body mt-4">
+        @if (Session::has('success'))
+            <div class="alert alert-success alert-dismissible" role="alert">
+                {{ Session::get('success') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+        @if (Session::has('error'))
+            <div class="alert alert-danger alert-dismissible" role="alert">
+                {{ Session::get('error') }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        @endif
+
+        <div class="row">
+          <!-- Shopify Card -->
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-none border">
+              <div class="card-body text-center">
+                <div class="mb-3">
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/e/e1/Shopify_Logo.png" alt="Shopify" height="40">
+                </div>
+                <h5>Shopify</h5>
+                <p class="card-text text-muted small">Import orders, sync products and customers from your Shopify store.</p>
+                
+                @if($shopifyIntegration && $shopifyIntegration->is_active)
+                  <div class="alert alert-light-success py-2 mb-3">
+                    <i class="bx bx-check-circle me-1"></i> Connected: <strong>{{ $shopifyIntegration->shop_url }}</strong>
+                  </div>
+                  <div class="d-grid gap-2">
+                    <a href="{{ route('shopify.sync') }}" class="btn btn-primary">
+                      <i class="bx bx-refresh me-1"></i> Sync Orders
+                    </a>
+                    <a href="{{ route('shopify.connect') }}" class="btn btn-outline-primary btn-sm">Reconnect Store</a>
+                  </div>
+                @else
+                  <form action="{{ route('shopify.connect') }}" method="GET">
+                    <div class="mb-3">
+                      <div class="input-group input-group-merge">
+                        <input type="text" name="shop_url" class="form-control" placeholder="mystore" required>
+                        <span class="input-group-text">.myshopify.com</span>
+                      </div>
+                    </div>
+                    <div class="d-grid">
+                      <button type="submit" class="btn btn-primary">Connect Store</button>
+                    </div>
+                  </form>
+                @endif
+              </div>
+            </div>
+          </div>
+
+          <!-- WooCommerce Card -->
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-none border">
+              <div class="card-body text-center">
+                <div class="mb-3">
+                  <img src="https://shippingxpress.in/ship/assets/images/wordpress.jpg" alt="WooCommerce" height="65">
+                </div>
+                <h5>WooCommerce</h5>
+                <p class="card-text text-muted small">Import orders and sync products from your WooCommerce/WordPress store.</p>
+                
+                @if($wordpressIntegration && $wordpressIntegration->is_active)
+                  <div class="alert alert-light-success py-2 mb-3">
+                    <i class="bx bx-check-circle me-1"></i> Connected: <strong>{{ parse_url($wordpressIntegration->store_url, PHP_URL_HOST) }}</strong>
+                  </div>
+                  <div class="d-grid gap-2">
+                    <a href="{{ route('wordpress.sync') }}" class="btn btn-primary">
+                      <i class="bx bx-refresh me-1"></i> Sync Orders
+                    </a>
+                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#wooForm">Reconnect Store</button>
+                  </div>
+                @else
+                  <div class="d-grid">
+                    <button type="button" class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#wooForm">Connect Store</button>
+                  </div>
+                @endif
+
+                <div class="collapse mt-3" id="wooForm">
+                  <form action="{{ route('wordpress.connect') }}" method="POST" class="text-start">
+                    @csrf
+                    <div class="mb-2">
+                      <label class="form-label small">Store URL (with https://)</label>
+                      <input type="url" name="store_url" class="form-control form-control-sm" placeholder="https://example.com" required>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small">Consumer Key (ck_...)</label>
+                      <input type="text" name="consumer_key" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="mb-2">
+                      <label class="form-label small">Consumer Secret (cs_...)</label>
+                      <input type="text" name="consumer_secret" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="d-grid mt-3">
+                      <button type="submit" class="btn btn-success btn-sm">Save Credentials</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+@endsection

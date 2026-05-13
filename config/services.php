@@ -51,4 +51,10 @@ return [
         'url' => env('DELHIVERY_API_URL', 'https://track.delhivery.com/api'),
         'token' => env('DELHIVERY_API_TOKEN'),
     ],
+
+    'shopify' => [
+        'api_key' => env('SHOPIFY_API_KEY'),
+        'api_secret' => env('SHOPIFY_API_SECRET'),
+        'admin_api_token' => env('ShopifyAdminAPI'),
+    ],
 ];

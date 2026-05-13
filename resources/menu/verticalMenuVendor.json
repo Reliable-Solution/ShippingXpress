@@ -133,6 +133,12 @@
       "name": "Credit Notes",
       "icon": "menu-icon tf-icons bx bx-receipt",
       "slug": "admin.credit-notes.*"
+    },
+    {
+      "url": "integrations",
+      "name": "Integrations",
+      "icon": "menu-icon tf-icons bx bx-plug",
+      "slug": "admin.integrations"
     }
   ]
 }
