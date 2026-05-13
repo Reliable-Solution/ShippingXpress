@@ -31,6 +31,18 @@ class SettingController extends Controller
     {
         $this->clientCodeService = $clientCodeService;
     }
+
+    public function integrations()
+    {
+        if (Auth::check()) {
+            $user = Auth::user();
+            $shopifyIntegration = \App\Models\ShopifyIntegration::where('user_id', $user->id)->first();
+            $wordpressIntegration = \App\Models\WordPressIntegration::where('user_id', $user->id)->first();
+            return view('admin.setting.integrations', compact('shopifyIntegration', 'wordpressIntegration'));
+        }
+        abort(403);
+    }
+
     public function index()
     {
         if (Auth::check() && Auth::user()->type == 0 || Auth::user()->type == 2) {

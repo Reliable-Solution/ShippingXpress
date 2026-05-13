@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class CourierProduct extends Model
 {
     use HasFactory;
+    protected $guarded = [];
 
     protected $appends = [
         'total', 'name_qty'

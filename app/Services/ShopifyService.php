@@ -1,0 +1,247 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ShopifyIntegration;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+
+class ShopifyService
+{
+    protected $apiKey;
+    protected $apiSecret;
+    protected $adminApiToken;
+
+    public function __construct()
+    {
+        $this->apiKey = config('services.shopify.api_key');
+        $this->apiSecret = config('services.shopify.api_secret');
+        $this->adminApiToken = config('services.shopify.admin_api_token');
+    }
+
+    /**
+     * Get the authorization URL for Shopify OAuth
+     */
+    public function getAuthUrl($shop, $redirectUri, $scopes, $nonce)
+    {
+        // Ensure $shop is just the name if we are appending .myshopify.com
+        $shop = str_replace(['https://', 'http://', '.myshopify.com'], '', $shop);
+        return "https://{$shop}.myshopify.com/admin/oauth/authorize?client_id={$this->apiKey}&scope={$scopes}&redirect_uri={$redirectUri}&state={$nonce}";
+    }
+
+    /**
+     * Exchange the authorization code for an access token
+     */
+    public function getAccessToken($shop, $code)
+    {
+        $shop = str_replace(['https://', 'http://'], '', $shop);
+        $url = "https://{$shop}/admin/oauth/access_token";
+
+        $response = Http::post($url, [
+            'client_id' => $this->apiKey,
+            'client_secret' => $this->apiSecret,
+            'code' => $code,
+        ]);
+
+        if ($response->successful()) {
+            return $response->json(); // Return full response including refresh_token and expires_in
+        }
+
+        Log::error("Shopify Access Token Error: " . $response->body());
+        return null;
+    }
+
+    /**
+     * Refresh the access token using the refresh token
+     */
+    public function refreshAccessToken(ShopifyIntegration $integration)
+    {
+        $url = "https://{$integration->shop_url}/admin/oauth/access_token";
+
+        $apiKey = $integration->api_key ?: $this->apiKey;
+        $apiSecret = $integration->api_secret ?: $this->apiSecret;
+
+        $response = Http::post($url, [
+            'client_id' => $apiKey,
+            'client_secret' => $apiSecret,
+            'refresh_token' => $integration->refresh_token,
+            'grant_type' => 'refresh_token',
+        ]);
+
+        if ($response->successful()) {
+            $data = $response->json();
+            $integration->update([
+                'access_token' => $data['access_token'],
+                'refresh_token' => $data['refresh_token'] ?? $integration->refresh_token,
+                'expires_at' => now()->addSeconds($data['expires_in'] ?? 0),
+            ]);
+            return $data['access_token'];
+        }
+
+        Log::error("Shopify Refresh Token Error", [
+            'shop' => $integration->shop_url,
+            'body' => $response->body()
+        ]);
+        return null;
+    }
+
+    /**
+     * Fetch orders from Shopify
+     */
+    public function getOrders(ShopifyIntegration $integration, $params = [])
+    {
+        // Use admin token from env if available, otherwise use database token
+        $accessToken = $this->adminApiToken ?: $integration->access_token;
+
+        // Check if token is expired (only if not using admin token from env)
+        if (!$this->adminApiToken && $integration->expires_at && $integration->expires_at->isPast()) {
+            Log::info("Shopify Token Expired, refreshing...", ['shop' => $integration->shop_url]);
+            $newToken = $this->refreshAccessToken($integration);
+            if (!$newToken) return [];
+            $accessToken = $newToken;
+        }
+
+        // Shopify API Versions are YYYY-MM (e.g., 2024-04). 2026-07 does not exist yet.
+        $url = "https://{$integration->shop_url}/admin/api/2024-04/orders.json";
+
+        Log::info("Shopify Fetching Orders Request", [
+            'url' => $url,
+            'params' => $params,
+            'shop' => $integration->shop_url,
+            'using_admin_token' => !empty($this->adminApiToken)
+        ]);
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $accessToken,
+        ])->get($url, $params);
+
+        if ($response->successful()) {
+            $orders = $response->json('orders');
+            Log::info("Shopify Orders Fetched Successfully", ['count' => count($orders)]);
+            return $orders;
+        }
+
+        Log::error("Shopify Get Orders Error", [
+            'status' => $response->status(),
+            'body' => $response->body(),
+            'url' => $url
+        ]);
+
+        return [];
+    }
+
+    /**
+     * Fetch orders from Shopify using GraphQL
+     */
+    public function getOrdersGraphQL(ShopifyIntegration $integration, $first = 50)
+    {
+        $accessToken = $this->adminApiToken ?: $integration->access_token;
+        $url = "https://{$integration->shop_url}/admin/api/2024-04/graphql.json";
+
+        $query = <<<GQL
+        {
+          orders(first: {$first}, query: "fulfillment_status:unfulfilled") {
+            edges {
+              node {
+                id
+                name
+                createdAt
+                displayFulfillmentStatus
+                displayFinancialStatus
+                email
+                totalPriceSet {
+                  shopMoney {
+                    amount
+                    currencyCode
+                  }
+                }
+                billingAddress {
+                  firstName
+                  lastName
+                  phone
+                  address1
+                  address2
+                  city
+                  province
+                  zip
+                  country
+                }
+                shippingAddress {
+                  firstName
+                  lastName
+                  phone
+                  address1
+                  address2
+                  city
+                  province
+                  zip
+                  country
+                }
+                lineItems(first: 50) {
+                  edges {
+                    node {
+                      title
+                      quantity
+                      sku
+                      originalUnitPriceSet {
+                        shopMoney {
+                          amount
+                          currencyCode
+                        }
+                      }
+                      variant {
+                        id
+                        price
+                        product {
+                          id
+                          title
+                          handle
+                          status
+                          vendor
+                          productType
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+        GQL;
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $accessToken,
+        ])->post($url, ['query' => $query]);
+
+        if ($response->successful()) {
+            $data = $response->json();
+            $orders = [];
+            
+            if (isset($data['data']['orders']['edges'])) {
+                foreach ($data['data']['orders']['edges'] as $edge) {
+                    $orders[] = $edge['node'];
+                }
+            }
+            
+            Log::info("Shopify GraphQL Orders Fetched", ['count' => count($orders)]);
+            return $orders;
+        }
+
+        Log::error("Shopify GraphQL Error", [
+            'status' => $response->status(),
+            'body' => $response->body()
+        ]);
+
+        return [];
+    }
+
+    /**
+     * Verify Shopify Webhook HMAC
+     */
+    public function verifyWebhook($data, $hmacHeader)
+    {
+        $calculatedHmac = base64_encode(hash_hmac('sha256', $data, $this->apiSecret, true));
+        return hash_equals($hmacHeader, $calculatedHmac);
+    }
+}
