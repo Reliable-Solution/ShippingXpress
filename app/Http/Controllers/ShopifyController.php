@@ -184,50 +184,78 @@ class ShopifyController extends Controller
      */
     public function handleWebhook(Request $request, $topic = null)
     {
-        // Detect topic from header if not provided in URL
+        // 1. Detect topic and basic headers
         $topic = $request->header('X-Shopify-Topic', $topic);
-        
         $hmacHeader = $request->header('X-Shopify-Hmac-Sha256');
+        $webhookId = $request->header('X-Shopify-Webhook-Id');
+        $shopDomain = $request->header('X-Shopify-Shop-Domain');
         $data = $request->getContent();
 
+        // 2. Verify HMAC Signature (Crucial for Security)
         if (!$this->shopifyService->verifyWebhook($data, $hmacHeader)) {
-            Log::warning("Shopify Webhook Unauthorized", ['topic' => $topic]);
+            Log::error("Shopify Webhook HMAC Verification Failed", [
+                'topic' => $topic,
+                'shop' => $shopDomain,
+                'webhook_id' => $webhookId,
+                'header' => $hmacHeader
+            ]);
+            // Guidelines: Return 401 for unauthorized requests
             return response()->json(['message' => 'Unauthorized'], 401);
         }
 
-        $payload = json_decode($data, true);
-        Log::info("Shopify Webhook Received", ['topic' => $topic]);
+        // 3. Handle Duplicate Webhooks (Recommended)
+        // Using cache to prevent processing the same webhook twice within 24 hours
+        if ($webhookId && \Illuminate\Support\Facades\Cache::has("shopify_webhook_{$webhookId}")) {
+            return response()->json(['message' => 'Duplicate webhook ignored'], 200);
+        }
+        if ($webhookId) {
+            \Illuminate\Support\Facades\Cache::put("shopify_webhook_{$webhookId}", true, now()->addDay());
+        }
 
-        // Handle specific topics
+        $payload = json_decode($data, true);
+
+        // 4. Handle Mandatory Compliance Webhooks
+        // These MUST return 200 OK quickly.
         switch ($topic) {
             case 'customers/data_request':
-                // Process export request
                 Log::info("Shopify Compliance: customers/data_request", ['payload' => $payload]);
-                break;
+                return response()->json(['message' => 'Data request received'], 200);
 
             case 'customers/redact':
-                // Delete customer data
                 Log::info("Shopify Compliance: customers/redact", ['payload' => $payload]);
-                break;
+                return response()->json(['message' => 'Customer redact received'], 200);
 
             case 'shop/redact':
-                // Delete shop data
                 Log::info("Shopify Compliance: shop/redact", ['payload' => $payload]);
-                $shopDomain = $payload['shop_domain'] ?? null;
                 if ($shopDomain) {
                     ShopifyIntegration::where('shop_url', $shopDomain)->update(['is_active' => false]);
                 }
-                break;
-
-            case 'orders/create':
-                // Logic to create order in ShippingXpress
-                break;
-                
-            case 'products/update':
-                // Logic to update product
-                break;
+                return response()->json(['message' => 'Shop redact received'], 200);
         }
 
-        return response()->json(['message' => 'Webhook processed']);
+        // 5. Process Functional Webhooks
+        // Ideally, these should be dispatched to a Background Job for asynchronous processing.
+        // For now, we process them synchronously but ensure we log everything.
+        try {
+            switch ($topic) {
+                case 'orders/create':
+                    // Logic to create order in ShippingXpress
+                    // We'll implement this properly later or dispatch to a Job
+                    break;
+                    
+                case 'products/update':
+                    // Logic to update product
+                    break;
+            }
+        } catch (\Exception $e) {
+            Log::error("Shopify Webhook Processing Error", [
+                'topic' => $topic,
+                'error' => $e->getMessage()
+            ]);
+            // Even if processing fails, we usually return 200 unless we want Shopify to retry
+            return response()->json(['message' => 'Webhook received but processing failed'], 200);
+        }
+
+        return response()->json(['message' => 'Webhook processed'], 200);
     }
 }
