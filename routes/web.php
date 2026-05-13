@@ -64,6 +64,10 @@ Route::middleware([
     Route::get('/integrations', [App\Http\Controllers\Admin\SettingController::class, 'integrations'])->name('admin.integrations');
 });
  
+// Public Shopify Webhooks (No Auth, No CSRF)
+Route::post('/shopify/webhook/{topic?}', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])->name('shopify.webhook');
+Route::post('/shopify/callback', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])->name('shopify.webhook.generic');
+
 // Third-party APIs 
 Route::POST('getCityState/{pincode}', function ($pincode) {
     return getCityState($pincode);
