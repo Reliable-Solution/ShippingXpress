@@ -19,3 +19,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 });
 
 // Shopify webhooks moved to web.php
+
+// WooCommerce Webhooks
+Route::post('/woo-webhook/{id}/order-created', [\App\Http\Controllers\WordPressController::class, 'handleOrderCreatedWebhook']);
+Route::post('/woo-webhook/{id}/order-updated', [\App\Http\Controllers\WordPressController::class, 'handleOrderUpdatedWebhook']);

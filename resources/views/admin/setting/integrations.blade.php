@@ -1,5 +1,9 @@
 @extends('layouts/contentNavbarLayout')
 
+@php
+$moduleName = "Integrations"
+@endphp
+
 @section('title', __('Integrations'))
 
 @section('content')

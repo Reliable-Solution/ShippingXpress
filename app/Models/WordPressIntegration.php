@@ -26,4 +26,9 @@ class WordPressIntegration extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    public function webhooks()
+    {
+        return $this->morphMany(IntegrationWebhook::class, 'integration');
+    }
 }
