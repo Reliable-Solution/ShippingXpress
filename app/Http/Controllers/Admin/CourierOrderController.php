@@ -5091,6 +5091,8 @@ class CourierOrderController extends Controller
                     'order_id' => $courier->order_id,
                     'message' => $result['message']
                 ];
+                $courier->error = $result['message'];
+                $courier->save();
             }
         }
 
