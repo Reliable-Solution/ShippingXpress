@@ -65,7 +65,9 @@ Route::middleware([
 });
  
 // Public Shopify Webhooks (No Auth, No CSRF)
-Route::post('/shopify/webhook/{topic?}', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])->name('shopify.webhook');
+Route::post('/shopify/webhook/{topic?}', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])
+    ->where('topic', '.*')
+    ->name('shopify.webhook');
 Route::post('/shopify/callback', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])->name('shopify.webhook.generic');
 
 // Third-party APIs 

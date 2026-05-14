@@ -311,7 +311,7 @@ class EkartShipmentService
 
         return [
             'status' => false,
-            'message' => $responseData['remark'] ?? $responseData['message'] ?? 'Failed to create shipment',
+            'message' => $responseData['description'] ?? $responseData['remark'] ?? $responseData['message'] ?? 'Failed to create shipment',
             'error' => $responseData
         ];
         } catch (\Exception $e) {
@@ -375,7 +375,7 @@ class EkartShipmentService
 
             return [
                 'status' => false,
-                'message' => $responseData['remark'] ?? $responseData['message'] ?? 'Failed to create reverse shipment',
+                'message' => $responseData['description'] ?? $responseData['remark'] ?? $responseData['message'] ?? 'Failed to create reverse shipment',
                 'error' => $responseData
             ];
         } catch (\Exception $e) {
