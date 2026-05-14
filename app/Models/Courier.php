@@ -41,6 +41,8 @@ class Courier extends Model
         'seller_name',
         'is_deleted',
         'shopify_id',
+        'channels',
+        'wc_id',
         'error',
         'eway_no', 
         'cod_utilize',

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class CourierShippingDetail extends Model
 {
     use HasFactory;
+    protected $guarded = [];
     
     /**
      * Get the courier that owns the CourierShippingDetail
