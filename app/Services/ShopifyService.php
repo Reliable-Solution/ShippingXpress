@@ -102,7 +102,7 @@ class ShopifyService
         }
 
         // Shopify API Versions are YYYY-MM (e.g., 2024-04). 2026-07 does not exist yet.
-        $url = "https://{$integration->shop_url}/admin/api/2024-04/orders.json";
+        $url = "https://{$integration->shop_url}/admin/api/2025-01/orders.json";
 
         Log::info("Shopify Fetching Orders Request", [
             'url' => $url,
