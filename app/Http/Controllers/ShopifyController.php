@@ -112,16 +112,17 @@ class ShopifyController extends Controller
 
                 DB::transaction(function () use ($order, $integration, $shopifyId, &$syncedCount) {
                     // 1. Create Courier Order
-                    // Mapping displayFinancialStatus to payment method
-                    // Usually PENDING financial status with manual payment means COD
-                    $isCod = ($order['displayFinancialStatus'] === 'PENDING');
+                    // Mapping financial status to payment method
+                    // PENDING -> COD, PAID -> prepaid
+                    $status = strtoupper($order['displayFinancialStatus'] ?? '');
+                    $isCod = ($status === 'PENDING');
                     $totalAmount = $order['totalPriceSet']['shopMoney']['amount'] ?? 0;
 
                     $courier = Courier::create([
                         'vendor_id' => $integration->user_id,
                         'order_id' => 'SHP' . str_replace('#', '', $order['name']),
                         'shopify_id' => $shopifyId,
-                        'payment_method' => $isCod ? 'COD' : 'prepaid',
+                        'payment_method' => $isCod ? 'COD' : 'Prepaid',
                         'courier_category' => 'B2C',
                         'courier_type' => 'Forward',
                         'weight' => 0.5, // Default weight
@@ -130,8 +131,8 @@ class ShopifyController extends Controller
                         'height' => 10,
                         'vol_weight' => 0.5,
                         'cod_amt' => $isCod ? $totalAmount : 0,
-                        'seller_name' => $integration->shop_url,
-                        'status' => 1,
+                        'seller_name' => null,
+                        'status' => 0,
                         'courier_status' => 0,
                     ]);
 
@@ -139,17 +140,37 @@ class ShopifyController extends Controller
                     $address = $order['shippingAddress'] ?? $order['billingAddress'] ?? [];
                     
                     if (!empty($address)) {
+                        $fName = $address['firstName'] ?? '';
+                        $lName = $address['lastName'] ?? '';
+                        $phone = $address['phone'] ?? '0000000000';
+                        $addr1 = $address['address1'] ?? '';
+                        $addr2 = $address['address2'] ?? '';
+                        $city = $address['city'] ?? '';
+                        $state = $address['province'] ?? '';
+                        $zip = $address['zip'] ?? '';
+
                         CourierBillingDetail::create([
                             'courier_id' => $courier->id,
-                            'first_name' => ($address['firstName'] ?? '') . ' ' . ($address['lastName'] ?? ''),
-                            'phone' => $address['phone'] ?? '0000000000',
-                            // 'email' => $order['email'] ?? '',
-                            'address_1' => $address['address1'] ?? '',
-                            'address_2' => $address['address2'] ?? '',
-                            'city' => $address['city'] ?? '',
-                            'state' => $address['province'] ?? '',
-                            'pin_code' => $address['zip'] ?? '',
-                            // 'country' => $address['country'] ?? 'India',
+                            'first_name' => $fName,
+                            'last_name' => $lName,
+                            'phone' => $phone,
+                            'address_1' => $addr1,
+                            'address_2' => $addr2,
+                            'city' => $city,
+                            'state' => $state,
+                            'pin_code' => $zip,
+                        ]);
+
+                        CourierShippingDetail::create([
+                            'courier_id' => $courier->id,
+                            'first_name' => $fName,
+                            'last_name' => $lName,
+                            'phone' => $phone,
+                            'address_1' => $addr1,
+                            'address_2' => $addr2,
+                            'city' => $city,
+                            'state' => $state,
+                            'pin_code' => $zip,
                         ]);
                     }
 
@@ -239,8 +260,10 @@ class ShopifyController extends Controller
         try {
             switch ($topic) {
                 case 'orders/create':
-                    // Logic to create order in ShippingXpress
-                    // We'll implement this properly later or dispatch to a Job
+                    $integration = ShopifyIntegration::where('shop_url', $shopDomain)->first();
+                    if ($integration) {
+                        $this->processWebhookOrder($payload, $integration);
+                    }
                     break;
                     
                 case 'products/update':
@@ -257,5 +280,94 @@ class ShopifyController extends Controller
         }
 
         return response()->json(['message' => 'Webhook processed'], 200);
+    }
+    /**
+     * Helper to process Order JSON from Webhooks (REST format)
+     */
+    private function processWebhookOrder($order, $integration)
+    {
+        $shopifyId = (string) $order['id'];
+
+        // Check if already synced
+        $exists = Courier::where('shopify_id', $shopifyId)->exists();
+        if ($exists) return;
+
+        DB::transaction(function () use ($order, $integration, $shopifyId) {
+            // 1. Create Courier Order
+            // PENDING -> COD, PAID -> prepaid
+            $status = strtoupper($order['financial_status'] ?? '');
+            $isCod = ($status === 'PENDING');
+            $totalAmount = $order['total_price'] ?? 0;
+
+            $courier = Courier::create([
+                'vendor_id' => $integration->user_id,
+                'order_id' => 'SHP' . str_replace('#', '', $order['name']),
+                'shopify_id' => $shopifyId,
+                'payment_method' => $isCod ? 'COD' : 'Prepaid',
+                'courier_category' => 'B2C',
+                'courier_type' => 'Forward',
+                'weight' => 0.5,
+                'length' => 10,
+                'breadth' => 10,
+                'height' => 10,
+                'vol_weight' => 0.5,
+                'cod_amt' => $isCod ? $totalAmount : 0,
+                'seller_name' => $integration->shop_url,
+                'status' => 0,
+                'courier_status' => 0,
+                'channels' => 'Shopify'
+            ]);
+
+            // 2. Create Billing/Shipping Detail
+            $address = $order['shipping_address'] ?? $order['billing_address'] ?? [];
+            
+            if (!empty($address)) {
+                $name = ($address['first_name'] ?? '');
+                $lastName = ($address['last_name'] ?? '');
+                $phone = $address['phone'] ?? '0000000000';
+                $addr1 = $address['address1'] ?? '';
+                $addr2 = $address['address2'] ?? '';
+                $city = $address['city'] ?? '';
+                $state = $address['province'] ?? '';
+                $zip = $address['zip'] ?? '';
+
+                CourierBillingDetail::create([
+                    'courier_id' => $courier->id,
+                    'first_name' => $name,
+                    'last_name' => $lastName,
+                    'phone' => $phone,
+                    'address_1' => $addr1,
+                    'address_2' => $addr2,
+                    'city' => $city,
+                    'state' => $state,
+                    'pin_code' => $zip,
+                ]);
+
+                CourierShippingDetail::create([
+                    'courier_id' => $courier->id,
+                    'first_name' => $name,
+                    'last_name' => $lastName,
+                    'phone' => $phone,
+                    'address_1' => $addr1,
+                    'address_2' => $addr2,
+                    'city' => $city,
+                    'state' => $state,
+                    'pin_code' => $zip,
+                ]);
+            }
+
+            // 3. Create Products
+            if (isset($order['line_items'])) {
+                foreach ($order['line_items'] as $item) {
+                    CourierProduct::create([
+                        'courier_id' => $courier->id,
+                        'name' => $item['title'],
+                        'qty' => $item['quantity'],
+                        'amount' => $item['price'] ?? 0,
+                        'sku' => $item['sku'] ?? '',
+                    ]);
+                }
+            }
+        });
     }
 }
