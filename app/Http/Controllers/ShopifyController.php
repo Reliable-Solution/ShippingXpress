@@ -106,8 +106,10 @@ class ShopifyController extends Controller
                 // Extract numeric ID from GID (gid://shopify/Order/123456789)
                 $shopifyId = (string) Str::afterLast($order['id'], '/');
 
-                // Check if already synced
-                $exists = Courier::where('shopify_id', $shopifyId)->exists();
+                // Check if already synced for this specific vendor
+                $exists = Courier::where('vendor_id', $integration->user_id)
+                    ->where('shopify_id', $shopifyId)
+                    ->exists();
                 if ($exists) continue;
 
                 DB::transaction(function () use ($order, $integration, $shopifyId, &$syncedCount) {
@@ -288,8 +290,10 @@ class ShopifyController extends Controller
     {
         $shopifyId = (string) $order['id'];
 
-        // Check if already synced
-        $exists = Courier::where('shopify_id', $shopifyId)->exists();
+        // Check if already synced for this specific vendor
+        $exists = Courier::where('vendor_id', $integration->user_id)
+            ->where('shopify_id', $shopifyId)
+            ->exists();
         if ($exists) return;
 
         DB::transaction(function () use ($order, $integration, $shopifyId) {
