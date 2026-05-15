@@ -68,7 +68,7 @@ Route::middleware([
 Route::post('/shopify/webhook/{topic?}', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])
     ->where('topic', '.*')
     ->name('shopify.webhook');
-Route::post('/shopify/callback', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])->name('shopify.webhook.generic');
+Route::post('/shopify/webhook/callback', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])->name('shopify.webhook.generic');
 
 // Third-party APIs 
 Route::POST('getCityState/{pincode}', function ($pincode) {
