@@ -136,7 +136,7 @@ class ShopifyService
     public function getOrdersGraphQL(ShopifyIntegration $integration, $first = 50)
     {
         $accessToken = $this->adminApiToken ?: $integration->access_token;
-        $url = "https://{$integration->shop_url}/admin/api/2024-04/graphql.json";
+        $url = "https://{$integration->shop_url}/admin/api/2025-01/graphql.json";
 
         $query = <<<GQL
         {

@@ -39,7 +39,6 @@ class ShopifyController extends Controller
         $nonce = Str::random(16);
         $scopes = 'customer_read_orders,read_customers,read_orders,write_customers';
         $redirectUri = route('shopify.callback');
-
         $authUrl = $this->shopifyService->getAuthUrl($shop, $redirectUri, $scopes, $nonce);
 
         // Store nonce in session for security
