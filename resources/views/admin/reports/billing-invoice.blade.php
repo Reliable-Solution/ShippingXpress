@@ -141,7 +141,7 @@ $moduleName = 'Billing Invoice'
                                 Invoice Amount
                                 <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Amount"></i>
                             </th>
-                            <th class="d-none d-lg-table-cell"> Action </th>
+                            <th> Action </th>
                         </tr>
                     </thead>
                 </table>
@@ -225,8 +225,7 @@ $moduleName = 'Billing Invoice'
                         data: 'action',
                         name: 'action',
                         orderable: false,
-                        searchable: false,
-                        className: 'd-none d-lg-table-cell'
+                        searchable: false
                     },
                 ],
                 responsive: {
