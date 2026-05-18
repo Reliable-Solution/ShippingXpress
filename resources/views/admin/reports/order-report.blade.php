@@ -168,7 +168,7 @@ $moduleName = "Order Report"
                         <div class="col-12 d-none d-lg-flex justify-content-between align-items-center flex-wrap">
                             <h5 class="card-title mb-0">{{ __('Order Report') }}</h5>
                             <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-outline-danger btn-sm" id="exportPDF">
+                                <button type="button" class="btn btn-outline-danger btn-sm" id="exportPDF" >
                                     <i class="bx bxs-file-pdf me-1"></i> Export PDF
                                 </button>
                                 <button type="button" class="btn btn-outline-success btn-sm" id="exportExcel">

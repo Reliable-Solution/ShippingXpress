@@ -747,10 +747,18 @@ class ReportController extends Controller
                         class="btn btn-sm btn-danger d-none d-lg-inline-block" target="_blank">
                             <i class="bx bxs-file-pdf me-1"></i>PDF
                         </a>
+                        <a href="javascript:void(0)" 
+                        class="btn btn-sm btn-danger d-inline-block d-lg-none" onclick="toastr.error(\'This feature not for mobile view\')">
+                            <i class="bx bxs-file-pdf me-1"></i>PDF
+                        </a>
                         <a href="' . route('admin.reports.invoice.excel', $row->id) . '" 
                         class="btn btn-sm btn-success d-none d-lg-inline-block">
                             <i class="bx bxs-file me-1"></i>Excel
-                        </a>                    ';
+                        </a>
+                        <a href="javascript:void(0)" 
+                        class="btn btn-sm btn-success d-inline-block d-lg-none" onclick="toastr.error(\'This feature not for mobile view\')">
+                            <i class="bx bxs-file me-1"></i>Excel
+                        </a>';
                 })
                 ->rawColumns(['action'])
                 ->make(true);

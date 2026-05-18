@@ -796,6 +796,7 @@ class SettingController extends Controller
     {
         if (Auth::check()) {
             $vendor = User::where('id', Auth::id())->first();
+            // dd($vendor);
 
             if (!$vendor) {
                 return redirect()->route('dashboard')->with('error', 'Data not found');
@@ -808,6 +809,7 @@ class SettingController extends Controller
     public function updateProfile(Request $request, $id)
     {
         // dd($request->all());
+        // dd($id);
         if (Auth::check()) {
             $request->validate([
                 'vendorName' => 'required|string|min:3|max:255',
@@ -842,16 +844,18 @@ class SettingController extends Controller
                     }
                 }
                 $vendorDetail = $vendor->vendorDetails ?? new VendorDetail();
-                $idProofImages = [];
-                    if ($request->hasFile('id_proof')) {
-                        foreach ($request->file('id_proof') as $image) {
-                            $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
-                            $image->move(public_path('vendor/id_proof'), $imageName);
-                            $idProofImages[] = 'vendor/id_proof/' . $imageName;
-                        }
+                $vendorDetail->user_id = $vendor->id;
+                
+                if ($request->hasFile('id_proof')) {
+                    $idProofImages = [];
+                    foreach ($request->file('id_proof') as $image) {
+                        $imageName = time() . '_' . uniqid() . '.' . $image->getClientOriginalExtension();
+                        $image->move(public_path('vendor/id_proof'), $imageName);
+                        $idProofImages[] = 'vendor/id_proof/' . $imageName;
                     }
                     $vendorDetail->id_proof_images = $idProofImages;
-                    $vendorDetail->save();
+                }
+                $vendorDetail->save();
 
                 // Handle profile image upload
                 if ($request->hasFile('profile_photo_path')) {
