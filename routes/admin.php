@@ -180,7 +180,6 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::get('vendor-payments', [App\Http\Controllers\Admin\VendorPaymentController::class, 'index'])->name('vendor-payments.index');
     Route::post('vendor-payments', [App\Http\Controllers\Admin\VendorPaymentController::class, 'store'])->name('vendor-payments.store');
 
-    Route::get('app', [ShopifyController::class, 'connect']);
     // Rate cart admin routes
     Route::get('/rate_carts', [RateCartController::class, 'index'])->name('rate_carts.index');
     Route::get('/rate_carts/compare', [RateCartController::class, 'compare'])->name('rate_carts.compare');

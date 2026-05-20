@@ -54,7 +54,6 @@ Route::middleware([
     // Shopify Integration Routes
     Route::get('/shopify/connect', [ShopifyController::class, 'connect'])->name('shopify.connect');
     Route::get('/shopify/callback', [ShopifyController::class, 'callback'])->name('shopify.callback');
-    Route::get('/shopify/sync', [ShopifyController::class, 'syncOrders'])->name('shopify.sync');
     
     // WordPress/WooCommerce Integration Routes
     Route::post('/wordpress/connect', [WordPressController::class, 'connect'])->name('wordpress.connect');
@@ -63,6 +62,10 @@ Route::middleware([
     // Integrations Page
     Route::get('/integrations', [App\Http\Controllers\Admin\SettingController::class, 'integrations'])->name('admin.integrations');
 });
+
+// Shopify App Iframe and Sync Routes (Outside Middleware)
+Route::get('/app', [ShopifyController::class, 'appIndex'])->name('shopify.app.index');
+Route::get('/shopify/sync', [ShopifyController::class, 'syncOrders'])->name('shopify.sync');
  
 // Public Shopify Webhooks (No Auth, No CSRF)
 Route::post('/shopify/webhook/{topic?}', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])
