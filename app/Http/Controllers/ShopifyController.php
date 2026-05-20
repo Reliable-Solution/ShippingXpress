@@ -126,6 +126,7 @@ class ShopifyController extends Controller
                         'payment_method' => $isCod ? 'COD' : 'Prepaid',
                         'courier_category' => 'B2C',
                         'courier_type' => 'Forward',
+                        'transport_mode' => 'Surface',
                         'weight' => 0.5, // Default weight
                         'length' => 10,
                         'breadth' => 10,
@@ -135,6 +136,7 @@ class ShopifyController extends Controller
                         'seller_name' => null,
                         'status' => 0,
                         'courier_status' => 0,
+                        'channels' => 'Shopify',
                     ]);
 
                     // 2. Create Billing/Shipping Detail
@@ -309,13 +311,14 @@ class ShopifyController extends Controller
                 'payment_method' => $isCod ? 'COD' : 'Prepaid',
                 'courier_category' => 'B2C',
                 'courier_type' => 'Forward',
+                'transport_mode' => 'Surface',
                 'weight' => 0.5,
                 'length' => 10,
                 'breadth' => 10,
                 'height' => 10,
                 'vol_weight' => 0.5,
                 'cod_amt' => $isCod ? $totalAmount : 0,
-                'seller_name' => $integration->shop_url,
+                'seller_name' => null,
                 'status' => 0,
                 'courier_status' => 0,
                 'channels' => 'Shopify'
