@@ -742,23 +742,23 @@ class ReportController extends Controller
                     return '₹' . number_format($row->invoice_amount ?? 0, 2);
                 })
                 ->addColumn('action', function ($row) {
-                    return '
-                        <a href="' .  route('admin.reports.invoice.pdf', $row->id) . '" 
-                        class="btn btn-sm btn-danger d-none d-lg-inline-block" target="_blank">
-                            <i class="bx bxs-file-pdf me-1"></i>PDF
+                    $pdfUrl = route('admin.reports.invoice.pdf', $row->id);
+                    $excelUrl = route('admin.reports.invoice.excel', $row->id);
+
+                    return '<div style="display:flex; align-items:center; gap:6px;">
+                        <a href="' . $pdfUrl . '" class="btn-action btn-delete d-none d-lg-table-cell" title="Download PDF" style="padding:5px 8px;" target="_blank">
+                            <i class="fa fa-file-pdf"></i>
                         </a>
-                        <a href="javascript:void(0)" 
-                        class="btn btn-sm btn-danger d-inline-block d-lg-none" onclick="toastr.error(\'This feature not for mobile view\')">
-                            <i class="bx bxs-file-pdf me-1"></i>PDF
+                        <a href="javascript:void(0)" class="btn-action btn-delete d-table-cell d-lg-none" title="Download PDF" style="padding:5px 8px;" onclick="toastr.error(\'This feature not for mobile view\')">
+                            <i class="fa fa-file-pdf"></i>
                         </a>
-                        <a href="' . route('admin.reports.invoice.excel', $row->id) . '" 
-                        class="btn btn-sm btn-success d-none d-lg-inline-block">
-                            <i class="bx bxs-file me-1"></i>Excel
+                        <a href="' . $excelUrl . '" class="btn-action btn-view d-none d-lg-table-cell" title="Download Excel" style="padding:5px 8px;">
+                            <i class="bx bx-spreadsheet"></i>
                         </a>
-                        <a href="javascript:void(0)" 
-                        class="btn btn-sm btn-success d-inline-block d-lg-none" onclick="toastr.error(\'This feature not for mobile view\')">
-                            <i class="bx bxs-file me-1"></i>Excel
-                        </a>';
+                        <a href="javascript:void(0)" class="btn-action btn-view d-table-cell d-lg-none" title="Download Excel" style="padding:5px 8px;" onclick="toastr.error(\'This feature not for mobile view\')">
+                            <i class="bx bx-spreadsheet"></i>
+                        </a>
+                    </div>';
                 })
                 ->rawColumns(['action'])
                 ->make(true);

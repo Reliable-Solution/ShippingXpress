@@ -337,7 +337,7 @@
                 </div>
             </div>
 
-            <div class="banner banner-warning">
+            <!-- <div class="banner banner-warning">
                 <span class="banner-icon">⚠️</span>
                 <div>
                     <strong>Important: Login Required</strong><br />
@@ -345,7 +345,7 @@
                     Please ensure you're logged in before attempting to ship orders. Without authentication, order synchronization
                     and shipping features will not work.
                 </div>
-            </div>
+            </div> -->
 
             <!-- How It Works Section -->
             <section>

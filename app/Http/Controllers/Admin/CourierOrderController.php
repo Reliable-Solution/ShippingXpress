@@ -202,11 +202,11 @@ class CourierOrderController extends Controller
 
                 ->addColumn('channels', function ($row) {
                     if (stripos($row->channels, 'Shopify') !== false) {
-                        return '<img src="' . asset('frontend/img/shopify.webp') . '" alt="Shopify" style="width: 70px; height: 70px; object-fit: contain;" title="Shopify">';
+                        return '<img src="' . asset('frontend/img/shopify.webp') . '" alt="Shopify" style="width: 90px; height: 90px; object-fit: contain;" title="Shopify">';
                     } elseif (stripos($row->channels, 'WooCommerce') !== false) {
-                        return '<img src="' . asset('frontend/img/woocommerce.webp') . '" alt="WooCommerce" style="width: 70px; height: 70px; object-fit: contain;" title="WooCommerce">';
+                        return '<img src="' . asset('frontend/img/woocommerce.webp') . '" alt="WooCommerce" style="width: 90px; height: 90px; object-fit: contain;" title="WooCommerce">';
                     } else {
-                        return '<img src="' . asset('img/logo-dark.png') . '" alt="Shipping Xpress" style="width: 70px; height: 70px; object-fit: contain;" title="Shipping Xpress">';
+                        return '<img src="' . asset('img/logo-dark.png') . '" alt="Shipping Xpress" style="width: 90px; height: 90px; object-fit: contain;" title="Shipping Xpress">';
                     }
                 })
 
