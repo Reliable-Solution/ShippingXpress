@@ -129,6 +129,15 @@ class CourierOrderController extends Controller
                             if ($searchValue && $searchValue !== '') {
                                 $colName = $column['name'] ?? null;
                                 switch ($colName) {
+                                    case 'channels':
+                                        if ($searchValue === 'Panel') {
+                                            $query->where(function($q) {
+                                                $q->whereNull('channels')->orWhere('channels', '');
+                                            });
+                                        } else {
+                                            $query->where('channels', 'like', "%{$searchValue}%");
+                                        }
+                                        break;
                                     case 'shopify_id':
                                         $query->where('shopify_id', 'like', "%{$searchValue}%");
                                         break;
@@ -188,6 +197,16 @@ class CourierOrderController extends Controller
                                 }
                             }
                         }
+                    }
+                })
+
+                ->addColumn('channels', function ($row) {
+                    if (stripos($row->channels, 'Shopify') !== false) {
+                        return '<img src="' . asset('frontend/img/shopify.webp') . '" alt="Shopify" style="width: 70px; height: 70px; object-fit: contain;" title="Shopify">';
+                    } elseif (stripos($row->channels, 'WooCommerce') !== false) {
+                        return '<img src="' . asset('frontend/img/woocommerce.webp') . '" alt="WooCommerce" style="width: 70px; height: 70px; object-fit: contain;" title="WooCommerce">';
+                    } else {
+                        return '<img src="' . asset('img/logo-dark.png') . '" alt="Shipping Xpress" style="width: 70px; height: 70px; object-fit: contain;" title="Shipping Xpress">';
                     }
                 })
 
@@ -367,7 +386,7 @@ class CourierOrderController extends Controller
 
                     return $actions;
                 })
-                ->rawColumns(['order_id', 'vendor_order_no', 'label', 'action'])
+                ->rawColumns(['channels', 'order_id', 'vendor_order_no', 'label', 'action'])
                 ->make(true);
         }
 

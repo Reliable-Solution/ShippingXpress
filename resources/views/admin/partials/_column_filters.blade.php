@@ -143,6 +143,26 @@
         </div>
     </div>
 
+    <!-- Select Filter Template -->
+    <div class="select-filter-template">
+        <div class="popover-content" style="width: 250px;">
+            <div class="popover-header-custom">
+                <h6 class="filter-title">Filter</h6>
+                <a href="javascript:void(0)" class="filter-reset-link reset-column-filter">Reset</a>
+            </div>
+            <div class="popover-body-custom">
+                <div class="mb-0">
+                    <select class="form-select form-select-sm column-search-select">
+                        <option value="">All</option>
+                    </select>
+                </div>
+            </div>
+            <div class="popover-footer-custom">
+                <button class="btn btn-apply-filter w-100 btn-sm apply-column-filter">Apply Filter</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Date Filter Template -->
     <div class="date-filter-template">
         <div class="popover-content" style="width: 320px;">
@@ -214,11 +234,20 @@
             var type = $icon.data('filter');
             var initialColIndex = $icon.data('column'); // Fallback index
             var title = $icon.data('title');
-            var templateSelector = type === 'date' ? '.date-filter-template' : '.text-filter-template';
+            var templateSelector = type === 'date' ? '.date-filter-template' : (type === 'select' ? '.select-filter-template' : '.text-filter-template');
             var $template = $('#filter-templates').find(templateSelector).clone();
 
             if (type === 'text') {
                 $template.find('.filter-title').text('Search ' + title);
+            } else if (type === 'select') {
+                $template.find('.filter-title').text('Filter ' + title);
+                var options = $icon.data('options');
+                if (options) {
+                    var $select = $template.find('.column-search-select');
+                    $.each(options, function(key, val) {
+                        $select.append($('<option></option>').attr('value', key).text(val));
+                    });
+                }
             }
 
             var popover = new bootstrap.Popover(this, {
@@ -238,14 +267,15 @@
                 var colIndex = tableInstance.column($icon.closest('th')).index();
                 if (colIndex === undefined) colIndex = initialColIndex;
                 
-                if (type === 'text') {
+                if (type === 'text' || type === 'select') {
                     // Set current search value
                     var currentSearch = tableInstance.column(colIndex).search();
-                    $popoverBody.find('.column-search-input').val(currentSearch);
+                    var $input = type === 'select' ? $popoverBody.find('.column-search-select') : $popoverBody.find('.column-search-input');
+                    $input.val(currentSearch);
 
-                    // Handle Apply for Text
+                    // Handle Apply for Text/Select
                     $popoverBody.find('.apply-column-filter').off('click').on('click', function() {
-                        var val = $popoverBody.find('.column-search-input').val();
+                        var val = $input.val();
                         tableInstance.column(colIndex).search(val).draw();
                         if (val) {
                             $icon.addClass('active');
@@ -255,9 +285,9 @@
                         popover.hide();
                     });
 
-                    // Handle Reset for Text
+                    // Handle Reset for Text/Select
                     $popoverBody.find('.reset-column-filter').off('click').on('click', function() {
-                        $popoverBody.find('.column-search-input').val('');
+                        $input.val('');
                         tableInstance.column(colIndex).search('').draw();
                         $icon.removeClass('active');
                         popover.hide();

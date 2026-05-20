@@ -536,25 +536,26 @@ $moduleName = 'Orders';
                         <tr>
                             <th data-orderable="false"><input type="checkbox" id="select-all"></th>
                             <th>{{__('Sr')}}</th>
-                            <th>{{ __('Shopify ID') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Shopify ID"></i></th>
-                            <th>{{ __('Order ID') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Order ID"></i></th>
-                            <th>{{ __('AWB Number') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="AWB Number"></i></th>
-                            <th>{{ __('Order Date') }} <i class="bx bx-calendar filter-icon ms-1" data-filter="date" data-column="5" data-title="Order Date"></i></th>
+                            <th>{{ __('Channels') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="select" data-column="2" data-title="Channels" data-options='{"Shopify":"Shopify","WooCommerce":"WooCommerce","Panel":"Shipping Xpress"}'></i></th>
+                            <th>{{ __('Shopify ID') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Shopify ID"></i></th>
+                            <th>{{ __('Order ID') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Order ID"></i></th>
+                            <th>{{ __('AWB Number') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="AWB Number"></i></th>
+                            <th>{{ __('Order Date') }} <i class="bx bx-calendar filter-icon ms-1" data-filter="date" data-column="6" data-title="Order Date"></i></th>
                             @if(Auth::user()->type != 1)
-                            <th>{{ __('Client Name') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Client Name"></i></th>
+                            <th>{{ __('Client Name') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Client Name"></i></th>
                             @endif
-                            <th>{{ __('Product') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 7 : 6 }}" data-title="Product"></i></th>
-                            <th>{{ __('SKU') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 8 : 7 }}" data-title="SKU"></i></th>
-                            <th>{{ __('Payment') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 9 : 8 }}" data-title="Payment"></i></th>
-                            <th>{{ __('Transport Mode') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 10 : 9 }}" data-title="Transport Mode"></i></th>
+                            <th>{{ __('Product') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 8 : 7 }}" data-title="Product"></i></th>
+                            <th>{{ __('SKU') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 9 : 8 }}" data-title="SKU"></i></th>
+                            <th>{{ __('Payment') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 10 : 9 }}" data-title="Payment"></i></th>
+                            <th>{{ __('Transport Mode') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 11 : 10 }}" data-title="Transport Mode"></i></th>
                             @if(Auth::user()->type != 1)
-                            <th>{{ __('Shipping Charges') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="11" data-title="Shipping Charges"></i></th>
+                            <th>{{ __('Shipping Charges') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="12" data-title="Shipping Charges"></i></th>
                             @endif
-                            <th>{{ __('Method') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 12 : 10 }}" data-title="Method"></i></th>
-                            <th>{{ __('Customer') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 13 : 11 }}" data-title="Customer"></i></th>
-                            <th>{{ __('Phone') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 14 : 12 }}" data-title="Phone"></i></th>
-                            <th>{{ __('Address') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 15 : 13 }}" data-title="Address"></i></th>
-                            <th>{{ __('Weight') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 16 : 14 }}" data-title="Weight"></i></th>
+                            <th>{{ __('Method') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 13 : 11 }}" data-title="Method"></i></th>
+                            <th>{{ __('Customer') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 14 : 12 }}" data-title="Customer"></i></th>
+                            <th>{{ __('Phone') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 15 : 13 }}" data-title="Phone"></i></th>
+                            <th>{{ __('Address') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 16 : 14 }}" data-title="Address"></i></th>
+                            <th>{{ __('Weight') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 17 : 15 }}" data-title="Weight"></i></th>
                             <th data-orderable="false">{{ __('label') }}</th>
                             <th data-orderable="false">{{ __('Action') }}</th>
                         </tr>
@@ -1128,6 +1129,12 @@ $moduleName = 'Orders';
                         name: 'DT_RowIndex',
                         orderable: false,
                         searchable: false
+                    },
+                    {
+                        data: 'channels',
+                        name: 'channels',
+                        orderable: true,
+                        searchable: true,
                     },
                     {
                         data: 'shopify_id',
