@@ -86,13 +86,27 @@ class ShopifyController extends Controller
     /**
      * Sync orders from Shopify
      */
-    public function syncOrders()
+    public function syncOrders(Request $request)
     {
-        $integration = ShopifyIntegration::where('user_id', Auth::id())
-            ->where('is_active', true)
-            ->first();
-        // dd($integration);
+        $shop = $request->query('shop');
+        if ($shop) {
+            $shopDomain = str_replace(['https://', 'http://'], '', $shop);
+            if (!str_contains($shopDomain, '.')) {
+                $shopDomain .= '.myshopify.com';
+            }
+            $integration = ShopifyIntegration::where('shop_url', 'like', "%{$shopDomain}%")
+                ->where('is_active', true)
+                ->first();
+        } else {
+            $integration = ShopifyIntegration::where('user_id', Auth::id())
+                ->where('is_active', true)
+                ->first();
+        }
+
         if (!$integration) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Please connect your Shopify store first.'], 400);
+            }
             return redirect()->back()->with('error', 'Please connect your Shopify store first.');
         }
 
@@ -195,10 +209,22 @@ class ShopifyController extends Controller
                 });
             }
 
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => "Successfully synced {$syncedCount} new orders from Shopify."
+                ]);
+            }
             return redirect()->back()->with('success', "Successfully synced {$syncedCount} new orders from Shopify.");
 
         } catch (\Exception $e) {
             Log::error("Shopify Sync Error: " . $e->getMessage());
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to sync orders: ' . $e->getMessage()
+                ], 500);
+            }
             return redirect()->back()->with('error', 'Failed to sync orders: ' . $e->getMessage());
         }
     }
@@ -375,5 +401,14 @@ class ShopifyController extends Controller
                 }
             }
         });
+    }
+
+    /**
+     * Render Shopify Dashboard outside middleware
+     */
+    public function appIndex(Request $request)
+    {
+        $shop = $request->query('shop');
+        return view('shopify.index', compact('shop'));
     }
 }
