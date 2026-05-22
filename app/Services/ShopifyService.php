@@ -41,6 +41,7 @@ class ShopifyService
             'client_id' => $this->apiKey,
             'client_secret' => $this->apiSecret,
             'code' => $code,
+            'expiring' => 1,
         ]);
 
         if ($response->successful()) {
@@ -86,6 +87,46 @@ class ShopifyService
     }
 
     /**
+     * Exchange a legacy (non-expiring) offline access token for an expiring one.
+     */
+    public function migrateLegacyTokenToExpiring(ShopifyIntegration $integration)
+    {
+        $url = "https://{$integration->shop_url}/admin/oauth/access_token";
+
+        $apiKey = $integration->api_key ?: $this->apiKey;
+        $apiSecret = $integration->api_secret ?: $this->apiSecret;
+
+        // Perform standard OAuth 2.0 Token Exchange for migration
+        $response = Http::post($url, [
+            'client_id' => $apiKey,
+            'client_secret' => $apiSecret,
+            'grant_type' => 'urn:ietf:params:oauth:grant-type:token-exchange',
+            'subject_token' => $integration->access_token,
+            'subject_token_type' => 'urn:ietf:params:oauth:token-type:access_token',
+            'requested_token_type' => 'urn:shopify:params:oauth:token-type:offline-access-token',
+            'expiring' => 1,
+        ]);
+
+        if ($response->successful()) {
+            $data = $response->json();
+            $integration->update([
+                'access_token' => $data['access_token'],
+                'refresh_token' => $data['refresh_token'] ?? $integration->refresh_token,
+                'expires_at' => now()->addSeconds($data['expires_in'] ?? 0),
+            ]);
+            Log::info("Successfully migrated legacy Shopify token to expiring token for shop: {$integration->shop_url}");
+            return $data['access_token'];
+        }
+
+        Log::error("Shopify Legacy Token Migration Error", [
+            'shop' => $integration->shop_url,
+            'status' => $response->status(),
+            'body' => $response->body()
+        ]);
+        return null;
+    }
+
+    /**
      * Fetch orders from Shopify
      */
     public function getOrders(ShopifyIntegration $integration, $params = [])
@@ -99,6 +140,15 @@ class ShopifyService
             $newToken = $this->refreshAccessToken($integration);
             if (!$newToken) return [];
             $accessToken = $newToken;
+        }
+
+        // Proactively migrate legacy non-expiring token to expiring token if refresh_token is missing
+        if (!$this->adminApiToken && empty($integration->refresh_token)) {
+            Log::info("Shopify Legacy Token detected, migrating to expiring token...", ['shop' => $integration->shop_url]);
+            $newToken = $this->migrateLegacyTokenToExpiring($integration);
+            if ($newToken) {
+                $accessToken = $newToken;
+            }
         }
 
         // Shopify API Versions are YYYY-MM (e.g., 2024-04). 2026-07 does not exist yet.
@@ -136,6 +186,24 @@ class ShopifyService
     public function getOrdersGraphQL(ShopifyIntegration $integration, $first = 50)
     {
         $accessToken = $this->adminApiToken ?: $integration->access_token;
+
+        // Check if token is expired (only if not using admin token from env)
+        if (!$this->adminApiToken && $integration->expires_at && $integration->expires_at->isPast()) {
+            Log::info("Shopify Token Expired, refreshing...", ['shop' => $integration->shop_url]);
+            $newToken = $this->refreshAccessToken($integration);
+            if (!$newToken) return [];
+            $accessToken = $newToken;
+        }
+
+        // Proactively migrate legacy non-expiring token to expiring token if refresh_token is missing
+        if (!$this->adminApiToken && empty($integration->refresh_token)) {
+            Log::info("Shopify Legacy Token detected, migrating to expiring token...", ['shop' => $integration->shop_url]);
+            $newToken = $this->migrateLegacyTokenToExpiring($integration);
+            if ($newToken) {
+                $accessToken = $newToken;
+            }
+        }
+
         $url = "https://{$integration->shop_url}/admin/api/2025-01/graphql.json";
 
         $query = <<<GQL
