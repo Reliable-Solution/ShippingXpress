@@ -355,7 +355,7 @@
                     <span>Order Sync Mode:</span>
                     <select class="sync-dropdown" id="sync-mode-select" onchange="toggleSyncMode()">
                         <option value="automatic">Automatic</option>
-                        <option value="manual">Manual</option>
+                        <option value="manual">Manually</option>
                     </select>
                 </div>
                 <button class="ship-btn" id="sync-btn" onclick="syncOrders()">
@@ -506,7 +506,7 @@
                 if (syncBtn) syncBtn.style.display = 'flex';
                 if (banner) banner.className = 'banner banner-warning';
                 if (bannerIcon) bannerIcon.innerText = '⚠️';
-                if (bannerMessage) bannerMessage.innerHTML = '<strong>Manual Mode:</strong> You must manually click the "Ship Orders Now" button to sync orders from Shopify to Shipping Xpress.';
+                if (bannerMessage) bannerMessage.innerHTML = '<strong>Manual Mode:</strong> You must manually click the "Ship Orders Now" button to sync orders from Shopify to Shipping Xpress.<br/><span style="margin-top: 8px; display: inline-block; font-size: 13px; opacity: 0.9;">📝 <strong>Note:</strong> Manually syncing orders can take 2-3 minutes to complete.</span>';
             }
         }
 
