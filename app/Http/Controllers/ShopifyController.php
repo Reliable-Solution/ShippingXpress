@@ -210,10 +210,19 @@ class ShopifyController extends Controller
             }
 
             if ($request->ajax() || $request->wantsJson()) {
+                if ($syncedCount === 0) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => "No new orders found to sync from Shopify."
+                    ]);
+                }
                 return response()->json([
                     'success' => true,
                     'message' => "Successfully synced {$syncedCount} new orders from Shopify."
                 ]);
+            }
+            if ($syncedCount === 0) {
+                return redirect()->back()->with('success', "No new orders found to sync from Shopify.");
             }
             return redirect()->back()->with('success', "Successfully synced {$syncedCount} new orders from Shopify.");
 
