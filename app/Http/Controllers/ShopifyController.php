@@ -115,15 +115,26 @@ class ShopifyController extends Controller
             
             $syncedCount = 0;
 
+            // Extract all Shopify IDs from the returned orders
+            $shopifyIds = collect($shopifyOrders)->map(function ($order) {
+                return (string) Str::afterLast($order['id'], '/');
+            })->toArray();
+
+            // Fetch already synced order IDs in a single query
+            $existingShopifyIds = Courier::where('vendor_id', $integration->user_id)
+                ->whereIn('shopify_id', $shopifyIds)
+                ->pluck('shopify_id')
+                ->map(fn($id) => (string) $id)
+                ->toArray();
+
             foreach ($shopifyOrders as $order) {
                 // Extract numeric ID from GID (gid://shopify/Order/123456789)
                 $shopifyId = (string) Str::afterLast($order['id'], '/');
 
-                // Check if already synced for this specific vendor
-                $exists = Courier::where('vendor_id', $integration->user_id)
-                    ->where('shopify_id', $shopifyId)
-                    ->exists();
-                if ($exists) continue;
+                // Check if already synced using the local array
+                if (in_array($shopifyId, $existingShopifyIds)) {
+                    continue;
+                }
 
                 DB::transaction(function () use ($order, $integration, $shopifyId, &$syncedCount) {
                     // 1. Create Courier Order

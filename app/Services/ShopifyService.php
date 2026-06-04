@@ -144,10 +144,16 @@ class ShopifyService
 
         // Proactively migrate legacy non-expiring token to expiring token if refresh_token is missing
         if (!$this->adminApiToken && empty($integration->refresh_token)) {
-            Log::info("Shopify Legacy Token detected, migrating to expiring token...", ['shop' => $integration->shop_url]);
-            $newToken = $this->migrateLegacyTokenToExpiring($integration);
-            if ($newToken) {
-                $accessToken = $newToken;
+            $cacheKey = "shopify_migration_failed_" . md5($integration->shop_url);
+            if (!\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+                Log::info("Shopify Legacy Token detected, migrating to expiring token...", ['shop' => $integration->shop_url]);
+                $newToken = $this->migrateLegacyTokenToExpiring($integration);
+                if ($newToken) {
+                    $accessToken = $newToken;
+                } else {
+                    // Cache the failure for 2 hours to avoid spamming Shopify and slowing down requests
+                    \Illuminate\Support\Facades\Cache::put($cacheKey, true, now()->addHours(2));
+                }
             }
         }
 
@@ -197,10 +203,16 @@ class ShopifyService
 
         // Proactively migrate legacy non-expiring token to expiring token if refresh_token is missing
         if (!$this->adminApiToken && empty($integration->refresh_token)) {
-            Log::info("Shopify Legacy Token detected, migrating to expiring token...", ['shop' => $integration->shop_url]);
-            $newToken = $this->migrateLegacyTokenToExpiring($integration);
-            if ($newToken) {
-                $accessToken = $newToken;
+            $cacheKey = "shopify_migration_failed_" . md5($integration->shop_url);
+            if (!\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+                Log::info("Shopify Legacy Token detected, migrating to expiring token...", ['shop' => $integration->shop_url]);
+                $newToken = $this->migrateLegacyTokenToExpiring($integration);
+                if ($newToken) {
+                    $accessToken = $newToken;
+                } else {
+                    // Cache the failure for 2 hours to avoid spamming Shopify and slowing down requests
+                    \Illuminate\Support\Facades\Cache::put($cacheKey, true, now()->addHours(2));
+                }
             }
         }
 
