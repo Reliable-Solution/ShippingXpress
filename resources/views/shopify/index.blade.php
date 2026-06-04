@@ -116,6 +116,36 @@
             font-size: 14px;
         }
 
+        .sync-dropdown {
+            background: white;
+            color: var(--primary-purple);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            border: 1px solid transparent;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            padding-right: 36px;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .sync-dropdown:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .sync-dropdown:focus {
+            border-color: rgba(99, 102, 241, 0.5);
+        }
+
         .ship-btn {
             background: white;
             color: var(--primary-purple);
@@ -323,7 +353,10 @@
             <div class="sync-bar">
                 <div class="sync-mode">
                     <span>Order Sync Mode:</span>
-                    <div class="sync-badge">Automatic</div>
+                    <select class="sync-dropdown" id="sync-mode-select" onchange="toggleSyncMode()">
+                        <option value="automatic">Automatic</option>
+                        <option value="manual">Manual</option>
+                    </select>
                 </div>
                 <button class="ship-btn" id="sync-btn" onclick="syncOrders()">
                     <span class="ship-icon">📦</span>
@@ -332,9 +365,9 @@
             </div>
 
             <!-- Banners -->
-            <div class="banner banner-success">
-                <span class="banner-icon">✅</span>
-                <div>
+            <div class="banner banner-success" id="sync-banner">
+                <span class="banner-icon" id="banner-icon">✅</span>
+                <div id="banner-message">
                     <strong>Automatic Mode:</strong> Orders will automatically sync from Shopify to Shipping Xpress
                 </div>
             </div>
@@ -389,7 +422,7 @@
             </section>
 
             <!-- Key Features Section -->
-            <section>
+            <!-- <section>
                 <h2 class="section-title">
                     <span style="color: #f59e0b;">⭐</span> Key Features
                 </h2>
@@ -425,7 +458,7 @@
                         <p class="card-p">Get insights on shipping performance, costs, and delivery metrics</p>
                     </div>
                 </div>
-            </section>
+            </section> -->
 
             <!-- Footer -->
             <footer class="footer">
@@ -453,6 +486,39 @@
                 toast.remove();
             }, 3000);
         }
+
+        function toggleSyncMode() {
+            const select = document.getElementById('sync-mode-select');
+            const mode = select.value;
+            localStorage.setItem('shopify_sync_mode', mode);
+
+            const syncBtn = document.getElementById('sync-btn');
+            const banner = document.getElementById('sync-banner');
+            const bannerIcon = document.getElementById('banner-icon');
+            const bannerMessage = document.getElementById('banner-message');
+
+            if (mode === 'automatic') {
+                if (syncBtn) syncBtn.style.display = 'none';
+                if (banner) banner.className = 'banner banner-success';
+                if (bannerIcon) bannerIcon.innerText = '✅';
+                if (bannerMessage) bannerMessage.innerHTML = '<strong>Automatic Mode:</strong> Orders will automatically sync from Shopify to Shipping Xpress';
+            } else {
+                if (syncBtn) syncBtn.style.display = 'flex';
+                if (banner) banner.className = 'banner banner-warning';
+                if (bannerIcon) bannerIcon.innerText = '⚠️';
+                if (bannerMessage) bannerMessage.innerHTML = '<strong>Manual Mode:</strong> You must manually click the "Ship Orders Now" button to sync orders from Shopify to Shipping Xpress.';
+            }
+        }
+
+        // Initialize sync mode on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            const savedMode = localStorage.getItem('shopify_sync_mode') || 'automatic';
+            const select = document.getElementById('sync-mode-select');
+            if (select) {
+                select.value = savedMode;
+                toggleSyncMode();
+            }
+        });
 
         async function syncOrders() {
             const btn = document.getElementById('sync-btn');
