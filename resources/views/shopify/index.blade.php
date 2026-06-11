@@ -353,12 +353,9 @@
             <div class="sync-bar">
                 <div class="sync-mode">
                     <span>Order Sync Mode:</span>
-                    <select class="sync-dropdown" id="sync-mode-select" onchange="toggleSyncMode()">
-                        <option value="automatic">Automatic</option>
-                        <option value="manual">Manually</option>
-                    </select>
+                    <span class="sync-badge">Automatic</span>
                 </div>
-                <button class="ship-btn" id="sync-btn" onclick="syncOrders()">
+                <button class="ship-btn" id="sync-btn" onclick="syncOrders()" style="display: none;">
                     <span class="ship-icon">📦</span>
                     <span id="btn-text">Ship Orders Now</span>
                 </button>
@@ -489,7 +486,7 @@
 
         function toggleSyncMode() {
             const select = document.getElementById('sync-mode-select');
-            const mode = select.value;
+            const mode = select ? select.value : 'automatic';
             localStorage.setItem('shopify_sync_mode', mode);
 
             const syncBtn = document.getElementById('sync-btn');
@@ -516,8 +513,8 @@
             const select = document.getElementById('sync-mode-select');
             if (select) {
                 select.value = savedMode;
-                toggleSyncMode();
             }
+            toggleSyncMode();
         });
 
         async function syncOrders() {
