@@ -46,7 +46,7 @@ class WordPressController extends Controller
         // Automatically register webhooks
         $this->registerWooCommerceWebhooks($integration);
 
-        return redirect()->back()->with('success', 'WooCommerce store connected successfully!');
+        return redirect()->route('admin.integrations')->with('success', 'WooCommerce store connected successfully!');
     }
 
     /**
@@ -231,5 +231,21 @@ class WordPressController extends Controller
 
             return true;
         });
+    }
+
+    /**
+     * Disconnect WooCommerce store
+     */
+    public function disconnect(Request $request)
+    {
+        $integration = WordPressIntegration::where('user_id', Auth::id())->first();
+        if ($integration) {
+            // Delete associated webhooks
+            $integration->webhooks()->delete();
+            // Delete integration
+            $integration->delete();
+            return redirect()->back()->with('success', 'WooCommerce store disconnected successfully!');
+        }
+        return redirect()->back()->with('error', 'No connected WooCommerce store found.');
     }
 }

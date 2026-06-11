@@ -46,7 +46,10 @@ $moduleName = "Integrations"
                     <a href="{{ route('shopify.sync') }}" class="btn btn-primary">
                       <i class="bx bx-refresh me-1"></i> Sync Orders
                     </a>
-                    <a href="{{ route('shopify.connect') }}" class="btn btn-outline-primary btn-sm">Reconnect Store</a>
+                    <form action="{{ route('shopify.disconnect') }}" method="POST" onsubmit="return confirm('Are you sure you want to disconnect Shopify?');">
+                      @csrf
+                      <button type="submit" class="btn btn-outline-danger btn-sm w-100">Disconnect Store</button>
+                    </form>
                   </div>
                 @else
                   <form action="{{ route('shopify.connect') }}" method="GET">
@@ -83,7 +86,10 @@ $moduleName = "Integrations"
                     <a href="{{ route('wordpress.sync') }}" class="btn btn-primary">
                       <i class="bx bx-refresh me-1"></i> Sync Orders
                     </a>
-                    <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="collapse" data-bs-target="#wooForm">Reconnect Store</button>
+                    <form action="{{ route('wordpress.disconnect') }}" method="POST" onsubmit="return confirm('Are you sure you want to disconnect WooCommerce?');">
+                      @csrf
+                      <button type="submit" class="btn btn-outline-danger btn-sm w-100">Disconnect Store</button>
+                    </form>
                   </div>
                 @else
                   <div class="d-grid">
