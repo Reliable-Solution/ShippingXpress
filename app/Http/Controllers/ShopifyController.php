@@ -58,7 +58,7 @@ class ShopifyController extends Controller
 
         // Verify nonce
         if ($state !== session('shopify_nonce')) {
-            return redirect()->route('dashboard')->with('error', 'Invalid Shopify session.');
+            return redirect()->route('admin.integrations')->with('error', 'Invalid Shopify session.');
         }
 
         $tokenData = $this->shopifyService->getAccessToken($shop, $code);
@@ -77,10 +77,10 @@ class ShopifyController extends Controller
                 ]
             );
 
-            return redirect()->route('dashboard')->with('success', 'Shopify store connected successfully!');
+            return redirect()->route('admin.integrations')->with('success', 'Shopify store connected successfully!');
         }
 
-        return redirect()->route('dashboard')->with('error', 'Failed to connect Shopify store.');
+        return redirect()->route('admin.integrations')->with('error', 'Failed to connect Shopify store.');
     }
 
     /**
@@ -430,5 +430,18 @@ class ShopifyController extends Controller
     {
         $shop = $request->query('shop');
         return view('shopify.index', compact('shop'));
+    }
+
+    /**
+     * Disconnect Shopify store
+     */
+    public function disconnect(Request $request)
+    {
+        $integration = ShopifyIntegration::where('user_id', Auth::id())->first();
+        if ($integration) {
+            $integration->delete();
+            return redirect()->back()->with('success', 'Shopify store disconnected successfully!');
+        }
+        return redirect()->back()->with('error', 'No connected Shopify store found.');
     }
 }

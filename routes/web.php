@@ -54,10 +54,12 @@ Route::middleware([
     // Shopify Integration Routes
     Route::get('/shopify/connect', [ShopifyController::class, 'connect'])->name('shopify.connect');
     Route::get('/shopify/callback', [ShopifyController::class, 'callback'])->name('shopify.callback');
+    Route::post('/shopify/disconnect', [ShopifyController::class, 'disconnect'])->name('shopify.disconnect');
     
     // WordPress/WooCommerce Integration Routes
     Route::post('/wordpress/connect', [WordPressController::class, 'connect'])->name('wordpress.connect');
     Route::get('/wordpress/sync', [WordPressController::class, 'syncOrders'])->name('wordpress.sync');
+    Route::post('/wordpress/disconnect', [WordPressController::class, 'disconnect'])->name('wordpress.disconnect');
 
     // Integrations Page
     Route::get('/integrations', [App\Http\Controllers\Admin\SettingController::class, 'integrations'])->name('admin.integrations');
