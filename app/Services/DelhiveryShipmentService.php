@@ -743,7 +743,8 @@ class DelhiveryShipmentService
             'In Transit' => 5,      // In Transit
             'Dispatched' => 7,      // Out for Delivery
             'Delivered' => 8,       // Delivered
-            'Pending' => 14,        // Pending delivery attempt
+            'Pending' => 14,
+            'Not Picked' => 2,      // cancelled
         ];
 
         if (!empty($scanStatus) && isset($scanStatusMap[$scanStatus])) {
@@ -757,6 +758,7 @@ class DelhiveryShipmentService
             'Dispatched' => 7,      // Out for Delivery
             'Delivered' => 8,       // Delivered
             'Pending' => 14,        // Pending delivery attempt
+            'Not Picked' => 2,      // cancelled
         ];
 
         return $statusMap[$delhiveryStatus] ?? 0;
