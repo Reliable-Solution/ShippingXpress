@@ -51,8 +51,13 @@
                             <div class="event-title">{{ $controller->getStatusName($history->new_status) }}</div>
                             <div class="event-desc">{{ $history->status_message }}</div>
                             @if($history->tracking_data)
-                                @php $data = json_decode($history->tracking_data, true); @endphp
-                                @if(isset($data['location']))
+                                @php 
+                                    $data = $history->tracking_data;
+                                    if (is_string($data)) {
+                                        $data = json_decode($data, true);
+                                    }
+                                @endphp
+                                @if(is_array($data) && isset($data['location']))
                                     <div class="event-location"><i class="bx bx-map"></i> {{ $data['location'] }}</div>
                                 @endif
                             @endif

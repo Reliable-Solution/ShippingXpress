@@ -537,26 +537,21 @@ $moduleName = 'Orders';
                             <th data-orderable="false"><input type="checkbox" id="select-all"></th>
                             <th>{{__('Sr')}}</th>
                             <th>{{ __('Channels') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="select" data-column="2" data-title="Channels" data-options='{"Shopify":"Shopify","WooCommerce":"WooCommerce","Panel":"Shipping Xpress"}'></i></th>
-                            <th>{{ __('Shopify ID') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Shopify ID"></i></th>
-                            <th>{{ __('Order ID') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Order ID"></i></th>
-                            <th>{{ __('AWB Number') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="AWB Number"></i></th>
-                            <th>{{ __('Order Date') }} <i class="bx bx-calendar filter-icon ms-1" data-filter="date" data-column="6" data-title="Order Date"></i></th>
+                            <th>{{ __('Order Details') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="Order Details"></i></th>
+                            <th>{{ __('Order Date') }} <i class="bx bx-calendar filter-icon ms-1" data-filter="date" data-column="4" data-title="Order Date"></i></th>
                             @if(Auth::user()->type != 1)
-                            <th>{{ __('Client Name') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Client Name"></i></th>
+                            <th>{{ __('Client Name') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Client Name"></i></th>
                             @endif
-                            <th>{{ __('Product') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 8 : 7 }}" data-title="Product"></i></th>
-                            <th>{{ __('SKU') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 9 : 8 }}" data-title="SKU"></i></th>
-                            <th>{{ __('Payment') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 10 : 9 }}" data-title="Payment"></i></th>
-                            <th>{{ __('Transport Mode') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 11 : 10 }}" data-title="Transport Mode"></i></th>
+                            <th>{{ __('Product Details') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 6 : 5 }}" data-title="Product Details"></i></th>
+                            <th>{{ __('Payment Details') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 7 : 6 }}" data-title="Payment Details"></i></th>
                             @if(Auth::user()->type != 1)
-                            <th>{{ __('Shipping Charges') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="12" data-title="Shipping Charges"></i></th>
+                            <th>{{ __('Transport Mode') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="8" data-title="Transport Mode"></i></th>
+                            <th>{{ __('Shipping Charges') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="9" data-title="Shipping Charges"></i></th>
                             @endif
-                            <th>{{ __('Method') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 13 : 11 }}" data-title="Method"></i></th>
-                            <th>{{ __('Customer') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 14 : 12 }}" data-title="Customer"></i></th>
-                            <th>{{ __('Phone') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 15 : 13 }}" data-title="Phone"></i></th>
-                            <th>{{ __('Address') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 16 : 14 }}" data-title="Address"></i></th>
-                            <th>{{ __('Weight') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 17 : 15 }}" data-title="Weight"></i></th>
-                            <th data-orderable="false">{{ __('label') }}</th>
+                            <th>{{ __('Customer Details') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 10 : 7 }}" data-title="Customer Details"></i></th>
+                            <th>{{ __('Address') }} <i class="bx bx-filter-alt filter-icon ms-1" data-column="{{ Auth::user()->type != 1 ? 11 : 8 }}" data-title="Address"></i></th>
+                            <th>{{ __('Weight') }} <i class="bx bx-filter-alt filter-icon ms-1" data-column="{{ Auth::user()->type != 1 ? 12 : 9 }}" data-title="Weight"></i></th>
+                            <th data-orderable="false">{{ __('Shipment') }}</th>
                             <th data-orderable="false">{{ __('Action') }}</th>
                         </tr>
                     </thead>
@@ -1137,16 +1132,8 @@ $moduleName = 'Orders';
                         searchable: true,
                     },
                     {
-                        data: 'shopify_id',
-                        name: 'shopify_id'
-                    },
-                    {
                         data: 'order_id',
                         name: 'order_id'
-                    },
-                    {
-                        data: 'awb_number',
-                        name: 'awb_number',
                     },
                     {
                         data: 'created_date',
@@ -1179,21 +1166,13 @@ $moduleName = 'Orders';
                         }
                     },
                     {
-                        data: 'sku',
-                        name: 'sku',
-                        orderable: true,
-                        searchable: true,
-                        render: function(data, type, row, meta) {
-                            return data;
-                        }
-                    },
-                    {
                         data: 'grand_total',
                         name: 'grand_total',
                         render: function(data, type, row, meta) {
                             return data;
                         }
                     },
+                    @if(auth()->user()->type == 0)
                     {
                         data: 'transport_mode',
                         name: 'transport_mode',
@@ -1201,6 +1180,7 @@ $moduleName = 'Orders';
                             return data;
                         }
                     },
+                    @endif
                     @if(auth()->user()->type == 0)
                     {
                         data: 'shipping_charges',
@@ -1211,40 +1191,10 @@ $moduleName = 'Orders';
                     },
                     @endif
                     {
-                        data: 'payment_method',
-                        name: 'payment_method',
-                        render: function(data, type, row) {
-                            if (row.transport_mode == 'Surface') {
-                                return data + ' <br><i class="fa fa-truck" style="color: #ec1842;" aria-hidden="true"></i>';
-                            } else if (row.transport_mode == 'Express') {
-                                return data + ' <br><i class="fa fa-plane" style="color: #ec1842;" aria-hidden="true"></i>';
-                            } else {
-                                return data;
-                            }
-                        }
-                    },
-                    {
-                        data: 'billing_detail.first_name',
-                        name: 'billingDetail.first_name',
+                        data: 'customer_details',
+                        name: 'customer_details',
                         render: function(data, type, row, meta) {
-                            var displayName = data ? data : '—';
-                            var tooltip = 'Name: ' + displayName + '\nMobile: ' + row.billing_detail.phone + '\nAddress: ' + row.billing_detail.address_1 + '\n ' + row.billing_detail.city + ', ' + row.billing_detail.state + ', ' + row.billing_detail.pin_code;
-                            return '<div class="editable-cell" data-id="' + row.id + '" data-field="first_name" data-table="courier_billing_details" title="' + tooltip + '">' +
-                                '<span class="cell-value" style="cursor: help; text-decoration: underline; color: #000000;">' + displayName + '</span>' +
-                                '<input type="text" class="form-control cell-input d-none" value="' + displayName + '" style="width:150px;display:inline-block;">' +
-                                '</div>';
-                        }
-                    },
-                    {
-                        data: 'billing_detail.phone',
-                        name: 'billingDetail.phone',
-                        render: function(data, type, row, meta) {
-                            if (!data) return '';
-                            var phoneVal = data;
-                            return '<div class="editable-cell" data-id="' + row.id + '" data-field="phone" data-table="courier_billing_details">' +
-                                '<span class="cell-value" style="color: #000000; ">' + data + '</span>' +
-                                '<input type="text" class="form-control cell-input d-none" value="' + phoneVal + '" style="width:120px;display:inline-block;">' +
-                                '</div>';
+                            return data;
                         }
                     },
                     {
@@ -1310,7 +1260,7 @@ $moduleName = 'Orders';
                     }
                 },
                 order: [
-                    [3, 'desc']
+                    [4, 'desc']
                 ],
                 displayLength: 25,
                 lengthMenu: [25, 50, 100, 500, 1000],
@@ -1951,8 +1901,9 @@ $moduleName = 'Orders';
                         showManifest = false;
                     }
 
-                    // Bulk Ship Now button should only show for weight_status == 1 and courier_status == 0
-                    if (rowData.weight_status != 1 || (rowData.courier_status != 0 && rowData.courier_status != "0")) {
+                    // Bulk Ship Now button should only show if warehouse_id, weight, length, breadth, height are all filled and courier_status == 0
+                    var isReady = rowData.warehouse_id && rowData.weight && rowData.length && rowData.breadth && rowData.height;
+                    if (!isReady || (rowData.courier_status != 0 && rowData.courier_status != "0")) {
                         showBulkShip = false;
                     }
                 }

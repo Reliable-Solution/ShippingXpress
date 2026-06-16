@@ -77,22 +77,23 @@ class CourierOrderController extends Controller
             if ($request->has('order')) {
                 $orderColumnIndex = $request->input('order.0.column');
                 $orderDirection = $request->input('order.0.dir');
+                $requestColumns = $request->input('columns');
+                $colObj = $requestColumns[$orderColumnIndex] ?? null;
+                $colKey = ($colObj['name'] && $colObj['name'] !== '') ? $colObj['name'] : ($colObj['data'] ?? 'created_at');
 
-                // Map DataTables column index to database columns
-                $columns = [
-                    1 => 'couriers.order_id',
-                    2 => 'couriers.vendor_order_no',
-                    3 => 'couriers.created_at',
-                    4 => 'products', // Map to products for sorting
-                    5 => 'grand_total',
-                    7 => 'payment_method',
-                    8 => 'billingDetail.first_name',
-                    9 => 'billingDetail.phone',
-                    10 => 'billingDetail.address_1',                  
-                    11 => 'weight',
+                $columnMap = [
+                    'order_id' => 'couriers.order_id',
+                    'vendor_order_no' => 'couriers.vendor_order_no',
+                    'created_date' => 'couriers.created_at',
+                    'products' => 'products',
+                    'grand_total' => 'grand_total',
+                    'customer_details' => 'billingDetail.first_name',
+                    'billing_detail.address_1' => 'billingDetail.address_1',
+                    'billingDetail.address_1' => 'billingDetail.address_1',
+                    'weight' => 'weight',
                 ];
 
-                $column = $columns[$orderColumnIndex] ?? 'created_at';
+                $column = $columnMap[$colKey] ?? 'created_at';
                 $direction = in_array($orderDirection, ['asc', 'desc']) ? $orderDirection : 'desc';
 
                 // Handle related table sorting or computed columns
@@ -118,7 +119,24 @@ class CourierOrderController extends Controller
                 ->filter(function ($query) use ($request) {
                     // Global Search
                     if ($search = $request->input('search.value')) {
-                        $query->where('couriers.order_id', 'like', "%{$search}%");
+                        $query->where(function ($q) use ($search) {
+                            $q->where('couriers.order_id', 'like', "%{$search}%")
+                              ->orWhere('couriers.shopify_id', 'like', "%{$search}%")
+                              ->orWhere('couriers.awb_number', 'like', "%{$search}%")
+                              ->orWhere('couriers.vendor_order_no', 'like', "%{$search}%")
+                              ->orWhereHas('billingDetail', function ($q2) use ($search) {
+                                  $q2->where('first_name', 'like', "%{$search}%")
+                                     ->orWhere('phone', 'like', "%{$search}%");
+                              })
+                              ->orWhereHas('shippingDetail', function ($q3) use ($search) {
+                                  $q3->where('first_name', 'like', "%{$search}%")
+                                     ->orWhere('phone', 'like', "%{$search}%");
+                              })
+                              ->orWhereHas('products', function ($q4) use ($search) {
+                                  $q4->where('name', 'like', "%{$search}%")
+                                     ->orWhere('sku', 'like', "%{$search}%");
+                              });
+                        });
                     }
 
                     // Column Specific Search
@@ -127,7 +145,12 @@ class CourierOrderController extends Controller
                         foreach ($columns as $column) {
                             $searchValue = $column['search']['value'] ?? null;
                             if ($searchValue && $searchValue !== '') {
-                                $colName = $column['name'] ?? null;
+                                $colName = ($column['name'] && $column['name'] !== '') ? $column['name'] : ($column['data'] ?? null);
+                                Log::info('Datatable column search debug:', [
+                                    'searchValue' => $searchValue,
+                                    'colName' => $colName,
+                                    'column' => $column
+                                ]);
                                 switch ($colName) {
                                     case 'channels':
                                         if ($searchValue === 'Panel') {
@@ -138,14 +161,12 @@ class CourierOrderController extends Controller
                                             $query->where('channels', 'like', "%{$searchValue}%");
                                         }
                                         break;
-                                    case 'shopify_id':
-                                        $query->where('shopify_id', 'like', "%{$searchValue}%");
-                                        break;
                                     case 'order_id':
-                                        $query->where('order_id', 'like', "%{$searchValue}%");
-                                        break;
-                                    case 'awb_number':
-                                        $query->where('awb_number', 'like', "%{$searchValue}%");
+                                        $query->where(function($q) use ($searchValue) {
+                                            $q->where('order_id', 'like', "%{$searchValue}%")
+                                              ->orWhere('shopify_id', 'like', "%{$searchValue}%")
+                                              ->orWhere('awb_number', 'like', "%{$searchValue}%");
+                                        });
                                         break;
                                     case 'vendor_order_no':
                                          $query->whereHas('vendor', function($q) use ($searchValue) {
@@ -156,19 +177,15 @@ class CourierOrderController extends Controller
                                         break;
                                     case 'products':
                                         $query->whereHas('products', function($q) use ($searchValue) {
-                                            $q->where('name', 'like', "%{$searchValue}%");
-                                        });
-                                        break;
-                                    case 'sku':
-                                        $query->whereHas('products', function($q) use ($searchValue) {
-                                            $q->where('sku', 'like', "%{$searchValue}%");
+                                            $q->where('name', 'like', "%{$searchValue}%")
+                                              ->orWhere('sku', 'like', "%{$searchValue}%");
                                         });
                                         break;
                                     case 'grand_total':
-                                        $query->whereRaw("CAST((SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$searchValue}%"]);
-                                        break;
-                                    case 'payment_method':
-                                        $query->where('payment_method', 'like', "%{$searchValue}%");
+                                        $query->where(function($q) use ($searchValue) {
+                                            $q->whereRaw("CAST((SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$searchValue}%"])
+                                              ->orWhere('payment_method', 'like', "%{$searchValue}%");
+                                        });
                                         break;
                                     case 'transport_mode':
                                         $query->where('transport_mode', 'like', "%{$searchValue}%");
@@ -176,16 +193,19 @@ class CourierOrderController extends Controller
                                     case 'shipping_charges':
                                         $query->where('shipping_charges', 'like', "%{$searchValue}%");
                                         break;
-                                    case 'billingDetail.first_name':
-                                        $query->whereHas('billingDetail', function ($q2) use ($searchValue) {
-                                            $q2->where('first_name', 'like', "%{$searchValue}%");
-                                        });
-                                        break;
-                                    case 'billingDetail.phone':
-                                        $query->whereHas('billingDetail', function ($q2) use ($searchValue) {
-                                            $q2->where('phone', 'like', "%{$searchValue}%");
-                                        });
-                                        break;
+                                     case 'customer_details':
+                                          $query->where(function($q) use ($searchValue) {
+                                              $q->whereHas('billingDetail', function ($q2) use ($searchValue) {
+                                                  $q2->where('first_name', 'like', "%{$searchValue}%");
+                                              })->orWhereHas('billingDetail', function ($q2) use ($searchValue) {
+                                                  $q2->where('phone', 'like', "%{$searchValue}%");
+                                              })->orWhereHas('shippingDetail', function ($q3) use ($searchValue) {
+                                                  $q3->where('first_name', 'like', "%{$searchValue}%");
+                                              })->orWhereHas('shippingDetail', function ($q3) use ($searchValue) {
+                                                  $q3->where('phone', 'like', "%{$searchValue}%");
+                                              });
+                                          });
+                                          break;
                                     case 'billingDetail.address_1':
                                         $query->whereHas('billingDetail', function ($q2) use ($searchValue) {
                                             $q2->where('address_1', 'like', "%{$searchValue}%");
@@ -210,19 +230,22 @@ class CourierOrderController extends Controller
                     }
                 })
 
-                ->addColumn('shopify_id', function ($row) {
-                    return $row->shopify_id ?? 0;
-                })
-
                 ->addColumn('order_id', function ($row) {
-                    $html = '<span>' . ($row->order_id ?? 0) . '</span>';
+                    $html = '<div><strong>ID:</strong> ' . ($row->order_id ?? '-') . '</div>';
+                    if (stripos($row->channels, 'Shopify') !== false && !empty($row->shopify_id)) {
+                        $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>Shopify ID:</strong> ' . $row->shopify_id . '</div>';
+                    } elseif (stripos($row->channels, 'WooCommerce') !== false && !empty($row->shopify_id)) {
+                        $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>WooCommerce ID:</strong> ' . $row->shopify_id . '</div>';
+                    }
+                    if (!empty($row->awb_number)) {
+                        $html .= '<div style="font-size: 11px; color: #03c3ec;"><strong>AWB:</strong> ' . $row->awb_number . '</div>';
+                    } else {
+                        $html .= '<div style="font-size: 11px; color: #a1acb8;"><strong>AWB:</strong> -</div>';
+                    }
                     if ($row->error) {
-                        $html .= '<div class="text-danger" style="font-size: 10px; line-height: 1.2; margin-top: 2px; display: block; white-space: normal; max-width: 150px;">' . e($row->error) . '</div>';
+                        $html .= '<div class="text-danger" style="font-size: 10px; line-height: 1.2; margin-top: 2px; display: block; white-space: normal; max-width: 180px;">' . e($row->error) . '</div>';
                     }
                     return $html;
-                })
-                ->addColumn('awb_number', function ($row) {
-                    return $row->awb_number ?? 0;
                 })
 
                 ->addColumn('vendor_order_no', function ($row) {
@@ -249,27 +272,40 @@ class CourierOrderController extends Controller
                     return '';
                 })
                 ->addColumn('products', function ($row) {
-                    return collect($row->products)->pluck('name_qty')->implode(', ');
-                })
-
-                ->addColumn('sku', function ($row) {
-                    return collect($row->products)->pluck('sku')->implode(', ');
+                    $html = '';
+                    if (!empty($row->products)) {
+                        foreach ($row->products as $product) {
+                            $name = $product->name ?? '-';
+                            $sku = $product->sku ?? '-';
+                            $html .= '<div class="mb-1">';
+                            $html .= '<div><strong>Product:</strong> ' . e($name) . '</div>';
+                            $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>SKU:</strong> ' . e($sku) . '</div>';
+                            $html .= '</div>';
+                        }
+                    }
+                    return $html;
                 })
 
                 ->addColumn('grand_total', function ($row) {
-                    return $row->grand_total ?? 0;
-                })
-                ->addColumn('payment_method', function ($row) {
-                    return $row->payment_method;
+                    $html = '<div><strong>Amount:</strong> ' . ($row->grand_total ?? 0) . '</div>';
+                    $methodText = e($row->payment_method ?? '-');
+                    if ($row->transport_mode == 'Surface') {
+                        $methodText .= ' <i class="fa fa-truck" style="color: #ec1842;" aria-hidden="true"></i>';
+                    } elseif ($row->transport_mode == 'Express') {
+                        $methodText .= ' <i class="fa fa-plane" style="color: #ec1842;" aria-hidden="true"></i>';
+                    }
+                    $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>Method:</strong> ' . $methodText . '</div>';
+                    return $html;
                 })
                 ->addColumn('transport_mode', function ($row) {
                     return $row->transport_mode;
                 })
-                ->addColumn('billing_detail.first_name', function ($row) {
-                    return $row->shippingDetail->first_name ?? $row->billingDetail->first_name ?? '';
-                })
-                ->addColumn('billing_detail.phone', function ($row) {
-                    return $row->shippingDetail->phone ?? $row->billingDetail->phone ?? '';
+                ->addColumn('customer_details', function ($row) {
+                    $name = $row->shippingDetail->first_name ?? $row->billingDetail->first_name ?? '—';
+                    $phone = $row->shippingDetail->phone ?? $row->billingDetail->phone ?? '—';
+                    $html = '<div><strong>Name:</strong> ' . e($name) . '</div>';
+                    $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>Phone:</strong> ' . e($phone) . '</div>';
+                    return $html;
                 })
                 ->addColumn('billing_detail.address_1', function ($row) {
                     return $row->shippingDetail->address_1 ?? $row->billingDetail->address_1 ?? '';
@@ -288,9 +324,12 @@ class CourierOrderController extends Controller
                     return round($weight, 2) . ' Kg';
                 })
                 ->addColumn('label', function ($row) {
-                    $newUrl = route('admin.labelPrint', ['orderId' => $row->id]);
-                    if ($row->status >= 1 && in_array($row->courier_company, ['xpressbees', 'delhivery', 'ekart', 'dtdc'])) {
-                        return '<a href="' . $newUrl . '" target="_blank"><i class="fa fa-tag" aria-hidden="true"></i>Label</a>';
+                    $isReadyToShip = !empty($row->warehouse_id) && !empty($row->weight) && !empty($row->length) && !empty($row->breadth) && !empty($row->height);
+                    if (!$isReadyToShip) {
+                        return '<button class="btn btn-sm btn-info text-nowrap" onclick="myAjax(' . $row->id . ')"><i class="bx bx-edit-alt me-1"></i>Update Weight</button>';
+                    }
+                    if ($isReadyToShip && $row->courier_status == 0) {
+                        return '<button class="btn btn-sm btn-primary text-nowrap" onclick="openShipModal(' . $row->id . ')"><i class="bx bx-package me-1"></i>Ship Now</button>';
                     }
                     return '';
                 })
@@ -329,20 +368,13 @@ class CourierOrderController extends Controller
                                         </a>
                                     </li>';
                             }
-                    // Ship Button
-                    if ($row->weight_status == 0) {
+
+                    if ($row->status >= 1 && in_array($row->courier_company, ['xpressbees', 'delhivery', 'ekart', 'dtdc'])) {
+                        $labelUrl = route('admin.labelPrint', ['orderId' => $row->id]);
                         $actions .= '
                             <li>
-                                <a class="dropdown-item text-info" href="javascript:void(0)" onclick="myAjax(' . $row->id . ')">
-                                    <i class="bx bx-edit-alt me-1"></i> Update Weight
-                                </a>
-                            </li>';
-                    }
-                    if($row->weight_status == 1 && $row->courier_status == 0){
-                        $actions .= '
-                            <li>
-                                <a class="dropdown-item text-primary" href="javascript:void(0)" onclick="openShipModal(' . $row->id . ')">
-                                    <i class="bx bx-package me-1"></i> Ship Order
+                                <a class="dropdown-item text-warning" href="' . $labelUrl . '" target="_blank">
+                                    <i class="bx bx-tag me-1"></i> Label
                                 </a>
                             </li>';
                     }
@@ -386,7 +418,7 @@ class CourierOrderController extends Controller
 
                     return $actions;
                 })
-                ->rawColumns(['channels', 'order_id', 'vendor_order_no', 'label', 'action'])
+                ->rawColumns(['channels', 'order_id', 'products', 'grand_total', 'customer_details', 'vendor_order_no', 'label', 'action'])
                 ->make(true);
         }
 
@@ -2597,8 +2629,17 @@ class CourierOrderController extends Controller
                         }
                     }
 
+                    $oldStatus = $courier->courier_status;
                     $courier->courier_status = 2; // Set status to Cancelled
                     $courier->save();
+
+                    \App\Models\TrackingHistory::create([
+                        'courier_id' => $courier->id,
+                        'old_status' => $oldStatus,
+                        'new_status' => 2,
+                        'status_message' => 'Order Cancelled',
+                        'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+                    ]);
                     return true;
                 }
                 return false;
@@ -5300,9 +5341,20 @@ class CourierOrderController extends Controller
         $courierCompany = strtolower($courier->courier_company ?? '');
         $awbNumber = $courier->awb_number;
 
-        // If no courier company or AWB number, perform soft delete
         if (empty($courierCompany) || empty($awbNumber)) {
-            $courier->delete();
+            $oldStatus = $courier->courier_status;
+            $courier->is_deleted = 1;
+            $courier->courier_status = 2;
+            $courier->save();
+
+            \App\Models\TrackingHistory::create([
+                'courier_id' => $courier->id,
+                'old_status' => $oldStatus,
+                'new_status' => 2,
+                'status_message' => 'Order Cancelled (No carrier details)',
+                'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+            ]);
+
             return response()->json([
                 'status' => true,
                 'message' => 'Order cancelled successfully (soft deleted)'
@@ -5337,7 +5389,19 @@ class CourierOrderController extends Controller
                 break;
 
             default:
-                $courier->delete();
+                $oldStatus = $courier->courier_status;
+                $courier->is_deleted = 1;
+                $courier->courier_status = 2;
+                $courier->save();
+
+                \App\Models\TrackingHistory::create([
+                    'courier_id' => $courier->id,
+                    'old_status' => $oldStatus,
+                    'new_status' => 2,
+                    'status_message' => 'Order Cancelled (Unknown carrier)',
+                    'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+                ]);
+
                 return response()->json([
                     'status' => true,
                     'message' => 'No courier company found. Order cancelled (soft deleted)'
@@ -5345,7 +5409,19 @@ class CourierOrderController extends Controller
         }
 
         if ($result && $result['status']) {
-            $courier->delete();
+            $oldStatus = $courier->courier_status;
+            $courier->is_deleted = 1;
+            $courier->courier_status = 2;
+            $courier->save();
+
+            \App\Models\TrackingHistory::create([
+                'courier_id' => $courier->id,
+                'old_status' => $oldStatus,
+                'new_status' => 2,
+                'status_message' => 'Order Cancelled successfully',
+                'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+            ]);
+
             return response()->json([
                 'status' => true,
                 'message' => 'Order cancelled successfully'
