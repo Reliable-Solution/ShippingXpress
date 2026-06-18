@@ -127,7 +127,8 @@ class ShopifyController extends Controller
                 ->map(fn($id) => (string) $id)
                 ->toArray();
 
-            foreach ($shopifyOrders as $order) {
+            $baseTime = time();
+            foreach ($shopifyOrders as $index => $order) {
                 // Extract numeric ID from GID (gid://shopify/Order/123456789)
                 $shopifyId = (string) Str::afterLast($order['id'], '/');
 
@@ -136,7 +137,7 @@ class ShopifyController extends Controller
                     continue;
                 }
 
-                DB::transaction(function () use ($order, $integration, $shopifyId, &$syncedCount) {
+                DB::transaction(function () use ($order, $integration, $shopifyId, &$syncedCount, $baseTime, $index) {
                     // 1. Create Courier Order
                     // Mapping financial status to payment method
                     // PENDING -> COD, PAID -> prepaid
@@ -146,17 +147,17 @@ class ShopifyController extends Controller
 
                     $courier = Courier::create([
                         'vendor_id' => $integration->user_id,
-                        'order_id' => 'SHP' . str_replace('#', '', $order['name']),
+                        'order_id' => $baseTime + $index,
                         'shopify_id' => $shopifyId,
                         'payment_method' => $isCod ? 'COD' : 'Prepaid',
                         'courier_category' => 'B2C',
                         'courier_type' => 'Forward',
                         'transport_mode' => 'Surface',
-                        'weight' => 0.5, // Default weight
-                        'length' => 10,
-                        'breadth' => 10,
-                        'height' => 10,
-                        'vol_weight' => 0.5,
+                        'weight' => 0, // Default weight
+                        'length' => 0,
+                        'breadth' => 0,
+                        'height' => 0,
+                        'vol_weight' => 0,
                         'cod_amt' => $isCod ? $totalAmount : 0,
                         'seller_name' => null,
                         'status' => 0,
@@ -352,17 +353,17 @@ class ShopifyController extends Controller
 
             $courier = Courier::create([
                 'vendor_id' => $integration->user_id,
-                'order_id' => 'SHP' . str_replace('#', '', $order['name']),
+                'order_id' => time(),
                 'shopify_id' => $shopifyId,
                 'payment_method' => $isCod ? 'COD' : 'Prepaid',
                 'courier_category' => 'B2C',
                 'courier_type' => 'Forward',
                 'transport_mode' => 'Surface',
-                'weight' => 0.5,
-                'length' => 10,
-                'breadth' => 10,
-                'height' => 10,
-                'vol_weight' => 0.5,
+                'weight' => 0,
+                'length' => 0,
+                'breadth' =>0,
+                'height' => 0,
+                'vol_weight' =>0,
                 'cod_amt' => $isCod ? $totalAmount : 0,
                 'seller_name' => null,
                 'status' => 0,
