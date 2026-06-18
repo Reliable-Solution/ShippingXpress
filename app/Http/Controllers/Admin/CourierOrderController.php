@@ -122,6 +122,7 @@ class CourierOrderController extends Controller
                         $query->where(function ($q) use ($search) {
                             $q->where('couriers.order_id', 'like', "%{$search}%")
                               ->orWhere('couriers.shopify_id', 'like', "%{$search}%")
+                              ->orWhere('couriers.wc_id', 'like', "%{$search}%")
                               ->orWhere('couriers.awb_number', 'like', "%{$search}%")
                               ->orWhere('couriers.vendor_order_no', 'like', "%{$search}%")
                               ->orWhereHas('billingDetail', function ($q2) use ($search) {
@@ -165,6 +166,7 @@ class CourierOrderController extends Controller
                                         $query->where(function($q) use ($searchValue) {
                                             $q->where('order_id', 'like', "%{$searchValue}%")
                                               ->orWhere('shopify_id', 'like', "%{$searchValue}%")
+                                              ->orWhere('wc_id', 'like', "%{$searchValue}%")
                                               ->orWhere('awb_number', 'like', "%{$searchValue}%");
                                         });
                                         break;
@@ -234,8 +236,8 @@ class CourierOrderController extends Controller
                     $html = '<div><strong>ID:</strong> ' . ($row->order_id ?? '-') . '</div>';
                     if (stripos($row->channels, 'Shopify') !== false && !empty($row->shopify_id)) {
                         $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>Shopify ID:</strong> ' . $row->shopify_id . '</div>';
-                    } elseif (stripos($row->channels, 'WooCommerce') !== false && !empty($row->shopify_id)) {
-                        $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>WooCommerce ID:</strong> ' . $row->shopify_id . '</div>';
+                    } elseif (stripos($row->channels, 'WooCommerce') !== false && !empty($row->wc_id)) {
+                        $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>WooCommerce ID:</strong> ' . $row->wc_id . '</div>';
                     }
                     if (!empty($row->awb_number)) {
                         $html .= '<div style="font-size: 11px; color: #03c3ec;"><strong>AWB:</strong> ' . $row->awb_number . '</div>';
