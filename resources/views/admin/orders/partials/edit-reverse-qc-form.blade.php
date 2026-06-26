@@ -52,10 +52,10 @@
                                 <input type="hidden" name="vendor_id" value="{{ Auth::user()->id }}">
                             @endif
                         </div>
-                        <div class="form-group col-sm-6">
+                        <!-- <div class="form-group col-sm-6">
                             <label>{{ __('Seller Name') }}</label>
                             <input type="text" name="seller_name" class="form-control" value="{{ $courier->seller_name }}">
-                        </div>
+                        </div> -->
                         <div class="form-group col-sm-6">
                             <label>{{ __('First Name') }}</label>
                             <input type="text" name="shipping_name" class="form-control" value="{{ $courier->shippingDetail->first_name ?? '' }}" required>

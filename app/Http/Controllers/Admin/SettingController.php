@@ -204,6 +204,9 @@ class SettingController extends Controller
                                         case 'email':
                                             $query->where('email', 'like', "%{$searchValue}%");
                                             break;
+                                        case 'wallet_balance':
+                                            $query->where('wallet_balance', 'like', "%{$searchValue}%");
+                                            break;
                                         case 'created_at':
                                             $query->whereDate('created_at', $searchValue);
                                             break;
@@ -218,8 +221,11 @@ class SettingController extends Controller
                         return '<div class="action-buttons">' .
                             '<a href="' . $editUrl . '" class="btn-action btn-edit" title="Edit"><i class="bx bx-edit-alt"></i></a>' .
                             '<a href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')" class="btn-action btn-delete" title="Delete"><i class="bx bx-trash-alt"></i></a>' .
-                            '<a href="' . $loginUrl . '"><button type="button" class="ms-2 btn btn-outline-info btn-sm">Login as Client</button></a>' .
+                            '<a href="' . $loginUrl . '" class="btn-action btn-info" title="Login as Client"><i class="bi bi-person-check"></i></a>' .
                             '</div>';
+                    })
+                    ->editColumn('wallet_balance', function ($row) {
+                        return '₹' . number_format($row->wallet_balance ?? 0, 2);
                     })
                     ->editColumn('created_at', function ($row) {
                         return $row->created_at->format('Y-m-d');

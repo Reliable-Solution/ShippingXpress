@@ -5667,6 +5667,22 @@ class CourierOrderController extends Controller
         $deliverCity = $deliverCity;
         $deliverState = $deliverState;
 
+        $estimatedDays = '5–7 days';
+        $zoneLabel = 'Rest of India (ROI)';
+        if ($preCalculatedZone === 'within_city') {
+            $estimatedDays = '1–2 days';
+            $zoneLabel = 'Within City';
+        } elseif ($preCalculatedZone === 'within_state') {
+            $estimatedDays = '3–5 days';
+            $zoneLabel = 'Within State';
+        } elseif ($preCalculatedZone === 'metro') {
+            $estimatedDays = '3–4 days';
+            $zoneLabel = 'Metro to Metro';
+        } elseif ($preCalculatedZone === 'ne_jk') {
+            $estimatedDays = '8–10 days';
+            $zoneLabel = 'North East';
+        }
+
         return response()->json([
             'status' => true,
             'order_details' => [
@@ -5676,6 +5692,8 @@ class CourierOrderController extends Controller
                 'raw_value' => (float)$orderValue,
                 'payment_mode' => $paymentMethod,
                 'weight' => ($weightInGrams / 1000) . ' Kg',
+                'est_delivery_days' => $estimatedDays,
+                'zone_label' => $zoneLabel,
             ],
             'rates' => $courierRates
         ]);

@@ -1,5 +1,5 @@
 @php
-$moduleName = 'Edit Order';
+$moduleName = 'Edit Order ';
 @endphp
 
 <form action="{{ route('admin.orders.update', $courier->id) }}" method="POST">
@@ -71,10 +71,10 @@ $moduleName = 'Edit Order';
                                 <option value="">{{ __('Select Warehouse') }}</option>
                             </select>
                         </div>
-                        <div class="form-group col-lg-3">
+                        <!-- <div class="form-group col-lg-3">
                             <label>{{ __('Seller Name') }}</label>
                             <input type="text" name="seller_name" class="form-control" value="{{ $courier->seller_name }}">
-                        </div>
+                        </div> -->
                         <div class="form-group col-lg-3">
                             <label id="cod_amt_label">{{ __('COD Amount') }}</label>
                             <input type="text" id="cod_amt" name="cod_amt" class="form-control" value="{{ $courier->cod_amt }}">
@@ -95,17 +95,6 @@ $moduleName = 'Edit Order';
                     <h5 class="mb-0">{{ __('Shipping Information') }}</h5>
                 </div>
                 <div class="card-body">
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label>{{ __('Phone') }}</label>
-                            <input type="text" name="shipping_phone" class="form-control" value="{{ $courier->shippingDetail->phone ?? '' }}" required>
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label>{{ __('Alternative Phone') }}</label>
-                            <input type="text" name="shipping_Alternative_phoneno" class="form-control" value="{{ $courier->shippingDetail->Alternative_phoneno ?? '' }}" required>
-                        </div>
-
-                    </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('First Name') }}</label>
@@ -146,6 +135,16 @@ $moduleName = 'Edit Order';
                         <div class="form-group col-sm-6">
                             <label>{{ __('State') }}</label>
                             <input type="text" name="shipping_state" class="form-control state" value="{{ $courier->shippingDetail->state ?? '' }}" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Phone') }}</label>
+                            <input type="text" name="shipping_phone" class="form-control" value="{{ $courier->shippingDetail->phone ?? '' }}" required>
+                        </div>
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Alternative Phone') }}</label>
+                            <input type="text" name="shipping_Alternative_phoneno" class="form-control" value="{{ $courier->shippingDetail->Alternative_phoneno ?? '' }}" required>
                         </div>
                     </div>
                 </div>
