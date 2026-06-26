@@ -15,6 +15,7 @@ $moduleName = 'Client Management ';
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
 <link rel="stylesheet" href="{{ asset('assets/css/admin-tables.css') }}" />
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
 <style>
   .select2-container .select2-selection--single {
@@ -178,10 +179,14 @@ $moduleName = 'Client Management ';
                 {{ __('Email') }}
                 <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Email"></i>
               </th>
+              <th>
+                {{ __('Wallet Balance') }}
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Wallet Balance"></i>
+              </th>
               <th>{{ __('Is Verified') }}</th>
               <th>
                 {{ __('Created At') }}
-                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="6" data-date-field="created_at" data-title="Created At"></i>
+                <i class="bx bx-filter-alt filter-icon ms-1" data-filter="date" data-column="7" data-date-field="created_at" data-title="Created At"></i>
               </th>
               <th>{{ __('Action') }}</th>
             </tr>
@@ -385,6 +390,10 @@ $moduleName = 'Client Management ';
           {
             data: 'email',
             name: 'email'
+          },
+          {
+            data: 'wallet_balance',
+            name: 'wallet_balance'
           },
           {
             data: 'is_verify',

@@ -1,3 +1,39 @@
+@php
+    $originCity = $courier->warehouse->city ?? '';
+    $originState = $courier->warehouse->state ?? '';
+    $deliverCity = $courier->shippingDetail->city ?? '';
+    $deliverState = $courier->shippingDetail->state ?? '';
+    
+    if (!$originCity || !$originState) {
+        $originData = getCityState($courier->warehouse->zip_code ?? '');
+        $originCity = $originData['city'] ?? '';
+        $originState = $originData['state'] ?? '';
+    }
+    if (!$deliverCity || !$deliverState) {
+        $destData = getCityState($courier->shippingDetail->pin_code ?? '');
+        $deliverCity = $destData['city'] ?? '';
+        $deliverState = $destData['state'] ?? '';
+    }
+
+    $zone = \App\Helpers\ShippingZoneHelper::determineZone($originCity, $originState, $deliverCity, $deliverState);
+    
+    $estimatedDays = '5–7 days';
+    $zoneLabel = 'Rest of India (ROI)';
+    if ($zone === 'within_city') {
+        $estimatedDays = '1–2 days';
+        $zoneLabel = 'Within City';
+    } elseif ($zone === 'within_state') {
+        $estimatedDays = '3–5 days';
+        $zoneLabel = 'Within State';
+    } elseif ($zone === 'metro') {
+        $estimatedDays = '3–4 days';
+        $zoneLabel = 'Metro to Metro';
+    } elseif ($zone === 'ne_jk') {
+        $estimatedDays = '8–10 days';
+        $zoneLabel = 'North East';
+    }
+@endphp
+
 <div class="tracking-history-card">
     <div class="d-flex justify-content-between align-items-center mb-4 border-bottom pb-3">
         <h3 class="mb-0">Tracking Details</h3>
@@ -27,13 +63,17 @@
                 @endif
             </div>
         </div>
-        <div class="col-md-3 col-6 mb-3">
+        <!-- <div class="col-md-3 col-6 mb-3">
             <div class="info-label text-muted small uppercase">Seller Name</div>
             <div class="info-value fw-bold">{{ $courier->seller_name ?? 'N/A' }}</div>
-        </div>
+        </div> -->
         <div class="col-md-3 col-6 mb-3">
             <div class="info-label text-muted small uppercase">Weight</div>
             <div class="info-value fw-bold">{{ $courier->weight }} grams</div>
+        </div>
+        <div class="col-md-3 col-6 mb-3">
+            <div class="info-label text-muted small uppercase">Estimated Delivery</div>
+            <div class="info-value fw-bold text-dark">{{ $estimatedDays }} ({{ $zoneLabel }})</div>
         </div>
     </div>
     
@@ -86,6 +126,7 @@
         padding: 20px;
         border-radius: 8px;
         border-left: 4px solid #2196f3;
+        row-gap: 20px;
     }
     .info-label {
         letter-spacing: 0.5px;

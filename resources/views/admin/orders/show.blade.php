@@ -1,6 +1,40 @@
 @extends('layouts/contentNavbarLayout')
 @php
 $moduleName = ' View Orders';
+
+$originCity = $courier->warehouse->city ?? '';
+$originState = $courier->warehouse->state ?? '';
+$deliverCity = $courier->shippingDetail->city ?? '';
+$deliverState = $courier->shippingDetail->state ?? '';
+
+if (!$originCity || !$originState) {
+    $originData = getCityState($courier->warehouse->zip_code ?? '');
+    $originCity = $originData['city'] ?? '';
+    $originState = $originData['state'] ?? '';
+}
+if (!$deliverCity || !$deliverState) {
+    $destData = getCityState($courier->shippingDetail->pin_code ?? '');
+    $deliverCity = $destData['city'] ?? '';
+    $deliverState = $destData['state'] ?? '';
+}
+
+$zone = \App\Helpers\ShippingZoneHelper::determineZone($originCity, $originState, $deliverCity, $deliverState);
+
+$estimatedDays = '5–7 days';
+$zoneLabel = 'Rest of India (ROI)';
+if ($zone === 'within_city') {
+    $estimatedDays = '1–2 days';
+    $zoneLabel = 'Within City';
+} elseif ($zone === 'within_state') {
+    $estimatedDays = '3–5 days';
+    $zoneLabel = 'Within State';
+} elseif ($zone === 'metro') {
+    $estimatedDays = '3–4 days';
+    $zoneLabel = 'Metro to Metro';
+} elseif ($zone === 'ne_jk') {
+    $estimatedDays = '8–10 days';
+    $zoneLabel = 'North East';
+}
 @endphp
 
 @section('title', __('View Order'))
@@ -377,6 +411,7 @@ $moduleName = ' View Orders';
                         <strong>Message:</strong> ${response.message}
                     </div>
                     <p><strong>AWB Number:</strong> ${awbNumber}</p>
+                    <p class="mb-0"><strong>Estimated Delivery Time:</strong> <span class="text-dark fw-bold">{{ $estimatedDays }} ({{ $zoneLabel }})</span></p>
                 </div>
             </div>
         `;

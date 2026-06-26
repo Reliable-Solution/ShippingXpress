@@ -1,7 +1,7 @@
 @extends('layouts/contentNavbarLayout')
 
 @php
-$moduleName = 'Create Reverse QC Order';
+$moduleName = 'Reverse QC Order';
 @endphp
 
 
@@ -278,11 +278,11 @@ $moduleName = 'Create Reverse QC Order';
                             <span class="text-danger" id="vendor_range_error" style="font-weight: bold;"></span>
                             <small class="form-text text-muted" id="vendor_range_info"></small>
                         </div> --}}
-                        <div class="form-group col-lg-6">
+                        <!-- <div class="form-group col-lg-6">
                             <label>{{ __('Seller Name') }}</label>
                             <input type="text" id="seller_name" name="seller_name" class="form-control" value="{{ old('seller_name') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
-                        </div>
+                        </div> -->
                         <div class="form-group col-lg-6">
                             <label>{{ __('Return Reason') }}</label>
                             <select name="return_reason" id="return_reason" class="form-control">

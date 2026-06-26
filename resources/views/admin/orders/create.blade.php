@@ -63,14 +63,14 @@ $moduleName = 'Create Order';
                             <label>{{ __('Payment Method') }}</label>
                             <select id="paymenttype" required="" name="payment_method" class="form-control">
                                 <option value="COD" {{ old('payment_method', $clonedOrder->payment_method ?? '') == "COD" ? "selected" : "" }}>{{ __('Cash on Delivery') }}</option>
-                                <option value="Prepaid" {{ old('payment_method', $clonedOrder->payment_method ?? '') == "Prepaid" ? "selected" : "" }}>{{ __('Prepaid') }}</option>
+                                <option value="Prepaid" {{ old('payment_method', $clonedOrder->payment_method ?? 'Prepaid') == "Prepaid" ? "selected" : "" }}>{{ __('Prepaid') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
                         </div>
                         <div class="form-group col-lg-3">
                             <label>{{ __('Transport Mode') }}</label>
                             <select id="transport_mode" name="transport_mode" class="form-control">
-                                <option value="Surface" {{ old('transport_mode', $clonedOrder->transport_mode ?? '') == "Surface" ? "selected" : "" }}>{{ __('Surface') }}</option>
+                                <option value="Surface" {{ old('transport_mode', $clonedOrder->transport_mode ?? 'Surface') == "Surface" ? "selected" : "" }}>{{ __('Surface') }}</option>
                                 <option value="Express" {{ old('transport_mode', $clonedOrder->transport_mode ?? '') == "Express" ? "selected" : "" }}>{{ __('Express') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'transport_mode' ])
@@ -101,11 +101,11 @@ $moduleName = 'Create Order';
                                 @endif
                             </select>
                         </div>
-                        <div class="form-group col-lg-3">
+                        <!-- <div class="form-group col-lg-3">
                             <label>{{ __('Seller Name') }}</label>
                             <input type="text" id="seller_name" name="seller_name" class="form-control" value="{{ old('seller_name', $clonedOrder->seller_name ?? '') }}">
                             @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
-                        </div>
+                        </div> -->
                         <div class="form-group col-lg-3">
                             <label id="cod_amt_label">{{ __('COD Amount') }}</label>
                             <input type="text" id="cod_amt" name="cod_amt" class="form-control" value="{{ old('cod_amt', $clonedOrder->cod_amt ?? '') }}">
@@ -126,21 +126,6 @@ $moduleName = 'Create Order';
                     <h5 class="mb-0">{{ __('Shipping Information') }}</h5>
                 </div>
                 <div class="card-body ">
-                    <div class="row">
-                        <div class="form-group col-sm-6">
-                            <label>{{ __('Phone') }}</label>
-                            <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone', $clonedOrder->shippingDetail->phone ?? '') }}">
-                            <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
-                            @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
-                        </div>
-                        <div class="form-group col-sm-6">
-                            <label>{{ __('Alternative Phone') }}</label>
-                            <input type="text" name="shipping_Alternative_phoneno" id="shipping_Alternative_phoneno" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('shipping_Alternative_phoneno', $clonedOrder->shippingDetail->Alternative_phoneno ?? '') }}">
-                            <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
-                            @include('layouts.sections.input-error', [ 'field' => 'shipping_Alternative_phoneno' ])
-                        </div>
-
-                    </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('First Name') }}</label>
@@ -192,14 +177,20 @@ $moduleName = 'Create Order';
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_state' ])
                         </div>
                     </div>
-                    {{-- <div class="row">
-                        <div class="form-group col-sm-12">
+                    <div class="row">
+                        <div class="form-group col-sm-6">
                             <label>{{ __('Phone') }}</label>
-                            <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone') }}">
+                            <input type="text" name="shipping_phone" id="shipping_phone" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Phone') }}" value="{{ old('shipping_phone', $clonedOrder->shippingDetail->phone ?? '') }}">
                             <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
                             @include('layouts.sections.input-error', [ 'field' => 'shipping_phone' ])
                         </div>
-                    </div> --}}
+                        <div class="form-group col-sm-6">
+                            <label>{{ __('Alternative Phone') }}</label>
+                            <input type="text" name="shipping_Alternative_phoneno" id="shipping_Alternative_phoneno" autocomplete="nope" required="" class="form-control" placeholder="{{ __('Alternative Phone') }}" value="{{ old('shipping_Alternative_phoneno', $clonedOrder->shippingDetail->Alternative_phoneno ?? '') }}">
+                            <small id="phone-error" class="text-danger" style="display: none;">Please enter a valid 10-digit phone number.</small>
+                            @include('layouts.sections.input-error', [ 'field' => 'shipping_Alternative_phoneno' ])
+                        </div>
+                    </div>
                     {{-- <div class="row">
                   <div class="form-group col-sm-12">
                       <input class="hyperlocal_check" type="checkbox" name="hyperlocal_check" value="1">
@@ -496,7 +487,7 @@ $moduleName = 'Create Order';
         $('#courier_category').on('change', function() {
             var category = $(this).val();
             var courierTypeSelect = $('#courier_type');
-            var selectedType = "{{ old('courier_type', $clonedOrder->courier_type ?? '') }}";
+            var selectedType = "{{ old('courier_type', $clonedOrder->courier_type ?? 'forward') }}";
 
             // Clear existing options
             courierTypeSelect.empty().append('<option value="">{{ __('Select Courier Type') }}</option>');

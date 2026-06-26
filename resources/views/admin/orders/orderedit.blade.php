@@ -53,11 +53,11 @@
                 </select>
                 @include('layouts.sections.input-error', [ 'field' => 'payment_method' ])
             </div>
-            <div class="form-group col-lg-3">
+            <!-- <div class="form-group col-lg-3">
                 <label>{{ __('Seller Name') }}</label>
                 <input type="text" id="seller_name" name="seller_name" class="form-control" value="{{ !empty($couriersData)?$couriersData[0]->seller_name:old('seller_name') }}">
                 @include('layouts.sections.input-error', [ 'field' => 'seller_name' ])
-            </div>
+            </div> -->
           </div>
         </div>
       </div>

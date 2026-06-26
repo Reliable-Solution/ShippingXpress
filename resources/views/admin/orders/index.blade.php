@@ -549,7 +549,7 @@ $moduleName = 'Orders';
                             <th>{{ __('Shipping Charges') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="9" data-title="Shipping Charges"></i></th>
                             @endif
                             <th>{{ __('Customer Details') }} <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ Auth::user()->type != 1 ? 10 : 7 }}" data-title="Customer Details"></i></th>
-                            <th>{{ __('Address') }} <i class="bx bx-filter-alt filter-icon ms-1" data-column="{{ Auth::user()->type != 1 ? 11 : 8 }}" data-title="Address"></i></th>
+                            <th style="min-width: 200px;">{{ __('Address') }} <i class="bx bx-filter-alt filter-icon ms-1" data-column="{{ Auth::user()->type != 1 ? 11 : 8 }}" data-title="Address"></i></th>
                             <th>{{ __('Weight') }} <i class="bx bx-filter-alt filter-icon ms-1" data-column="{{ Auth::user()->type != 1 ? 12 : 9 }}" data-title="Weight"></i></th>
                             <th data-orderable="false">{{ __('Shipment') }}</th>
                             <th data-orderable="false">{{ __('Action') }}</th>
@@ -705,6 +705,32 @@ $moduleName = 'Orders';
                         <input type="text" class="form-control border-0 shadow-none ps-2 py-2 bg-transparent" id="eway-no" placeholder="Enter E-way Bill Number" style="font-size: 1rem; font-weight: 500;">
                     </div>
                 </div>
+                <div class="mb-4 p-3 bg-light rounded-3 border">
+                    <label class="form-label fw-bold text-dark mb-2" style="font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">Estimated Delivery Timings</label>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small fw-semibold">Within City</span>
+                            <span class="badge bg-label-dark fw-bold">1–2 days</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small fw-semibold">Within State</span>
+                            <span class="badge bg-label-dark fw-bold">3–5 days</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small fw-semibold">Metro to Metro</span>
+                            <span class="badge bg-label-dark fw-bold">3–4 days</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small fw-semibold">Rest of India (ROI)</span>
+                            <span class="badge bg-label-dark fw-bold">5–7 days</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small fw-semibold">North East</span>
+                            <span class="badge bg-label-dark fw-bold">8–10 days</span>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="alert alert-primary d-flex align-items-start border-0 bg-label-primary p-3 mb-0" style="border-radius: 10px;">
                     <i class="bx bx-info-circle fs-4 me-3 mt-1"></i>
                     <div class="flex-grow-1">
@@ -794,6 +820,11 @@ $moduleName = 'Orders';
                                 <label class="text-muted small text-uppercase fw-bold d-block mb-1">Payment Mode</label>
                                 <p id="modal-payment-mode" class="mb-0 fw-bold text-dark">Loading...</p>
                             </div>
+                        </div>
+
+                        <div class="mb-3 bg-white p-3 rounded-3 shadow-sm border mt-3">
+                            <label class="text-muted small text-uppercase fw-bold d-block mb-1">Estimated Delivery Time</label>
+                            <p id="modal-est-delivery" class="mb-0 fw-bold text-dark">Loading...</p>
                         </div>
 
                         <div class="bg-white p-3 rounded-3 shadow-sm border mt-3" id="modal-eway-bill-container" style="display: none;">
@@ -1203,10 +1234,14 @@ $moduleName = 'Orders';
                         render: function(data, type, row, meta) {
                             if (!data) return '';
                             var addressVal = data;
-                            return '<div class="editable-cell" data-id="' + row.id + '" data-field="address_1" data-table="courier_billing_details">' +
-                                '<span class="cell-value" style="color: #000000; ">' + data + '</span>' +
-                                '<input type="text" class="form-control cell-input d-none" value="' + addressVal + '" style="width:120px;display:inline-block;">' +
-                                '</div>';
+                            if (row.courier_status == 0 || row.courier_status == 1 || row.courier_status == 3 || row.courier_status == 4) {
+                                return '<div class="editable-cell d-flex align-items-center justify-content-between w-100" data-id="' + row.id + '" data-field="address_1" data-table="courier_billing_details">' +
+                                    '<span class="cell-value" style="color: #000000; text-align: left;">' + data + '</span>' +
+                                    '<span class="edit-trigger ms-2 text-primary" style="cursor:pointer;"><i class="bx bx-pencil" style="font-size: 0.85rem; pointer-events: none;"></i></span>' +
+                                    '<input type="text" class="form-control cell-input d-none" value="' + addressVal + '" style="width:120px;display:inline-block;">' +
+                                    '</div>';
+                            }
+                            return '<span style="color: #000000;">' + data + '</span>';
                         }
                     },
                     {
@@ -1215,10 +1250,13 @@ $moduleName = 'Orders';
                         render: function(data, type, row, meta) {
                             if (type === 'display') {
                                 var weightVal = (typeof data === "string" ? data.replace(/[^\d.]/g, '') : data);
-                                return '<div class="editable-cell" data-id="' + row.id + '" data-field="weight" data-table="couriers">' +
-                                    '<span class="cell-value" style="cursor:pointer;">' + data + '</span>' +
-                                    '<input type="number" class="form-control cell-input d-none" value="' + weightVal + '" style="width:100px;display:inline-block;" min="0" step="0.1">' +
-                                    '</div>';
+                                if (row.courier_status == 0 || row.courier_status == 1 || row.courier_status == 3 || row.courier_status == 4) {
+                                    return '<div class="editable-cell d-flex align-items-center justify-content-between w-100" data-id="' + row.id + '" data-field="weight" data-table="couriers">' +
+                                        '<span class="cell-value" style="text-align: left;">' + data + '</span>' +
+                                        '<span class="edit-trigger ms-2 text-primary" style="cursor:pointer;"><i class="bx bx-pencil" style="font-size: 0.85rem; pointer-events: none;"></i></span>' +
+                                        '<input type="number" class="form-control cell-input d-none" value="' + weightVal + '" style="width:100px;display:inline-block;" min="0" step="0.1">' +
+                                        '</div>';
+                                }
                             }
                             return data;
                         }
@@ -1520,6 +1558,7 @@ $moduleName = 'Orders';
                     $('#modal-order-value').text(response.order_details.value);
                     $('#modal-payment-mode').text(response.order_details.payment_mode);
                     $('#modal-applicable-weight').text(response.order_details.weight);
+                    $('#modal-est-delivery').text(response.order_details.est_delivery_days + ' (' + response.order_details.zone_label + ')');
 
                     // Show/Hide E-way Bill Field
                     if (response.order_details.raw_value > 50000) {
@@ -1616,7 +1655,7 @@ $moduleName = 'Orders';
 
     // Delete order
     function deleteOrder(orderId) {
-        if (confirm("Are you sure you want to delete this order?")) {
+        if (confirm("Are you sure you want to cancel this order?")) {
             $('.deleteOrder').prop('disabled', true);
             $.ajax({
                 type: "GET",
@@ -1632,10 +1671,10 @@ $moduleName = 'Orders';
                 success: function(result) {
                     $('.deleteOrder').prop('disabled', false);
                     if (result.status) {
-                        alert("Data Deleted Successfully.");
+                        alert("Order Cancelled Successfully.");
                         dt_basic.ajax.reload(null, false);
                     } else {
-                        alert("Data Not Deleted, Please Try Again.");
+                        alert("Order Not Cancelled, Please Try Again.");
                     }
                     $('.loader-main').hide();
                 },
@@ -1799,11 +1838,13 @@ $moduleName = 'Orders';
     });
 
     // Generic dynamic inline editing
-    $(document).on('click', '.editable-cell .cell-value', function() {
-        var span = $(this);
-        var container = span.closest('.editable-cell');
+    $(document).on('click', '.editable-cell .edit-trigger', function() {
+        var trigger = $(this);
+        var container = trigger.closest('.editable-cell');
+        var span = container.find('.cell-value');
         var input = container.find('.cell-input');
         span.hide();
+        trigger.hide();
         input.removeClass('d-none').show().focus();
     });
 
@@ -1811,6 +1852,7 @@ $moduleName = 'Orders';
         var input = $(this);
         var container = input.closest('.editable-cell');
         var span = container.find('.cell-value');
+        var trigger = container.find('.edit-trigger');
         var newValue = input.val();
         var id = container.data('id');
         var field = container.data('field');
@@ -1823,6 +1865,7 @@ $moduleName = 'Orders';
                 input.val(span.text().replace(/[^\d.]/g, ''));
                 input.addClass('d-none').hide();
                 span.show();
+                trigger.show();
                 return;
             }
         }
@@ -1830,6 +1873,7 @@ $moduleName = 'Orders';
         if (newValue == span.text() && field != 'weight') {
             input.addClass('d-none').hide();
             span.show();
+            trigger.show();
             return;
         }
 
@@ -1853,6 +1897,7 @@ $moduleName = 'Orders';
                 }
                 input.addClass('d-none').hide();
                 span.show();
+                trigger.show();
             },
             error: function(xhr) {
                 var msg = 'Update failed.';
@@ -1863,6 +1908,7 @@ $moduleName = 'Orders';
                 input.val(span.text().replace(/[^\d.]/g, ''));
                 input.addClass('d-none').hide();
                 span.show();
+                trigger.show();
             }
         });
     });
@@ -1874,9 +1920,11 @@ $moduleName = 'Orders';
             var input = $(this);
             var container = input.closest('.editable-cell');
             var span = container.find('.cell-value');
+            var trigger = container.find('.edit-trigger');
             input.val(span.text().replace(/[^\d.]/g, ''));
             input.addClass('d-none').hide();
             span.show();
+            trigger.show();
         }
     });
 
