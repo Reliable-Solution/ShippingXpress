@@ -67,5 +67,6 @@ class Kernel extends HttpKernel
         'admin' => \App\Http\Middleware\Admin::class,
         'vendor.verified' => \App\Http\Middleware\CheckVendorVerification::class,
         'permission' => \App\Http\Middleware\CheckPermission::class,
+        'api.token' => \App\Http\Middleware\ApiTokenMiddleware::class,
     ];
 }

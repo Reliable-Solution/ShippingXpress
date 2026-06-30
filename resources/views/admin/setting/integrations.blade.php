@@ -120,6 +120,26 @@ $moduleName = "Integrations"
               </div>
             </div>
           </div>
+
+          <!-- API Developer Card -->
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-none border">
+              <div class="card-body text-center d-flex flex-column justify-content-between">
+                <div>
+                  <div class="mb-3 mt-2">
+                    <i class="bx bx-code-alt text-primary" style="font-size: 3rem;"></i>
+                  </div>
+                  <h5>API Integration</h5>
+                  <p class="card-text text-muted small">Access API keys, view documentation, and integrate custom order creation, cancellation, and tracking flows.</p>
+                </div>
+                <div class="d-grid mt-3">
+                  <a href="{{ route('admin.developer.index') }}" target="_blank" class="btn btn-outline-primary">
+                    <i class="bx bx-link-external me-1"></i> Developer Portal
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

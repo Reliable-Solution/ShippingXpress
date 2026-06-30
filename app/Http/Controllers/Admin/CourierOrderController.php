@@ -362,7 +362,7 @@ class CourierOrderController extends Controller
                                     <i class="bx bx-copy me-1"></i> Clone
                                 </a>
                             </li>';
-                            if (in_array($row->courier_status, [0, 1, 3, 4])) {
+                            if (in_array($row->courier_status, [0, 1, 3, 4, 5, 6])) {
                                 $actions .= '
                                     <li>
                                         <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')">
@@ -1996,6 +1996,80 @@ class CourierOrderController extends Controller
     }
 
     /**
+     * Export NDR shipments to Excel
+     */
+    public function exportNdrExcel(Request $request)
+    {
+        $userType = Auth::user()->type;
+        $courier_company = $request->courier_company ?? '';
+        $type = $request->type ?? '';
+
+        $query = Courier::with(['billingDetail', 'firstProduct', 'products', 'vendor'])
+            ->where('is_deleted', 0)
+            ->latest()
+            ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total');
+
+        if ($userType != 0) {
+            $query->where('vendor_id', Auth::user()->id);
+        }
+
+        if (!empty($courier_company)) {
+            $query->where('courier_company', $courier_company);
+        }
+
+        // Apply filters based on type
+        if ($type == 'inTransit') {
+            $query->where('ndr_status', 2)
+                ->where('courier_status', 14);
+        } else if ($type == 'delivered') {
+            $query->whereIn('ndr_status', [1, 2, 3, 4])
+                ->whereNotNull('ndr_type')
+                ->where('courier_status', 8);
+        } else if ($type == 'rto') {
+            $query->whereIn('ndr_status', [1, 2, 3, 4])
+                ->whereNotNull('ndr_type')
+                ->whereIn('courier_status', [9, 10, 11, 12, 13]);
+        } else {
+            $query->where('ndr_status', 1)
+                ->where('courier_status', 14);
+        }
+
+        // Apply date range filters if provided
+        if ($request->filled('from_date') && $request->filled('to_date')) {
+            $dateField = $request->input('date_field', 'created_at');
+            if (in_array($dateField, ['ndr_date', 'created_at', 'updated_at'])) {
+                $query->whereBetween("couriers.$dateField", [
+                    $request->from_date . ' 00:00:00',
+                    $request->to_date . ' 23:59:59'
+                ]);
+            }
+        }
+
+        // Apply global search if provided
+        if ($search = $request->input('search_value')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('couriers.order_id', 'like', "%{$search}%")
+                    ->orWhere('couriers.awb_number', 'like', "%{$search}%")
+                    ->orWhere('couriers.ndr_reason', 'like', "%{$search}%")
+                    ->orWhereHas('billingDetail', function ($q2) use ($search) {
+                        $q2->where('first_name', 'like', "%{$search}%")
+                            ->orWhere('phone', 'like', "%{$search}%");
+                    })
+                    ->orWhereHas('products', function ($q3) use ($search) {
+                        $q3->where('name', 'like', "%{$search}%");
+                    });
+            });
+        }
+
+        $filename = 'ndr-shipments-' . ($type ?: 'actionRequired') . '-' . date('Ymd-His') . '.xlsx';
+
+        return Excel::download(
+            new \App\Exports\NdrExport($query),
+            $filename
+        );
+    }
+
+    /**
      * Display a listing of the remittancesShow.
      */
     public function remittancesShow(Request $request)
@@ -2537,9 +2611,16 @@ class CourierOrderController extends Controller
                     }
                 }
 
+                if (in_array($courier->courier_status, [5, 6])) {
+                    $result = ['status' => true];
+                }
+
                 // If cancel success OR no courier then soft delete
                 if ($result['status']) {
                     $oldStatus = $courier->courier_status;
+
+                    // Handle RTO charge deduction if order status is 5 or 6 and rto_disabled is enabled
+                    $this->handleRtoDeductionForCancelledOrder($courier, $oldStatus);
 
                     // Refund shipping charges if status is 0, 1, 3, or 4
                     if (in_array($oldStatus, [0, 1, 3, 4])) {
@@ -2632,15 +2713,16 @@ class CourierOrderController extends Controller
                     }
 
                     $oldStatus = $courier->courier_status;
-                    $courier->courier_status = 2; // Set status to Cancelled
+                    $newStatus = in_array($oldStatus, [5, 6]) ? 9 : 2;
+                    $courier->courier_status = $newStatus;
                     $courier->save();
 
                     \App\Models\TrackingHistory::create([
                         'courier_id' => $courier->id,
                         'old_status' => $oldStatus,
-                        'new_status' => 2,
-                        'status_message' => 'Order Cancelled',
-                        'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+                        'new_status' => $newStatus,
+                        'status_message' => $newStatus == 9 ? 'Order Marked as RTO' : 'Order Cancelled',
+                        'tracking_data' => ['event' => $newStatus == 9 ? 'order_rto' : 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
                     ]);
                     return true;
                 }
@@ -4302,7 +4384,8 @@ class CourierOrderController extends Controller
             'order_ids' => 'required|array',
             'order_ids.*' => 'exists:couriers,id',
             'courier_company' => 'nullable|string',
-            'eway_no' => 'nullable|string'
+            'eway_no' => 'nullable|string',
+            'transport_id' => 'nullable|string'
         ]);
 
         // Get courier company from request or default to 'Ekart'
@@ -4343,6 +4426,22 @@ class CourierOrderController extends Controller
 
             // Use cod_amt for COD orders, otherwise use grandTotal
             $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
+            if ($finalAmount > 50000) {
+                $ewayVal = $request->eway_no ?? $courier->eway_no;
+                $transportVal = $request->transport_id ?? $courier->transport_id;
+
+                if (empty($ewayVal) || empty($transportVal)) {
+                    $msg = 'E-way bill number and Transport ID are required for orders above ₹50,000';
+                    $failedOrders[] = [
+                        'order_id' => $orderId,
+                        'message' => $msg
+                    ];
+                    $courier->error = $msg;
+                    $courier->save();
+                    continue;
+                }
+            }
 
             // --- Recalculate Shipping Charges for the selected company ---
             \Log::info("Recalculating shipment charges for Ekart", ['order_id' => $courier->order_id]);
@@ -4546,6 +4645,7 @@ class CourierOrderController extends Controller
                 $courier->awb_number = $result['data']['barcodes']['wbn'] ?? $result['data']['tracking_id'] ?? null;
                 $courier->error = null;
                 $courier->eway_no = $request->eway_no ?? $courier->eway_no;
+                $courier->transport_id = $request->transport_id ?? $courier->transport_id;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -4602,7 +4702,8 @@ class CourierOrderController extends Controller
             'order_ids' => 'required|array',
             'order_ids.*' => 'exists:couriers,id',
             'courier_company' => 'nullable|string',
-            'eway_no' => 'nullable|string'
+            'eway_no' => 'nullable|string',
+            'transport_id' => 'nullable|string'
         ]);
 
         $courierCompany = $request->input('courier_company', 'xpressbees');
@@ -4637,6 +4738,22 @@ class CourierOrderController extends Controller
 
             // Use cod_amt for COD orders, otherwise use grandTotal
             $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
+            if ($finalAmount > 50000) {
+                $ewayVal = $request->eway_no ?? $courier->eway_no;
+                $transportVal = $request->transport_id ?? $courier->transport_id;
+
+                if (empty($ewayVal) || empty($transportVal)) {
+                    $msg = 'E-way bill number and Transport ID are required for orders above ₹50,000';
+                    $failedOrders[] = [
+                        'order_id' => $orderId,
+                        'message' => $msg
+                    ];
+                    $courier->error = $msg;
+                    $courier->save();
+                    continue;
+                }
+            }
 
 
             // --- Recalculate Shipping Charges for Xpressbees ---
@@ -4761,6 +4878,7 @@ class CourierOrderController extends Controller
                 $courier->shipping_id = $shipmentId; // new field
                 $courier->error = null;
                 $courier->eway_no = $request->eway_no ?? $courier->eway_no;
+                $courier->transport_id = $request->transport_id ?? $courier->transport_id;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -4820,7 +4938,8 @@ class CourierOrderController extends Controller
             'order_ids' => 'required|array',
             'order_ids.*' => 'exists:couriers,id',
             'courier_company' => 'nullable|string',
-            'eway_no' => 'nullable|string'
+            'eway_no' => 'nullable|string',
+            'transport_id' => 'nullable|string'
         ]);
 
         $delhiveryService = new \App\Services\DelhiveryShipmentService();
@@ -4850,6 +4969,22 @@ class CourierOrderController extends Controller
 
             // Use cod_amt for COD orders, otherwise use grandTotal
             $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
+            if ($finalAmount > 50000) {
+                $ewayVal = $request->eway_no ?? $courier->eway_no;
+                $transportVal = $request->transport_id ?? $courier->transport_id;
+
+                if (empty($ewayVal) || empty($transportVal)) {
+                    $msg = 'E-way bill number and Transport ID are required for orders above ₹50,000';
+                    $failedOrders[] = [
+                        'order_id' => $orderId,
+                        'message' => $msg
+                    ];
+                    $courier->error = $msg;
+                    $courier->save();
+                    continue;
+                }
+            }
 
 
             // --- Recalculate Shipping Charges for Delhivery ---
@@ -4938,6 +5073,7 @@ class CourierOrderController extends Controller
                 $courier->awb_number = $result['data']['packages'][0]['waybill'] ?? $result['data']['waybill'] ?? null;
                 $courier->error = null;
                 $courier->eway_no = $request->eway_no ?? $courier->eway_no;
+                $courier->transport_id = $request->transport_id ?? $courier->transport_id;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -4994,7 +5130,8 @@ class CourierOrderController extends Controller
             'order_ids' => 'required|array',
             'order_ids.*' => 'exists:couriers,id',
             'courier_company' => 'nullable|string',
-            'eway_no' => 'nullable|string'
+            'eway_no' => 'nullable|string',
+            'transport_id' => 'nullable|string'
         ]);
 
         $dtdcService = new \App\Services\DTDCShipmentService();
@@ -5024,6 +5161,22 @@ class CourierOrderController extends Controller
 
             // Use cod_amt for COD orders, otherwise use grandTotal
             $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
+            if ($finalAmount > 50000) {
+                $ewayVal = $request->eway_no ?? $courier->eway_no;
+                $transportVal = $request->transport_id ?? $courier->transport_id;
+
+                if (empty($ewayVal) || empty($transportVal)) {
+                    $msg = 'E-way bill number and Transport ID are required for orders above ₹50,000';
+                    $failedOrders[] = [
+                        'order_id' => $orderId,
+                        'message' => $msg
+                    ];
+                    $courier->error = $msg;
+                    $courier->save();
+                    continue;
+                }
+            }
 
 
             // --- Recalculate Shipping Charges for DTDC ---
@@ -5123,6 +5276,7 @@ class CourierOrderController extends Controller
                 $courier->awb_number = $result['awb'] ?? $result['data']['awb'] ?? null;
                 $courier->error = null;
                 $courier->eway_no = $request->eway_no ?? $courier->eway_no;
+                $courier->transport_id = $request->transport_id ?? $courier->transport_id;
                 $courier->save();
 
                 // Deduct from wallet balance
@@ -5410,23 +5564,32 @@ class CourierOrderController extends Controller
                 ]);
         }
 
+        if (in_array($courier->courier_status, [5, 6])) {
+            $result = ['status' => true];
+        }
+
         if ($result && $result['status']) {
             $oldStatus = $courier->courier_status;
-            $courier->is_deleted = 1;
-            $courier->courier_status = 2;
+
+            // Handle RTO charge deduction if order status is 5 or 6 and rto_disabled is enabled
+            $this->handleRtoDeductionForCancelledOrder($courier, $oldStatus);
+
+            $newStatus = in_array($oldStatus, [5, 6]) ? 9 : 2;
+            $courier->is_deleted = $newStatus == 9 ? 0 : 1;
+            $courier->courier_status = $newStatus;
             $courier->save();
 
             \App\Models\TrackingHistory::create([
                 'courier_id' => $courier->id,
                 'old_status' => $oldStatus,
-                'new_status' => 2,
-                'status_message' => 'Order Cancelled successfully',
-                'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+                'new_status' => $newStatus,
+                'status_message' => $newStatus == 9 ? 'Order Marked as RTO successfully' : 'Order Cancelled successfully',
+                'tracking_data' => ['event' => $newStatus == 9 ? 'order_rto' : 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
             ]);
 
             return response()->json([
                 'status' => true,
-                'message' => 'Order cancelled successfully'
+                'message' => $newStatus == 9 ? 'Order marked as RTO successfully' : 'Order cancelled successfully'
             ]);
         }
 
@@ -5532,6 +5695,66 @@ class CourierOrderController extends Controller
                 'status' => false,
                 'message' => 'No order found with AWB number: ' . $awbNumber
             ]);
+        }
+
+        $oldStatus = $courier->courier_status;
+
+        // If transitioning from RTO (9) to In Transit (5), refund/reverse the RTO charge if rto_disabled is enabled
+        if ($oldStatus == 9 || $oldStatus == 10 && $courierStatus == 5) {
+            $vendorId = $courier->vendor_id;
+            $companyName = $courier->courier_company;
+
+            // Map company name as per VendorRateHelper logic
+            $searchCompany = strtolower($companyName);
+            if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
+            if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
+            if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
+            else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
+            if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
+            else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
+
+            // Get the vendor's assigned rate cart or fallback to default
+            $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
+            $rateCart = null;
+            if ($assignment && !$assignment->is_custom) {
+                $rateCart = RateCart::find($assignment->rate_cart_id);
+            } else {
+                $rateCart = RateCart::where('status', 1)->first();
+            }
+
+            if ($rateCart) {
+                $rateItem = $rateCart->items()
+                    ->where('company_name', 'LIKE', "%$searchCompany%")
+                    ->first();
+
+                if ($rateItem && $rateItem->rto_disabled == 1) {
+                    $shippingAmount = floatval($courier->shipping_charges);
+
+                    if ($shippingAmount > 0) {
+                        $vendor = User::find($vendorId);
+                        if ($vendor) {
+                            $vendor->wallet_balance = ($vendor->wallet_balance ?? 0) + $shippingAmount;
+                            $vendor->save();
+
+                            Passbook::create([
+                                'user_id' => $vendor->id,
+                                'description' => "RTO Reversal Charge (Order ID: {$courier->order_id})",
+                                'credit' => $shippingAmount,
+                                'debit' => 0,
+                                'balance' => $vendor->wallet_balance,
+                                'courier_id' => $courier->id,
+                            ]);
+
+                            Log::info('RTO Reversal Charge processed on manual status update', [
+                                'order_id' => $courier->order_id,
+                                'vendor_id' => $vendor->id,
+                                'amount' => $shippingAmount,
+                                'old_status' => $oldStatus
+                            ]);
+                        }
+                    }
+                }
+            }
         }
 
         // Update the courier status
@@ -5707,7 +5930,8 @@ class CourierOrderController extends Controller
         // Wrap ID in array because bulk methods expect an array
         $request->merge([
             'order_ids' => [$orderId],
-            'eway_no' => $request->eway_no
+            'eway_no' => $request->eway_no,
+            'transport_id' => $request->transport_id
         ]);
 
         if (str_contains($courierCompany, 'ekart')) {
@@ -5721,5 +5945,69 @@ class CourierOrderController extends Controller
         }
 
         return response()->json(['status' => false, 'message' => 'Invalid courier partner selected']);
+    }
+
+    /**
+     * Handle RTO charge deduction on cancellation if order was in-transit/destination status (5, 6)
+     * and rto_disabled is enabled in the vendor rate cart.
+     */
+    private function handleRtoDeductionForCancelledOrder(Courier $courier, $oldStatus)
+    {
+        if (in_array($oldStatus, [5, 6])) {
+            $vendorId = $courier->vendor_id;
+            $companyName = $courier->courier_company;
+
+            // Map company name as per VendorRateHelper logic
+            $searchCompany = strtolower($companyName);
+            if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
+            if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
+            if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
+            else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
+            if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
+            else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
+
+            // Get the vendor's assigned rate cart or fallback to default
+            $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
+            $rateCart = null;
+            if ($assignment && !$assignment->is_custom) {
+                $rateCart = RateCart::find($assignment->rate_cart_id);
+            } else {
+                $rateCart = RateCart::where('status', 1)->first();
+            }
+
+            if ($rateCart) {
+                $rateItem = $rateCart->items()
+                    ->where('company_name', 'LIKE', "%$searchCompany%")
+                    ->first();
+
+                if ($rateItem && $rateItem->rto_disabled == 1) {
+                    $shippingAmount = floatval($courier->shipping_charges);
+
+                    if ($shippingAmount > 0) {
+                        $vendor = User::find($vendorId);
+                        if ($vendor) {
+                            $vendor->wallet_balance = ($vendor->wallet_balance ?? 0) - $shippingAmount;
+                            $vendor->save();
+
+                            Passbook::create([
+                                'user_id' => $vendor->id,
+                                'description' => "RTO Charge on Cancel (Order ID: {$courier->order_id})",
+                                'credit' => 0,
+                                'debit' => $shippingAmount,
+                                'balance' => $vendor->wallet_balance,
+                                'courier_id' => $courier->id,
+                            ]);
+
+                            Log::info('RTO Charge on Cancel processed', [
+                                'order_id' => $courier->order_id,
+                                'vendor_id' => $vendor->id,
+                                'amount' => $shippingAmount,
+                                'old_status' => $oldStatus
+                            ]);
+                        }
+                    }
+                }
+            }
+        }
     }
 }

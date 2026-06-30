@@ -1406,4 +1406,17 @@ class SettingController extends Controller
 
         return response()->json(['success' => true, 'message' => 'KYC details updated successfully']);
     }
+
+    public function developerPortal()
+    {
+        if (Auth::check()) {
+            $user = Auth::user();
+            if (!$user->api_token) {
+                $user->api_token = bin2hex(random_bytes(16));
+                $user->save();
+            }
+            return view('admin.setting.developer_portal', compact('user'));
+        }
+        abort(403);
+    }
 }

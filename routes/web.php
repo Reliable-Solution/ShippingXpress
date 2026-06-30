@@ -64,6 +64,7 @@ Route::middleware([
 
     // Integrations Page
     Route::get('/integrations', [App\Http\Controllers\Admin\SettingController::class, 'integrations'])->name('admin.integrations');
+    Route::get('/developer-portal', [App\Http\Controllers\Admin\SettingController::class, 'developerPortal'])->name('admin.developer.index');
 });
 
 // Shopify App Iframe and Sync Routes (Outside Middleware)
