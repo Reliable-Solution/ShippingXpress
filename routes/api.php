@@ -23,3 +23,10 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 // WooCommerce Webhooks
 Route::post('/woo-webhook/{id}/order-created', [\App\Http\Controllers\WordPressController::class, 'handleOrderCreatedWebhook']);
 Route::post('/woo-webhook/{id}/order-updated', [\App\Http\Controllers\WordPressController::class, 'handleOrderUpdatedWebhook']);
+
+// Developer API Endpoints (Bearer Token Auth)
+Route::middleware('api.token')->group(function () {
+    Route::post('/order/store', [\App\Http\Controllers\Api\OrderApiController::class, 'store']);
+    Route::post('/order/cancel', [\App\Http\Controllers\Api\OrderApiController::class, 'cancel']);
+    Route::get('/order/track', [\App\Http\Controllers\Api\OrderApiController::class, 'track']);
+});

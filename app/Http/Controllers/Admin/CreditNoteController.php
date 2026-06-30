@@ -457,4 +457,53 @@ class CreditNoteController extends Controller
             return $pdf->download('credit-notes-bulk-' . date('Ymd-His') . '.pdf');
         }
     }
+
+    /**
+     * Get details of Courier Order by AWB number
+     */
+    public function getAwbDetails(Request $request)
+    {
+        $awb = trim($request->input('awb'));
+        if (empty($awb)) {
+            return response()->json(['status' => false, 'message' => 'AWB number is required']);
+        }
+
+        $courier = \App\Models\Courier::where('awb_number', $awb)
+            ->with(['vendor', 'products'])
+            ->first();
+
+        if (!$courier) {
+            return response()->json(['status' => false, 'message' => 'AWB not found']);
+        }
+
+        $vendorName = $courier->vendor ? ($courier->vendor->name . ($courier->vendor->company ? ' (' . $courier->vendor->company . ')' : '')) : 'N/A';
+        $vendorId = $courier->vendor_id;
+        $vendorState = $courier->vendor->state ?? '';
+
+        // Product details string
+        $products = [];
+        foreach ($courier->products as $product) {
+            $products[] = ($product->name ?? 'Product') . ' (Qty: ' . ($product->qty ?? 1) . ', Price: ₹' . ($product->amount ?? 0) . ', SKU: ' . ($product->sku ?? '-') . ')';
+        }
+        $productDetails = implode(', ', $products);
+
+        $shippingCharges = floatval($courier->shipping_charges);
+        $grandTotal = floatval($courier->products->sum(function ($p) {
+            return ($p->qty ?? 1) * ($p->amount ?? 0);
+        }));
+        if ($courier->payment_method == 'COD' && $courier->cod_amt > 0) {
+            $grandTotal = floatval($courier->cod_amt);
+        }
+
+        return response()->json([
+            'status' => true,
+            'vendor_id' => $vendorId,
+            'vendor_name' => $vendorName,
+            'vendor_state' => $vendorState,
+            'product_details' => $productDetails,
+            'shipping_charges' => $shippingCharges,
+            'grand_total' => $grandTotal,
+            'suggested_amount' => $shippingCharges > 0 ? $shippingCharges : $grandTotal
+        ]);
+    }
 }

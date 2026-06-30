@@ -3,20 +3,7 @@
 @section('title', __('Create Credit Note'))
 
 @section('vendor-style')
-<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
 <style>
-    .select2-container .select2-selection--single {
-        height: 38px !important;
-    }
-
-    .select2-container--default .select2-selection--single .select2-selection__rendered {
-        line-height: 38px !important;
-    }
-
-    .select2-container--default .select2-selection--single .select2-selection__arrow {
-        height: 38px !important;
-    }
-
     .gst-info {
         background-color: #f8f9fa;
         border: 1px solid #dee2e6;
@@ -53,37 +40,41 @@
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="user_id" class="form-label">{{ __('Select Vendor') }} <span class="text-danger">*</span></label>
-                            <select name="user_id" id="user_id" class="form-select select2" required>
-                                <option value="">{{ __('Search and select vendor...') }}</option>
-                            </select>
-                            @error('user_id')
+                            <label for="awb_numbers" class="form-label">{{ __('AWB Number') }} <span class="text-danger">*</span></label>
+                            <div class="input-group">
+                                <input type="text" name="awb_numbers" id="awb_numbers" class="form-control" placeholder="Enter AWB Number" required value="{{ old('awb_numbers') }}">
+                                <button class="btn btn-outline-primary" type="button" id="btn-fetch-details"><i class="bx bx-search-alt"></i> Fetch</button>
+                            </div>
+                            @error('awb_numbers')
                                 <div class="text-danger">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <div class="col-md-6 mb-3">
                             <label for="amount" class="form-label">{{ __('Amount') }} <span class="text-danger">*</span></label>
-                            <input type="number" name="amount" id="amount" class="form-control" step="0.01" min="0" value="{{ old('amount') }}" required>
+                            <input type="number" name="amount" id="amount" class="form-control" step="0.01" min="0" value="{{ old('amount') }}" required readonly>
                             @error('amount')
                                 <div class="text-danger">{{ $message }}</div>
                             @enderror
                         </div>
                     </div>
 
-                    <div class="row">
-                        <div class="col-12 mb-3">
-                            <label for="awb_numbers" class="form-label">{{ __('AWB Numbers') }} <span class="text-danger">*</span></label>
-                            <textarea name="awb_numbers" id="awb_numbers" class="form-control" rows="3" placeholder="Enter AWB numbers separated by commas (e.g., AWB001, AWB002, AWB003)" required>{{ old('awb_numbers') }}</textarea>
-                            <small class="text-muted">{{ __('Enter multiple AWB numbers separated by commas') }}</small>
-                            @error('awb_numbers')
-                                <div class="text-danger">{{ $message }}</div>
-                            @enderror
+                    <div class="row border-top pt-3 mt-2" id="details-section" style="display: none;">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ __('Client / Vendor') }}</label>
+                            <input type="text" id="vendor_name" class="form-control" readonly>
+                            <input type="hidden" name="user_id" id="user_id" value="{{ old('user_id') }}">
+                            <input type="hidden" id="vendor_state">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">{{ __('Product Details') }}</label>
+                            <textarea id="product_details" class="form-control" rows="2" readonly></textarea>
                         </div>
                     </div>
 
                     <!-- GST Calculation Display -->
-                    <div class="gst-info" id="gstInfo" style="display: none;">
+                    <div class="gst-info mb-4" id="gstInfo" style="display: none;">
                         <h6 class="mb-3">{{ __('GST Calculation') }}</h6>
                         <div class="gst-row">
                             <span>{{ __('Base Amount:') }}</span>
@@ -123,38 +114,75 @@
 @endsection
 
 @section('page-script')
-<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 $(document).ready(function() {
-    // Initialize Select2 for vendor search
-    $('#user_id').select2({
-        placeholder: 'Search and select vendor...',
-        allowClear: true,
-        ajax: {
-            url: '{{ route("admin.credit-notes.searchVendors") }}',
-            dataType: 'json',
-            delay: 250,
-            data: function(params) {
-                return {
-                    q: params.term
-                };
+    var fetchedState = '';
+
+    function fetchAwbDetails() {
+        var awb = $('#awb_numbers').val().trim();
+        if (!awb) {
+            toastr.error('Please enter an AWB number');
+            return;
+        }
+
+        $.ajax({
+            url: '{{ route("admin.credit-notes.getAwbDetails") }}',
+            type: 'GET',
+            data: { awb: awb },
+            beforeSend: function() {
+                $('.loader-main').show();
             },
-            processResults: function(data) {
-                return {
-                    results: data.map(function(vendor) {
-                        return {
-                            id: vendor.id,
-                            text: vendor.name + (vendor.company ? ' (' + vendor.company + ')' : ''),
-                            state: vendor.state
-                        };
-                    })
-                };
+            success: function(response) {
+                $('.loader-main').hide();
+                if (response.status) {
+                    $('#user_id').val(response.vendor_id);
+                    $('#vendor_name').val(response.vendor_name);
+                    $('#vendor_state').val(response.vendor_state);
+                    fetchedState = response.vendor_state;
+                    $('#product_details').val(response.product_details);
+                    
+                    // Enable amount field but leave it empty for admin input
+                    $('#amount').val('').prop('readonly', false).focus();
+                    
+                    // Show details section
+                    $('#details-section').slideDown();
+                    
+                    toastr.success('AWB details fetched successfully');
+                } else {
+                    toastr.error(response.message || 'AWB not found');
+                    resetFormDetails();
+                }
             },
-            cache: true
+            error: function() {
+                $('.loader-main').hide();
+                toastr.error('Failed to fetch AWB details');
+                resetFormDetails();
+            }
+        });
+    }
+
+    // Trigger fetch on button click
+    $('#btn-fetch-details').on('click', fetchAwbDetails);
+    
+    // Also trigger on change/blur if the field has content
+    $('#awb_numbers').on('change', function() {
+        if ($(this).val().trim() !== '') {
+            fetchAwbDetails();
         }
     });
 
-    // Calculate GST when vendor or amount changes
+    function resetFormDetails() {
+        $('#user_id').val('');
+        $('#vendor_name').val('');
+        $('#vendor_state').val('');
+        fetchedState = '';
+        $('#product_details').val('');
+        $('#amount').val('').prop('readonly', true);
+        $('#details-section').slideUp();
+        $('#gstInfo').hide();
+    }
+
+    // Calculate GST when amount changes
     function calculateGST() {
         var vendorId = $('#user_id').val();
         var amount = parseFloat($('#amount').val()) || 0;
@@ -164,11 +192,7 @@ $(document).ready(function() {
             return;
         }
 
-        // Get selected vendor's state
-        var selectedVendor = $('#user_id').select2('data')[0];
-        if (!selectedVendor) return;
-
-        var vendorState = selectedVendor.state ? selectedVendor.state.toLowerCase().trim() : '';
+        var vendorState = fetchedState ? fetchedState.toLowerCase().trim() : '';
         var isGujarat = vendorState === 'gujarat';
 
         var cgst = 0, sgst = 0, igst = 0;
@@ -204,8 +228,6 @@ $(document).ready(function() {
         $('#gstInfo').show();
     }
 
-    // Event listeners
-    $('#user_id').on('change', calculateGST);
     $('#amount').on('input', calculateGST);
 
     // Form validation
@@ -214,9 +236,15 @@ $(document).ready(function() {
         var amount = $('#amount').val();
         var awbNumbers = $('#awb_numbers').val().trim();
 
+        if (!awbNumbers) {
+            e.preventDefault();
+            toastr.error('Please enter AWB number');
+            return false;
+        }
+
         if (!vendorId) {
             e.preventDefault();
-            toastr.error('Please select a vendor');
+            toastr.error('Please fetch valid AWB details first');
             return false;
         }
 
@@ -226,14 +254,13 @@ $(document).ready(function() {
             return false;
         }
 
-        if (!awbNumbers) {
-            e.preventDefault();
-            toastr.error('Please enter AWB numbers');
-            return false;
-        }
-
         return true;
     });
+
+    // Check if there's old input to pre-fill and trigger search
+    if ($('#awb_numbers').val().trim() !== '') {
+        fetchAwbDetails();
+    }
 });
 </script>
 @endsection

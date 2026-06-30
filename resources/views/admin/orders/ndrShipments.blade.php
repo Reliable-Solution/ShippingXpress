@@ -72,6 +72,9 @@ $moduleName = ' NDR Shipments';
               @endforeach
             </select>
           </div>
+          <button class="btn btn-outline-success mt-2 ms-2" id="btn-export-excel">
+            <i class="bx bx-file me-1"></i>{{ __('Export Excel') }}
+          </button>
         </div>
       </div>
     </div>
@@ -341,11 +344,12 @@ $moduleName = ' NDR Shipments';
             data: 'awb_number',
             name: 'awb_number',
             render: function(data, type, row, meta) {
+              if (data == null || data === "") {
+                return "";
+              }
               var url = "{{ route('admin.track_order', 'awbno=:id') }}";
               url = url.replace(':id', row.awb_number);
-              if (data == null)
-                data = "";
-              return '<a href="' + url + '" target="_blank">' + data + '</a><br><span class="badge bg-danger">' + row.courier_company + '</span>';
+              return '<a href="' + url + '" target="_blank">' + data + '</a>';
             }
           },
           {
@@ -720,6 +724,34 @@ $moduleName = ' NDR Shipments';
         }
       }
     });
+    // Handle Export Excel Button Click
+    $('#btn-export-excel').on('click', function(e) {
+      e.preventDefault();
+      var courierCompany = '{{ $courier_company }}';
+      var fromDate = $('#from_date').val() || '';
+      var toDate = $('#to_date').val() || '';
+      var dateField = $('#date_field').val() || '';
+      
+      var searchValue = '';
+      if ($.fn.DataTable.isDataTable('#ndr-shipments-table')) {
+        searchValue = $('#ndr-shipments-table').DataTable().search() || '';
+      }
+      
+      var exportUrl = "{{ route('admin.ndrShipments.export') }}";
+      
+      var params = {
+        type: '{{ $type }}',
+        courier_company: courierCompany,
+        from_date: fromDate,
+        to_date: toDate,
+        date_field: dateField,
+        search_value: searchValue
+      };
+      
+      var queryString = $.param(params);
+      window.location.href = exportUrl + '?' + queryString;
+    });
+
     // Handle Courier Filter Change
     $('#courier_company_filter').on('change', function() {
       var company = $(this).val();

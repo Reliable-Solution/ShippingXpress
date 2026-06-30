@@ -76,6 +76,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::get('remittances', [CourierOrderController::class, 'remittancesShow'])->name('remittances');
     Route::get('remittances_detail', [CourierOrderController::class, 'remittancesDetailVednorShow'])->name('remittancesDetailVednorShow');
     Route::POST('/todayExpectedRemittance', [CourierOrderController::class, 'todayExpectedRemittance'])->name('todayExpectedRemittance');
+    Route::get('ndrShipments/export', [CourierOrderController::class, 'exportNdrExcel'])->name('ndrShipments.export');
     Route::get('ndrShipments', [CourierOrderController::class, 'ndrShipmentShow'])->name('ndrShipments');
     Route::resource('warehouses', WarehouseController::class);
     Route::get('warehouses/bulk-order', [WarehouseController::class, 'getWarehousesForBulkOrder'])->name('warehouses.bulkOrder');
@@ -234,6 +235,7 @@ Route::middleware(['vendor.verified'])->group(function () {
         Route::get('/search-vendors', [CreditNoteController::class, 'searchVendors'])->name('searchVendors');
         Route::get('/export-excel', [CreditNoteController::class, 'exportExcel'])->name('exportExcel');
         Route::get('/export-pdf/{id?}', [CreditNoteController::class, 'exportPdf'])->name('exportPdf');
+        Route::get('/get-awb-details', [CreditNoteController::class, 'getAwbDetails'])->name('getAwbDetails');
     });
     Route::resource('credit-notes', CreditNoteController::class)->names('credit-notes');
 

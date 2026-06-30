@@ -697,12 +697,23 @@ $moduleName = 'Orders';
                     </div>
                 </div>
                 <div class="mb-4" id="eway-bill-container" style="display: none;">
-                    <label for="eway-no" class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px;">E-way Bill Number</label>
-                    <div class="input-group input-group-merge border rounded-3 p-1 bg-light" style="transition: all 0.3s ease;">
-                        <span class="input-group-text border-0 bg-transparent ps-3">
-                            <i class="bx bx-receipt text-primary fs-5"></i>
-                        </span>
-                        <input type="text" class="form-control border-0 shadow-none ps-2 py-2 bg-transparent" id="eway-no" placeholder="Enter E-way Bill Number" style="font-size: 1rem; font-weight: 500;">
+                    <div class="mb-3">
+                        <label for="eway-no" class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #000 !important;">E-way Bill Number</label>
+                        <div class="input-group input-group-merge border rounded-3 p-1 bg-light" style="transition: all 0.3s ease;">
+                            <span class="input-group-text border-0 bg-transparent ps-3">
+                                <i class="bx bx-receipt text-primary fs-5"></i>
+                            </span>
+                            <input type="text" class="form-control border-0 shadow-none ps-2 py-2 bg-transparent" id="eway-no" placeholder="Enter E-way Bill Number" style="font-size: 1rem; font-weight: 500;">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="transport-id" class="form-label fw-bold text-dark mb-2" style="font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #000 !important;">Transport ID</label>
+                        <div class="input-group input-group-merge border rounded-3 p-1 bg-light" style="transition: all 0.3s ease;">
+                            <span class="input-group-text border-0 bg-transparent ps-3">
+                                <i class="bx bx-truck text-primary fs-5"></i>
+                            </span>
+                            <input type="text" class="form-control border-0 shadow-none ps-2 py-2 bg-transparent" id="transport-id" placeholder="Enter Transport ID" style="font-size: 1rem; font-weight: 500;">
+                        </div>
                     </div>
                 </div>
                 <div class="mb-4 p-3 bg-light rounded-3 border">
@@ -828,12 +839,21 @@ $moduleName = 'Orders';
                         </div>
 
                         <div class="bg-white p-3 rounded-3 shadow-sm border mt-3" id="modal-eway-bill-container" style="display: none;">
-                            <label class="text-muted small text-uppercase fw-bold d-block mb-1">E-way Bill Number</label>
-                            <div class="input-group input-group-merge">
-                                <span class="input-group-text"><i class="bx bx-receipt text-primary"></i></span>
-                                <input type="text" id="modal-eway-no" class="form-control" placeholder="Enter E-way Bill No.">
+                            <div class="mb-3">
+                                <label class="text-dark small text-uppercase fw-bold d-block mb-1" style="color: #000 !important;">E-way Bill Number</label>
+                                <div class="input-group input-group-merge">
+                                    <span class="input-group-text"><i class="bx bx-receipt text-primary"></i></span>
+                                    <input type="text" id="modal-eway-no" class="form-control" placeholder="Enter E-way Bill No.">
+                                </div>
+                                <small class="text-info fs-tiny mt-1 d-block"><i class="bx bx-info-circle me-1"></i>Required for orders above ₹50,000</small>
                             </div>
-                            <small class="text-info fs-tiny mt-1 d-block"><i class="bx bx-info-circle me-1"></i>Required for orders above ₹50,000</small>
+                            <div>
+                                <label class="text-dark small text-uppercase fw-bold d-block mb-1" style="color: #000 !important;">Transport ID</label>
+                                <div class="input-group input-group-merge">
+                                    <span class="input-group-text"><i class="bx bx-truck text-primary"></i></span>
+                                    <input type="text" id="modal-transport-id" class="form-control" placeholder="Enter Transport ID">
+                                </div>
+                            </div>
                         </div>
 
                         <input type="hidden" id="modal-order-id">
@@ -1564,6 +1584,7 @@ $moduleName = 'Orders';
                     if (response.order_details.raw_value > 50000) {
                         $('#modal-eway-bill-container').show();
                         $('#modal-eway-no').val(''); // Reset
+                        $('#modal-transport-id').val(''); // Reset
                     } else {
                         $('#modal-eway-bill-container').hide();
                     }
@@ -1619,6 +1640,18 @@ $moduleName = 'Orders';
         if (!confirm('Are you sure you want to ship this order with ' + courierCompany + '?')) return;
 
         let ewayNo = $('#modal-eway-no').val();
+        let transportId = $('#modal-transport-id').val();
+
+        if ($('#modal-eway-bill-container').is(':visible')) {
+            if (!ewayNo) {
+                toastr.error('Please enter the E-way bill number (Required for orders > ₹50,000)');
+                return;
+            }
+            if (!transportId) {
+                toastr.error('Please enter the Transport ID (Required for orders > ₹50,000)');
+                return;
+            }
+        }
 
         $.ajax({
             url: "{{ route('admin.orders.processSingleShipment') }}",
@@ -1627,7 +1660,8 @@ $moduleName = 'Orders';
                 _token: "{{ csrf_token() }}",
                 order_id: orderId,
                 courier_company: courierCompany,
-                eway_no: ewayNo
+                eway_no: ewayNo,
+                transport_id: transportId
             },
             beforeSend: function() {
                 $('.loader-main').show();
@@ -2113,10 +2147,19 @@ $moduleName = 'Orders';
 
                 // Calculate total value based on payment method
                 var amount = 0;
-                if (rowData.payment_method === 'COD') {
-                    amount = parseFloat(rowData.cod_amt) || 0;
-                } else {
-                    amount = parseFloat(rowData.grand_total) || 0;
+                var rawVal = rowData.payment_method === 'COD' ? rowData.cod_amt : rowData.grand_total;
+                if (rawVal) {
+                    if (typeof rawVal === 'string') {
+                        var match = rawVal.match(/Amount:<\/strong>\s*([0-9.]+)/i);
+                        if (match) {
+                            amount = parseFloat(match[1]) || 0;
+                        } else {
+                            var cleanVal = rawVal.replace(/<[^>]*>/g, '').replace(/[^0-9.]/g, '');
+                            amount = parseFloat(cleanVal) || 0;
+                        }
+                    } else {
+                        amount = parseFloat(rawVal) || 0;
+                    }
                 }
                 totalValue += amount;
             }
@@ -2142,6 +2185,7 @@ $moduleName = 'Orders';
             $('#eway-bill-container').hide();
         }
         $('#eway-no').val(''); // Reset eway-no
+        $('#transport-id').val(''); // Reset transport-id
 
         // Filter logistics company dropdown
         $('#logistics-company option').each(function() {
@@ -2178,44 +2222,51 @@ $moduleName = 'Orders';
 
         var logisticsCompany = $('#logistics-company').val();
         var ewayNo = $('#eway-no').val();
+        var transportId = $('#transport-id').val();
         if (!logisticsCompany) {
             toastr.error('Please select a logistics company');
             return;
         }
 
-        // Check if E-way bill is required
-        if ($('#eway-bill-container').is(':visible') && !ewayNo) {
-            toastr.error('Please enter the E-way bill number (Required for orders > ₹50,000)');
-            return;
+        // Check if E-way bill and Transport ID are required
+        if ($('#eway-bill-container').is(':visible')) {
+            if (!ewayNo) {
+                toastr.error('Please enter the E-way bill number (Required for orders > ₹50,000)');
+                return;
+            }
+            if (!transportId) {
+                toastr.error('Please enter the Transport ID (Required for orders > ₹50,000)');
+                return;
+            }
         }
 
         // If Ekart is selected, call createEkartShipment
         if (logisticsCompany === 'ekart') {
-            createEkartShipment(selectedIds, logisticsCompany, ewayNo);
+            createEkartShipment(selectedIds, logisticsCompany, ewayNo, transportId);
             return;
         }
 
         // If Xpressbees is selected, call createXpressbeeShipment
         if (logisticsCompany === 'xpressbees') {
-            createXpressbeeShipment(selectedIds, logisticsCompany, ewayNo);
+            createXpressbeeShipment(selectedIds, logisticsCompany, ewayNo, transportId);
             return;
         }
 
         // If Delhivery is selected, call createDelhiveryShipment
         if (logisticsCompany === 'delhivery') {
-            createDelhiveryShipment(selectedIds, logisticsCompany, ewayNo);
+            createDelhiveryShipment(selectedIds, logisticsCompany, ewayNo, transportId);
             return;
         }
 
         // If Delhivery Air is selected, call createDelhiveryShipment
         if (logisticsCompany === 'delhivery_air') {
-            createDelhiveryShipment(selectedIds, logisticsCompany, ewayNo);
+            createDelhiveryShipment(selectedIds, logisticsCompany, ewayNo, transportId);
             return;
         }
 
         // If DTDC Surface or Air is selected, call createDtdcShipment
         if (logisticsCompany === 'dtdc_surface' || logisticsCompany === 'dtdc_air') {
-            createDtdcShipment(selectedIds, logisticsCompany, ewayNo);
+            createDtdcShipment(selectedIds, logisticsCompany, ewayNo, transportId);
             return;
         }
 
@@ -2253,7 +2304,7 @@ $moduleName = 'Orders';
     });
 
     // Create Ekart Shipment function
-    function createEkartShipment(orderIds, courierCompany, ewayNo = '') {
+    function createEkartShipment(orderIds, courierCompany, ewayNo = '', transportId = '') {
         $.ajax({
             url: "{{ route('admin.orders.createEkartShipment') }}",
             type: 'POST',
@@ -2261,6 +2312,7 @@ $moduleName = 'Orders';
                 order_ids: orderIds,
                 courier_company: courierCompany,
                 eway_no: ewayNo,
+                transport_id: transportId,
                 _token: '{{ csrf_token() }}'
             },
             beforeSend: function() {
@@ -2310,7 +2362,7 @@ $moduleName = 'Orders';
         });
     }
 
-    function createXpressbeeShipment(orderIds, courierCompany, ewayNo = '') {
+    function createXpressbeeShipment(orderIds, courierCompany, ewayNo = '', transportId = '') {
         $.ajax({
             url: "{{ route('admin.orders.createXpressbeeShipment') }}",
             type: 'POST',
@@ -2318,6 +2370,7 @@ $moduleName = 'Orders';
                 order_ids: orderIds,
                 courier_company: courierCompany,
                 eway_no: ewayNo,
+                transport_id: transportId,
                 _token: '{{ csrf_token() }}'
             },
             beforeSend: function() {
@@ -2367,7 +2420,7 @@ $moduleName = 'Orders';
         });
     }
 
-    function createDelhiveryShipment(orderIds, courierCompany, ewayNo = '') {
+    function createDelhiveryShipment(orderIds, courierCompany, ewayNo = '', transportId = '') {
         var transportMode = courierCompany === 'delhivery' ? 'Air' : 'Surface';
 
         $.ajax({
@@ -2378,6 +2431,7 @@ $moduleName = 'Orders';
                 courier_company: courierCompany,
                 transport_mode: transportMode,
                 eway_no: ewayNo,
+                transport_id: transportId,
                 _token: '{{ csrf_token() }}'
             },
             beforeSend: function() {
@@ -2428,7 +2482,7 @@ $moduleName = 'Orders';
     }
 
     // Create DTDC Shipment function
-    function createDtdcShipment(orderIds, courierCompany, ewayNo = '') {
+    function createDtdcShipment(orderIds, courierCompany, ewayNo = '', transportId = '') {
         $.ajax({
             url: "{{ route('admin.orders.createDtdcShipment') }}",
             type: 'POST',
@@ -2436,6 +2490,7 @@ $moduleName = 'Orders';
                 order_ids: orderIds,
                 courier_company: courierCompany,
                 eway_no: ewayNo,
+                transport_id: transportId,
                 _token: '{{ csrf_token() }}'
             },
             beforeSend: function() {
