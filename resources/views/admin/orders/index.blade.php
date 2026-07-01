@@ -806,7 +806,7 @@ $moduleName = 'Orders';
                 </div>
                 <button type="button" class="btn-close btn-close-white shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body p-0">
+            <div class="modal-body p-0" style="overflow-x: hidden;">
                 <div class="row g-0">
                     <!-- Left Side: Order Details -->
                     <div class="col-lg-4 bg-light p-4 border-end">
@@ -866,7 +866,7 @@ $moduleName = 'Orders';
                             <span class="badge bg-label-info">Real-time Rates</span>
                         </div>
 
-                        <div id="courier-list-container" class="p-0" style="max-height: 500px; overflow-y: auto;">
+                        <div id="courier-list-container" class="p-0" style="max-height: 500px; overflow-y: auto; overflow-x: hidden;">
                             <!-- Courier rows will be appended here -->
                             <div class="text-center py-5">
                                 <div class="spinner-border text-primary" role="status">
