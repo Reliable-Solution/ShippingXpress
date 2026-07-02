@@ -281,19 +281,16 @@ document.addEventListener('input', function (e) {
     const prevValue = lastInputValues[inputId] || '';
     lastInputValues[inputId] = value;
 
-    // Determine if we are deleting
-    const isDeleting = value.length < prevValue.length;
+    // Convert space to |
+    if (value.includes(' ')) {
+      value = value.replace(/\s/g, '|');
+      target.value = value;
+    }
 
-    if (!isDeleting) {
-      // 1. If user typed 2 digits and no | exists, append |
-      if (value.length === 2 && !value.includes('|') && /^\d+$/.test(value)) {
-        target.value = value + '|';
-      }
-      
-      // 2. Prevent multiple pipes
-      if ((value.match(/\|/g) || []).length > 1) {
-        target.value = value.replace(/\|$/, '');
-      }
+    // Prevent multiple pipes
+    if ((value.match(/\|/g) || []).length > 1) {
+      const parts = value.split('|');
+      target.value = parts[0] + '|' + parts.slice(1).join('');
     }
   }
 });
