@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\ProductMaster;
-
 use DataTables;
+
+use Illuminate\Http\Request;
 
 class ProductMasterController extends Controller
 {
@@ -130,13 +130,13 @@ class ProductMasterController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'product_name' => 'required|string|max:255',
-            'product_sku' => 'required|string|unique:product_master,product_sku',
-            'product_category' => 'required|string',
-            'product_price' => 'required|numeric',
-            'tax_slab' => 'required|string',
-            'virtual_product' => 'required|in:0,1',
-            'status' => 'required|in:0,1',
+            'product_name' => 'string|max:255',
+            'product_sku' => 'string|unique:product_master,product_sku',
+            'product_category' => 'string',
+            'product_price' => 'numeric',
+            'tax_slab' => 'string',
+            'virtual_product' => 'in:0,1',
+            'status' => 'in:0,1',
             'product_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
@@ -174,13 +174,13 @@ class ProductMasterController extends Controller
         $product = ProductMaster::findOrFail($id);
 
         $request->validate([
-            'product_name' => 'required|string|max:255',
-            'product_sku' => 'required|string|unique:product_master,product_sku,' . $id,
-            'product_category' => 'required|string',
-            'product_price' => 'required|numeric',
-            'tax_slab' => 'required|string',
-            'virtual_product' => 'required|in:0,1',
-            'status' => 'required|in:0,1',
+            'product_name' => 'string|max:255',
+            'product_sku' => 'string|unique:product_master,product_sku,' . $id,
+            'product_category' => 'string',
+            'product_price' => 'numeric',
+            'tax_slab' => 'string',
+            'virtual_product' => 'in:0,1',
+            'status' => 'in:0,1',
             'product_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
