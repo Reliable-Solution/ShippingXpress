@@ -217,18 +217,16 @@ class ShopifyController extends Controller
                             ]);
 
                             $sku = $item['sku'] ?? '';
-                            ProductMaster::updateOrCreate(
-                                ['product_sku' => $sku],
-                                [
-                                    'product_name' => $item['title'],
-                                    'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
-                                    'courier_id' => $courier->id,
-                                    'status' => 1,
-                                    'virtual_product' => 0,
-                                    'created_at' => date('Y-m-d H:i:s'),
-                                    'updated_at' => date('Y-m-d H:i:s'),
-                                ]
-                            );
+                            ProductMaster::create([
+                                'product_sku' => $sku,
+                                'product_name' => $item['title'],
+                                'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
+                                'courier_id' => $courier->id,
+                                'status' => 1,
+                                'virtual_product' => 0,
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'updated_at' => date('Y-m-d H:i:s'),
+                            ]);
                         }
                     }
 
@@ -436,18 +434,16 @@ class ShopifyController extends Controller
                     ]);
 
                     $sku = $item['sku'] ?? '';
-                    ProductMaster::updateOrCreate(
-                        ['product_sku' => $sku],
-                        [
-                            'product_name' => $item['title'],
-                            'product_price' => $item['price'] ?? 0,
-                            'courier_id' => $courier->id,
-                            'status' => 1,
-                            'virtual_product' => 0,
-                            'created_at' => date('Y-m-d H:i:s'),
-                            'updated_at' => date('Y-m-d H:i:s'),
-                        ]
-                    );
+                    ProductMaster::create([
+                        'product_sku' => $sku,
+                        'product_name' => $item['title'],
+                        'product_price' => $item['price'] ?? 0,
+                        'courier_id' => $courier->id,
+                        'status' => 1,
+                        'virtual_product' => 0,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s'),
+                    ]);
                 }
             }
         });
