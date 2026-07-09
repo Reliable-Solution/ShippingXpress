@@ -11,6 +11,7 @@ class ProductMaster extends Model
     protected $table = 'product_master';
 
     protected $fillable = [
+        'courier_id',
         'product_name',
         'product_sku',
         'product_category',

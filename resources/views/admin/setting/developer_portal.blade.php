@@ -140,7 +140,7 @@ Authorization: Bearer {{ $user->api_token }}</pre>
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer {{ $user->api_token }}" \
   -d '{
-    "order_id": "ORD{{ time() }}",
+    "order_id": "{{ time() }}",
     "payment_method": "Prepaid",
     "shipping_name": "shipping xpress",
     "shipping_lname": "Javheri",

@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\ShopifyIntegration;
-use App\Services\ShopifyService;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
-
 use App\Models\Courier;
 use App\Models\CourierBillingDetail;
 use App\Models\CourierProduct;
 use App\Models\CourierShippingDetail;
+use App\Models\ProductMaster;
+
+use App\Models\ShopifyIntegration;
+use App\Services\ShopifyService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 
 class ShopifyController extends Controller
 {
@@ -214,6 +215,20 @@ class ShopifyController extends Controller
                                 'amount' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
                                 'sku' => $item['sku'] ?? '',
                             ]);
+
+                            $sku = $item['sku'] ?? '';
+                            ProductMaster::updateOrCreate(
+                                ['product_sku' => $sku],
+                                [
+                                    'product_name' => $item['title'],
+                                    'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
+                                    'courier_id' => $courier->id,
+                                    'status' => 1,
+                                    'virtual_product' => 0,
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                    'updated_at' => date('Y-m-d H:i:s'),
+                                ]
+                            );
                         }
                     }
 
@@ -419,6 +434,20 @@ class ShopifyController extends Controller
                         'amount' => $item['price'] ?? 0,
                         'sku' => $item['sku'] ?? '',
                     ]);
+
+                    $sku = $item['sku'] ?? '';
+                    ProductMaster::updateOrCreate(
+                        ['product_sku' => $sku],
+                        [
+                            'product_name' => $item['title'],
+                            'product_price' => $item['price'] ?? 0,
+                            'courier_id' => $courier->id,
+                            'status' => 1,
+                            'virtual_product' => 0,
+                            'created_at' => date('Y-m-d H:i:s'),
+                            'updated_at' => date('Y-m-d H:i:s'),
+                        ]
+                    );
                 }
             }
         });
