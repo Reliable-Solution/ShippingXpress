@@ -5644,7 +5644,117 @@ class CourierOrderController extends Controller
         $receiver_name = ($courier->shippingDetail->first_name ?? '') . ' ' . ($courier->shippingDetail->last_name ?? '');
         $courier_name = $courier->courier_company;
 
-        // For Delhivery, try to get exact time from tracking
+        // For Delhivery, fetch EPOD from API
+        if ($courier->courier_company == 'delhivery' && $courier->awb_number) {
+            \Illuminate\Support\Facades\Log::info("Delhivery EPOD download triggered", [
+                'awb' => $courier->awb_number,
+                'courier_company' => $courier->courier_company
+            ]);
+
+            $credential = \App\Models\CourierCredential::getByCourierName('delhivery');
+            if ($credential && $credential->status) {
+                $apiUrl = rtrim($credential->api_url ?? 'https://track.delhivery.com', '/');
+                $token = $credential->bearer_token;
+                
+                \Illuminate\Support\Facades\Log::info("Delhivery credentials checked", [
+                    'apiUrl' => $apiUrl,
+                    'has_token' => !empty($token)
+                ]);
+
+                if ($token) {
+                    try {
+                        \Illuminate\Support\Facades\Log::info("Sending request to Delhivery EPOD API", [
+                            'url' => $apiUrl . '/api/rest/fetch/pkg/document/',
+                            'waybill' => $courier->awb_number
+                        ]);
+
+                        $response = \Illuminate\Support\Facades\Http::withoutVerifying()
+                            ->timeout(30)
+                            ->withHeaders([
+                                'Authorization' => 'Token ' . $token,
+                                'Cookie' => 'sessionid=14901340921'
+                            ])
+                            ->get($apiUrl . '/api/rest/fetch/pkg/document/', [
+                                'doc_type' => 'EPOD',
+                                'waybill' => $courier->awb_number
+                            ]);
+                            
+                        \Illuminate\Support\Facades\Log::info("Delhivery EPOD API response received", [
+                            'status' => $response->status(),
+                            'body' => $response->body()
+                        ]);
+
+                        if ($response->successful()) {
+                            $resData = $response->json();
+                            $epodArray = $resData['data']['EPOD'] ?? null;
+                            if ($epodArray && is_array($epodArray) && !empty($epodArray)) {
+                                $epodValue = $epodArray[0];
+                                $decoded = null;
+                                
+                                if (filter_var($epodValue, FILTER_VALIDATE_URL)) {
+                                    \Illuminate\Support\Facades\Log::info("EPOD is a URL, downloading content...", ['url' => $epodValue]);
+                                    $fileResponse = \Illuminate\Support\Facades\Http::withoutVerifying()
+                                        ->timeout(60)
+                                        ->get($epodValue);
+                                    
+                                    if ($fileResponse->successful()) {
+                                        $decoded = $fileResponse->body();
+                                    } else {
+                                        throw new \Exception("Failed to download EPOD file from URL: " . $epodValue);
+                                    }
+                                } else {
+                                    \Illuminate\Support\Facades\Log::info("EPOD data found as base64, decoding...");
+                                    $base64 = $epodValue;
+                                    if (strpos($base64, ',') !== false) {
+                                        $base64 = explode(',', $base64)[1];
+                                    }
+                                    $decoded = base64_decode($base64);
+                                }
+                                
+                                if ($decoded) {
+                                    $contentType = 'application/pdf';
+                                    $extension = 'pdf';
+                                    if (strpos($decoded, "\xff\xd8\xff") === 0) {
+                                        $contentType = 'image/jpeg';
+                                        $extension = 'jpg';
+                                    } elseif (strpos($decoded, "\x89PNG\r\n\x1a\n") === 0) {
+                                        $contentType = 'image/png';
+                                        $extension = 'png';
+                                    }
+                                    
+                                    \Illuminate\Support\Facades\Log::info("Serving EPOD file", [
+                                        'contentType' => $contentType,
+                                        'extension' => $extension,
+                                        'size' => strlen($decoded)
+                                    ]);
+
+                                    return response($decoded)
+                                        ->header('Content-Type', $contentType)
+                                        ->header('Content-Disposition', 'attachment; filename="POD_' . $courier->awb_number . '.' . $extension . '"');
+                                }
+                            } else {
+                                \Illuminate\Support\Facades\Log::warning("Delhivery EPOD array is empty or missing in response data");
+                            }
+                        } else {
+                            \Illuminate\Support\Facades\Log::warning("Delhivery EPOD API request failed with status: " . $response->status());
+                        }
+                    } catch (\Exception $e) {
+                        \Illuminate\Support\Facades\Log::error('Delhivery EPOD API error: ' . $e->getMessage(), [
+                            'exception' => $e
+                        ]);
+                    }
+                } else {
+                    \Illuminate\Support\Facades\Log::warning("Delhivery token is empty in credentials");
+                }
+            } else {
+                \Illuminate\Support\Facades\Log::warning("Delhivery credentials not found or inactive", [
+                    'found' => !empty($credential),
+                    'status' => $credential->status ?? null
+                ]);
+            }
+        }
+
+        // For Delhivery (fallback) or other courier companies, try to get exact time from tracking or generate PDF
         if ($courier->courier_company == 'delhivery' && $courier->awb_number) {
             $delhiveryService = new \App\Services\DelhiveryShipmentService();
             $tracking = $delhiveryService->getTrackingStatus($courier->awb_number);

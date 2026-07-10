@@ -73,23 +73,7 @@ $moduleName = 'create Warehouse';
             </div>
           </div>
 
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="mb-3">
-                <label for="logisticsName" class="form-label">Logistics Partner</label>
-                <select name="logisticsName" id="logisticsName" class="form-control form-control-lg">
-                  <option value="">Select Logistics Partner</option>
-                  <option value="xpressbees" {{ old('logisticsName') == 'xpressbees' ? 'selected' : '' }}>Xpressbees</option>
-                  <option value="ekart" {{ old('logisticsName') == 'ekart' ? 'selected' : '' }}>Ekart</option>
-                  <option value="delhivery" {{ old('logisticsName') == 'delhivery' ? 'selected' : '' }}>Delhivery</option>
-                  <option value="dtdc" {{ old('logisticsName') == 'dtdc' ? 'selected' : '' }}>DTDC</option>
-                </select>
-                @error('logisticsName')
-                  <div class="text-danger mt-1">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
-          </div>
+
 
           {{-- Contact Information --}}
           <div class="row mb-4">
@@ -139,6 +123,9 @@ $moduleName = 'create Warehouse';
               <div class="mb-3">
                 <label for="address" class="form-label">Address</label>
                 <textarea name="address" id="address" class="form-control" rows="3">{{ old('address') }}</textarea>
+                <div id="address-char-error" class="text-danger mt-1" style="display: none; font-size: 0.85rem;">
+                  Special characters, symbols, and punctuation (including commas, periods, etc.) are not allowed in the address. Only letters, numbers, and spaces are permitted.
+                </div>
                 @error('address')
                   <div class="text-danger mt-1">{{ $message }}</div>
                 @enderror
@@ -309,7 +296,7 @@ $moduleName = 'create Warehouse';
           </div>
 
           <div class="d-flex flex-column flex-sm-row gap-3 mt-4">
-            <button type="submit" class="btn btn-primary btn-lg flex-fill">
+            <button type="submit" id="save-warehouse-btn" class="btn btn-primary btn-lg flex-fill">
               <i class="bx bx-save me-1"></i> Save Warehouse
             </button>
             <a href="{{ route('admin.warehouses.index') }}" class="btn btn-outline-secondary btn-lg flex-fill">
@@ -324,7 +311,9 @@ $moduleName = 'create Warehouse';
     @include('admin.warehouses._label_preview', ['warehouse' => null])
   </div>
 </div>
+@endsection
 
+@section('page-script')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const previewFields = {
@@ -406,6 +395,49 @@ document.addEventListener('DOMContentLoaded', function() {
         allowClear: true,
         width: '100%'
     });
+
+    // Real-time Address special character validation
+    const addressInput = document.getElementById('address');
+    const addressError = document.getElementById('address-char-error');
+    if (addressInput && addressError) {
+        const validateAddress = function(value) {
+            // Allow only letters, numbers, and spaces
+            const regex = /^[a-zA-Z0-9\s]*$/;
+            return regex.test(value);
+        };
+
+        const saveBtn = document.getElementById('save-warehouse-btn');
+
+        addressInput.addEventListener('input', function() {
+            if (!validateAddress(this.value)) {
+                addressError.style.display = 'block';
+                if (saveBtn) {
+                    saveBtn.disabled = true;
+                    saveBtn.style.opacity = '0.5';
+                    saveBtn.style.cursor = 'not-allowed';
+                }
+            } else {
+                addressError.style.display = 'none';
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.style.opacity = '1';
+                    saveBtn.style.cursor = 'pointer';
+                }
+            }
+        });
+
+        const form = addressInput.closest('form');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                if (!validateAddress(addressInput.value)) {
+                    e.preventDefault();
+                    addressError.style.display = 'block';
+                    addressInput.focus();
+                    alert('Please remove special characters and symbols from the address before submitting.');
+                }
+            });
+        }
+    }
 });
 </script>
 @endsection
