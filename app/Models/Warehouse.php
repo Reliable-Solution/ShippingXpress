@@ -24,8 +24,7 @@ class Warehouse extends Model
         'label_note',
         'status',
         'is_default',
-        'label_settings',
-        'logisticsName'
+        'label_settings'
     ];
 
     protected $casts = [

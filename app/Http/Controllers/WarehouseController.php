@@ -182,25 +182,55 @@ class WarehouseController extends Controller
 
             $warehouse = Warehouse::create($data);
 
-            // Call logistics API based on selected logistics partner
-            if (!empty($warehouse->logisticsName)) {
-                $result = $this->addLogisticsAddress($warehouse);
-                
-                if ($result && isset($result['status']) && $result['status'] === false) {
-                    DB::rollBack();
-                    // Delete logo if created
-                    if (isset($data['label_logo']) && file_exists(public_path($data['label_logo']))) {
-                        unlink(public_path($data['label_logo']));
-                    }
-                    return redirect()->back()
-                        ->withInput()
-                        ->with('error', 'Logistics API Error: ' . ($result['message'] ?? 'Unknown error'));
+            // Call logistics APIs (Ekart and Delhivery)
+            $apiResults = $this->addLogisticsAddress($warehouse);
+            
+            $ekartSuccess = $apiResults['ekart']['status'] ?? false;
+            $delhiverySuccess = $apiResults['delhivery']['status'] ?? false;
+
+            $ekartMsg = $apiResults['ekart']['message'] ?? 'Unknown error';
+            $delhiveryMsg = $apiResults['delhivery']['message'] ?? 'Unknown error';
+
+            // If BOTH fail, rollback the warehouse creation entirely
+            if (!$ekartSuccess && !$delhiverySuccess) {
+                DB::rollBack();
+                // Delete logo if created
+                if (isset($data['label_logo']) && file_exists(public_path($data['label_logo']))) {
+                    unlink(public_path($data['label_logo']));
                 }
+                return redirect()->back()
+                    ->withInput()
+                    ->with('error', "Logistics registration failed on both providers:\n- Ekart: {$ekartMsg}\n- Delhivery: {$delhiveryMsg}");
             }
 
             DB::commit();
-            return redirect()->route('admin.warehouses.index')
-                ->with('success', 'Warehouse created successfully.');
+
+            // Prepare success and error alerts
+            $successMsgs = [];
+            $errorMsgs = [];
+
+            if ($ekartSuccess) {
+                $successMsgs[] = "Ekart: " . ($ekartMsg ?: "Warehouse registered successfully.");
+            } else {
+                $errorMsgs[] = "Ekart: " . ($ekartMsg ?: "Registration failed.");
+            }
+
+            if ($delhiverySuccess) {
+                $successMsgs[] = "Delhivery: " . ($delhiveryMsg ?: "Warehouse registered successfully.");
+            } else {
+                $errorMsgs[] = "Delhivery: " . ($delhiveryMsg ?: "Registration failed.");
+            }
+
+            $redirect = redirect()->route('admin.warehouses.index');
+
+            if (!empty($successMsgs)) {
+                $redirect = $redirect->with('success', implode(' | ', $successMsgs));
+            }
+            if (!empty($errorMsgs)) {
+                $redirect = $redirect->with('error', implode(' | ', $errorMsgs));
+            }
+
+            return $redirect;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Warehouse Store Error: ' . $e->getMessage());
@@ -244,22 +274,6 @@ class WarehouseController extends Controller
 
             $warehouse->update($data);
 
-            // Call logistics API if logistics partner is selected
-            // if (!empty($warehouse->logisticsName)) {
-            //     $result = $this->addLogisticsAddress($warehouse);
-                
-            //     if ($result && isset($result['status']) && $result['status'] === false) {
-            //         DB::rollBack();
-            //         // Delete new logo if it was uploaded
-            //         if ($newLogo && file_exists(public_path($newLogo))) {
-            //             unlink(public_path($newLogo));
-            //         }
-            //         return redirect()->back()
-            //             ->withInput()
-            //             ->with('error', 'Logistics API Error: ' . ($result['message'] ?? 'Unknown error'));
-            //     }
-            // }
-
             // If success, delete old logo if new one was uploaded
             if ($newLogo && $oldLogo && file_exists(public_path($oldLogo))) {
                 unlink(public_path($oldLogo));
@@ -299,7 +313,6 @@ class WarehouseController extends Controller
     protected function addLogisticsAddress($warehouse)
     {
         try {
-            $logisticsName = strtolower($warehouse->logisticsName);
             $addressData = [
                 'warehouse_name' => $warehouse->warehouse_name,
                 'address' => $warehouse->address,
@@ -310,53 +323,46 @@ class WarehouseController extends Controller
                 'contact_name' => $warehouse->user->name ?? $warehouse->contact_name,
             ];
 
-            $result = null;
-            // dd($logisticsName);
-            switch ($logisticsName) {
-                case 'ekart':
-                    $service = new \App\Services\EkartShipmentService();
-                    $service->setCourierName('ekart');
-                    $result = $service->addAddress($addressData);
-                    break;
-
-                case 'xpressbees':
-                    $service = new \App\Services\XpressbeeShipmentService();
-                    $service->setCourierName('xpressbees');
-                    if (method_exists($service, 'addAddress')) {
-                        $result = $service->addAddress($addressData);
-                    }
-                    break;
-
-                case 'delhivery':
-                    $service = new \App\Services\DelhiveryShipmentService();
-                    $result = $service->addAddress($addressData);
-                    break;
-
-                case 'dtdc':
-                    // DTDC implementation when available
-                    Log::info('DTDC: Address API not implemented yet');
-                    $result = ['status' => true, 'message' => 'DTDC address API not implemented'];
-                    break;
-
-                default:
-                    Log::warning('Unknown logistics partner: ' . $logisticsName);
-                    return ['status' => false, 'message' => 'Unknown logistics partner'];
+            // 1. Ekart API call
+            $ekartResult = null;
+            try {
+                $ekartService = new \App\Services\EkartShipmentService();
+                $ekartService->setCourierName('ekart');
+                $ekartResult = $ekartService->addAddress($addressData);
+            } catch (\Exception $e) {
+                Log::error('Ekart Add Address Error: ' . $e->getMessage());
+                $ekartResult = ['status' => false, 'message' => $e->getMessage()];
             }
 
-            Log::info('Logistics Add Address Response', [
-                'logistics' => $logisticsName,
+            // 2. Delhivery API call
+            $delhiveryResult = null;
+            try {
+                $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                $delhiveryResult = $delhiveryService->addAddress($addressData);
+            } catch (\Exception $e) {
+                Log::error('Delhivery Add Address Error: ' . $e->getMessage());
+                $delhiveryResult = ['status' => false, 'message' => $e->getMessage()];
+            }
+
+            Log::info('Logistics Add Address Responses', [
                 'warehouse_id' => $warehouse->id,
-                'result' => $result
+                'ekart_result' => $ekartResult,
+                'delhivery_result' => $delhiveryResult
             ]);
 
-            return $result;
+            return [
+                'ekart' => $ekartResult,
+                'delhivery' => $delhiveryResult
+            ];
         } catch (\Exception $e) {
-            Log::error('Logistics Add Address Error', [
-                'logistics' => $warehouse->logisticsName,
+            Log::error('Logistics Add Address General Error', [
                 'warehouse_id' => $warehouse->id,
                 'error' => $e->getMessage()
             ]);
-            return ['status' => false, 'message' => $e->getMessage()];
+            return [
+                'ekart' => ['status' => false, 'message' => $e->getMessage()],
+                'delhivery' => ['status' => false, 'message' => $e->getMessage()]
+            ];
         }
     }
 }

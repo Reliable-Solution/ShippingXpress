@@ -70,29 +70,7 @@
             </div>
           </div>
 
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <div class="mb-3">
-                <label for="logisticsName" class="form-label">Logistics Partner</label>
 
-                {{-- Hidden input to submit the value --}}
-                <input type="hidden" name="logisticsName" value="{{ old('logisticsName', $warehouse->logisticsName) }}">
-
-                {{-- Disabled select for display only --}}
-                <select id="logisticsName" class="form-control form-control-lg" disabled style="background-color: #e9ecef; cursor: not-allowed; opacity: 1;">
-                  <option value="">Select Logistics Partner</option>
-                  <option value="xpressbees" {{ old('logisticsName', $warehouse->logisticsName) == 'xpressbees' ? 'selected' : '' }}>Xpressbees</option>
-                  <option value="ekart" {{ old('logisticsName', $warehouse->logisticsName) == 'ekart' ? 'selected' : '' }}>Ekart</option>
-                  <option value="delhivery" {{ old('logisticsName', $warehouse->logisticsName) == 'delhivery' ? 'selected' : '' }}>Delhivery</option>
-                  <option value="dtdc" {{ old('logisticsName', $warehouse->logisticsName) == 'dtdc' ? 'selected' : '' }}>DTDC</option>
-                </select>
-
-                @error('logisticsName')
-                  <div class="text-danger mt-1">{{ $message }}</div>
-                @enderror
-              </div>
-            </div>
-          </div>
           {{-- Contact Information --}}
           <div class="row mb-4">
             @if(auth()->user()->type == 0 || auth()->user()->type == 2)
@@ -348,7 +326,9 @@
     @include('admin.warehouses._label_preview', ['warehouse' => $warehouse])
   </div>
 </div>
+@endsection
 
+@section('page-script')
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const previewFields = {
