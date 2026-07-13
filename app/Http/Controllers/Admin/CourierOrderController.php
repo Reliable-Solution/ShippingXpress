@@ -5948,7 +5948,7 @@ class CourierOrderController extends Controller
             $deliverState = $destData['state'] ?? '';
         }
 
-        $preCalculatedZone = ShippingZoneHelper::determineZone($originCity, $originState, $deliverCity, $deliverState);
+        $preCalculatedZone = ShippingZoneHelper::determineZone($originCity, $originState, $deliverCity, $deliverState, $originPincode, $destPincode);
         // ------------------------------------------
 
         if (strtolower($transportMode) == 'express' || strtolower($transportMode) == 'air') {
@@ -6008,6 +6008,9 @@ class CourierOrderController extends Controller
         } elseif ($preCalculatedZone === 'within_state') {
             $estimatedDays = '3–5 days';
             $zoneLabel = 'Within State';
+        } elseif ($preCalculatedZone === 'regional') {
+            $estimatedDays = '3–4 days';
+            $zoneLabel = 'Regional';
         } elseif ($preCalculatedZone === 'metro') {
             $estimatedDays = '3–4 days';
             $zoneLabel = 'Metro to Metro';

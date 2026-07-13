@@ -728,6 +728,10 @@ $moduleName = 'Orders';
                             <span class="badge bg-label-dark fw-bold">3–5 days</span>
                         </div>
                         <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted small fw-semibold">Regional</span>
+                            <span class="badge bg-label-dark fw-bold">3-5 days</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
                             <span class="text-muted small fw-semibold">Metro to Metro</span>
                             <span class="badge bg-label-dark fw-bold">3–4 days</span>
                         </div>

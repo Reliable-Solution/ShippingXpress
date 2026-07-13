@@ -155,6 +155,7 @@ $moduleName = "Rate Card Group";
                         <th class="text-center">Company</th>
                         <th class="text-center">Within City</th>
                         <th class="text-center">Within State</th>
+                        <th class="text-center">Regional</th>
                         <th class="text-center">Metro to Metro</th>
                         <th class="text-center">Rest of India</th>
                         <th class="text-center">North East & JK</th>
@@ -173,6 +174,11 @@ $moduleName = "Rate Card Group";
                         <td class="text-center">
                           <span class="rate-badge {{ isset($data['rates']['within_state']) ? '' : 'n-a' }}">
                             {{ $data['rates']['within_state'] ?? 'N/A' }}
+                          </span>
+                        </td>
+                        <td class="text-center">
+                          <span class="rate-badge {{ isset($data['rates']['regional']) ? '' : 'n-a' }}">
+                            {{ $data['rates']['regional'] ?? 'N/A' }}
                           </span>
                         </td>
                         <td class="text-center">

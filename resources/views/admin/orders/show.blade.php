@@ -18,7 +18,14 @@ if (!$deliverCity || !$deliverState) {
     $deliverState = $destData['state'] ?? '';
 }
 
-$zone = \App\Helpers\ShippingZoneHelper::determineZone($originCity, $originState, $deliverCity, $deliverState);
+$zone = \App\Helpers\ShippingZoneHelper::determineZone(
+    $originCity,
+    $originState,
+    $deliverCity,
+    $deliverState,
+    $courier->warehouse->zip_code ?? $courier->warehouse->pin_code ?? '',
+    $courier->shippingDetail->pin_code ?? ''
+);
 
 $estimatedDays = '5–7 days';
 $zoneLabel = 'Rest of India (ROI)';
@@ -28,6 +35,9 @@ if ($zone === 'within_city') {
 } elseif ($zone === 'within_state') {
     $estimatedDays = '3–5 days';
     $zoneLabel = 'Within State';
+} elseif ($zone === 'regional') {
+    $estimatedDays = '3–4 days';
+    $zoneLabel = 'Regional';
 } elseif ($zone === 'metro') {
     $estimatedDays = '3–4 days';
     $zoneLabel = 'Metro to Metro';

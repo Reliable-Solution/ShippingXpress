@@ -62,6 +62,7 @@ public function store(Request $request)
                 $normalizedRates[$weight] = [
                     'within_city'  => $rates['within_city'] ?? null,
                     'within_state' => $rates['within_state'] ?? null,
+                    'regional'     => $rates['regional'] ?? null,
                     'metro'        => $rates['metro'] ?? null,
                     'roi'          => $rates['roi'] ?? null,
                     'ne_jk'        => $rates['ne_jk'] ?? null,
@@ -72,6 +73,7 @@ public function store(Request $request)
                 $normalizedRates[$weight] = [
                     'within_city'  => $rates,
                     'within_state' => $rates,
+                    'regional'     => $rates,
                     'metro'        => $rates,
                     'roi'          => $rates,
                     'ne_jk'        => $rates,
@@ -150,6 +152,7 @@ public function store(Request $request)
                     $normalizedRates[$weight] = [
                         'within_city'  => $rates['within_city'] ?? null,
                         'within_state' => $rates['within_state'] ?? null,
+                        'regional'     => $rates['regional'] ?? null,
                         'metro'        => $rates['metro'] ?? null,
                         'roi'          => $rates['roi'] ?? null,
                         'ne_jk'        => $rates['ne_jk'] ?? null,
