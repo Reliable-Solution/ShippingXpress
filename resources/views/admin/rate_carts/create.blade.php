@@ -79,6 +79,7 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air'
                       <th style="min-width: 100px;">Weight</th>
                       <th style="min-width: 100px;">Within City</th>
                       <th style="min-width: 100px;">Within State</th>
+                      <th style="min-width: 100px;">Regional</th>
                       <th style="min-width: 100px;">Metro to Metro</th>
                       <th style="min-width: 100px;">Rest of India</th>
                       <th style="min-width: 100px;">North East & JK</th>
@@ -98,7 +99,7 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air'
                           required>
                       </td>
 
-                      @foreach(['within_city','within_state','metro','roi','ne_jk','cod_charges'] as $zone)
+                      @foreach(['within_city','within_state','regional','metro','roi','ne_jk','cod_charges'] as $zone)
                         <td>
                             <input type="text"
                             name="companies[{{ $companyIndex }}][rate_details][0.5][{{ $zone }}]"
@@ -174,7 +175,7 @@ document.querySelectorAll('.add-row').forEach(button => {
           required>
       </td>
 
-      ${['within_city','within_state','metro','roi','ne_jk','cod_charges'].map(zone => `
+      ${['within_city','within_state','regional','metro','roi','ne_jk','cod_charges'].map(zone => `
         <td>
           <input type="text"
             name="companies[${companyIndex}][rate_details][${uniqueKey}][${zone}]"
@@ -228,7 +229,7 @@ document.addEventListener('input', function (e) {
   }
 
   // Auto-format rate inputs with | separator
-  if (target.matches('input[name*="rate_details"][name*="[within_city]"], input[name*="rate_details"][name*="[within_state]"], input[name*="rate_details"][name*="[metro]"], input[name*="rate_details"][name*="[roi]"], input[name*="rate_details"][name*="[ne_jk]"], input[name*="rate_details"][name*="[cod_charges]"]')) {
+  if (target.matches('input[name*="rate_details"][name*="[within_city]"], input[name*="rate_details"][name*="[within_state]"], input[name*="rate_details"][name*="[regional]"], input[name*="rate_details"][name*="[metro]"], input[name*="rate_details"][name*="[roi]"], input[name*="rate_details"][name*="[ne_jk]"], input[name*="rate_details"][name*="[cod_charges]"]')) {
     let value = target.value;
     const inputId = target.name;
     const prevValue = lastInputValues[inputId] || '';

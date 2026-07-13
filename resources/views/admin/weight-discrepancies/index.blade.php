@@ -307,6 +307,7 @@ $moduleName = "Weight Discrepancies"
                                         <th>Weight</th>
                                         <th>Within City</th>
                                         <th>Within State</th>
+                                        <th>Regional</th>
                                         <th>Metro to Metro</th>
                                         <th>ROI</th>
                                         <th>NE/JK</th>
@@ -558,7 +559,7 @@ $(document).ready(function() {
         });
 
         function fetchRateCard(userId, weight) {
-            $('#rate-card-body').html('<tr><td colspan="8" class="text-center"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>');
+            $('#rate-card-body').html('<tr><td colspan="10" class="text-center"><div class="spinner-border spinner-border-sm text-primary"></div></td></tr>');
 
             $.get("{{ route('admin.weight-discrepancies.getRateCard') }}", {
                 vendor_id: userId,
@@ -585,6 +586,7 @@ $(document).ready(function() {
                                     <td>${item.weight} Kg</td>
                                     <td>${item.rates.within_city || 'N/A'}</td>
                                     <td>${item.rates.within_state || 'N/A'}</td>
+                                    <td>${item.rates.regional || 'N/A'}</td>
                                     <td>${item.rates.metro || 'N/A'}</td>
                                     <td>${item.rates.roi || 'N/A'}</td>
                                     <td>${item.rates.ne_jk || 'N/A'}</td>
@@ -593,11 +595,11 @@ $(document).ready(function() {
                             `;
                         });
                     } else {
-                        html = '<tr><td colspan="8" class="text-center">No rates found for this weight.</td></tr>';
+                        html = '<tr><td colspan="10" class="text-center">No rates found for this weight.</td></tr>';
                     }
                     $('#rate-card-body').html(html);
                 } else {
-                    $('#rate-card-body').html(`<tr><td colspan="8" class="text-center text-danger">${res.message}</td></tr>`);
+                    $('#rate-card-body').html(`<tr><td colspan="10" class="text-center text-danger">${res.message}</td></tr>`);
                 }
             });
         }

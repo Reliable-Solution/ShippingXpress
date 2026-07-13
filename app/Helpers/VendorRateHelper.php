@@ -102,7 +102,8 @@ class VendorRateHelper
                 if (!empty($originData) && !empty($destData)) {
                     $zone = ShippingZoneHelper::determineZone(
                         $originData['city'] ?? '', $originData['state'] ?? '',
-                        $destData['city'] ?? '', $destData['state'] ?? ''
+                        $destData['city'] ?? '', $destData['state'] ?? '',
+                        $originPincode, $destPincode
                     );
                     // dd($zone);
                 }
