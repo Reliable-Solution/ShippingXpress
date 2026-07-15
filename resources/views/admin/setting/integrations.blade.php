@@ -140,6 +140,26 @@ $moduleName = "Integrations"
               </div>
             </div>
           </div>
+
+          <!-- WhatsApp Service Card -->
+          <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 shadow-none border">
+              <div class="card-body text-center d-flex flex-column justify-content-between">
+                <div>
+                  <div class="mb-3">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WhatsApp" height="50">
+                  </div>
+                  <h5>WhatsApp Service</h5>
+                  <p class="card-text text-muted small">Send instant order status updates and automated notifications to your customers via WhatsApp.</p>
+                </div>
+                <div class="d-grid mt-3">
+                  <a href="{{ route('admin.whatsapp.services') }}" class="btn btn-primary">
+                    <i class="bx bxl-whatsapp me-1"></i> WhatsApp Services
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
