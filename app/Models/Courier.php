@@ -152,4 +152,35 @@ class Courier extends Model
     {
         return $this->belongsTo(User::class, 'vendor_id'); // if FK is vendor_id
     }
+
+    protected static function booted()
+    {
+        static::updated(function ($courier) {
+            if ($courier->isDirty('courier_status')) {
+                $newStatus = (int)$courier->courier_status;
+                
+                $type = null;
+                if (in_array($newStatus, [8, 13], true)) {
+                    $type = 'delivered';
+                } elseif ($newStatus === 3) {
+                    $type = 'manifest_created';
+                } elseif ($newStatus === 7) {
+                    $type = 'out_for_delivery';
+                } elseif (in_array($newStatus, [5, 6], true)) {
+                    $type = 'in_transit__reached_hub';
+                } elseif (in_array($newStatus, [9, 10], true)) {
+                    $type = 'rto_return_to_origin';
+                }
+                
+                if ($type) {
+                    try {
+                        $controller = app()->make(\App\Http\Controllers\Admin\WhatsappSettingController::class);
+                        $controller->sendOrderNotification($courier, $type);
+                    } catch (\Exception $e) {
+                        \Log::error('Failed to trigger WhatsApp notification on Courier status update: ' . $e->getMessage());
+                    }
+                }
+            }
+        });
+    }
 }

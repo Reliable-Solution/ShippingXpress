@@ -245,8 +245,12 @@ Route::middleware(['vendor.verified'])->group(function () {
     // WhatsApp Settings Routes
     Route::get('/whatsapp-settings', [WhatsappSettingController::class, 'index'])->name('whatsapp.index');
     Route::post('/whatsapp-settings-update', [WhatsappSettingController::class, 'updateSetting'])->name('whatsapp.update_setting');
+    Route::post('/whatsapp-settings/toggle', [WhatsappSettingController::class, 'toggleGlobalStatus'])->name('whatsapp.toggle_global_status');
     Route::post('/whatsapp-status-type-update/{id}', [WhatsappSettingController::class, 'updateStatusType'])->name('whatsapp.update_status_type');
     Route::post('/whatsapp-status-type-toggle/{id}', [WhatsappSettingController::class, 'toggleStatusType'])->name('whatsapp.toggle_status_type');
+    Route::get('/whatsapp-services', [WhatsappSettingController::class, 'userServices'])->name('whatsapp.services');
+    Route::post('/whatsapp-services/add', [WhatsappSettingController::class, 'addUserService'])->name('whatsapp.services.add');
+    Route::post('/whatsapp-services/remove', [WhatsappSettingController::class, 'removeUserService'])->name('whatsapp.services.remove');
 
     // Notification Routes
     Route::get('/notifications/latest', [App\Http\Controllers\Admin\NotificationController::class, 'getLatest'])->name('notifications.latest');

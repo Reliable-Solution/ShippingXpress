@@ -203,6 +203,33 @@ $moduleName = "WhatsApp Configuration"
 @section('page-script')
 <script>
     $(document).ready(function() {
+        // Global toggle listener
+        $('#is_enabled').on('change', function() {
+            const isEnabled = $(this).is(':checked') ? 1 : 0;
+            const $this = $(this);
+
+            $.ajax({
+                url: "{{ route('admin.whatsapp.toggle_global_status') }}",
+                method: "POST",
+                data: {
+                    _token: "{{ csrf_token() }}",
+                    is_enabled: isEnabled
+                },
+                success: function(data) {
+                    if (data.success) {
+                        toastr.success(data.message);
+                    } else {
+                        toastr.error(data.message || 'Failed to update status');
+                        $this.prop('checked', !isEnabled);
+                    }
+                },
+                error: function() {
+                    toastr.error('An error occurred');
+                    $this.prop('checked', !isEnabled);
+                }
+            });
+        });
+
         // WhatsApp Setting Form Submission
         $('#whatsappSettingForm').on('submit', function(e) {
             e.preventDefault();
