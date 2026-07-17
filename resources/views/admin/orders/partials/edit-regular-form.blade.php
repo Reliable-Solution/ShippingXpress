@@ -2,7 +2,7 @@
 $moduleName = 'Edit Order ';
 @endphp
 
-<form action="{{ route('admin.orders.update', $courier->id) }}" method="POST">
+<form action="{{ route('admin.orders.update', $courier->id) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
     <input type="hidden" name="couriersDataId" value="{{ $courier->id }}">
@@ -251,7 +251,54 @@ $moduleName = 'Edit Order ';
                 </div>
             </div>
         </div>
+    @if ($courier->courier_category === 'B2B')
+    <div class="row" id="b2b_fields_container">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header pb-0">
+                    <h5 class="card-title mb-0">{{ __('B2B Information') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">{{ __('Invoice Number') }} *</label>
+                            <input type="text" class="form-control" name="inv_num" id="inv_num" placeholder="{{ __('Invoice Number') }}" value="{{ old('inv_num', $courier->inv_num) }}" required>
+                            @include('layouts.sections.input-error', [ 'field' => 'inv_num' ])
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">{{ __('Invoice Amount') }} *</label>
+                            <input type="number" class="form-control" name="inv_amt" id="inv_amt" placeholder="{{ __('Invoice Amount') }}" value="{{ old('inv_amt', $courier->inv_amt) }}" step="0.01" required>
+                            @include('layouts.sections.input-error', [ 'field' => 'inv_amt' ])
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">{{ __('Box Count') }} *</label>
+                            <input type="number" min="1" class="form-control" name="box_count" id="box_count" placeholder="{{ __('Box Count') }}" value="{{ old('box_count', $courier->box_count) }}" required>
+                            @include('layouts.sections.input-error', [ 'field' => 'box_count' ])
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">{{ __('Description') }} *</label>
+                            <input type="text" class="form-control" name="description" id="description" placeholder="{{ __('Description') }}" value="{{ old('description', $courier->description) }}" required>
+                            @include('layouts.sections.input-error', [ 'field' => 'description' ])
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">{{ __('Invoice Document') }} *</label>
+                            <input type="file" class="form-control" name="doc_file" id="doc_file" accept=".png,.jpg,.jpeg,.pdf" @if(!$courier->doc_file) required @endif>
+                            @if($courier->doc_file)
+                                <div class="mt-1">
+                                    <a href="{{ asset('invoice/' . $courier->doc_file) }}" target="_blank" class="text-primary small">
+                                        <i class="bx bx-file"></i> View Current ({{ $courier->doc_file }})
+                                    </a>
+                                </div>
+                            @endif
+                            @include('layouts.sections.input-error', [ 'field' => 'doc_file' ])
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
+    @endif
+
     <div class="row">
         <div class="col-lg-6">
             <div class="card mb-4">

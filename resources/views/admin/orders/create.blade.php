@@ -27,7 +27,7 @@ $moduleName = 'Create Order';
 @endsection
 
 @section('content')
-<form action="{{ route('admin.orders.store') }}" method="POST" class="needs-validation" novalidate>
+<form action="{{ route('admin.orders.store') }}" method="POST" class="needs-validation" novalidate enctype="multipart/form-data">
     @csrf
     <div class="row">
         <div class="col-lg-12 mb-4">
@@ -47,8 +47,8 @@ $moduleName = 'Create Order';
                         <div class="form-group col-lg-3" style="display: none;">
                             <label>{{ __('Courier Category') }}</label>
                             <select id="courier_category" required="" name="courier_category" class="form-control">
-                                <option value="B2C" {{ (request('courier_category') == 'B2C' || old('courier_category', $clonedOrder->courier_category ?? 'B2C') == 'B2C') ? 'selected' : '' }}>{{ __('B2C (Business to Consumer)') }}</option>
-                                <option value="B2B" {{ (request('courier_category') == 'B2B' || old('courier_category', $clonedOrder->courier_category ?? '') == 'B2B') ? 'selected' : '' }}>{{ __('B2B (Business to Business)') }}</option>
+                                <option value="B2C" {{ (request('category') == 'B2C' || request('courier_category') == 'B2C' || old('courier_category', $clonedOrder->courier_category ?? 'B2C') == 'B2C') ? 'selected' : '' }}>{{ __('B2C (Business to Consumer)') }}</option>
+                                <option value="B2B" {{ (request('category') == 'B2B' || request('courier_category') == 'B2B' || old('courier_category', $clonedOrder->courier_category ?? '') == 'B2B') ? 'selected' : '' }}>{{ __('B2B (Business to Business)') }}</option>
                             </select>
                             @include('layouts.sections.input-error', [ 'field' => 'courier_category' ])
                         </div>
@@ -389,6 +389,46 @@ $moduleName = 'Create Order';
             </div>
         </div>
     </div>
+    
+    <div class="row" id="b2b_fields_container" style="display: none;">
+        <div class="col-12">
+            <div class="card mb-4">
+                <div class="card-header pb-0">
+                    <h5 class="card-title mb-0">{{ __('B2B Information') }}</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">{{ __('Invoice Number') }} *</label>
+                            <input type="text" class="form-control" name="inv_num" id="inv_num" placeholder="{{ __('Invoice Number') }}" value="{{ old('inv_num') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'inv_num' ])
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">{{ __('Invoice Amount') }} *</label>
+                            <input type="number" class="form-control" name="inv_amt" id="inv_amt" placeholder="{{ __('Invoice Amount') }}" value="{{ old('inv_amt') }}" step="0.01">
+                            @include('layouts.sections.input-error', [ 'field' => 'inv_amt' ])
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">{{ __('Box Count') }} *</label>
+                            <input type="number" min="1" class="form-control" name="box_count" id="box_count" placeholder="{{ __('Box Count') }}" value="{{ old('box_count') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'box_count' ])
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">{{ __('Description') }} *</label>
+                            <input type="text" class="form-control" name="description" id="description" placeholder="{{ __('Description') }}" value="{{ old('description') }}">
+                            @include('layouts.sections.input-error', [ 'field' => 'description' ])
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">{{ __('Invoice Document') }} *</label>
+                            <input type="file" class="form-control" name="doc_file" id="doc_file" accept=".png,.jpg,.jpeg,.pdf">
+                            @include('layouts.sections.input-error', [ 'field' => 'doc_file' ])
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="row">
         <div class="col-lg-6">
             <div class="card mb-4">
@@ -495,8 +535,12 @@ $moduleName = 'Create Order';
             if (category === 'B2C') {
                 courierTypeSelect.append('<option value="forward" ' + (selectedType == "forward" ? "selected" : "") + '>{{ __('Forward') }}</option>');
                 courierTypeSelect.append('<option value="reverse" ' + (selectedType == "reverse" ? "selected" : "") + '>{{ __('Reverse') }}</option>');
+                $('#b2b_fields_container').hide();
+                $('#inv_num, #inv_amt, #box_count, #description, #doc_file').prop('required', false);
             } else if (category === 'B2B') {
                 courierTypeSelect.append('<option value="forward" ' + (selectedType == "forward" ? "selected" : "") + '>{{ __('Forward') }}</option>');
+                $('#b2b_fields_container').show();
+                $('#inv_num, #inv_amt, #box_count, #description, #doc_file').prop('required', true);
             }
         });
 

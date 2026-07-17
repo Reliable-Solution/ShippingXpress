@@ -109,7 +109,7 @@
 
           {{-- Package Information --}}
           <div class="row mb-4">
-            <div class="col-md-6">
+            <div class="col-md-4">
               <div class="mb-3">
                 <label for="expected_package" class="form-label">Expected Packages *</label>
                 <input type="number" name="expected_package" id="expected_package" class="form-control form-control-lg"
@@ -119,7 +119,20 @@
                 @enderror
               </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
+              <div class="mb-3">
+                <label for="type" class="form-label">Type *</label>
+                <select name="type" id="type" class="form-control form-control-lg" required>
+                  <option value="">Select Type</option>
+                  <option value="B2B" {{ old('type') == 'B2B' ? 'selected' : '' }}>B2B</option>
+                  <option value="B2C" {{ old('type') == 'B2C' ? 'selected' : '' }}>B2C</option>
+                </select>
+                @error('type')
+                  <div class="text-danger mt-1">{{ $message }}</div>
+                @enderror
+              </div>
+            </div>
+            <div class="col-md-4">
               <div class="mb-3">
                 <label for="status" class="form-label">Status *</label>
                 <select name="status" id="status" class="form-control form-control-lg" required>

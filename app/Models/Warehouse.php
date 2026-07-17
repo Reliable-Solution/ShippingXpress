@@ -11,6 +11,7 @@ class Warehouse extends Model
     protected $table = 'warehouses';
 
     protected $fillable = [
+        'type',
         'CompanyName',
         'contact_name',
         'contact_number',

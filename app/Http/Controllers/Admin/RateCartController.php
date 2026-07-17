@@ -41,7 +41,7 @@ public function store(Request $request)
         'status' => 'required|boolean',
         'companies' => 'required|array',
         'companies.*.company_name' => 'required|string|max:255',
-        'companies.*.rate_details' => 'required|array',
+        'companies.*.rate_details' => 'nullable|array',
     ]);
 
     /** 1️⃣ Create Rate Cart */
@@ -53,6 +53,9 @@ public function store(Request $request)
 
     /** 2️⃣ Store company-wise rate details */
     foreach ($request->companies as $company) {
+        if (empty($company['rate_details'])) {
+            continue;
+        }
 
         $normalizedRates = [];
 
@@ -131,7 +134,7 @@ public function store(Request $request)
             'status' => 'required|boolean',
             'companies' => 'required|array',
             'companies.*.company_name' => 'required|string|max:255',
-            'companies.*.rate_details' => 'required|array',
+            'companies.*.rate_details' => 'nullable|array',
         ]);
 
         // Update rate cart
@@ -145,6 +148,9 @@ public function store(Request $request)
 
         // Store updated company-wise rate details
         foreach ($request->companies as $company) {
+            if (empty($company['rate_details'])) {
+                continue;
+            }
             $normalizedRates = [];
 
             foreach ($company['rate_details'] as $weight => $rates) {

@@ -103,6 +103,10 @@ $moduleName = 'Warehouse';
                   Status
                   <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Status"></i>
                 </th>
+                <th>
+                  Type
+                  <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="8" data-title="Type"></i>
+                </th>
                 <th>Default</th>
                 <th>Actions</th>
               </tr>
@@ -143,6 +147,7 @@ $(document).ready(function() {
       { data: 'contact', name: 'contact' },
       { data: 'location', name: 'location' },
       { data: 'status', name: 'status' },
+      { data: 'type', name: 'type' },
       { data: 'is_default', name: 'is_default', orderable: false, searchable: false },
       { data: 'action', name: 'action', orderable: false, searchable: false }
     ],

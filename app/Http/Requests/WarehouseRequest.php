@@ -23,6 +23,7 @@ class WarehouseRequest extends FormRequest
     {
         return [
              // Basic details
+            'type'          => 'required|string|in:B2B,B2C',
             'CompanyName'   => 'required|string|max:255',
             'warehouse_name' => 'required|string|max:255',
             'contact_name'   => 'nullable|string|max:255',
@@ -52,6 +53,8 @@ class WarehouseRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'type.required'           => 'Warehouse type is required.',
+            'type.in'                 => 'Warehouse type must be B2B or B2C.',
             'company_name.required'   => 'Company name is required.',
             'warehouse_name.required' => 'Warehouse name is required.',
             'country.required'        => 'Country is required.',
