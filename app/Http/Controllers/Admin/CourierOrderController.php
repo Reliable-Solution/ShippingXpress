@@ -848,6 +848,18 @@ class CourierOrderController extends Controller
             $courier->warehouse_id = $request->warehouse_id;
             $courier->transport_mode = $request->transport_mode ?? 'Surface';
             $courier->awb_number = $request->awb_number;
+             if ($request->courier_category === 'B2B') {
+                $courier->inv_num = $request->inv_num;
+                $courier->inv_amt = $request->inv_amt;
+                $courier->box_count = $request->box_count;
+                $courier->description = $request->description;
+                if ($request->hasFile('doc_file')) {
+                    $file = $request->file('doc_file');
+                    $fileName = time() . '_' . $file->getClientOriginalName();
+                    $file->move(public_path('invoice'), $fileName);
+                    $courier->doc_file = $fileName;
+                }
+            }
             $courier->save();
 
             $courierShippingDetail = new CourierShippingDetail();
@@ -921,7 +933,7 @@ class CourierOrderController extends Controller
                 'shipping_pincode' => 'required',
                 'shipping_city' => 'required|string|max:254',
                 'shipping_state' => 'required|string|max:254',
-                'shipping_phone' => 'required|string|max:254',
+                'shipping_phone' => 'required|string|max:254',  
                 'shipping_Alternative_phoneno' => 'required|string|max:254',
                 'order_category_id' => 'nullable',
                 'weight' => 'required|numeric|min:0',
@@ -1186,6 +1198,21 @@ class CourierOrderController extends Controller
                 $courier->cod_amt = $request->cod_amt ?? 0;
                 $courier->tax_amount = $request->tax_amount;
                 $courier->discount = $request->discount;
+                if ($request->courier_category === 'B2B') {
+                    $courier->inv_num = $request->inv_num;
+                    $courier->inv_amt = $request->inv_amt;
+                    $courier->box_count = $request->box_count;
+                    $courier->description = $request->description;
+                    if ($request->hasFile('doc_file')) {
+                        if ($courier->doc_file && file_exists(public_path('invoice/' . $courier->doc_file))) {
+                            @unlink(public_path('invoice/' . $courier->doc_file));
+                        }
+                        $file = $request->file('doc_file');
+                        $fileName = time() . '_' . $file->getClientOriginalName();
+                        $file->move(public_path('invoice'), $fileName);
+                        $courier->doc_file = $fileName;
+                    }
+                }
                 $courier->save();
 
                 $courierShippingDetail = CourierShippingDetail::find($request->couriersShippingDataId);
@@ -1306,6 +1333,21 @@ class CourierOrderController extends Controller
                 $courier->discount = $request->discount;
                 $courier->transport_mode = $request->transport_mode ?? 'Surface';
                 $courier->awb_number = $request->awb_number;
+                if ($request->courier_category === 'B2B') {
+                    $courier->inv_num = $request->inv_num;
+                    $courier->inv_amt = $request->inv_amt;
+                    $courier->box_count = $request->box_count;
+                    $courier->description = $request->description;
+                    if ($request->hasFile('doc_file')) {
+                        if ($courier->doc_file && file_exists(public_path('invoice/' . $courier->doc_file))) {
+                            @unlink(public_path('invoice/' . $courier->doc_file));
+                        }
+                        $file = $request->file('doc_file');
+                        $fileName = time() . '_' . $file->getClientOriginalName();
+                        $file->move(public_path('invoice'), $fileName);
+                        $courier->doc_file = $fileName;
+                    }
+                }
                 $courier->save();
 
                 $courierShippingDetail = CourierShippingDetail::find($request->couriersShippingDataId);
@@ -2662,7 +2704,8 @@ class CourierOrderController extends Controller
                         $searchCompany = strtolower($companyName);
                         if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
                         if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
-                        if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
+                        if (str_contains($searchCompany, 'delhivery b2b')) $searchCompany = 'Delhivery B2B';
+                        else if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
                         else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
                         if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
                         else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
@@ -5014,6 +5057,7 @@ class CourierOrderController extends Controller
                 'order_id' => $courier->order_id,
                 'payment_method' => $courier->payment_method,
                 'weight' => $courier->weight / 1000,
+                'length' => $courier->length,
                 'breadth' => $courier->breadth,
                 'height' => $courier->height,
                 'total_amount' => $finalAmount,
@@ -5045,6 +5089,23 @@ class CourierOrderController extends Controller
                 'product_qty' => $courier->products->sum('qty'),
                 'invoice_number' => 'INV-' . $courier->order_id,
                 'seller_gst_tin' => $courier->vendor->vendorDetails->gst_no ?? '',
+
+                // B2B fields
+                'inv_num' => $courier->inv_num,
+                'inv_amt' => $courier->inv_amt,
+                'box_count' => $courier->box_count,
+                'description' => $courier->description,
+                'waybills' => $courier->waybills,
+                'doc_file' => $courier->doc_file ? url('invoice/' . $courier->doc_file) : '',
+                'billing_name' => $courier->vendor->name ?? $courier->seller_name ?? '',
+                'billing_company' => $courier->vendor->company ?? $courier->seller_name ?? '',
+                'billing_consignor' => $courier->vendor->company ?? $courier->vendor->name ?? $courier->seller_name ?? '',
+                'billing_address' => $courier->vendor->address ?? $courier->warehouse->address ?? '',
+                'billing_city' => $courier->vendor->city ?? $courier->warehouse->city ?? '',
+                'billing_state' => $courier->vendor->state ?? $courier->warehouse->state ?? '',
+                'billing_pin' => $courier->vendor->zip_code ?? $courier->warehouse->zip_code ?? '',
+                'billing_phone' => $courier->vendor->mobile_no ?? $courier->warehouse->phone ?? '',
+                'billing_gst_number' => $courier->vendor->vendorDetails->gst_no ?? $courier->vendor->vendorDetails->pancard_no ?? '',
             ];
             // Check for sufficient wallet balance
             $deductAmount = floatval($courier->shipping_charges);
@@ -5061,16 +5122,21 @@ class CourierOrderController extends Controller
                 continue;
             }
 
-            if ($courier->courier_type == 'reverse') {
-                $result = $delhiveryService->createReverseShipment($orderData);
+            if ($courier->courier_category === 'B2B') {
+                $delhiveryB2BService = new \App\Services\DelhiveryB2BShipmentService();
+                $result = $delhiveryB2BService->createShipment($orderData);
             } else {
-                $result = $delhiveryService->createShipment($orderData);
+                if ($courier->courier_type == 'reverse') {
+                    $result = $delhiveryService->createReverseShipment($orderData);
+                } else {
+                    $result = $delhiveryService->createShipment($orderData);
+                }
             }
 
             if ($result['status']) {
                 $courier->courier_company = 'delhivery';
                 $courier->status = 1;
-                $courier->awb_number = $result['data']['packages'][0]['waybill'] ?? $result['data']['waybill'] ?? null;
+                $courier->awb_number = $result['data']['waybill'] ?? $result['data']['waybills'][0] ?? $result['data']['packages'][0]['waybill'] ?? $result['data']['data']['waybill'] ?? null;
                 $courier->error = null;
                 $courier->eway_no = $request->eway_no ?? $courier->eway_no;
                 $courier->transport_id = $request->transport_id ?? $courier->transport_id;
@@ -5818,7 +5884,8 @@ class CourierOrderController extends Controller
             $searchCompany = strtolower($companyName);
             if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
             if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
-            if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
+            if (str_contains($searchCompany, 'delhivery b2b')) $searchCompany = 'Delhivery B2B';
+            else if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
             else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
             if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
             else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
@@ -5951,18 +6018,24 @@ class CourierOrderController extends Controller
         $preCalculatedZone = ShippingZoneHelper::determineZone($originCity, $originState, $deliverCity, $deliverState, $originPincode, $destPincode);
         // ------------------------------------------
 
-        if (strtolower($transportMode) == 'express' || strtolower($transportMode) == 'air') {
+        if ($courier->courier_category === 'B2B') {
             $companies = [
-                'Delhivery' => 'Delhivery Air',
-                'DTDC' => 'DTDC AIR',
+                'Delhivery' => 'Delhivery B2B',
             ];
         } else {
-            $companies = [
-                'Ekart' => 'Ekart Logistics',
-                'Xpressbees' => 'Xpressbees',
-                'Delhivery' => 'Delhivery Surface',
-                'DTDC' => 'DTDC Surface',
-            ];
+            if (strtolower($transportMode) == 'express' || strtolower($transportMode) == 'air') {
+                $companies = [
+                    'Delhivery' => 'Delhivery Air',
+                    'DTDC' => 'DTDC AIR',
+                ];
+            } else {
+                $companies = [
+                    'Ekart' => 'Ekart Logistics',
+                    'Xpressbees' => 'Xpressbees',
+                    'Delhivery' => 'Delhivery Surface',
+                    'DTDC' => 'DTDC Surface',
+                ];
+            }
         }
 
         foreach ($companies as $key => $companyName) {
@@ -6074,7 +6147,8 @@ class CourierOrderController extends Controller
             $searchCompany = strtolower($companyName);
             if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
             if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
-            if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
+            if (str_contains($searchCompany, 'delhivery b2b')) $searchCompany = 'Delhivery B2B';
+            else if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
             else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
             if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
             else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';

@@ -28,6 +28,7 @@ class PickUpRequestRequest extends FormRequest
             'pickup_date' => 'required|date|after_or_equal:today',
             'pickup_time' => 'required|date_format:H:i',
             'status' => 'required|in:open,closed',
+            'type' => 'required|in:B2B,B2C',
         ];
 
         // Add user_id validation for admin users

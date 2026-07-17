@@ -48,6 +48,22 @@
 
           {{-- Basic Information --}}
           <div class="row mb-4">
+            <div class="col-md-12">
+              <div class="mb-3">
+                <label for="type" class="form-label">Warehouse Type *</label>
+                <select name="type" id="type" class="form-control form-control-lg" required>
+                  <option value="">Select Warehouse Type</option>
+                  <option value="B2B" {{ old('type', $warehouse->type) == 'B2B' ? 'selected' : '' }}>B2B</option>
+                  <option value="B2C" {{ old('type', $warehouse->type) == 'B2C' ? 'selected' : '' }}>B2C</option>
+                </select>
+                @error('type')
+                  <div class="text-danger mt-1">{{ $message }}</div>
+                @enderror
+              </div>
+            </div>
+          </div>
+
+          <div class="row mb-4">
             <div class="col-md-6">
               <div class="mb-3">
                 <label for="CompanyName" class="form-label">Company Name *</label>

@@ -48,6 +48,7 @@ class PickUpRequestController extends Controller
                                 ->orWhere('pickup_requests.expected_package', 'like', "%{$search}%")
                                 ->orWhere('pickup_requests.pickup_date', 'like', "%{$search}%")
                                 ->orWhere('pickup_requests.shipping_company', 'like', "%{$search}%")
+                                ->orWhere('pickup_requests.type', 'like', "%{$search}%")
                                 ->orWhereHas('user', function ($q2) use ($search) {
                                     $q2->where('name', 'like', "%{$search}%");
                                 });
@@ -74,6 +75,9 @@ class PickUpRequestController extends Controller
                                         break;
                                     case 'expected_package':
                                         $query->where('expected_package', 'like', "%{$searchValue}%");
+                                        break;
+                                    case 'type':
+                                        $query->where('type', 'like', "%{$searchValue}%");
                                         break;
                                     case 'status':
                                         $statusMap = ['open' => 'open', 'closed' => 'closed'];
@@ -169,7 +173,11 @@ class PickUpRequestController extends Controller
     protected function createDelhiveryPickup($pickupRequest)
     {
         try {
-            $delhiveryService = new \App\Services\DelhiveryShipmentService();
+            if ($pickupRequest->type === 'B2B') {
+                $delhiveryService = new \App\Services\DelhiveryB2BShipmentService();
+            } else {
+                $delhiveryService = new \App\Services\DelhiveryShipmentService();
+            }
 
             $pickupData = [
                 'pickup_warehouse_name' => $pickupRequest->warehouse_location,
@@ -183,6 +191,7 @@ class PickUpRequestController extends Controller
 
             \Log::info('Delhivery Pickup Request Response', [
                 'pickup_request_id' => $pickupRequest->id,
+                'type' => $pickupRequest->type,
                 'result' => $result
             ]);
 

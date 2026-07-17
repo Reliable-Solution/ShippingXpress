@@ -64,6 +64,11 @@ class CourierRequest extends FormRequest
             'cod_amt' => 'required_if:payment_method,COD|nullable|numeric|min:0',
             'tax_amount' => 'required|numeric|min:0',
             'discount' => 'required|numeric|min:0',
+            'inv_num' => 'required_if:courier_category,B2B|nullable|string',
+            'inv_amt' => 'required_if:courier_category,B2B|nullable|numeric',
+            'box_count' => 'required_if:courier_category,B2B|nullable|integer|min:1',
+            'description' => 'required_if:courier_category,B2B|nullable|string',
+            'doc_file' => 'required_if:courier_category,B2B|nullable|file|mimes:png,jpg,jpeg,pdf|max:20480',
         ];
     }
 

@@ -132,7 +132,8 @@ class TrackingController extends Controller
                     $searchCompany = strtolower($companyName);
                     if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
                     if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
-                    if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
+                    if (str_contains($searchCompany, 'delhivery b2b')) $searchCompany = 'Delhivery B2B';
+                    else if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
                     else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
                     if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
                     else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';

@@ -21,6 +21,7 @@ class PickUpRequest extends Model
         'pickup_date',
         'pickup_time',
         'status',
+        'type'
     ];
 
     public function user()

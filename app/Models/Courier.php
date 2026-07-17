@@ -49,6 +49,12 @@ class Courier extends Model
         'return_reason',
         'weight_status',
         'transport_id',
+        'inv_num',
+        'inv_amt',
+        'box_count',
+        'description',
+        'waybills',
+        'doc_file',
     ];
     
     protected $appends = [
