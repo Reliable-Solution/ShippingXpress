@@ -550,7 +550,12 @@ class DelhiveryB2BShipmentService
                 ],
                 [
                     'name' => 'doc_file',
-                    'contents' => $payload['doc_file'] ?? ''
+                    'contents' => !empty($payload['doc_file_path']) && file_exists($payload['doc_file_path']) 
+                        ? fopen($payload['doc_file_path'], 'r') 
+                        : '',
+                    'filename' => !empty($payload['doc_file_path']) 
+                        ? basename($payload['doc_file_path']) 
+                        : 'document.pdf'
                 ],
                 [
                     'name' => 'doc_data',
@@ -690,9 +695,8 @@ class DelhiveryB2BShipmentService
                     'master' => false
                 ]
             ],
-            'doc_file' => (str_contains($orderData['doc_file'] ?? '', 'localhost') || str_contains($orderData['doc_file'] ?? '', '127.0.0.1'))
-                ? 'https://navodaytrust.org/wp-content/uploads/2025/10/IMG_6255-scaled.jpg'
-                : ($orderData['doc_file'] ?? ''),
+            'doc_file_path' => $orderData['doc_file_path'] ?? '',
+            'doc_file' => $orderData['doc_file'] ?? '',
             'doc_data' => [
                 [
                     'doc_type' => 'INVOICE_COPY',
