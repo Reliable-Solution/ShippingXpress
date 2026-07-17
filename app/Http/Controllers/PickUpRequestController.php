@@ -195,6 +195,16 @@ class PickUpRequestController extends Controller
                 'result' => $result
             ]);
 
+            if (isset($result['status']) && $result['status']) {
+                $pickupId = $result['data']['response']['data']['pickup_id'] 
+                    ?? $result['data']['data']['pickup_id'] 
+                    ?? $result['data']['pickup_id'] 
+                    ?? null;
+                if ($pickupId) {
+                    $pickupRequest->update(['pickup_id' => $pickupId]);
+                }
+            }
+
             return $result;
         } catch (\Exception $e) {
             \Log::error('Delhivery Pickup Request Error', [
@@ -263,6 +273,29 @@ class PickUpRequestController extends Controller
         // Vendors can only delete their own requests
         if (auth()->user()->type == 1 && $pickupRequest->user_id != auth()->user()->id) {
             abort(403);
+        }
+
+        // Call Delhivery cancel API if applicable and has pickup_id
+        if ($pickupRequest->shipping_company === 'delhivery' && $pickupRequest->pickup_id) {
+            try {
+                if ($pickupRequest->type === 'B2B') {
+                    $delhiveryService = new \App\Services\DelhiveryB2BShipmentService();
+                } else {
+                    $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                }
+                $result = $delhiveryService->cancelPickupRequest($pickupRequest->pickup_id);
+                
+                \Log::info('Delhivery Cancel Pickup Request Result', [
+                    'pickup_request_id' => $pickupRequest->id,
+                    'pickup_id' => $pickupRequest->pickup_id,
+                    'result' => $result
+                ]);
+            } catch (\Exception $e) {
+                \Log::error('Delhivery Cancel Pickup Request Error', [
+                    'pickup_request_id' => $pickupRequest->id,
+                    'error' => $e->getMessage()
+                ]);
+            }
         }
 
         $pickupRequest->delete();

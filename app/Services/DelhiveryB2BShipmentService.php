@@ -367,10 +367,34 @@ class DelhiveryB2BShipmentService
             ]);
 
             if ($response->successful()) {
+                $data = $response->json();
+                
+                $delhiveryStatus = $data['data']['status'] ?? '';
+                $wbns = $data['data']['wbns'] ?? [];
+                
+                // Get status and scan_remark from the latest wbn item (usually first)
+                $latestWbn = !empty($wbns) ? $wbns[0] : [];
+                $wbnStatus = $latestWbn['status'] ?? $delhiveryStatus;
+                $scanRemark = $latestWbn['scan_remark'] ?? '';
+                
+                // Map to courier status
+                $courierStatus = $this->mapDelhiveryStatusToCourierStatus($wbnStatus, $scanRemark);
+                
+                Log::info('Delhivery B2B Tracking Mapped', [
+                    'lrn' => $lrn,
+                    'delhivery_status' => $delhiveryStatus,
+                    'wbn_status' => $wbnStatus,
+                    'scan_remark' => $scanRemark,
+                    'courier_status' => $courierStatus
+                ]);
+
                 return [
                     'status' => true,
-                    'data' => $response->json(),
-                    'message' => 'Shipment tracked successfully'
+                    'courier_status' => $courierStatus,
+                    'delhivery_status' => $delhiveryStatus,
+                    'scan_status' => $scanRemark,
+                    'message' => $scanRemark ?: $wbnStatus,
+                    'data' => $data
                 ];
             }
 
@@ -387,6 +411,36 @@ class DelhiveryB2BShipmentService
                 'message' => 'Error tracking shipment: ' . $e->getMessage()
             ];
         }
+    }
+
+    /**
+     * Map Delhivery B2B status codes to our courier_status codes
+     */
+    protected function mapDelhiveryStatusToCourierStatus($status, $scanRemark = '')
+    {
+        $status = strtoupper(trim($status));
+        $scanRemark = strtolower(trim($scanRemark));
+
+        if ($status === 'MANIFESTED') {
+            if ($scanRemark === 'seller cancelled the order') {
+                return 2;
+            }
+            return 1;
+        }
+
+        $statusMap = [
+            'PICKED_UP' => 3,
+            'LEFT_ORIGIN' => 4,
+            'REACH_DESTINATION' => 5,
+            'UNDEL_REATTEMPT' => 7,
+            'OFD' => 7,
+            'DELIVERED' => 8,
+            'RETURNED_INTRANSIT' => 10,
+            'RETURN_DELIVERED' => 13,
+            'LOST' => 15,
+        ];
+
+        return $statusMap[$status] ?? 1;
     }
 
     /**
@@ -611,9 +665,52 @@ class DelhiveryB2BShipmentService
             $responseData = $response->json();
 
             if ($response->successful()) {
+                $jobId = $responseData['data']['job_id'] ?? $responseData['job_id'] ?? null;
+                $lrnum = null;
+                $waybills = [];
+                $jobResponseData = null;
+
+                if ($jobId) {
+                    $maxRetries = 5;
+                    $getApiUrl = rtrim($credential->api_url, '/') . '/manifest';
+                    for ($i = 0; $i < $maxRetries; $i++) {
+                        sleep(2);
+                        try {
+                            $jobResponse = Http::withoutVerifying()
+                                ->withHeaders([
+                                    'Authorization' => 'Bearer ' . $token,
+                                ])
+                                ->get($getApiUrl, [
+                                        'job_id' => $jobId
+                                ]);
+
+                            Log::info('Delhivery B2B Poll Job Response', [
+                                'job_id' => $jobId,
+                                'status' => $jobResponse->status(),
+                                'response' => $jobResponse->json()
+                            ]);
+
+                            if ($jobResponse->successful()) {
+                                $jobResponseData = $jobResponse->json();
+                                $jobStatus = $jobResponseData['data']['status'] ?? '';
+                                if ($jobStatus === 'Complete') {
+                                    $lrnum = $jobResponseData['data']['lrnum'] ?? null;
+                                    $waybills = $jobResponseData['data']['waybills'] ?? [];
+                                    break;
+                                }
+                            }
+                        } catch (\Exception $e) {
+                            Log::error('Delhivery B2B Poll Job Exception: ' . $e->getMessage());
+                        }
+                    }
+                }
+
                 return [
                     'status' => true,
-                    'data' => $responseData,
+                    'job_id' => $jobId,
+                    'lrnum' => $lrnum,
+                    'waybills' => $waybills,
+                    'data' => $jobResponseData ?? $responseData,
                     'message' => 'Shipment created successfully'
                 ];
             }
@@ -722,5 +819,162 @@ class DelhiveryB2BShipmentService
                 'gst_number' => $orderData['billing_gst_number'] ?? 'UR'
             ]
         ];
+    }
+
+    /**
+     * Download POD/document in Delhivery B2B.
+     *
+     * @param string $lrn - LRN number
+     * @return array
+     */
+    public function downloadPOD($lrn)
+    {
+        try {
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            if (!$credential || !$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => 'Delhivery B2B credentials not active or not found'
+                ];
+            }
+
+            $token = $this->getValidToken();
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'Failed to obtain a valid B2B authorization token'
+                ];
+            }
+
+            $apiUrl = rtrim($credential->api_url, '/') . '/document/download';
+
+            Log::info('Delhivery B2B Download POD Request', [
+                'lrn' => $lrn,
+                'url' => $apiUrl
+            ]);
+
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $token,
+            ])->withoutVerifying()
+              ->get($apiUrl, [
+                  'lrn' => $lrn
+              ]);
+
+            if ($response->successful()) {
+                $resData = $response->json();
+                $files = $resData['data']['files'] ?? [];
+                
+                $podUrl = null;
+                foreach ($files as $file) {
+                    if (($file['doc_type'] ?? '') === 'LM_POD') {
+                        $podUrl = $file['url'] ?? null;
+                        break;
+                    }
+                }
+
+                if ($podUrl) {
+                    $fileResponse = Http::withoutVerifying()
+                        ->timeout(60)
+                        ->get($podUrl);
+
+                    if ($fileResponse->successful()) {
+                        return [
+                            'status' => true,
+                            'data' => $fileResponse->body(),
+                            'content_type' => $fileResponse->header('Content-Type') ?: 'application/pdf',
+                        ];
+                    }
+
+                    return [
+                        'status' => false,
+                        'message' => 'Failed to download B2B POD file from URL: ' . $podUrl
+                    ];
+                }
+
+                return [
+                    'status' => false,
+                    'message' => 'LM_POD document type not found in response files'
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => 'Failed to download B2B POD: ' . $response->status(),
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Delhivery B2B Download POD Exception: ' . $e->getMessage());
+            return [
+                'status' => false,
+                'message' => 'Error: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Cancel a pickup request in Delhivery B2B.
+     *
+     * @param string $pickupId - The B2B pickup ID to cancel
+     * @return array
+     */
+    public function cancelPickupRequest($pickupId)
+    {
+        try {
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            if (!$credential || !$credential->status) {
+                return [
+                    'status' => false,
+                    'message' => 'Delhivery B2B credentials not active or not found'
+                ];
+            }
+
+            $token = $this->getValidToken();
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'Failed to obtain a valid B2B authorization token'
+                ];
+            }
+
+            $apiUrl = rtrim($credential->api_url, '/') . '/pickup_requests/' . $pickupId;
+
+            Log::info('Delhivery B2B Cancel Pickup Request', [
+                'pickup_id' => $pickupId,
+                'url' => $apiUrl
+            ]);
+
+            $response = Http::withHeaders([
+                'Authorization' => 'Bearer ' . $token,
+            ])->withoutVerifying()
+              ->delete($apiUrl);
+
+            Log::info('Delhivery B2B Cancel Pickup Response', [
+                'pickup_id' => $pickupId,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            if ($response->successful()) {
+                return [
+                    'status' => true,
+                    'data' => $response->json(),
+                    'message' => 'Pickup request cancelled successfully'
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $response->json()['message'] ?? 'Failed to cancel pickup request',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Delhivery B2B Cancel Pickup Error: ' . $e->getMessage());
+            return [
+                'status' => false,
+                'message' => 'Error: ' . $e->getMessage()
+            ];
+        }
     }
 }
