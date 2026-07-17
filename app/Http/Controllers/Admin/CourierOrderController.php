@@ -5097,6 +5097,7 @@ class CourierOrderController extends Controller
                 'description' => $courier->description,
                 'waybills' => $courier->waybills,
                 'doc_file' => $courier->doc_file ? url('invoice/' . $courier->doc_file) : '',
+                'doc_file_path' => $courier->doc_file ? public_path('invoice/' . $courier->doc_file) : '',
                 'billing_name' => $courier->vendor->name ?? $courier->seller_name ?? '',
                 'billing_company' => $courier->vendor->company ?? $courier->seller_name ?? '',
                 'billing_consignor' => $courier->vendor->company ?? $courier->vendor->name ?? $courier->seller_name ?? '',
