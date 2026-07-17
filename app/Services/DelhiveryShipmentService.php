@@ -763,4 +763,15 @@ class DelhiveryShipmentService
 
         return $statusMap[$delhiveryStatus] ?? 0;
     }
+
+    /**
+     * Cancel a pickup request in Delhivery B2C (placeholder).
+     */
+    public function cancelPickupRequest($pickupId)
+    {
+        return [
+            'status' => true,
+            'message' => 'Delhivery B2C pickup cancellation is not supported or not implemented by Delhivery B2C API.'
+        ];
+    }
 }

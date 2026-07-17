@@ -2636,8 +2636,13 @@ class CourierOrderController extends Controller
                             $result = $xpressbeeService->cancelShipment($awbNumber, $courier->id);
                             break;
                         case 'delhivery':
-                            $delhiveryService = new \App\Services\DelhiveryShipmentService();
-                            $result = $delhiveryService->cancelShipment($awbNumber);
+                            if ($courier->courier_category === 'B2B') {
+                                $delhiveryB2BService = new \App\Services\DelhiveryB2BShipmentService();
+                                $result = $delhiveryB2BService->cancelShipment($courier->lrnum ?? $awbNumber);
+                            } else {
+                                $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                                $result = $delhiveryService->cancelShipment($awbNumber);
+                            }
                             break;
                         case 'ekart':
                             $ekartService = new \App\Services\EkartShipmentService();
@@ -5137,7 +5142,17 @@ class CourierOrderController extends Controller
             if ($result['status']) {
                 $courier->courier_company = 'delhivery';
                 $courier->status = 1;
-                $courier->awb_number = $result['data']['waybill'] ?? $result['data']['waybills'][0] ?? $result['data']['packages'][0]['waybill'] ?? $result['data']['data']['waybill'] ?? null;
+                if ($courier->courier_category === 'B2B') {
+                    $courier->job_id = $result['job_id'] ?? null;
+                    $courier->lrnum = $result['lrnum'] ?? null;
+                    if (!empty($result['waybills'])) {
+                        $waybillsStr = is_array($result['waybills']) ? implode(',', $result['waybills']) : $result['waybills'];
+                        $courier->waybills = $waybillsStr;
+                        $courier->awb_number = $waybillsStr;
+                    }
+                } else {
+                    $courier->awb_number = $result['data']['waybill'] ?? $result['data']['waybills'][0] ?? $result['data']['packages'][0]['waybill'] ?? $result['data']['data']['waybill'] ?? null;
+                }
                 $courier->error = null;
                 $courier->eway_no = $request->eway_no ?? $courier->eway_no;
                 $courier->transport_id = $request->transport_id ?? $courier->transport_id;
@@ -5594,8 +5609,13 @@ class CourierOrderController extends Controller
                 break;
 
             case 'delhivery':
-                $delhiveryService = new \App\Services\DelhiveryShipmentService();
-                $result = $delhiveryService->cancelShipment($awbNumber);
+                if ($courier->courier_category === 'B2B') {
+                    $delhiveryB2BService = new \App\Services\DelhiveryB2BShipmentService();
+                    $result = $delhiveryB2BService->cancelShipment($courier->lrnum ?? $awbNumber);
+                } else {
+                    $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                    $result = $delhiveryService->cancelShipment($awbNumber);
+                }
                 break;
 
             case 'ekart':
@@ -5712,7 +5732,29 @@ class CourierOrderController extends Controller
         $courier_name = $courier->courier_company;
 
         // For Delhivery, fetch EPOD from API
-        if ($courier->courier_company == 'delhivery' && $courier->awb_number) {
+        if ($courier->courier_company == 'delhivery' && ($courier->awb_number || $courier->lrnum)) {
+            if ($courier->courier_category === 'B2B') {
+                $delhiveryB2BService = new \App\Services\DelhiveryB2BShipmentService();
+                $podResult = $delhiveryB2BService->downloadPOD($courier->lrnum ?? $courier->awb_number);
+                if ($podResult['status']) {
+                    $decoded = $podResult['data'];
+                    $contentType = $podResult['content_type'];
+                    $extension = 'pdf';
+                    if (strpos($decoded, "\xff\xd8\xff") === 0) {
+                        $contentType = 'image/jpeg';
+                        $extension = 'jpg';
+                    } elseif (strpos($decoded, "\x89PNG\r\n\x1a\n") === 0) {
+                        $contentType = 'image/png';
+                        $extension = 'png';
+                    }
+                    return response($decoded)
+                        ->header('Content-Type', $contentType)
+                        ->header('Content-Disposition', 'attachment; filename="POD_' . ($courier->lrnum ?? $courier->awb_number) . '.' . $extension . '"');
+                } else {
+                    \Illuminate\Support\Facades\Log::warning("Delhivery B2B POD download failed: " . $podResult['message']);
+                }
+            }
+
             \Illuminate\Support\Facades\Log::info("Delhivery EPOD download triggered", [
                 'awb' => $courier->awb_number,
                 'courier_company' => $courier->courier_company

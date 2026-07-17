@@ -72,8 +72,13 @@ class TrackingController extends Controller
                     break;
 
                 case 'delhivery':
-                    $service = new \App\Services\DelhiveryShipmentService();
-                    $trackingResult = $service->getTrackingStatus($awbNumber);
+                    if ($courier->courier_category === 'B2B') {
+                        $service = new \App\Services\DelhiveryB2BShipmentService();
+                        $trackingResult = $service->getTrackingStatus($courier->lrnum ?? $awbNumber);
+                    } else {
+                        $service = new \App\Services\DelhiveryShipmentService();
+                        $trackingResult = $service->getTrackingStatus($awbNumber);
+                    }
                     break;
 
                 case 'dtdc':
