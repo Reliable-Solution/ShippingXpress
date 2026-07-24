@@ -54,42 +54,7 @@
 
           {{-- Basic Information --}}
           <div class="row mb-4">
-            @if(auth()->user()->type == 0 || auth()->user()->type == 2)
-            {{-- <div class="col-md-6">
-              <div class="mb-3">
-                <label for="user_id" class="form-label">User *</label>
-                <select name="user_id" id="user_id" class="form-control form-control-lg" required>
-                  <option value="">Select User</option>
-                  @foreach($users as $user)
-                    <option value="{{ $user->id }}" {{ old('user_id') == $user->id ? 'selected' : '' }}>
-                      {{ $user->name }} ({{ $user->email }})
-                    </option>
-                  @endforeach
-                </select>
-                @error('user_id')
-                  <div class="text-danger mt-1">{{ $message }}</div>
-                @enderror
-              </div>
-            </div> --}}
-            <div class="col-md-6">
-            @else
-            <div class="col-md-6">
-            @endif
-            <div class="mb-3">
-                <label for="shipping_company" class="form-label">Shipping Company *</label>
-              <select name="shipping_company" id="shipping_company" class="form-control form-control-lg" required>
-                  <option value="">Select Shipping Company</option>                  <option value="delhivery" {{ old('shipping_company') == 'delhivery' ? 'selected' : '' }}>Delhivery</option>
-                </select>
-                @error('shipping_company')
-                  <div class="text-danger mt-1">{{ $message }}</div>
-                @enderror
-            </div>
-            </div>
-            @if(auth()->user()->type == 0)
-            <div class="col-md-6">
-            @else
-            <div class="col-md-6">
-            @endif
+            <div class="col-md-12">
               <div class="mb-3">
                 <label for="warehouse_location" class="form-label">Warehouse Location *</label>
                 <select name="warehouse_location" id="warehouse_location" class="form-control form-control-lg" required>

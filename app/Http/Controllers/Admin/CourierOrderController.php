@@ -4622,6 +4622,16 @@ class CourierOrderController extends Controller
                 'invoice_number' => 'INV-' . $courier->order_id,
                 'invoice_date' => $courier->created_at->format('d-m-Y'),
 
+                // B2B fields
+                'courier_category' => $courier->courier_category,
+                'inv_num' => $courier->inv_num,
+                'inv_amt' => $courier->inv_amt,
+                'box_count' => $courier->box_count,
+                'description' => $courier->description,
+                'waybills' => $courier->waybills,
+                'doc_file' => $courier->doc_file ? url('invoice/' . $courier->doc_file) : '',
+                'doc_file_path' => $courier->doc_file ? public_path('invoice/' . $courier->doc_file) : '',
+
                 // GST details
                 'seller_gst_tin' => $courier->vendor->vendorDetails->gst_no ?? '',
                 'consignee_gst_amount' => $courier->billingDetail->gst_number ? $finalAmount : 0,
@@ -6064,6 +6074,7 @@ class CourierOrderController extends Controller
         if ($courier->courier_category === 'B2B') {
             $companies = [
                 'Delhivery' => 'Delhivery B2B',
+                'Ekart' => 'Ekart Logistics',
             ];
         } else {
             if (strtolower($transportMode) == 'express' || strtolower($transportMode) == 'air') {

@@ -341,7 +341,7 @@ $moduleName = 'Orders';
 
                         <!-- Orders and + Button -->
                         <div class="col-12 d-flex justify-content-between align-items-center mb-2 d-md-none">
-                            <h5 class="card-title mb-0">{{ Auth::user()->type == 1 ? __('Vendor Orders') : __('Orders') }}</h5>
+                            <h5 class="card-title mb-0">{{ Auth::user()->type == 1 ? __('Orders') : __('Orders') }}</h5>
                             <!-- @if(Auth::user()->type == 0)
                             <button class="btn btn-primary p-1 d-flex align-items-center justify-content-center" onclick="deliveryPickupShipmentOrder()">
                                 <i class="bx bx-plus"></i><span>{{ __('Delivery Mode') }}</span>
@@ -351,8 +351,20 @@ $moduleName = 'Orders';
 
                         <!-- Orders and Buttons on Desktop -->
                         <div class="col-12 d-none d-md-flex justify-content-between align-items-center flex-wrap">
-                            <h5 class="card-title mb-0">{{ Auth::user()->type == 1 ? __('Vendor Orders') : __('Orders') }}</h5>
+                            <h5 class="card-title mb-0">{{ Auth::user()->type == 1 ? __('Orders') : __('Orders') }}</h5>
                             <div class="d-flex flex-wrap gap-2">
+                                <!-- B2B/B2C Filter Dropdown -->
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-secondary dropdown-toggle" type="button" id="categoryFilterBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bx bx-filter-alt me-1"></i><span id="categoryFilterLabel">{{ request('courier_category') === 'B2B' ? __('B2B Orders') : (request('courier_category') === 'B2C' ? __('B2C Orders') : __('All Orders')) }}</span>
+                                    </button>
+                                    <ul class="dropdown-menu" aria-labelledby="categoryFilterBtn">
+                                        <li><a class="dropdown-item category-filter-item" href="javascript:void(0)" data-value="">{{ __('All Orders') }}</a></li>
+                                        <li><a class="dropdown-item category-filter-item" href="javascript:void(0)" data-value="B2C">{{ __('B2C Orders') }}</a></li>
+                                        <li><a class="dropdown-item category-filter-item" href="javascript:void(0)" data-value="B2B">{{ __('B2B Orders') }}</a></li>
+                                    </ul>
+                                </div>
+
                                 <!-- Export Buttons -->
                                 <div class="dropdown">
                                     <button class="btn btn-outline-primary dropdown-toggle" data-bs-toggle="dropdown">
@@ -1419,6 +1431,15 @@ $moduleName = 'Orders';
         updateCourierFilters();
 
         // --- Filter Actions ---
+        $('.category-filter-item').on('click', function() {
+            var value = $(this).data('value');
+            var label = $(this).text();
+            $('#courier_category').val(value);
+            $('#categoryFilterLabel').text(label);
+            if (dt_basic) dt_basic.ajax.reload();
+            updateCourierFilters(); // update company filter counts as well
+        });
+
         $('#apply_filters').on('click', function() {
             if (dt_basic) dt_basic.ajax.reload();
         });
@@ -1427,6 +1448,7 @@ $moduleName = 'Orders';
             $('#from_date').val('');
             $('#to_date').val('');
             $('#vendor_id, #payment_method, #courier_category').val('').trigger('change');
+            $('#categoryFilterLabel').text("{{ __('All Orders') }}");
             currentStatus = 'all';
             $('.status-filter-card').removeClass('active');
             $('.status-filter-card[data-status="all"]').addClass('active');
