@@ -159,12 +159,11 @@ class PickUpRequestController extends Controller
             $data['user_id'] = auth()->user()->id;
         }
 
+        $data['shipping_company'] = 'delhivery';
         $pickupRequest = PickUpRequest::create($data);
 
-        // Call Delhivery Pickup API
-        if ($data['shipping_company'] === 'delhivery') {
-            $this->createDelhiveryPickup($pickupRequest);
-        }
+        // Call Delhivery Pickup API directly
+        $this->createDelhiveryPickup($pickupRequest);
 
         return redirect()->route('admin.pickup-requests.index')
             ->with('success', 'Pickup request created successfully.');
@@ -252,6 +251,7 @@ class PickUpRequestController extends Controller
             $data['user_id'] = $request->input('user_id');
         }
 
+        $data['shipping_company'] = 'delhivery';
         $pickupRequest->update($data);
 
         return redirect()->route('admin.pickup-requests.index')

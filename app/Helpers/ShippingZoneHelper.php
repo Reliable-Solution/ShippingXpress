@@ -105,40 +105,42 @@ class ShippingZoneHelper
             return null;
         }
 
-        try {
-            $apiKey = '6a54800c73a93053372108enka83929';
-            $response = \Illuminate\Support\Facades\Http::get("https://geocode.maps.co/search", [
-                'q' => $pincode,
-                'api_key' => $apiKey
-            ]);
+        return cache()->remember('coords_' . $pincode, 2592000, function () use ($pincode) {
+            try {
+                $apiKey = '6a54800c73a93053372108enka83929';
+                $response = \Illuminate\Support\Facades\Http::timeout(3)->get("https://geocode.maps.co/search", [
+                    'q' => $pincode,
+                    'api_key' => $apiKey
+                ]);
 
-            if ($response->successful()) {
-                $data = $response->json();
-                if (is_array($data)) {
-                    foreach ($data as $item) {
-                        $countryCode = strtolower($item['address']['country_code'] ?? '');
-                        $country = strtolower($item['address']['country'] ?? '');
-                        if ($countryCode === 'in' || $country === 'india') {
+                if ($response->successful()) {
+                    $data = $response->json();
+                    if (is_array($data)) {
+                        foreach ($data as $item) {
+                            $countryCode = strtolower($item['address']['country_code'] ?? '');
+                            $country = strtolower($item['address']['country'] ?? '');
+                            if ($countryCode === 'in' || $country === 'india') {
+                                return [
+                                    'lat' => $item['lat'] ?? null,
+                                    'lon' => $item['lon'] ?? null
+                                ];
+                            }
+                        }
+                        // Fallback to first item if India filter didn't match but we got results
+                        if (!empty($data)) {
                             return [
-                                'lat' => $item['lat'] ?? null,
-                                'lon' => $item['lon'] ?? null
+                                'lat' => $data[0]['lat'] ?? null,
+                                'lon' => $data[0]['lon'] ?? null
                             ];
                         }
                     }
-                    // Fallback to first item if India filter didn't match but we got results
-                    if (!empty($data)) {
-                        return [
-                            'lat' => $data[0]['lat'] ?? null,
-                            'lon' => $data[0]['lon'] ?? null
-                        ];
-                    }
                 }
+            } catch (\Exception $e) {
+                \Log::error("Failed to fetch coordinates for pincode $pincode: " . $e->getMessage());
             }
-        } catch (\Exception $e) {
-            \Log::error("Failed to fetch coordinates for pincode $pincode: " . $e->getMessage());
-        }
 
-        return null;
+            return null;
+        });
     }
 
     /**
@@ -152,30 +154,33 @@ class ShippingZoneHelper
      */
     public static function getRoadDistance($originLon, $originLat, $destLon, $destLat)
     {
-        try {
-            $apiKey = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjhjZWRiZTY3NTgxODQwY2I5YjdkODU2OWQxNTE3NDlmIiwiaCI6Im11cm11cjY0In0=';
-            $response = \Illuminate\Support\Facades\Http::withHeaders([
-                'Content-Type' => 'application/json; charset=utf-8',
-                'Accept' => 'application/json, application/geo+json, application/gpx+xml, img/png; charset=utf-8',
-                'Authorization' => $apiKey
-            ])->post('https://api.openrouteservice.org/v2/directions/driving-car/json', [
-                'coordinates' => [
-                    [(float)$originLon, (float)$originLat],
-                    [(float)$destLon, (float)$destLat]
-                ]
-            ]);
+        $cacheKey = 'road_dist_' . md5($originLon . '_' . $originLat . '_' . $destLon . '_' . $destLat);
+        return cache()->remember($cacheKey, 2592000, function () use ($originLon, $originLat, $destLon, $destLat) {
+            try {
+                $apiKey = 'eyJvcmciOiI1YjNjZTM1OTc4NTExMTAwMDFjZjYyNDgiLCJpZCI6IjhjZWRiZTY3NTgxODQwY2I5YjdkODU2OWQxNTE3NDlmIiwiaCI6Im11cm11cjY0In0=';
+                $response = \Illuminate\Support\Facades\Http::timeout(3)->withHeaders([
+                    'Content-Type' => 'application/json; charset=utf-8',
+                    'Accept' => 'application/json, application/geo+json, application/gpx+xml, img/png; charset=utf-8',
+                    'Authorization' => $apiKey
+                ])->post('https://api.openrouteservice.org/v2/directions/driving-car/json', [
+                    'coordinates' => [
+                        [(float)$originLon, (float)$originLat],
+                        [(float)$destLon, (float)$destLat]
+                    ]
+                ]);
 
-            if ($response->successful()) {
-                $data = $response->json();
-                $distanceInMeters = $data['routes'][0]['summary']['distance'] ?? null;
-                if ($distanceInMeters !== null) {
-                    return (float)$distanceInMeters / 1000; // Convert meters to km
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $distanceInMeters = $data['routes'][0]['summary']['distance'] ?? null;
+                    if ($distanceInMeters !== null) {
+                        return (float)$distanceInMeters / 1000; // Convert meters to km
+                    }
                 }
+            } catch (\Exception $e) {
+                \Log::error("Failed to fetch road distance: " . $e->getMessage());
             }
-        } catch (\Exception $e) {
-            \Log::error("Failed to fetch road distance: " . $e->getMessage());
-        }
 
-        return null;
+            return null;
+        });
     }
 }

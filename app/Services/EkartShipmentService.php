@@ -283,7 +283,7 @@ class EkartShipmentService
             $token = $this->getValidToken();
 
             $payload = $this->preparePayload($orderData);
-            // dd($payload);
+            dd($payload);
             
             $response = Http::withOptions([
                 'verify' => false
@@ -568,7 +568,9 @@ class EkartShipmentService
 
             // Order & Invoice Details
             'order_number'   => $orderData['order_id']       ?? '',
-            'invoice_number' => $orderData['invoice_number'] ?? 'INV-' . ($orderData['order_id'] ?? ''),
+            'invoice_number' => (isset($orderData['courier_category']) && $orderData['courier_category'] === 'B2B' && !empty($orderData['inv_num']))
+                                ? $orderData['inv_num']
+                                : ($orderData['invoice_number'] ?? 'INV-' . ($orderData['order_id'] ?? '')),
             'invoice_date'   => $orderData['invoice_date']   ?? date('d-m-Y'),
 
             // Consignee Information

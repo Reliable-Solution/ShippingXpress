@@ -193,69 +193,58 @@ class WarehouseController extends Controller
              
              $redirect = redirect()->route('admin.warehouses.index');
 
-             if ($warehouse->type === 'B2B') {
-                 $b2bSuccess = $apiResults['delhivery_b2b']['status'] ?? false;
-                 $b2bMsg = $apiResults['delhivery_b2b']['message'] ?? 'Unknown error';
+             $ekartSuccess = $apiResults['ekart']['status'] ?? false;
+             $delhiverySuccess = $apiResults['delhivery']['status'] ?? false;
+             $delhiveryB2bSuccess = $apiResults['delhivery_b2b']['status'] ?? false;
 
-                 if (!$b2bSuccess) {
-                     DB::rollBack();
-                     if (isset($data['label_logo']) && file_exists(public_path($data['label_logo']))) {
-                         unlink(public_path($data['label_logo']));
-                     }
-                     return redirect()->back()
-                         ->withInput()
-                         ->with('error', "Delhivery B2B registration failed: {$b2bMsg}");
+             $ekartMsg = $apiResults['ekart']['message'] ?? 'Unknown error';
+             $delhiveryMsg = $apiResults['delhivery']['message'] ?? 'Unknown error';
+             $delhiveryB2bMsg = $apiResults['delhivery_b2b']['message'] ?? 'Unknown error';
+
+             // If ALL 3 fail, rollback the warehouse creation entirely
+             if (!$ekartSuccess && !$delhiverySuccess && !$delhiveryB2bSuccess) {
+                 DB::rollBack();
+                 // Delete logo if created
+                 if (isset($data['label_logo']) && file_exists(public_path($data['label_logo']))) {
+                     unlink(public_path($data['label_logo']));
                  }
-
-                 DB::commit();
-                 return $redirect->with('success', "Delhivery B2B: " . ($b2bMsg ?: "Warehouse registered successfully."));
-
-             } else {
-                 $ekartSuccess = $apiResults['ekart']['status'] ?? false;
-                 $delhiverySuccess = $apiResults['delhivery']['status'] ?? false;
-
-                 $ekartMsg = $apiResults['ekart']['message'] ?? 'Unknown error';
-                 $delhiveryMsg = $apiResults['delhivery']['message'] ?? 'Unknown error';
-
-                 // If BOTH fail, rollback the warehouse creation entirely
-                 if (!$ekartSuccess && !$delhiverySuccess) {
-                     DB::rollBack();
-                     // Delete logo if created
-                     if (isset($data['label_logo']) && file_exists(public_path($data['label_logo']))) {
-                         unlink(public_path($data['label_logo']));
-                     }
-                     return redirect()->back()
-                         ->withInput()
-                         ->with('error', "Logistics registration failed on both providers:\n- Ekart: {$ekartMsg}\n- Delhivery B2C: {$delhiveryMsg}");
-                 }
-
-                 DB::commit();
-
-                 // Prepare success and error alerts
-                 $successMsgs = [];
-                 $errorMsgs = [];
-
-                 if ($ekartSuccess) {
-                     $successMsgs[] = "Ekart: " . ($ekartMsg ?: "Warehouse registered successfully.");
-                 } else {
-                     $errorMsgs[] = "Ekart: " . ($ekartMsg ?: "Registration failed.");
-                 }
-
-                 if ($delhiverySuccess) {
-                     $successMsgs[] = "Delhivery B2C: " . ($delhiveryMsg ?: "Warehouse registered successfully.");
-                 } else {
-                     $errorMsgs[] = "Delhivery B2C: " . ($delhiveryMsg ?: "Registration failed.");
-                 }
-
-                 if (!empty($successMsgs)) {
-                     $redirect = $redirect->with('success', implode(' | ', $successMsgs));
-                 }
-                 if (!empty($errorMsgs)) {
-                     $redirect = $redirect->with('error', implode(' | ', $errorMsgs));
-                 }
-
-                 return $redirect;
+                 return redirect()->back()
+                     ->withInput()
+                     ->with('error', "Logistics registration failed on all providers:\n- Ekart: {$ekartMsg}\n- Delhivery B2C: {$delhiveryMsg}\n- Delhivery B2B: {$delhiveryB2bMsg}");
              }
+
+             DB::commit();
+
+             // Prepare success and error alerts
+             $successMsgs = [];
+             $errorMsgs = [];
+
+             if ($ekartSuccess) {
+                 $successMsgs[] = "Ekart: " . ($ekartMsg ?: "Warehouse registered successfully.");
+             } else {
+                 $errorMsgs[] = "Ekart: " . ($ekartMsg ?: "Registration failed.");
+             }
+
+             if ($delhiverySuccess) {
+                 $successMsgs[] = "Delhivery B2C: " . ($delhiveryMsg ?: "Warehouse registered successfully.");
+             } else {
+                 $errorMsgs[] = "Delhivery B2C: " . ($delhiveryMsg ?: "Registration failed.");
+             }
+
+             if ($delhiveryB2bSuccess) {
+                 $successMsgs[] = "Delhivery B2B: " . ($delhiveryB2bMsg ?: "Warehouse registered successfully.");
+             } else {
+                 $errorMsgs[] = "Delhivery B2B: " . ($delhiveryB2bMsg ?: "Registration failed.");
+             }
+
+             if (!empty($successMsgs)) {
+                 $redirect = $redirect->with('success', implode(' | ', $successMsgs));
+             }
+             if (!empty($errorMsgs)) {
+                 $redirect = $redirect->with('error', implode(' | ', $errorMsgs));
+             }
+
+             return $redirect;
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Warehouse Store Error: ' . $e->getMessage());
@@ -351,58 +340,49 @@ class WarehouseController extends Controller
                 'contact_person' => $warehouse->user->name ?? $warehouse->contact_name,
             ];
 
-            if ($warehouse->type === 'B2B') {
-                // Delhivery B2B API call
-                $delhiveryB2bResult = null;
-                try {
-                    $b2bService = new \App\Services\DelhiveryB2BShipmentService();
-                    $delhiveryB2bResult = $b2bService->addaddress($addressData);
-                } catch (\Exception $e) {
-                    Log::error('Delhivery B2B Add Address Error: ' . $e->getMessage());
-                    $delhiveryB2bResult = ['status' => false, 'message' => $e->getMessage()];
-                }
-
-                Log::info('Logistics B2B Add Address Response', [
-                    'warehouse_id' => $warehouse->id,
-                    'delhivery_b2b_result' => $delhiveryB2bResult
-                ]);
-
-                return [
-                    'delhivery_b2b' => $delhiveryB2bResult
-                ];
-            } else {
-                // 1. Ekart API call
-                $ekartResult = null;
-                try {
-                    $ekartService = new \App\Services\EkartShipmentService();
-                    $ekartService->setCourierName('ekart');
-                    $ekartResult = $ekartService->addAddress($addressData);
-                } catch (\Exception $e) {
-                    Log::error('Ekart Add Address Error: ' . $e->getMessage());
-                    $ekartResult = ['status' => false, 'message' => $e->getMessage()];
-                }
-
-                // 2. Delhivery B2C API call
-                $delhiveryResult = null;
-                try {
-                    $delhiveryService = new \App\Services\DelhiveryShipmentService();
-                    $delhiveryResult = $delhiveryService->addAddress($addressData);
-                } catch (\Exception $e) {
-                    Log::error('Delhivery Add Address Error: ' . $e->getMessage());
-                    $delhiveryResult = ['status' => false, 'message' => $e->getMessage()];
-                }
-
-                Log::info('Logistics B2C Add Address Responses', [
-                    'warehouse_id' => $warehouse->id,
-                    'ekart_result' => $ekartResult,
-                    'delhivery_result' => $delhiveryResult
-                ]);
-
-                return [
-                    'ekart' => $ekartResult,
-                    'delhivery' => $delhiveryResult
-                ];
+            // 1. Ekart API call
+            $ekartResult = null;
+            try {
+                $ekartService = new \App\Services\EkartShipmentService();
+                $ekartService->setCourierName('ekart');
+                $ekartResult = $ekartService->addAddress($addressData);
+            } catch (\Exception $e) {
+                Log::error('Ekart Add Address Error: ' . $e->getMessage());
+                $ekartResult = ['status' => false, 'message' => $e->getMessage()];
             }
+
+            // 2. Delhivery B2C API call
+            $delhiveryResult = null;
+            try {
+                $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                $delhiveryResult = $delhiveryService->addAddress($addressData);
+            } catch (\Exception $e) {
+                Log::error('Delhivery Add Address Error: ' . $e->getMessage());
+                $delhiveryResult = ['status' => false, 'message' => $e->getMessage()];
+            }
+
+            // 3. Delhivery B2B API call
+            $delhiveryB2bResult = null;
+            try {
+                $b2bService = new \App\Services\DelhiveryB2BShipmentService();
+                $delhiveryB2bResult = $b2bService->addaddress($addressData);
+            } catch (\Exception $e) {
+                Log::error('Delhivery B2B Add Address Error: ' . $e->getMessage());
+                $delhiveryB2bResult = ['status' => false, 'message' => $e->getMessage()];
+            }
+
+            Log::info('Logistics Add Address Responses (All 3)', [
+                'warehouse_id' => $warehouse->id,
+                'ekart_result' => $ekartResult,
+                'delhivery_result' => $delhiveryResult,
+                'delhivery_b2b_result' => $delhiveryB2bResult
+            ]);
+
+            return [
+                'ekart' => $ekartResult,
+                'delhivery' => $delhiveryResult,
+                'delhivery_b2b' => $delhiveryB2bResult
+            ];
         } catch (\Exception $e) {
             Log::error('Logistics Add Address General Error', [
                 'warehouse_id' => $warehouse->id,

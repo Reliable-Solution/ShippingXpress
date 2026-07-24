@@ -872,7 +872,7 @@ if (!function_exists('getCityState')) {
     {
         if (empty($pincode)) return ['city' => '', 'state' => ''];
 
-        return cache()->remember('pincode_' . $pincode, 86400, function () use ($pincode) {
+        return cache()->remember('pincode_' . $pincode, 2592000, function () use ($pincode) {
             try {
                 $response = Http::withHeaders([
                     'User-Agent' => 'Mozilla/5.0 (compatible; GlobalNetworkBot/1.0)'
@@ -884,7 +884,7 @@ if (!function_exists('getCityState')) {
                         CURLOPT_SSL_VERIFYHOST => false,
                     ]
                 ])
-                ->timeout(10)
+                ->timeout(3)
                 ->get('https://api.postalpincode.in/pincode/' . $pincode);
 
                 $res = $response->json();

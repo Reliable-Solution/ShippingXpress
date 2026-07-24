@@ -22,7 +22,7 @@ class PickUpRequestRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'shipping_company' => 'required|string|max:255',
+            'shipping_company' => 'nullable|string|max:255',
             'warehouse_location' => 'required|string|max:255',
             'expected_package' => 'required|integer|min:1',
             'pickup_date' => 'required|date|after_or_equal:today',
