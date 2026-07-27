@@ -317,6 +317,46 @@ class ShopifyService
     }
 
     /**
+     * Register Shopify Webhooks
+     */
+    public function registerWebhooks(ShopifyIntegration $integration)
+    {
+        $accessToken = $this->adminApiToken ?: $integration->access_token;
+        if (!$accessToken) {
+            Log::error("Cannot register webhooks for {$integration->shop_url}: No access token available.");
+            return false;
+        }
+
+        $topics = ['orders/create', 'orders/updated'];
+        
+        foreach ($topics as $topic) {
+            $deliveryUrl = url("/shopify/webhook/" . str_replace('/', '-', $topic));
+            
+            $url = "https://{$integration->shop_url}/admin/api/2025-01/webhooks.json";
+
+            $response = Http::withHeaders([
+                'X-Shopify-Access-Token' => $accessToken,
+            ])->post($url, [
+                'webhook' => [
+                    'topic' => $topic,
+                    'address' => $deliveryUrl,
+                    'format' => 'json'
+                ]
+            ]);
+
+            if ($response->successful()) {
+                Log::info("Successfully registered Shopify webhook: {$topic} for {$integration->shop_url}");
+            } else {
+                Log::error("Failed to register Shopify webhook: {$topic} for {$integration->shop_url}", [
+                    'status' => $response->status(),
+                    'body' => $response->body()
+                ]);
+            }
+        }
+        return true;
+    }
+
+    /**
      * Verify Shopify Webhook HMAC
      */
     public function verifyWebhook($data, $hmacHeader)

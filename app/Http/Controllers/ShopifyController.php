@@ -68,7 +68,7 @@ class ShopifyController extends Controller
 
         if ($tokenData && isset($tokenData['access_token'])) {
             // $shop from Shopify is already the full domain (e.g. store.myshopify.com)
-            ShopifyIntegration::updateOrCreate(
+            $integration = ShopifyIntegration::updateOrCreate(
                 ['user_id' => Auth::id(), 'shop_url' => $shop],
                 [
                     'access_token' => $tokenData['access_token'],
@@ -77,6 +77,9 @@ class ShopifyController extends Controller
                     'is_active' => true
                 ]
             );
+
+            // Automatically register webhooks
+            $this->shopifyService->registerWebhooks($integration);
 
             return redirect()->route('admin.integrations')->with('success', 'Shopify store connected successfully!');
         }
@@ -270,6 +273,9 @@ class ShopifyController extends Controller
     {
         // 1. Detect topic and basic headers
         $topic = $request->header('X-Shopify-Topic', $topic);
+        if ($topic) {
+            $topic = str_replace('-', '/', $topic);
+        }
         $hmacHeader = $request->header('X-Shopify-Hmac-Sha256');
         $webhookId = $request->header('X-Shopify-Webhook-Id');
         $shopDomain = $request->header('X-Shopify-Shop-Domain');
@@ -326,6 +332,13 @@ class ShopifyController extends Controller
                     $integration = ShopifyIntegration::where('shop_url', $shopDomain)->first();
                     if ($integration) {
                         $this->processWebhookOrder($payload, $integration);
+                    }
+                    break;
+                    
+                case 'orders/updated':
+                    $integration = ShopifyIntegration::where('shop_url', $shopDomain)->first();
+                    if ($integration) {
+                        $this->processWebhookOrderUpdate($payload, $integration);
                     }
                     break;
                     
@@ -445,6 +458,69 @@ class ShopifyController extends Controller
                         'updated_at' => date('Y-m-d H:i:s'),
                     ]);
                 }
+            }
+        });
+    }
+
+    /**
+     * Helper to process Order Update JSON from Webhooks (REST format)
+     */
+    private function processWebhookOrderUpdate($order, $integration)
+    {
+        $shopifyId = (string) $order['id'];
+
+        $courier = Courier::where('vendor_id', $integration->user_id)
+            ->where('shopify_id', $shopifyId)
+            ->first();
+
+        if (!$courier) {
+            // Fallback: If the order doesn't exist locally yet, create it.
+            $this->processWebhookOrder($order, $integration);
+            return;
+        }
+
+        DB::transaction(function () use ($order, $courier) {
+            // 1. Update Courier Order fields
+            $status = strtoupper($order['financial_status'] ?? '');
+            $isCod = ($status === 'PENDING');
+            $totalAmount = $order['total_price'] ?? 0;
+
+            $courier->update([
+                'payment_method' => $isCod ? 'COD' : 'Prepaid',
+                'cod_amt' => $isCod ? $totalAmount : 0,
+            ]);
+
+            // 2. Update Shipping/Billing Details
+            $address = $order['shipping_address'] ?? $order['billing_address'] ?? [];
+            
+            if (!empty($address)) {
+                $addr1 = $address['address1'] ?? '';
+                $city = $address['city'] ?? '';
+                $state = $address['province'] ?? '';
+                $zip = $address['zip'] ?? '';
+                $country = $address['country'] ?? '';
+
+                $courier->shippingDetail()->updateOrCreate(
+                    ['courier_id' => $courier->id],
+                    [
+                        'address_1' => $addr1,
+                        'city' => $city,
+                        'state' => $state,
+                        'pin_code' => $zip,
+                        'country' => $country,
+                    ]
+                );
+
+                $courier->billingDetail()->updateOrCreate(
+                    ['courier_id' => $courier->id],
+                    [
+                        'address_1' => $addr1,
+                        'city' => $city,
+                        'state' => $state,
+                        'pin_code' => $zip,
+                        'country' => $country,
+                    ]
+                );
             }
         });
     }
