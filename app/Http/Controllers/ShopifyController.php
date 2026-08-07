@@ -468,12 +468,20 @@ class ShopifyController extends Controller
     private function processWebhookOrderUpdate($order, $integration)
     {
         $shopifyId = (string) $order['id'];
+        Log::info("Shopify Webhook processWebhookOrderUpdate started", [
+            'shopify_id' => $shopifyId,
+            'shop' => $integration->shop_url,
+            'vendor_id' => $integration->user_id
+        ]);
 
         $courier = Courier::where('vendor_id', $integration->user_id)
             ->where('shopify_id', $shopifyId)
             ->first();
 
         if (!$courier) {
+            Log::info("Shopify Webhook processWebhookOrderUpdate: Order not found locally, falling back to processWebhookOrder", [
+                'shopify_id' => $shopifyId
+            ]);
             // Fallback: If the order doesn't exist locally yet, create it.
             $this->processWebhookOrder($order, $integration);
             return;
@@ -486,6 +494,12 @@ class ShopifyController extends Controller
             $totalAmount = $order['total_price'] ?? 0;
 
             $courier->update([
+                'payment_method' => $isCod ? 'COD' : 'Prepaid',
+                'cod_amt' => $isCod ? $totalAmount : 0,
+            ]);
+
+            Log::info("Shopify Webhook processWebhookOrderUpdate: Updated Courier fields", [
+                'courier_id' => $courier->id,
                 'payment_method' => $isCod ? 'COD' : 'Prepaid',
                 'cod_amt' => $isCod ? $totalAmount : 0,
             ]);
@@ -521,6 +535,17 @@ class ShopifyController extends Controller
                         'country' => $country,
                     ]
                 );
+
+                Log::info("Shopify Webhook processWebhookOrderUpdate: Updated Shipping/Billing details", [
+                    'courier_id' => $courier->id,
+                    'address' => [
+                        'address_1' => $addr1,
+                        'city' => $city,
+                        'state' => $state,
+                        'pin_code' => $zip,
+                        'country' => $country,
+                    ]
+                ]);
             }
         });
     }

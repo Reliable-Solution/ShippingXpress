@@ -1622,12 +1622,14 @@ $moduleName = 'Orders';
                     response.rates.forEach(function(courier) {
                         let logoClass = courier.key.includes('ekart') ? 'ekart' :
                             (courier.key.includes('delhivery') ? 'delhivery' :
-                                (courier.key.includes('xpressbees') ? 'xpressbees' : 'dtdc'));
+                                (courier.key.includes('xpressbees') ? 'xpressbees' : 
+                                    (courier.key.includes('amazon') ? 'amazon' : 'dtdc')));
 
                         let logoPath = "{{ asset('img/') }}/" + (
                             logoClass === 'delhivery' ? 'delhivery-logo-png_seeklogo-356432.png' :
                             (logoClass === 'ekart' ? 'ekart-logo-png_seeklogo-664179.png' :
-                                (logoClass === 'xpressbees' ? 'Logo.png' : 'file-5fd13c93-273e-47f7-9e9d-2c24c1c6f3d8.jpg'))
+                                (logoClass === 'xpressbees' ? 'Logo.png' : 
+                                    (logoClass === 'amazon' ? 'amazon.png' : 'file-5fd13c93-273e-47f7-9e9d-2c24c1c6f3d8.jpg')))
                         );
 
                         courierHtml += `

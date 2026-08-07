@@ -5416,6 +5416,138 @@ class CourierOrderController extends Controller
         ]);
     }
 
+    public function createAmazonShipment(Request $request)
+    {
+        $request->validate([
+            'order_ids' => 'required|array',
+            'order_ids.*' => 'exists:couriers,id',
+            'courier_company' => 'nullable|string',
+        ]);
+
+        $courierCompany = $request->input('courier_company', 'Amazon');
+
+        $amazonService = new \App\Services\Amazonservice();
+
+        $successCount = 0;
+        $failedOrders = [];
+
+        foreach ($request->order_ids as $orderId) {
+            $courier = Courier::with([
+                'billingDetail',
+                'shippingDetail',
+                'products',
+                'vendor',
+                'warehouse.user'
+            ])->find($orderId);
+
+            if (!$courier) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Order not found'
+                ];
+                continue;
+            }
+
+            $grandTotal = $courier->products->sum(function ($product) {
+                return (float)$product->qty * (float)$product->amount;
+            });
+
+            $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
+            // --- Recalculate Shipping Charges for Amazon ---
+            \Log::info("Recalculating shipment charges for Amazon", ["order_id" => $courier->order_id]);
+            $calcCodCharge = 0;
+            $newRate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id,
+                $courier->weight,
+                $finalAmount,
+                $courier->payment_method,
+                $courier->transport_mode ?? 'Surface',
+                $courier->warehouse->zip_code ?? null,
+                $courier->shippingDetail->pin_code,
+                $courier->warehouse_id,
+                'Amazon Shipping',
+                $calcCodCharge
+            );
+
+            if ($newRate > 0) {
+                $courier->shipping_charges = $newRate;
+                $courier->cod_charges = $calcCodCharge;
+                $courier->save();
+                \Log::info("Shipment charge updated to: " . $newRate);
+            }
+
+            // Check for sufficient wallet balance
+            $deductAmount = floatval($courier->shipping_charges);
+            $vendor = $courier->vendor;
+
+            if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $msg = 'Insufficient wallet balance';
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => $msg
+                ];
+                $courier->error = $msg;
+                $courier->save();
+                continue;
+            }
+
+            $payload = $amazonService->preparePayload($courier, $finalAmount);
+
+            $result = $amazonService->createShipment($payload);
+
+            if ($result['status']) {
+                $courier->courier_company = 'amazon';
+                $courier->status = 1;
+                $courier->awb_number = $result['data']['shipmentId'] ?? $result['data']['trackingId'] ?? null;
+                $courier->error = null;
+                $courier->save();
+
+                // Deduct from wallet balance
+                if (isset($vendor)) {
+                    $vendor->wallet_balance -= $deductAmount;
+                    $vendor->save();
+
+                    // Create Passbook Entry
+                    Passbook::create([
+                        'user_id' => $vendor->id,
+                        'description' => "Amazon Shipment Created (AWB: {$courier->awb_number})",
+                        'credit' => 0,
+                        'debit' => $deductAmount,
+                        'balance' => $vendor->wallet_balance,
+                        'courier_id' => $courier->id,
+                    ]);
+
+                    \Log::info('Wallet balance deducted for Amazon shipment creation', [
+                        'order_id' => $courier->order_id,
+                        'vendor_id' => $vendor->id,
+                        'amount' => $deductAmount
+                    ]);
+                }
+
+                $successCount++;
+            } else {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => $result['message']
+                ];
+                $courier->error = $result['message'];
+                $courier->save();
+            }
+        }
+
+        $status = empty($failedOrders);
+
+        return response()->json([
+            'status' => $status,
+            'message' => $status
+                ? "Successfully created $successCount shipments"
+                : "Some shipments failed",
+            'success_count' => $successCount,
+            'failed_orders' => $failedOrders
+        ]);
+    }
+
     /**
      * Dynamic update for inline editing
      */
@@ -6081,6 +6213,7 @@ class CourierOrderController extends Controller
                 $companies = [
                     'Delhivery' => 'Delhivery Air',
                     'DTDC' => 'DTDC AIR',
+                    'Amazon' => 'Amazon Shipping',
                 ];
             } else {
                 $companies = [
@@ -6088,6 +6221,7 @@ class CourierOrderController extends Controller
                     'Xpressbees' => 'Xpressbees',
                     'Delhivery' => 'Delhivery Surface',
                     'DTDC' => 'DTDC Surface',
+                    'Amazon' => 'Amazon Shipping',
                 ];
             }
         }
@@ -6182,6 +6316,8 @@ class CourierOrderController extends Controller
             return $this->createDelhiveryShipment($request);
         } elseif (str_contains($courierCompany, 'dtdc')) {
             return $this->createDtdcShipment($request);
+        } elseif (str_contains($courierCompany, 'amazon')) {
+            return $this->createAmazonShipment($request);
         }
 
         return response()->json(['status' => false, 'message' => 'Invalid courier partner selected']);
@@ -6206,6 +6342,7 @@ class CourierOrderController extends Controller
             else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
             if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
             else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
+            else if (str_contains($searchCompany, 'amazon')) $searchCompany = 'Amazon Shipping';
 
             // Get the vendor's assigned rate cart or fallback to default
             $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();
