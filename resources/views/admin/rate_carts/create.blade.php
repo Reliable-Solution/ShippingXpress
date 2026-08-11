@@ -26,7 +26,7 @@ $moduleName = 'Add Rate Card';
 </style>
 
 @php
-$companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air', 'Delhivery B2B', 'DTDC Surface', 'DTDC AIR', 'Amazon Shipping'];
+$companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air', 'Delhivery B2B', 'DTDC Surface', 'DTDC AIR', 'Amazon Shipping', 'Shadowfax'];
 @endphp
 
 <div class="row">

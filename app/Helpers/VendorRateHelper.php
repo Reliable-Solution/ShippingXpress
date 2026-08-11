@@ -163,6 +163,7 @@ class VendorRateHelper
                 if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
                 else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
                 else if (str_contains($searchCompany, 'amazon')) $searchCompany = 'Amazon Shipping';
+                else if (str_contains($searchCompany, 'shadowfax')) $searchCompany = 'Shadowfax';
 
                 $rateItem = $rateCart->items()
                     ->where('company_name', 'LIKE', "%$searchCompany%")

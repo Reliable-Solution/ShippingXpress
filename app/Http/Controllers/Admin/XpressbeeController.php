@@ -1536,6 +1536,51 @@ class XpressbeeController extends Controller
                         }
                     }            
             }
+
+            else if(!empty($orderData) && $OrderId != "" && $orderData->courier_company == 'amazon')
+            {
+                $amazonService = new \App\Services\Amazonservice();
+                $amazonService->setCourierName('amazon');
+
+                $ndrActionMap = [
+                    're-attempt' => 'RESCHEDULE',
+                    'change_address' => 'RESCHEDULE',
+                ];
+                $ndrAction = $ndrActionMap[$action] ?? 'RESCHEDULE';
+
+                $ndrRequestData = [];
+                if (!empty($reattemptdate)) {
+                    $ndrRequestData['rescheduleDate'] = date('Y-m-d\TH:i:s\Z', strtotime($reattemptdate));
+                }
+                if (!empty($alternateCustomerAddress)) {
+                    $ndrRequestData['additionalAddressNotes'] = $alternateCustomerAddress;
+                } elseif (!empty($remarks)) {
+                    $ndrRequestData['additionalAddressNotes'] = $remarks;
+                }
+
+                $result = $amazonService->sendNdrFeedback($orderData->awb_number, $ndrAction, $ndrRequestData);
+
+                if ($result['status']) {
+                    DB::table('couriers')
+                        ->where('order_id', $OrderId)
+                        ->update([
+                            'ndr_status' => 2,
+                            'ndr_type' => $action
+                        ]);
+
+                    $reponse = [
+                        'status' => true,
+                        'data' => [],
+                        'message' => $result['message'] ?? 'NDR action processed successfully'
+                    ];
+                } else {
+                    $reponse = [
+                        'status' => false,
+                        'data' => [],
+                        'message' => $result['message'] ?? 'Issue in Amazon NDR API'
+                    ];
+                }
+            }
                 
             else
             {

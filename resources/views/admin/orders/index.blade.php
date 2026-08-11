@@ -513,6 +513,8 @@ $moduleName = 'Orders';
                     <button class="btn btn-sm btn-outline-secondary courier-filter-btn text-nowrap" data-courier="delhivery">Delhivery (<span class="count">0</span>)</button>
                     <button class="btn btn-sm btn-outline-secondary courier-filter-btn text-nowrap" data-courier="ekart">Ekart (<span class="count">0</span>)</button>
                     <button class="btn btn-sm btn-outline-secondary courier-filter-btn text-nowrap" data-courier="dtdc_surface">DTDC (<span class="count">0</span>)</button>
+                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn text-nowrap" data-courier="amazon">Amazon (<span class="count">0</span>)</button>
+                    <button class="btn btn-sm btn-outline-secondary courier-filter-btn text-nowrap" data-courier="shadowfax">Shadowfax (<span class="count">0</span>)</button>
                 </div>
             </div>
 
@@ -1623,13 +1625,15 @@ $moduleName = 'Orders';
                         let logoClass = courier.key.includes('ekart') ? 'ekart' :
                             (courier.key.includes('delhivery') ? 'delhivery' :
                                 (courier.key.includes('xpressbees') ? 'xpressbees' : 
-                                    (courier.key.includes('amazon') ? 'amazon' : 'dtdc')));
+                                    (courier.key.includes('amazon') ? 'amazon' : 
+                                        (courier.key.includes('shadowfax') ? 'shadowfax' : 'dtdc'))));
 
                         let logoPath = "{{ asset('img/') }}/" + (
                             logoClass === 'delhivery' ? 'delhivery-logo-png_seeklogo-356432.png' :
                             (logoClass === 'ekart' ? 'ekart-logo-png_seeklogo-664179.png' :
                                 (logoClass === 'xpressbees' ? 'Logo.png' : 
-                                    (logoClass === 'amazon' ? 'amazon.png' : 'file-5fd13c93-273e-47f7-9e9d-2c24c1c6f3d8.jpg')))
+                                    (logoClass === 'amazon' ? 'amazon.png' : 
+                                        (logoClass === 'shadowfax' ? 'shadowfax.png' : 'file-5fd13c93-273e-47f7-9e9d-2c24c1c6f3d8.jpg'))))
                         );
 
                         courierHtml += `

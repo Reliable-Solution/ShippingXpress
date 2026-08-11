@@ -330,6 +330,301 @@ class Amazonservice
     }
 
     /**
+     * Cancel shipment via Amazon Selling Partner API
+     *
+     * @param string $shipmentId
+     * @return array
+     */
+    public function cancelShipment($shipmentId): array
+    {
+        try {
+            if (!$shipmentId) {
+                return [
+                    'status' => false,
+                    'message' => 'Shipment ID is required for cancellation.'
+                ];
+            }
+
+            $token = $this->getValidToken();
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'Failed to obtain a valid access token.'
+                ];
+            }
+
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            $baseUrl = ($credential && $credential->api_url) ? $credential->api_url : env('AMAZON_SHIPPING_BASE_URL', 'https://sellingpartnerapi-eu.amazon.com');
+            $url = rtrim($baseUrl, '/') . '/shipping/v2/shipments/' . $shipmentId . '/cancel';
+
+            $response = Http::withHeaders([
+                'accept' => 'application/json',
+                'x-amz-access-token' => $token,
+            ])->put($url);
+
+            Log::info('Amazon Cancel Shipment Response', [
+                'shipment_id' => $shipmentId,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            if ($response->successful()) {
+                return [
+                    'status' => true,
+                    'data' => $response->json(),
+                    'message' => 'Shipment cancelled successfully'
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $response->json()['message'] ?? 'Failed to cancel shipment',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Amazon Cancel Shipment Error', [
+                'shipment_id' => $shipmentId,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Get tracking status from Amazon Selling Partner API
+     *
+     * @param string $awbNumber (trackingId)
+     * @return array
+     */
+    public function getTrackingStatus($awbNumber): array
+    {
+        try {
+            if (!$awbNumber) {
+                return [
+                    'status' => false,
+                    'message' => 'Tracking ID (AWB) is required.'
+                ];
+            }
+
+            $token = $this->getValidToken();
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'Failed to obtain a valid access token.'
+                ];
+            }
+
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            $baseUrl = ($credential && $credential->api_url) ? $credential->api_url : env('AMAZON_SHIPPING_BASE_URL', 'https://sellingpartnerapi-eu.amazon.com');
+            $url = rtrim($baseUrl, '/') . '/shipping/v2/tracking';
+
+            $response = Http::withHeaders([
+                'accept' => 'application/json',
+                'x-amz-access-token' => $token,
+            ])->get($url, [
+                'trackingId' => $awbNumber,
+                'carrierId' => 'ATS'
+            ]);
+
+            Log::info('Amazon Tracking Response', [
+                'tracking_id' => $awbNumber,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            if ($response->successful()) {
+                $responseData = $response->json();
+                
+                $eventHistory = $responseData['payload']['eventHistory'] ?? [];
+                
+                // Sort eventHistory by eventTime descending (latest first)
+                usort($eventHistory, function ($a, $b) {
+                    $timeA = strtotime($a['eventTime'] ?? '0');
+                    $timeB = strtotime($b['eventTime'] ?? '0');
+                    return $timeB - $timeA;
+                });
+
+                $latestEvent = !empty($eventHistory) ? $eventHistory[0] : null;
+                $eventCode = $latestEvent['eventCode'] ?? null;
+                $eventTime = $latestEvent['eventTime'] ?? null;
+
+                $courierStatus = $this->mapAmazonStatusToCourierStatus($eventCode);
+
+                $descriptionMap = [
+                    'ReadyForReceive' => 'Package has been created and is ready for pickup at the shippers location.',
+                    'PickupDone' => 'Package has been picked up by the service provider.',
+                    'Delivered' => 'Package has been delivered.',
+                    'Departed' => 'Package has departed from a particular location in carrier network.',
+                    'DeliveryAttempted' => 'Delivery was attempted, but was unsuccessful.',
+                    'Lost' => 'Package is lost.',
+                    'OutForDelivery' => 'Package is out for delivery.',
+                    'ArrivedAtCarrierFacility' => 'Package is in transit and has been received at a carrier location.',
+                    'Rejected' => 'Package was rejected by the recipient.',
+                    'Undeliverable' => 'Package is undeliverable.',
+                    'PickupCancelled' => 'Pickup scheduled for the package was cancelled.',
+                    'ReturnInitiated' => 'Return label has been generated.',
+                    'AvailableForPickup' => 'Package held for recipient pickup.',
+                    'RecipientRequestedAlternateDeliveryTiming' => 'Recipient has requested an update to their delivery date.',
+                    'PackageReceivedByCarrier' => 'Package has been received at a carrier location.',
+                ];
+
+                $statusMessage = $descriptionMap[$eventCode] ?? $eventCode ?? 'Tracking status updated';
+
+                Log::info('Amazon Tracking Mapped', [
+                    'awb' => $awbNumber,
+                    'event_code' => $eventCode,
+                    'courier_status' => $courierStatus,
+                    'event_time' => $eventTime,
+                    'message' => $statusMessage
+                ]);
+
+                return [
+                    'status' => true,
+                    'courier_status' => $courierStatus,
+                    'amazon_event_code' => $eventCode,
+                    'message' => $statusMessage,
+                    'event_time' => $eventTime,
+                    'data' => $responseData
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $response->json()['message'] ?? 'Failed to retrieve tracking status',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Amazon Tracking Error', [
+                'tracking_id' => $awbNumber,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
+     * Map Amazon event code to local courier status
+     *
+     * @param string|null $eventCode
+     * @return int
+     */
+    protected function mapAmazonStatusToCourierStatus($eventCode): int
+    {
+        if (empty($eventCode)) {
+            return 0;
+        }
+
+        $statusMap = [
+            'ReadyForReceive' => 1,
+            'PickupDone' => 4,
+            'Delivered' => 8,
+            'Departed' => 5,
+            'DeliveryAttempted' => 14,
+            'Lost' => 15,
+            'OutForDelivery' => 7,
+            'ArrivedAtCarrierFacility' => 5,
+            'Rejected' => 10,
+            'Undeliverable' => 10,
+            'PickupCancelled' => 2,
+            'ReturnInitiated' => 10,
+            'AvailableForPickup' => 14,
+            'RecipientRequestedAlternateDeliveryTiming' => 14,
+            'PackageReceivedByCarrier' => 5,
+        ];
+
+        return $statusMap[$eventCode] ?? 0;
+    }
+
+    /**
+     * Send NDR feedback via Amazon Selling Partner API
+     *
+     * @param string $trackingId
+     * @param string $ndrAction
+     * @param array $ndrRequestData
+     * @return array
+     */
+    public function sendNdrFeedback($trackingId, $ndrAction, array $ndrRequestData = []): array
+    {
+        try {
+            if (!$trackingId) {
+                return [
+                    'status' => false,
+                    'message' => 'Tracking ID (AWB) is required.'
+                ];
+            }
+
+            $token = $this->getValidToken();
+            if (!$token) {
+                return [
+                    'status' => false,
+                    'message' => 'Failed to obtain a valid access token.'
+                ];
+            }
+
+            $credential = CourierCredential::getByCourierName($this->courierName);
+            $baseUrl = ($credential && $credential->api_url) ? $credential->api_url : env('AMAZON_SHIPPING_BASE_URL', 'https://sellingpartnerapi-eu.amazon.com');
+            $url = rtrim($baseUrl, '/') . '/shipping/v2/ndrFeedback';
+
+            $payload = [
+                'ndrAction' => $ndrAction,
+                'trackingId' => $trackingId
+            ];
+
+            if (!empty($ndrRequestData)) {
+                $payload['ndrRequestData'] = $ndrRequestData;
+            }
+
+            $response = Http::withHeaders([
+                'accept' => 'application/json',
+                'content-type' => 'application/json',
+                'x-amz-access-token' => $token,
+            ])->post($url, $payload);
+
+            Log::info('Amazon NDR Feedback Response', [
+                'tracking_id' => $trackingId,
+                'ndr_action' => $ndrAction,
+                'status' => $response->status(),
+                'response' => $response->json()
+            ]);
+
+            if ($response->successful()) {
+                return [
+                    'status' => true,
+                    'data' => $response->json(),
+                    'message' => 'NDR feedback sent successfully'
+                ];
+            }
+
+            return [
+                'status' => false,
+                'message' => $response->json()['message'] ?? 'Failed to send NDR feedback',
+                'error' => $response->json()
+            ];
+
+        } catch (\Exception $e) {
+            Log::error('Amazon NDR Feedback Error', [
+                'tracking_id' => $trackingId,
+                'error' => $e->getMessage()
+            ]);
+
+            return [
+                'status' => false,
+                'message' => 'Exception: ' . $e->getMessage()
+            ];
+        }
+    }
+
+    /**
      * Update token in database
      *
      * @param string $token
