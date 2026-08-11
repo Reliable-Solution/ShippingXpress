@@ -19,9 +19,7 @@ yarn-error.log
 /public/vendor/profile/
 /public/vendor/id_proof/
 /public/img/
-.env
 config.bat
-.env.production
 branch_structure.json
 temp_auto_push.bat
 temp_interactive_push.bat

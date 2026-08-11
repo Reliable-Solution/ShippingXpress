@@ -86,6 +86,16 @@ class TrackingController extends Controller
                     $trackingResult = $service->getTrackingStatus($awbNumber);
                     break;
 
+                case 'amazon':
+                    $service = new \App\Services\Amazonservice();
+                    $trackingResult = $service->getTrackingStatus($awbNumber);
+                    break;
+
+                case 'shadowfax':
+                    $service = new \App\Services\Shadowfaxservice();
+                    $trackingResult = $service->getTrackingStatus($awbNumber);
+                    break;
+
                 default:
                     return [
                         'status' => false,

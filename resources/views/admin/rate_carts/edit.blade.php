@@ -25,7 +25,7 @@ $moduleName = 'Edit Rate Card';
 </style>
 
 @php
-$companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air', 'Delhivery B2B', 'DTDC Surface', 'DTDC AIR'];
+$companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air', 'Delhivery B2B', 'DTDC Surface', 'DTDC AIR', 'Amazon Shipping', 'Shadowfax'];
 @endphp
 
 <div class="row">
@@ -133,6 +133,43 @@ $companies = ['Xpressbees','Ekart Logistics','Delhivery Surface','Delhivery Air'
                           </td>
                           </tr>
                       @endforeach
+                    @else
+                      <tr>
+                        <td>
+                          <input type="number" step="0.1"
+                            name="companies[{{ $companyIndex }}][rate_details][0.5][weight]"
+                            value="0.5"
+                            class="form-control weight-input"
+                            required>
+                        </td>
+
+                        @foreach(['within_city','within_state','regional','metro','roi','ne_jk','cod_charges'] as $zone)
+                          <td>
+                              <input type="text"
+                              name="companies[{{ $companyIndex }}][rate_details][0.5][{{ $zone }}]"
+                              class="form-control"
+                              placeholder="00|00"
+                              required>
+                          </td>
+                        @endforeach
+
+                        <td>
+                          <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="companies[{{ $companyIndex }}][rate_details][0.5][cod_disabled]" value="1">
+                          </div>
+                        </td>
+                        <td>
+                          <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="companies[{{ $companyIndex }}][rate_details][0.5][rto_disabled]" value="1">
+                          </div>
+                        </td>
+
+                        <td>
+                            <button type="button" class="btn btn-danger btn-sm remove-row">
+                            <i class="bx bx-trash"></i>
+                            </button>
+                        </td>
+                      </tr>
                     @endif
                   </tbody>
                 </table>

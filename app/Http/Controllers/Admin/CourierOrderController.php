@@ -371,7 +371,7 @@ class CourierOrderController extends Controller
                                     </li>';
                             }
 
-                    if ($row->status >= 1 && in_array($row->courier_company, ['xpressbees', 'delhivery', 'ekart', 'dtdc'])) {
+                    if ($row->status >= 1 && in_array($row->courier_company, ['xpressbees', 'delhivery', 'ekart', 'dtdc', 'amazon', 'shadowfax'])) {
                         $labelUrl = route('admin.labelPrint', ['orderId' => $row->id]);
                         $actions .= '
                             <li>
@@ -628,7 +628,7 @@ class CourierOrderController extends Controller
             }
         }
 
-        $couriers = ['xpressbees', 'delhivery', 'ekart', 'dtdc_surface', 'dtdc_air', 'delhivery_air', 'dtdc'];
+        $couriers = ['xpressbees', 'delhivery', 'ekart', 'dtdc_surface', 'dtdc_air', 'delhivery_air', 'dtdc', 'amazon', 'shadowfax'];
         $counts = [];
         
         // Group by courier_company to get counts in one query
@@ -1981,6 +1981,8 @@ class CourierOrderController extends Controller
                         return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>';
                     } else if ($row->courier_status == 1 && $row->courier_company == 'ekart') {
                         return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>';
+                    } else if ($row->courier_status == 1 && $row->courier_company == 'amazon') {
+                        return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>';
                     } else if ($row->courier_status == 2) {
                         return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable">Order Cancel</button>';
                     } else if ($row->courier_status == 3) {
@@ -2653,6 +2655,14 @@ class CourierOrderController extends Controller
                             $dtdcService = new \App\Services\DTDCShipmentService();
                             $result = $dtdcService->cancelShipment($awbNumber, $courier->id);
                             break;
+                        case 'amazon':
+                            $amazonService = new \App\Services\Amazonservice();
+                            $result = $amazonService->cancelShipment($courier->shipping_id);
+                            break;
+                        case 'shadowfax':
+                            $shadowfaxService = new \App\Services\Shadowfaxservice();
+                            $result = $shadowfaxService->cancelShipment($awbNumber);
+                            break;
                         default:
                             $result = ['status' => true];
                     }
@@ -2708,6 +2718,7 @@ class CourierOrderController extends Controller
                         // Map company name as per VendorRateHelper logic
                         $searchCompany = strtolower($companyName);
                         if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
+                        if (str_contains($searchCompany, 'amazon')) $searchCompany = 'Amazon Shipping';
                         if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
                         if (str_contains($searchCompany, 'delhivery b2b')) $searchCompany = 'Delhivery B2B';
                         else if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
@@ -4423,6 +4434,258 @@ class CourierOrderController extends Controller
     }
 
     /**
+     * Create Shadowfax shipment for bulk orders
+     */
+    public function createShadowfaxShipment(Request $request)
+    {
+        $request->validate([
+            'order_ids' => 'required|array',
+            'order_ids.*' => 'exists:couriers,id',
+            'courier_company' => 'nullable|string',
+            'eway_no' => 'nullable|string',
+            'transport_id' => 'nullable|string'
+        ]);
+
+        $courierCompany = $request->input('courier_company', 'shadowfax');
+
+        $shadowfaxService = new \App\Services\Shadowfaxservice();
+        $shadowfaxService->setCourierName($courierCompany);
+
+        $successCount = 0;
+        $failedOrders = [];
+
+        foreach ($request->order_ids as $orderId) {
+            $courier = Courier::with([
+                'billingDetail',
+                'shippingDetail',
+                'products',
+                'vendor',
+                'vendor.vendorDetails',
+                'qcQuestion',
+                'warehouse.user'
+            ])->find($orderId);
+
+            if (!$courier) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Order not found'
+                ];
+                continue;
+            }
+
+            $grandTotal = $courier->products->sum(function ($product) {
+                return (float)$product->qty * (float)$product->amount;
+            });
+
+            $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
+            if ($finalAmount > 50000) {
+                $ewayVal = $request->eway_no ?? $courier->eway_no;
+                $transportVal = $request->transport_id ?? $courier->transport_id;
+
+                if (empty($ewayVal) || empty($transportVal)) {
+                    $msg = 'E-way bill number and Transport ID are required for orders above ₹50,000';
+                    $failedOrders[] = [
+                        'order_id' => $orderId,
+                        'message' => $msg
+                    ];
+                    $courier->error = $msg;
+                    $courier->save();
+                    continue;
+                }
+            }
+
+            \Log::info("Recalculating shipment charges for Shadowfax", ['order_id' => $courier->order_id]);
+            $calcCodCharge = 0;
+            $newRate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id,
+                $courier->weight,
+                $finalAmount,
+                $courier->payment_method,
+                $courier->transport_mode ?? 'Surface',
+                $courier->warehouse->zip_code ?? null,
+                $courier->shippingDetail->pin_code,
+                $courier->warehouse_id,
+                'Shadowfax',
+                $calcCodCharge
+            );
+
+            if ($newRate > 0) {
+                $courier->shipping_charges = $newRate;
+                $courier->cod_charges = $calcCodCharge;
+                $courier->save();
+                \Log::info("Shipment charge updated to: " . $newRate);
+            }
+
+            $deductAmount = floatval($courier->shipping_charges);
+            $vendor = $courier->vendor;
+
+            if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $msg = 'Insufficient wallet balance';
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => $msg
+                ];
+                $courier->error = $msg;
+                $courier->save();
+                continue;
+            }
+
+            $firstProduct = $courier->products->first();
+
+            $orderData = [
+                'order_id' => $courier->order_id,
+                'courier_type' => $courier->courier_type,
+                'payment_method' => $courier->payment_method,
+                'weight' => $courier->weight / 1000,
+                'length' => $courier->length,
+                'breadth' => $courier->breadth,
+                'height' => $courier->height,
+                'volumetric_weight' => $courier->volumetric_weight,
+                'vol_weight' => $courier->vol_weight,
+                'shipping_charges' => $courier->shipping_charges,
+                'cod_charges' => $courier->cod_charges,
+                'cod_amt' => $courier->cod_amt,
+                'tax_amount' => $courier->tax_amount,
+                'discount' => $courier->discount,
+                'seller_name' => $courier->seller_name,
+                'return_reason' => $courier->return_reason,
+                'eway_number' => $request->eway_no ?? $courier->eway_no,
+
+                'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
+                'customer_phone' => $courier->shippingDetail->phone,
+                'customer_alternate_phone' => $courier->shippingDetail->Alternative_phoneno ?? '',
+                'customer_address' => $courier->shippingDetail->address_1 . ($courier->shippingDetail->address_2 ? ', ' . $courier->shippingDetail->address_2 : ''),
+                'customer_address_1' => $courier->shippingDetail->address_1,
+                'customer_address_2' => $courier->shippingDetail->address_2 ?? '',
+                'customer_city' => $courier->shippingDetail->city,
+                'customer_state' => $courier->shippingDetail->state,
+                'customer_pincode' => $courier->shippingDetail->pin_code,
+                'customer_company_name' => $courier->shippingDetail->company_name ?? '',
+
+                'billing_name' => $courier->billingDetail->first_name . ' ' . ($courier->billingDetail->last_name ?? ''),
+                'billing_address' => $courier->billingDetail->address_1 . ($courier->billingDetail->address_2 ? ', ' . $courier->billingDetail->address_2 : ''),
+                'billing_city' => $courier->billingDetail->city,
+                'billing_state' => $courier->billingDetail->state,
+                'billing_pincode' => $courier->billingDetail->pin_code,
+                'billing_phone' => $courier->billingDetail->phone,
+                'billing_gst_number' => $courier->billingDetail->gst_number ?? '',
+
+                'product_name' => $courier->products->pluck('name')->implode(', '),
+                'product_sku' => $firstProduct->sku ?? '',
+                'product_images' => array_filter([
+                    $courier->qcQuestion->image1 ?? null,
+                    $courier->qcQuestion->image2 ?? null,
+                    $courier->qcQuestion->image3 ?? null,
+                    $courier->qcQuestion->image4 ?? null,
+                ]),
+                'product_qty' => $courier->products->sum('qty'),
+                'product_amount' => $finalAmount,
+                'products' => $courier->products->map(function ($product) {
+                    return [
+                        'name' => $product->name,
+                        'sku' => $product->sku,
+                        'qty' => $product->qty,
+                        'amount' => $product->amount,
+                        'total' => (float)$product->qty * (float)$product->amount
+                    ];
+                })->toArray(),
+
+                'vendor_name' => $courier->vendor->name ?? '',
+                'vendor_email' => $courier->vendor->email ?? '',
+                'vendor_phone' => $courier->vendor->mobile_no ?? '',
+                'vendor_address' => $courier->vendor->address ?? '',
+                'vendor_city' => $courier->vendor->city ?? '',
+                'vendor_state' => $courier->vendor->state ?? '',
+                'vendor_zip_code' => $courier->vendor->zip_code ?? '',
+                'vendor_gst_number' => $courier->vendor->vendorDetails->gst_no ?? '',
+                'seller_address' => $courier->vendor->address . ',' . $courier->vendor->city . ',' . $courier->vendor->state ?? '0',
+
+                'pickup_warehouse_name' => $courier->warehouse->warehouse_name ?? '',
+                'pickup_address' => $courier->warehouse->address ?? '',
+                'pickup_city' => $courier->warehouse->city ?? '',
+                'pickup_state' => $courier->warehouse->state ?? '',
+                'pickup_pin' => $courier->warehouse->zip_code ?? '',
+                'pickup_phone' => $courier->warehouse->contact_number ?? '',
+                'pickup_contact_name' => $courier->warehouse->user->name ?? $courier->warehouse->contact_name ?? '',
+
+                'return_address' => $courier->warehouse->address ?? '',
+                'return_city' => $courier->warehouse->city ?? '',
+                'return_state' => $courier->warehouse->state ?? '',
+                'return_pin' => $courier->warehouse->zip_code ?? '',
+                'return_phone' => $courier->warehouse->phone ?? '',
+                'return_contact_name' => $courier->warehouse->user->name ?? $courier->warehouse->contact_name ?? '',
+
+                'cod_amount' => $courier->payment_method == 'COD' ? $finalAmount : 0,
+                'total_amount' => $finalAmount,
+                'taxable_amount' => $finalAmount - ($courier->tax_amount ?? 0),
+                'commodity_value' => $finalAmount,
+                'tax_value' => $courier->tax_amount ?? 0,
+
+                'invoice_number' => 'INV-' . $courier->order_id,
+                'invoice_date' => $courier->created_at->format('d-m-Y'),
+
+                'courier_category' => $courier->courier_category,
+                'inv_num' => $courier->inv_num,
+                'inv_amt' => $courier->inv_amt,
+            ];
+            // dd($orderData);
+            $result = $shadowfaxService->createShipment($orderData);
+
+            if ($result['status']) {
+                $courier->courier_company = 'shadowfax';
+                $courier->status = 1;
+                $courier->awb_number = $result['data']['awb'] ?? $result['data']['data']['awb'] ?? $result['data']['data']['awb_number'] ?? null;
+                $courier->shipping_id = $result['data']['sfx_order_id'] ?? $result['data']['data']['sfx_order_id'] ?? $result['data']['data']['id'] ?? null;
+                $courier->error = null;
+                $courier->eway_no = $request->eway_no ?? $courier->eway_no;
+                $courier->transport_id = $request->transport_id ?? $courier->transport_id;
+                $courier->save();
+
+                if (isset($vendor)) {
+                    $vendor->wallet_balance -= $deductAmount;
+                    $vendor->save();
+
+                    Passbook::create([
+                        'user_id' => $vendor->id,
+                        'description' => "Shadowfax Shipment Created (AWB: {$courier->awb_number})",
+                        'credit' => 0,
+                        'debit' => $deductAmount,
+                        'balance' => $vendor->wallet_balance,
+                        'courier_id' => $courier->id,
+                    ]);
+
+                    \Log::info('Wallet balance deducted for Shadowfax shipment creation', [
+                        'order_id' => $courier->order_id,
+                        'vendor_id' => $vendor->id,
+                        'amount' => $deductAmount
+                    ]);
+                }
+
+                $successCount++;
+            } else {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => $result['message']
+                ];
+                $courier->error = $result['message'];
+                $courier->save();
+            }
+        }
+
+        $status = empty($failedOrders);
+
+        return response()->json([
+            'status' => $status,
+            'message' => $status
+                ? "Successfully created $successCount shipments"
+                : "Some shipments failed",
+            'success_count' => $successCount,
+            'failed_orders' => $failedOrders
+        ]);
+    }
+
+    /**
      * Create Ekart shipment for bulk orders
      * This function can be extended to support other courier companies
      */
@@ -5416,6 +5679,144 @@ class CourierOrderController extends Controller
         ]);
     }
 
+    public function createAmazonShipment(Request $request)
+    {
+        $request->validate([
+            'order_ids' => 'required|array',
+            'order_ids.*' => 'exists:couriers,id',
+            'courier_company' => 'nullable|string',
+        ]);
+
+        $courierCompany = $request->input('courier_company', 'Amazon');
+
+        $amazonService = new \App\Services\Amazonservice();
+
+        $successCount = 0;
+        $failedOrders = [];
+
+        foreach ($request->order_ids as $orderId) {
+            $courier = Courier::with([
+                'billingDetail',
+                'shippingDetail',
+                'products',
+                'vendor',
+                'warehouse.user'
+            ])->find($orderId);
+
+            if (!$courier) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Order not found'
+                ];
+                continue;
+            }
+
+            $grandTotal = $courier->products->sum(function ($product) {
+                return (float)$product->qty * (float)$product->amount;
+            });
+
+            $finalAmount = ($courier->payment_method == 'COD') ? (float)$courier->cod_amt : $grandTotal;
+
+            // --- Recalculate Shipping Charges for Amazon ---
+            \Log::info("Recalculating shipment charges for Amazon", ["order_id" => $courier->order_id]);
+            $calcCodCharge = 0;
+            $newRate = VendorRateHelper::calculateShippingRate(
+                $courier->vendor_id,
+                $courier->weight,
+                $finalAmount,
+                $courier->payment_method,
+                $courier->transport_mode ?? 'Surface',
+                $courier->warehouse->zip_code ?? null,
+                $courier->shippingDetail->pin_code,
+                $courier->warehouse_id,
+                'Amazon Shipping',
+                $calcCodCharge
+            );
+
+            if ($newRate > 0) {
+                $courier->shipping_charges = $newRate;
+                $courier->cod_charges = $calcCodCharge;
+                $courier->save();
+                \Log::info("Shipment charge updated to: " . $newRate);
+            }
+
+            // Check for sufficient wallet balance
+            $deductAmount = floatval($courier->shipping_charges);
+            $vendor = $courier->vendor;
+
+            if (!$vendor || ($vendor->wallet_balance ?? 0) < $deductAmount) {
+                $msg = 'Insufficient wallet balance';
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => $msg
+                ];
+                $courier->error = $msg;
+                $courier->save();
+                continue;
+            }
+
+            $payload = $amazonService->preparePayload($courier, $finalAmount);
+
+            $result = $amazonService->createShipment($payload);
+
+            if ($result['status']) {
+                $trackingId = $result['data']['payload']['packageDocumentDetails'][0]['trackingId'] ?? null;
+                $shipmentId = $result['data']['payload']['shipmentId'] ?? null;
+
+                $courier->courier_company = 'amazon';
+                $courier->status = 1;
+                $courier->awb_number = $trackingId;
+                $courier->shipping_id = $shipmentId;
+                $courier->error = null;
+                $courier->eway_no = $request->eway_no ?? $courier->eway_no;
+                $courier->transport_id = $request->transport_id ?? $courier->transport_id;
+                $courier->save();
+
+                // Deduct from wallet balance
+                if (isset($vendor)) {
+                    $vendor->wallet_balance -= $deductAmount;
+                    $vendor->save();
+
+                    // Create Passbook Entry
+                    Passbook::create([
+                        'user_id' => $vendor->id,
+                        'description' => "Amazon Shipment Created (AWB: {$courier->awb_number})",
+                        'credit' => 0,
+                        'debit' => $deductAmount,
+                        'balance' => $vendor->wallet_balance,
+                        'courier_id' => $courier->id,
+                    ]);
+
+                    \Log::info('Wallet balance deducted for Amazon shipment creation', [
+                        'order_id' => $courier->order_id,
+                        'vendor_id' => $vendor->id,
+                        'amount' => $deductAmount
+                    ]);
+                }
+
+                $successCount++;
+            } else {
+                $failedOrders[] = [
+                    'order_id' => $courier->order_id,
+                    'message' => $result['message']
+                ];
+                $courier->error = $result['message'];
+                $courier->save();
+            }
+        }
+
+        $status = empty($failedOrders);
+
+        return response()->json([
+            'status' => $status,
+            'message' => $status
+                ? "Successfully created $successCount shipments"
+                : "Some shipments failed",
+            'success_count' => $successCount,
+            'failed_orders' => $failedOrders
+        ]);
+    }
+
     /**
      * Dynamic update for inline editing
      */
@@ -5447,6 +5848,7 @@ class CourierOrderController extends Controller
                 $courier->save();
             } elseif ($table == 'courier_billing_details') {
                 DB::table('courier_billing_details')->where('courier_id', $id)->update([$field => $value]);
+                DB::table('courier_shipping_details')->where('courier_id', $id)->update([$field => $value]);
             } elseif ($table == 'courier_shipping_details') {
                 DB::table('courier_shipping_details')->where('courier_id', $id)->update([$field => $value]);
             } elseif ($table == 'courier_products') {
@@ -5639,6 +6041,16 @@ class CourierOrderController extends Controller
             case 'dtdc_air':
                 $dtdcService = new \App\Services\DTDCShipmentService();
                 $result = $dtdcService->cancelShipment($awbNumber, $orderId);
+                break;
+
+            case 'amazon':
+                $amazonService = new \App\Services\Amazonservice();
+                $result = $amazonService->cancelShipment($courier->shipping_id);
+                break;
+
+            case 'shadowfax':
+                $shadowfaxService = new \App\Services\Shadowfaxservice();
+                $result = $shadowfaxService->cancelShipment($awbNumber);
                 break;
 
             default:
@@ -5936,6 +6348,7 @@ class CourierOrderController extends Controller
             // Map company name as per VendorRateHelper logic
             $searchCompany = strtolower($companyName);
             if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
+            if (str_contains($searchCompany, 'amazon')) $searchCompany = 'Amazon Shipping';
             if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
             if (str_contains($searchCompany, 'delhivery b2b')) $searchCompany = 'Delhivery B2B';
             else if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
@@ -6081,6 +6494,7 @@ class CourierOrderController extends Controller
                 $companies = [
                     'Delhivery' => 'Delhivery Air',
                     'DTDC' => 'DTDC AIR',
+                    'Amazon' => 'Amazon Shipping',
                 ];
             } else {
                 $companies = [
@@ -6088,6 +6502,8 @@ class CourierOrderController extends Controller
                     'Xpressbees' => 'Xpressbees',
                     'Delhivery' => 'Delhivery Surface',
                     'DTDC' => 'DTDC Surface',
+                    'Amazon' => 'Amazon Shipping',
+                    'Shadowfax' => 'Shadowfax',
                 ];
             }
         }
@@ -6182,6 +6598,10 @@ class CourierOrderController extends Controller
             return $this->createDelhiveryShipment($request);
         } elseif (str_contains($courierCompany, 'dtdc')) {
             return $this->createDtdcShipment($request);
+        } elseif (str_contains($courierCompany, 'amazon')) {
+            return $this->createAmazonShipment($request);
+        } elseif (str_contains($courierCompany, 'shadowfax')) {
+            return $this->createShadowfaxShipment($request);
         }
 
         return response()->json(['status' => false, 'message' => 'Invalid courier partner selected']);
@@ -6200,12 +6620,14 @@ class CourierOrderController extends Controller
             // Map company name as per VendorRateHelper logic
             $searchCompany = strtolower($companyName);
             if (str_contains($searchCompany, 'ekart')) $searchCompany = 'Ekart Logistics';
+            if (str_contains($searchCompany, 'amazon')) $searchCompany = 'Amazon Shipping';
             if (str_contains($searchCompany, 'xpressbees')) $searchCompany = 'Xpressbees';
             if (str_contains($searchCompany, 'delhivery b2b')) $searchCompany = 'Delhivery B2B';
             else if (str_contains($searchCompany, 'delhivery air')) $searchCompany = 'Delhivery Air';
             else if (str_contains($searchCompany, 'delhivery')) $searchCompany = 'Delhivery Surface';
             if (str_contains($searchCompany, 'dtdc air')) $searchCompany = 'DTDC AIR';
             else if (str_contains($searchCompany, 'dtdc')) $searchCompany = 'DTDC Surface';
+            else if (str_contains($searchCompany, 'amazon')) $searchCompany = 'Amazon Shipping';
 
             // Get the vendor's assigned rate cart or fallback to default
             $assignment = VendorRateCartAssignment::where('vendor_id', $vendorId)->first();

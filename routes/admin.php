@@ -96,6 +96,8 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/create-delhivery-Shipment', [CourierOrderController::class, 'createDelhiveryShipment'])->name('orders.createDelhiveryShipment');
     Route::post('/update-delhivery-Shipment', [CourierOrderController::class, 'updateDelhiveryShipment'])->name('orders.updateDelhiveryShipment');
     Route::post('/create-dtdc-shipment', [CourierOrderController::class, 'createDtdcShipment'])->name('orders.createDtdcShipment');
+    Route::post('/create-amazon-shipment', [CourierOrderController::class, 'createAmazonShipment'])->name('orders.createAmazonShipment');
+    Route::post('/create-shadowfax-shipment', [CourierOrderController::class, 'createShadowfaxShipment'])->name('orders.createShadowfaxShipment');
     Route::get('/orders-export', [CourierOrderController::class, 'exportOrders'])->name('orders.export');
     Route::get('/cancel-order', [CourierOrderController::class, 'cancelOrder'])->name('cancel_order');
     Route::get('/download-pod/{id}', [CourierOrderController::class, 'downloadPOD'])->name('orders.downloadPOD');
