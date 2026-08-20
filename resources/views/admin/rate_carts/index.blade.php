@@ -34,7 +34,7 @@ $moduleName = 'Rate Card';
               </tr>
             </thead>
             <tbody>
-              @forelse($rateCarts as $rateCart)
+              @foreach($rateCarts as $rateCart)
                 <tr>
                   <td class="sr-col">{{ $loop->iteration }}</td>
                   <td>{{ $rateCart->name }}</td>
@@ -53,9 +53,7 @@ $moduleName = 'Rate Card';
                     </div>
                   </td>
                 </tr>
-              @empty
-                <tr><td colspan="4">No rate carts found.</td></tr>
-              @endforelse
+              @endforeach
             </tbody>
           </table>
         </div>
