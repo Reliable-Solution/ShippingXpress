@@ -2806,6 +2806,15 @@ class CourierOrderController extends Controller
                     $courier->courier_status = $newStatus;
                     $courier->save();
 
+                    // Shopify Cancel API logic
+                    if (in_array($oldStatus, [0, 1, 3, 4]) && !empty($courier->shopify_id)) {
+                        $integration = \App\Models\ShopifyIntegration::where('user_id', $courier->vendor_id)->where('is_active', true)->first();
+                        if ($integration) {
+                            $shopifyService = app(\App\Services\ShopifyService::class);
+                            $shopifyService->cancelOrder($integration, $courier->shopify_id);
+                        }
+                    }
+
                     \App\Models\TrackingHistory::create([
                         'courier_id' => $courier->id,
                         'old_status' => $oldStatus,
@@ -6095,7 +6104,6 @@ class CourierOrderController extends Controller
                 }
             }
 
-            $courier->is_deleted = 1;
             $courier->courier_status = 2;
             $courier->save();
 
