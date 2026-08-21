@@ -1308,6 +1308,21 @@ class CourierOrderController extends Controller
                         $courierQCQuestion->save();
                     }
                 }
+
+                // Sync to Shopify
+                if (!empty($courier->shopify_id)) {
+                    $integration = \App\Models\ShopifyIntegration::where('user_id', $courier->vendor_id)->where('is_active', true)->first();
+                    if ($integration) {
+                        $shopifyService = app(\App\Services\ShopifyService::class);
+                        $shopifyService->updateOrderAddress($integration, $courier->shopify_id, [
+                            'address_1' => $request->shipping_address_1,
+                            'city' => $request->shipping_city,
+                            'state' => $request->shipping_state,
+                            'pin_code' => $request->shipping_pincode,
+                        ]);
+                    }
+                }
+
                 return true;
             } else {
                 $courier = Courier::find($request->couriersDataId);
@@ -1409,6 +1424,21 @@ class CourierOrderController extends Controller
                         $courierProduct->save();
                     }
                 }
+
+                // Sync to Shopify
+                if (!empty($courier->shopify_id)) {
+                    $integration = \App\Models\ShopifyIntegration::where('user_id', $courier->vendor_id)->where('is_active', true)->first();
+                    if ($integration) {
+                        $shopifyService = app(\App\Services\ShopifyService::class);
+                        $shopifyService->updateOrderAddress($integration, $courier->shopify_id, [
+                            'address_1' => $request->shipping_address_1,
+                            'city' => $request->shipping_city,
+                            'state' => $request->shipping_state,
+                            'pin_code' => $request->shipping_pincode,
+                        ]);
+                    }
+                }
+
                 return true;
             }
         });
@@ -4473,6 +4503,15 @@ class CourierOrderController extends Controller
                 continue;
             }
 
+            $hasRateCard = \App\Models\VendorRateCartAssignment::where('vendor_id', $courier->vendor_id)->exists();
+            if (!$hasRateCard) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Cannot ship order: Rate card is not assigned to this vendor. Please contact admin.'
+                ];
+                continue;
+            }
+
             $grandTotal = $courier->products->sum(function ($product) {
                 return (float)$product->qty * (float)$product->amount;
             });
@@ -4726,6 +4765,15 @@ class CourierOrderController extends Controller
                 $failedOrders[] = [
                     'order_id' => $orderId,
                     'message' => 'Order not found'
+                ];
+                continue;
+            }
+
+            $hasRateCard = \App\Models\VendorRateCartAssignment::where('vendor_id', $courier->vendor_id)->exists();
+            if (!$hasRateCard) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Cannot ship order: Rate card is not assigned to this vendor. Please contact admin.'
                 ];
                 continue;
             }
@@ -5053,6 +5101,15 @@ class CourierOrderController extends Controller
                 continue;
             }
 
+            $hasRateCard = \App\Models\VendorRateCartAssignment::where('vendor_id', $courier->vendor_id)->exists();
+            if (!$hasRateCard) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Cannot ship order: Rate card is not assigned to this vendor. Please contact admin.'
+                ];
+                continue;
+            }
+
             $grandTotal = $courier->products->sum(function ($product) {
                 return (float)$product->qty * (float)$product->amount;
             });
@@ -5284,6 +5341,15 @@ class CourierOrderController extends Controller
                 ];
                 continue;
             }
+
+            $hasRateCard = \App\Models\VendorRateCartAssignment::where('vendor_id', $courier->vendor_id)->exists();
+            if (!$hasRateCard) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Cannot ship order: Rate card is not assigned to this vendor. Please contact admin.'
+                ];
+                continue;
+            }
             $grandTotal = $courier->products->sum(function ($product) {
                 return (float)$product->qty * (float)$product->amount;
             });
@@ -5311,6 +5377,14 @@ class CourierOrderController extends Controller
             // --- Recalculate Shipping Charges for Delhivery ---
             \Log::info("Recalculating shipment charges for Delhivery", ["order_id" => $courier->order_id]);
             $calcCodCharge = 0;
+            
+            $rateCompanyName = 'Delhivery Surface';
+            if ($courier->courier_category === 'B2B') {
+                $rateCompanyName = 'Delhivery B2B';
+            } elseif (strtolower($courier->transport_mode ?? 'Surface') == 'express' || strtolower($courier->transport_mode ?? 'Surface') == 'air') {
+                $rateCompanyName = 'Delhivery Air';
+            }
+
             $newRate = VendorRateHelper::calculateShippingRate(
                 $courier->vendor_id,
                 $courier->weight,
@@ -5320,7 +5394,7 @@ class CourierOrderController extends Controller
                 $courier->warehouse->zip_code ?? null,
                 $courier->shippingDetail->pin_code,
                 $courier->warehouse_id,
-                (strtolower($courier->transport_mode ?? 'Surface') == 'express' || strtolower($courier->transport_mode ?? 'Surface') == 'air') ? 'Delhivery Air' : 'Delhivery Surface',
+                $rateCompanyName,
                 $calcCodCharge
             );
             if ($newRate > 0) {
@@ -5507,6 +5581,15 @@ class CourierOrderController extends Controller
                 $failedOrders[] = [
                     'order_id' => $orderId,
                     'message' => 'Order not found'
+                ];
+                continue;
+            }
+
+            $hasRateCard = \App\Models\VendorRateCartAssignment::where('vendor_id', $courier->vendor_id)->exists();
+            if (!$hasRateCard) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Cannot ship order: Rate card is not assigned to this vendor. Please contact admin.'
                 ];
                 continue;
             }
@@ -5707,6 +5790,15 @@ class CourierOrderController extends Controller
                 $failedOrders[] = [
                     'order_id' => $orderId,
                     'message' => 'Order not found'
+                ];
+                continue;
+            }
+
+            $hasRateCard = \App\Models\VendorRateCartAssignment::where('vendor_id', $courier->vendor_id)->exists();
+            if (!$hasRateCard) {
+                $failedOrders[] = [
+                    'order_id' => $orderId,
+                    'message' => 'Cannot ship order: Rate card is not assigned to this vendor. Please contact admin.'
                 ];
                 continue;
             }
@@ -5993,6 +6085,16 @@ class CourierOrderController extends Controller
 
         if (empty($courierCompany) || empty($awbNumber)) {
             $oldStatus = $courier->courier_status;
+            
+            // Shopify Cancel API logic
+            if (in_array($oldStatus, [0, 1, 3, 4]) && !empty($courier->shopify_id)) {
+                $integration = \App\Models\ShopifyIntegration::where('user_id', $courier->vendor_id)->where('is_active', true)->first();
+                if ($integration) {
+                    $shopifyService = app(\App\Services\ShopifyService::class);
+                    $shopifyService->cancelOrder($integration, $courier->shopify_id);
+                }
+            }
+
             $courier->is_deleted = 1;
             $courier->courier_status = 2;
             $courier->save();
@@ -6079,6 +6181,15 @@ class CourierOrderController extends Controller
 
         if ($result && $result['status']) {
             $oldStatus = $courier->courier_status;
+
+            // Shopify Cancel API logic
+            if (in_array($oldStatus, [0, 1, 3, 4]) && !empty($courier->shopify_id)) {
+                $integration = \App\Models\ShopifyIntegration::where('user_id', $courier->vendor_id)->where('is_active', true)->first();
+                if ($integration) {
+                    $shopifyService = app(\App\Services\ShopifyService::class);
+                    $shopifyService->cancelOrder($integration, $courier->shopify_id);
+                }
+            }
 
             // Handle RTO charge deduction if order status is 5 or 6 and rto_disabled is enabled
             $this->handleRtoDeductionForCancelledOrder($courier, $oldStatus);
@@ -6583,6 +6694,14 @@ class CourierOrderController extends Controller
         $orderId = $request->order_id;
         $courierCompany = $request->courier_company;
         
+        $order = Courier::find($orderId);
+        if ($order) {
+            $hasRateCard = \App\Models\VendorRateCartAssignment::where('vendor_id', $order->vendor_id)->exists();
+            if (!$hasRateCard) {
+                return response()->json(['status' => false, 'message' => 'Cannot ship order: Rate card is not assigned to this vendor. Please contact admin.']);
+            }
+        }
+
         // Wrap ID in array because bulk methods expect an array
         $request->merge([
             'order_ids' => [$orderId],

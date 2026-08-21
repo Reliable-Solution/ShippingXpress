@@ -341,6 +341,13 @@ class ShopifyController extends Controller
                         $this->processWebhookOrderUpdate($payload, $integration);
                     }
                     break;
+
+                case 'orders/cancelled':
+                    $integration = ShopifyIntegration::where('shop_url', $shopDomain)->first();
+                    if ($integration) {
+                        $this->processWebhookOrderCancel($payload, $integration);
+                    }
+                    break;
                     
                 case 'products/update':
                     // Logic to update product
@@ -545,6 +552,129 @@ class ShopifyController extends Controller
                 ]);
             }
         });
+    }
+
+    /**
+     * Helper to process Order Cancel JSON from Webhooks (REST format)
+     */
+    private function processWebhookOrderCancel($order, $integration)
+    {
+        $shopifyId = (string) $order['id'];
+        Log::info("Shopify Webhook processWebhookOrderCancel started", [
+            'shopify_id' => $shopifyId,
+            'shop' => $integration->shop_url,
+            'vendor_id' => $integration->user_id
+        ]);
+
+        $courier = Courier::where('vendor_id', $integration->user_id)
+            ->where('shopify_id', $shopifyId)
+            ->first();
+
+        if (!$courier) {
+            Log::warning("Shopify Webhook processWebhookOrderCancel: Order not found locally", [
+                'shopify_id' => $shopifyId
+            ]);
+            return;
+        }
+
+        // Replicate CourierOrderController cancellation logic
+        $courierCompany = strtolower($courier->courier_company ?? '');
+        $awbNumber = $courier->awb_number;
+
+        if (empty($courierCompany) || empty($awbNumber)) {
+            $oldStatus = $courier->courier_status;
+            $courier->is_deleted = 1;
+            $courier->courier_status = 2;
+            $courier->save();
+
+            \App\Models\TrackingHistory::create([
+                'courier_id' => $courier->id,
+                'old_status' => $oldStatus,
+                'new_status' => 2,
+                'status_message' => 'Order Cancelled via Shopify Webhook (No carrier details)',
+                'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+            ]);
+            
+            Log::info("Shopify Webhook processWebhookOrderCancel: Order soft deleted and cancelled locally (No carrier details)");
+            return;
+        }
+
+        // Call appropriate service based on courier company
+        $result = null;
+        switch ($courierCompany) {
+            case 'xpressbees':
+                $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+                $result = $xpressbeeService->cancelShipment($awbNumber, $courier->id);
+                break;
+
+            case 'delhivery':
+                if ($courier->courier_category === 'B2B') {
+                    $delhiveryB2BService = new \App\Services\DelhiveryB2BShipmentService();
+                    $result = $delhiveryB2BService->cancelShipment($courier->lrnum ?? $awbNumber);
+                } else {
+                    $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                    $result = $delhiveryService->cancelShipment($awbNumber);
+                }
+                break;
+
+            case 'ekart':
+                $ekartService = new \App\Services\EkartShipmentService();
+                $ekartService->setCourierName('ekart');
+                $result = $ekartService->cancelShipment($awbNumber, $courier->id);
+                break;
+
+            case 'dtdc':
+            case 'dtdc_surface':
+            case 'dtdc_air':
+                $dtdcService = new \App\Services\DTDCShipmentService();
+                $result = $dtdcService->cancelShipment($awbNumber, $courier->id);
+                break;
+
+            case 'amazon':
+                $amazonService = new \App\Services\Amazonservice();
+                $result = $amazonService->cancelShipment($courier->shipping_id);
+                break;
+
+            case 'shadowfax':
+                $shadowfaxService = new \App\Services\Shadowfaxservice();
+                $result = $shadowfaxService->cancelShipment($awbNumber);
+                break;
+
+            default:
+                $oldStatus = $courier->courier_status;
+                $courier->is_deleted = 1;
+                $courier->courier_status = 2;
+                $courier->save();
+
+                \App\Models\TrackingHistory::create([
+                    'courier_id' => $courier->id,
+                    'old_status' => $oldStatus,
+                    'new_status' => 2,
+                    'status_message' => 'Order Cancelled via Shopify Webhook (Unknown carrier)',
+                    'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+                ]);
+                break;
+        }
+
+        if ($result && $result['status']) {
+            $oldStatus = $courier->courier_status;
+            $courier->is_deleted = 1;
+            $courier->courier_status = 2;
+            $courier->save();
+
+            \App\Models\TrackingHistory::create([
+                'courier_id' => $courier->id,
+                'old_status' => $oldStatus,
+                'new_status' => 2,
+                'status_message' => 'Order Cancelled via Shopify Webhook',
+                'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+            ]);
+            Log::info("Shopify Webhook processWebhookOrderCancel: Order cancelled successfully in Courier & SP");
+        } else {
+            Log::error("Shopify Webhook processWebhookOrderCancel: Courier cancellation failed", [
+                'result' => $result
+            ]);
+        }
     }
 
     /**
