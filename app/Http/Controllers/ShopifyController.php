@@ -38,7 +38,7 @@ class ShopifyController extends Controller
         $shop = str_replace(['https://', 'http://', '.myshopify.com'], '', $shop);
         
         $nonce = Str::random(16);
-        $scopes = 'read_customers,read_orders,write_fulfillments';
+        $scopes = 'read_orders,write_orders,read_products,write_products,read_locations,read_customers,read_fulfillments,write_fulfillments';
         $redirectUri = route('shopify.callback');
         $authUrl = $this->shopifyService->getAuthUrl($shop, $redirectUri, $scopes, $nonce);
 

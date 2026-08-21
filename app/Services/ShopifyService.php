@@ -131,11 +131,12 @@ class ShopifyService
      */
     public function getOrders(ShopifyIntegration $integration, $params = [])
     {
-        // Use admin token from env if available, otherwise use database token
-        $accessToken = $this->adminApiToken ?: $integration->access_token;
+        // Use database token first, fallback to admin token from env if available
+        $accessToken = $integration->access_token ?: $this->adminApiToken;
+        $isUsingAdminToken = empty($integration->access_token) && !empty($this->adminApiToken);
 
         // Check if token is expired (only if not using admin token from env)
-        if (!$this->adminApiToken && $integration->expires_at && $integration->expires_at->isPast()) {
+        if (!$isUsingAdminToken && $integration->expires_at && $integration->expires_at->isPast()) {
             Log::info("Shopify Token Expired, refreshing...", ['shop' => $integration->shop_url]);
             $newToken = $this->refreshAccessToken($integration);
             if (!$newToken) return [];
@@ -143,7 +144,7 @@ class ShopifyService
         }
 
         // Proactively migrate legacy non-expiring token to expiring token if refresh_token is missing
-        if (!$this->adminApiToken && empty($integration->refresh_token)) {
+        if (!$isUsingAdminToken && empty($integration->refresh_token)) {
             $cacheKey = "shopify_migration_failed_" . md5($integration->shop_url);
             if (!\Illuminate\Support\Facades\Cache::has($cacheKey)) {
                 Log::info("Shopify Legacy Token detected, migrating to expiring token...", ['shop' => $integration->shop_url]);
@@ -191,10 +192,12 @@ class ShopifyService
      */
     public function getOrdersGraphQL(ShopifyIntegration $integration, $first = 50)
     {
-        $accessToken = $this->adminApiToken ?: $integration->access_token;
+        // Use database token first, fallback to admin token from env if available
+        $accessToken = $integration->access_token ?: $this->adminApiToken;
+        $isUsingAdminToken = empty($integration->access_token) && !empty($this->adminApiToken);
 
         // Check if token is expired (only if not using admin token from env)
-        if (!$this->adminApiToken && $integration->expires_at && $integration->expires_at->isPast()) {
+        if (!$isUsingAdminToken && $integration->expires_at && $integration->expires_at->isPast()) {
             Log::info("Shopify Token Expired, refreshing...", ['shop' => $integration->shop_url]);
             $newToken = $this->refreshAccessToken($integration);
             if (!$newToken) return [];
@@ -202,7 +205,7 @@ class ShopifyService
         }
 
         // Proactively migrate legacy non-expiring token to expiring token if refresh_token is missing
-        if (!$this->adminApiToken && empty($integration->refresh_token)) {
+        if (!$isUsingAdminToken && empty($integration->refresh_token)) {
             $cacheKey = "shopify_migration_failed_" . md5($integration->shop_url);
             if (!\Illuminate\Support\Facades\Cache::has($cacheKey)) {
                 Log::info("Shopify Legacy Token detected, migrating to expiring token...", ['shop' => $integration->shop_url]);
@@ -321,7 +324,7 @@ class ShopifyService
      */
     public function registerWebhooks(ShopifyIntegration $integration)
     {
-        $accessToken = $this->adminApiToken ?: $integration->access_token;
+        $accessToken = $integration->access_token ?: $this->adminApiToken;
         if (!$accessToken) {
             Log::error("Cannot register webhooks for {$integration->shop_url}: No access token available.");
             return false;
@@ -370,10 +373,11 @@ class ShopifyService
      */
     public function cancelOrder(ShopifyIntegration $integration, $shopifyId, $reason = 'CUSTOMER', $staffNote = 'Canceled via ShippingXpress')
     {
-        $accessToken = $this->adminApiToken ?: $integration->access_token;
+        $accessToken = $integration->access_token ?: $this->adminApiToken;
+        $isUsingAdminToken = empty($integration->access_token) && !empty($this->adminApiToken);
 
         // Check if token is expired (only if not using admin token from env)
-        if (!$this->adminApiToken && $integration->expires_at && $integration->expires_at->isPast()) {
+        if (!$isUsingAdminToken && $integration->expires_at && $integration->expires_at->isPast()) {
             Log::info("Shopify Token Expired, refreshing for cancelOrder...", ['shop' => $integration->shop_url]);
             $newToken = $this->refreshAccessToken($integration);
             if (!$newToken) return ['success' => false, 'message' => 'Failed to refresh token'];
@@ -471,15 +475,16 @@ class ShopifyService
      */
     public function updateOrderAddress(ShopifyIntegration $integration, $shopifyId, $addressData)
     {
-        $accessToken = $this->adminApiToken ?: $integration->access_token;
+        $accessToken = $integration->access_token ?: $this->adminApiToken;
+        $isUsingAdminToken = empty($integration->access_token) && !empty($this->adminApiToken);
 
-        if (!$this->adminApiToken && $integration->expires_at && $integration->expires_at->isPast()) {
+        if (!$isUsingAdminToken && $integration->expires_at && $integration->expires_at->isPast()) {
             $newToken = $this->refreshAccessToken($integration);
             if (!$newToken) return ['success' => false, 'message' => 'Token refresh failed'];
             $accessToken = $newToken;
         }
 
-        if (!$this->adminApiToken && empty($integration->refresh_token)) {
+        if (!$isUsingAdminToken && empty($integration->refresh_token)) {
             $cacheKey = "shopify_migration_failed_" . md5($integration->shop_url);
             if (!\Illuminate\Support\Facades\Cache::has($cacheKey)) {
                 $newToken = $this->migrateLegacyTokenToExpiring($integration);
