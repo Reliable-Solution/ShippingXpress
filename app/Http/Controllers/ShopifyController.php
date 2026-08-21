@@ -521,7 +521,6 @@ class ShopifyController extends Controller
                         'city' => $city,
                         'state' => $state,
                         'pin_code' => $zip,
-                        'country' => $country,
                     ]
                 );
 
@@ -532,7 +531,6 @@ class ShopifyController extends Controller
                         'city' => $city,
                         'state' => $state,
                         'pin_code' => $zip,
-                        'country' => $country,
                     ]
                 );
 
@@ -543,7 +541,6 @@ class ShopifyController extends Controller
                         'city' => $city,
                         'state' => $state,
                         'pin_code' => $zip,
-                        'country' => $country,
                     ]
                 ]);
             }
