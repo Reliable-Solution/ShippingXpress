@@ -327,7 +327,7 @@ class ShopifyService
             return false;
         }
 
-        $topics = ['orders/create', 'orders/updated'];
+        $topics = ['orders/create', 'orders/updated', 'orders/cancelled'];
         
         foreach ($topics as $topic) {
             $deliveryUrl = url("/shopify/webhook/" . str_replace('/', '-', $topic));
@@ -363,5 +363,200 @@ class ShopifyService
     {
         $calculatedHmac = base64_encode(hash_hmac('sha256', $data, $this->apiSecret, true));
         return hash_equals($hmacHeader, $calculatedHmac);
+    }
+
+    /**
+     * Cancel an order in Shopify using GraphQL
+     */
+    public function cancelOrder(ShopifyIntegration $integration, $shopifyId, $reason = 'CUSTOMER', $staffNote = 'Canceled via ShippingXpress')
+    {
+        $accessToken = $this->adminApiToken ?: $integration->access_token;
+
+        // Check if token is expired (only if not using admin token from env)
+        if (!$this->adminApiToken && $integration->expires_at && $integration->expires_at->isPast()) {
+            Log::info("Shopify Token Expired, refreshing for cancelOrder...", ['shop' => $integration->shop_url]);
+            $newToken = $this->refreshAccessToken($integration);
+            if (!$newToken) return ['success' => false, 'message' => 'Failed to refresh token'];
+            $accessToken = $newToken;
+        }
+
+        $url = "https://{$integration->shop_url}/admin/api/2025-01/graphql.json";
+
+        $query = <<<GQL
+        mutation OrderCancel(\$orderId: ID!, \$notifyCustomer: Boolean, \$refundMethod: OrderCancelRefundMethodInput!, \$restock: Boolean!, \$reason: OrderCancelReason!, \$staffNote: String) {
+          orderCancel(orderId: \$orderId, notifyCustomer: \$notifyCustomer, refundMethod: \$refundMethod, restock: \$restock, reason: \$reason, staffNote: \$staffNote) {
+            job {
+              id
+              done
+            }
+            orderCancelUserErrors {
+              field
+              message
+              code
+            }
+            userErrors {
+              field
+              message
+            }
+          }
+        }
+        GQL;
+
+        $variables = [
+            "orderId" => "gid://shopify/Order/" . $shopifyId,
+            "notifyCustomer" => true,
+            "refundMethod" => [
+                "originalPaymentMethodsRefund" => true
+            ],
+            "restock" => true,
+            "reason" => $reason,
+            "staffNote" => $staffNote
+        ];
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $accessToken,
+            'Content-Type' => 'application/json'
+        ])->post($url, [
+            'query' => $query,
+            'variables' => $variables
+        ]);
+
+        if ($response->successful()) {
+            $data = $response->json();
+            
+            if (isset($data['data']['orderCancel'])) {
+                $cancelData = $data['data']['orderCancel'];
+                
+                // Check if there are user errors (e.g. already canceled)
+                if (!empty($cancelData['orderCancelUserErrors'])) {
+                    return [
+                        'success' => false,
+                        'message' => $cancelData['orderCancelUserErrors'][0]['message'],
+                        'code' => $cancelData['orderCancelUserErrors'][0]['code'] ?? null,
+                        'full_response' => $data
+                    ];
+                }
+
+                // If job is returned, it was successful
+                if (isset($cancelData['job']) && $cancelData['job'] !== null) {
+                    return [
+                        'success' => true,
+                        'message' => 'Order cancel job queued successfully',
+                        'job' => $cancelData['job'],
+                        'full_response' => $data
+                    ];
+                }
+            }
+            
+            return [
+                'success' => false,
+                'message' => 'Unknown response format from Shopify',
+                'full_response' => $data
+            ];
+        }
+
+        Log::error("Shopify GraphQL Cancel Order Error", [
+            'status' => $response->status(),
+            'body' => $response->body()
+        ]);
+
+        return [
+            'success' => false,
+            'message' => 'Shopify API Error: ' . $response->status()
+        ];
+    }
+
+    /**
+     * Update order address in Shopify using GraphQL
+     */
+    public function updateOrderAddress(ShopifyIntegration $integration, $shopifyId, $addressData)
+    {
+        $accessToken = $this->adminApiToken ?: $integration->access_token;
+
+        if (!$this->adminApiToken && $integration->expires_at && $integration->expires_at->isPast()) {
+            $newToken = $this->refreshAccessToken($integration);
+            if (!$newToken) return ['success' => false, 'message' => 'Token refresh failed'];
+            $accessToken = $newToken;
+        }
+
+        if (!$this->adminApiToken && empty($integration->refresh_token)) {
+            $cacheKey = "shopify_migration_failed_" . md5($integration->shop_url);
+            if (!\Illuminate\Support\Facades\Cache::has($cacheKey)) {
+                $newToken = $this->migrateLegacyTokenToExpiring($integration);
+                if ($newToken) {
+                    $accessToken = $newToken;
+                }
+            }
+        }
+
+        $url = "https://{$integration->shop_url}/admin/api/2025-01/graphql.json";
+
+        $query = <<<GQL
+        mutation orderUpdate(\$input: OrderInput!) {
+          orderUpdate(input: \$input) {
+            order {
+              id
+            }
+            userErrors {
+              field
+              message
+            }
+          }
+        }
+        GQL;
+
+        $variables = [
+            "input" => [
+                "id" => "gid://shopify/Order/" . $shopifyId,
+                "shippingAddress" => [
+                    "address1" => $addressData['address_1'] ?? '',
+                    "city" => $addressData['city'] ?? '',
+                    "province" => $addressData['state'] ?? '',
+                    "zip" => $addressData['pin_code'] ?? '',
+                ]
+            ]
+        ];
+
+        $response = Http::withHeaders([
+            'X-Shopify-Access-Token' => $accessToken,
+            'Content-Type' => 'application/json'
+        ])->post($url, [
+            'query' => $query,
+            'variables' => $variables
+        ]);
+
+        if ($response->successful()) {
+            $data = $response->json();
+            if (isset($data['data']['orderUpdate'])) {
+                $updateData = $data['data']['orderUpdate'];
+                if (!empty($updateData['userErrors'])) {
+                    Log::warning("Shopify GraphQL Update Order User Errors", [
+                        'errors' => $updateData['userErrors'],
+                        'shopify_id' => $shopifyId
+                    ]);
+                    return [
+                        'success' => false,
+                        'message' => $updateData['userErrors'][0]['message'],
+                        'full_response' => $data
+                    ];
+                }
+                Log::info("Shopify GraphQL Update Order Success", ['shopify_id' => $shopifyId]);
+                return [
+                    'success' => true,
+                    'message' => 'Order address updated successfully in Shopify',
+                    'full_response' => $data
+                ];
+            }
+        }
+
+        Log::error("Shopify GraphQL Update Order Error", [
+            'status' => $response->status(),
+            'body' => $response->body()
+        ]);
+
+        return [
+            'success' => false,
+            'message' => 'Shopify API Error'
+        ];
     }
 }

@@ -707,6 +707,8 @@ $moduleName = 'Orders';
                             <option value="delhivery_air">Delhivery Air</option>
                             <option value="dtdc_surface">DTDC Surface</option>
                             <option value="dtdc_air">DTDC Air</option>
+                            <option value="amazon">Amazon Shipping</option>
+                            <option value="shadowfax">Shadowfax</option>
                         </select>
                     </div>
                 </div>
@@ -2164,6 +2166,7 @@ $moduleName = 'Orders';
     $('#bulk-ship-btn').on('click', function() {
         var selectedIds = Array.from(globalSelectedIds);
         var transportModes = new Set();
+        var courierCategories = new Set();
         var totalValue = 0;
 
         $('.row-checkbox:checked').each(function() {
@@ -2175,6 +2178,11 @@ $moduleName = 'Orders';
             if (rowData) {
                 if (rowData.transport_mode) {
                     transportModes.add(rowData.transport_mode.toUpperCase());
+                }
+                if (rowData.courier_category) {
+                    courierCategories.add(rowData.courier_category.toUpperCase());
+                } else {
+                    courierCategories.add('B2C'); // Default
                 }
 
                 // Calculate total value based on payment method
@@ -2202,11 +2210,17 @@ $moduleName = 'Orders';
             return;
         }
 
+        if (courierCategories.size > 1) {
+            toastr.error('Selected orders have mixed B2B and B2C categories. Please select orders with the same category.');
+            return;
+        }
+
         if (transportModes.size > 1) {
             toastr.error('Selected orders have mixed transport modes. Please select orders with the same transport mode.');
             return;
         }
 
+        var commonCategory = courierCategories.values().next().value;
         var commonMode = transportModes.values().next().value;
         console.log('Common transport mode:', commonMode, 'Total Value:', totalValue);
 
@@ -2227,20 +2241,28 @@ $moduleName = 'Orders';
                 return;
             }
 
-            if (commonMode === 'SURFACE') {
-                if (['xpressbees', 'ekart', 'delhivery', 'dtdc_surface'].includes(value)) {
-                    $(this).show();
-                } else {
-                    $(this).hide();
-                }
-            } else if (commonMode === 'AIR' || commonMode === 'EXPRESS') {
-                if (['delhivery_air', 'dtdc_air'].includes(value)) {
+            if (commonCategory === 'B2B') {
+                if (['ekart', 'delhivery'].includes(value)) {
                     $(this).show();
                 } else {
                     $(this).hide();
                 }
             } else {
-                $(this).show(); // Default behavior if mode is unknown
+                if (commonMode === 'SURFACE') {
+                    if (['xpressbees', 'ekart', 'delhivery', 'dtdc_surface', 'amazon', 'shadowfax'].includes(value)) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                } else if (commonMode === 'AIR' || commonMode === 'EXPRESS') {
+                    if (['delhivery_air', 'dtdc_air', 'amazon'].includes(value)) {
+                        $(this).show();
+                    } else {
+                        $(this).hide();
+                    }
+                } else {
+                    $(this).show(); // Default behavior if mode is unknown
+                }
             }
         });
 
@@ -2299,6 +2321,18 @@ $moduleName = 'Orders';
         // If DTDC Surface or Air is selected, call createDtdcShipment
         if (logisticsCompany === 'dtdc_surface' || logisticsCompany === 'dtdc_air') {
             createDtdcShipment(selectedIds, logisticsCompany, ewayNo, transportId);
+            return;
+        }
+
+        // If Amazon is selected, call createAmazonShipment
+        if (logisticsCompany === 'amazon') {
+            createAmazonShipment(selectedIds, logisticsCompany, ewayNo, transportId);
+            return;
+        }
+
+        // If Shadowfax is selected, call createShadowfaxShipment
+        if (logisticsCompany === 'shadowfax') {
+            createShadowfaxShipment(selectedIds, logisticsCompany, ewayNo, transportId);
             return;
         }
 
@@ -2505,6 +2539,120 @@ $moduleName = 'Orders';
                 $('#update-courier-company-btn').prop('disabled', false);
 
                 var errorMsg = 'Failed to create Delhivery shipments';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                toastr.error(errorMsg);
+            }
+        });
+    }
+
+    function createAmazonShipment(orderIds, courierCompany, ewayNo = '', transportId = '') {
+        $.ajax({
+            url: "{{ route('admin.orders.createAmazonShipment') }}",
+            type: 'POST',
+            data: {
+                order_ids: orderIds,
+                courier_company: courierCompany,
+                eway_no: ewayNo,
+                transport_id: transportId,
+                _token: '{{ csrf_token() }}'
+            },
+            beforeSend: function() {
+                $('.loader-main').show();
+                $('#update-courier-company-btn').prop('disabled', true);
+            },
+            success: function(response) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+
+                if (response.success_count > 0) {
+                    toastr.success(response.message);
+                }
+
+                if (response.failed_orders && response.failed_orders.length > 0) {
+                    var failedMsg = 'Failed orders: ';
+                    response.failed_orders.forEach(function(order) {
+                        failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                    });
+                    toastr.error(failedMsg);
+                }
+
+                if (response.success_count > 0) {
+                    $('.bulk-ship-modal').modal('hide');
+                    $('#logistics-company').val('');
+                    $('.row-checkbox').prop('checked', false);
+                    $('#select-all').prop('checked', false);
+                    $('#bulk-actions').hide();
+                    dt_basic.ajax.reload(null, false);
+                }
+
+                if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
+                    toastr.error(response.message || 'Failed to create shipments');
+                }
+            },
+            error: function(xhr) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+
+                var errorMsg = 'Failed to create Amazon shipments';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                toastr.error(errorMsg);
+            }
+        });
+    }
+
+    function createShadowfaxShipment(orderIds, courierCompany, ewayNo = '', transportId = '') {
+        $.ajax({
+            url: "{{ route('admin.orders.createShadowfaxShipment') }}",
+            type: 'POST',
+            data: {
+                order_ids: orderIds,
+                courier_company: courierCompany,
+                eway_no: ewayNo,
+                transport_id: transportId,
+                _token: '{{ csrf_token() }}'
+            },
+            beforeSend: function() {
+                $('.loader-main').show();
+                $('#update-courier-company-btn').prop('disabled', true);
+            },
+            success: function(response) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+
+                if (response.success_count > 0) {
+                    toastr.success(response.message);
+                }
+
+                if (response.failed_orders && response.failed_orders.length > 0) {
+                    var failedMsg = 'Failed orders: ';
+                    response.failed_orders.forEach(function(order) {
+                        failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                    });
+                    toastr.error(failedMsg);
+                }
+
+                if (response.success_count > 0) {
+                    $('.bulk-ship-modal').modal('hide');
+                    $('#logistics-company').val('');
+                    $('.row-checkbox').prop('checked', false);
+                    $('#select-all').prop('checked', false);
+                    $('#bulk-actions').hide();
+                    dt_basic.ajax.reload(null, false);
+                }
+
+                if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
+                    toastr.error(response.message || 'Failed to create shipments');
+                }
+            },
+            error: function(xhr) {
+                $('.loader-main').hide();
+                $('#update-courier-company-btn').prop('disabled', false);
+
+                var errorMsg = 'Failed to create Shadowfax shipments';
                 if (xhr.responseJSON && xhr.responseJSON.message) {
                     errorMsg = xhr.responseJSON.message;
                 }
