@@ -417,6 +417,11 @@ class ShopifyService
             "staffNote" => $staffNote
         ];
 
+        Log::info("Shopify Cancel Order Request Started", [
+            'shopify_id' => $shopifyId,
+            'shop' => $integration->shop_url
+        ]);
+
         $response = Http::withHeaders([
             'X-Shopify-Access-Token' => $accessToken,
             'Content-Type' => 'application/json'
@@ -433,6 +438,11 @@ class ShopifyService
                 
                 // Check if there are user errors (e.g. already canceled)
                 if (!empty($cancelData['orderCancelUserErrors'])) {
+                    Log::warning("Shopify Cancel Order User Errors", [
+                        'shopify_id' => $shopifyId,
+                        'shop' => $integration->shop_url,
+                        'errors' => $cancelData['orderCancelUserErrors']
+                    ]);
                     return [
                         'success' => false,
                         'message' => $cancelData['orderCancelUserErrors'][0]['message'],
@@ -443,6 +453,11 @@ class ShopifyService
 
                 // If job is returned, it was successful
                 if (isset($cancelData['job']) && $cancelData['job'] !== null) {
+                    Log::info("Shopify Cancel Order Success", [
+                        'shopify_id' => $shopifyId,
+                        'shop' => $integration->shop_url,
+                        'job_id' => $cancelData['job']['id'] ?? null
+                    ]);
                     return [
                         'success' => true,
                         'message' => 'Order cancel job queued successfully',
@@ -452,6 +467,11 @@ class ShopifyService
                 }
             }
             
+            Log::warning("Shopify Cancel Order: Unknown response format", [
+                'shopify_id' => $shopifyId,
+                'shop' => $integration->shop_url,
+                'response' => $data
+            ]);
             return [
                 'success' => false,
                 'message' => 'Unknown response format from Shopify',
