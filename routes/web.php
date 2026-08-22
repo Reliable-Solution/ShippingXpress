@@ -39,7 +39,7 @@ Route::get('/userorder', [HomeController::class,'orderPage'])->name('userorder')
 Route::get('/orderDataFetch', [HomeController::class,'orderDataFetch'])->name('orderDataFetch');
 Route::get('/trackOrder', [HomeController::class,'trackOrder'])->name('trackOrder');
 Route::get('/track-order-url/{awb_number?}', [HomeController::class, 'trackOrderWithAwb'])->name('trackOrderWithAwb');
-Route::post('/trackorderajax', [HomeController::class,'xpressbee_track_order_ajax'])->name('trackorderajax');
+Route::post('/trackorderajax', [\App\Http\Controllers\TrackingController::class, 'trackOrderAjax'])->name('trackorderajax');
 // Route::post('/track-shipment-public', [\App\Http\Controllers\TrackingController::class, 'trackOrderAjax'])->name('public.track_order_ajax');
 Route::post('/track-shipment-public', [\App\Http\Controllers\TrackingController::class, 'trackOrderAjax'])->name('public.track_order_ajax');
 

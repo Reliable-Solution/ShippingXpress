@@ -584,4 +584,171 @@ class ShopifyService
             'message' => 'Shopify API Error'
         ];
     }
+
+    /**
+     * Mark an order as fulfilled in Shopify and add tracking info using GraphQL
+     */
+    public function fulfillOrder(ShopifyIntegration $integration, $shopifyId, $courierCompany, $awbNumber)
+    {
+        $accessToken = $integration->access_token ?: $this->adminApiToken;
+        $isUsingAdminToken = empty($integration->access_token) && !empty($this->adminApiToken);
+
+        if (!$isUsingAdminToken && $integration->expires_at && $integration->expires_at->isPast()) {
+            $newToken = $this->refreshAccessToken($integration);
+            if (!$newToken) return ['success' => false, 'message' => 'Token refresh failed'];
+            $accessToken = $newToken;
+        }
+
+        Log::info("Shopify Fulfill Order Request Started", [
+            'shopify_id' => $shopifyId,
+            'shop' => $integration->shop_url,
+            'courier' => $courierCompany,
+            'awb' => $awbNumber
+        ]);
+
+        // Use ShippingXpress's own unified public tracking page
+        $trackingUrl = url("/track-order-url/{$awbNumber}");
+        $companyName = ucwords($courierCompany);
+        
+        switch (strtolower($courierCompany)) {
+            case 'delhivery':
+            case 'delhivery_air':
+                $companyName = "Delhivery";
+                break;
+            case 'xpressbees':
+                $companyName = "Xpressbees";
+                break;
+            case 'ekart':
+                $companyName = "Ekart Logistics";
+                break;
+            case 'dtdc':
+            case 'dtdc_surface':
+            case 'dtdc_air':
+                $companyName = "DTDC";
+                break;
+            case 'amazon':
+                $companyName = "Amazon Shipping";
+                break;
+            case 'shadowfax':
+                $companyName = "Shadowfax";
+                break;
+        }
+
+        $url = "https://{$integration->shop_url}/admin/api/2025-01/graphql.json";
+
+        // Step 1: Query the fulfillmentOrder ID
+        $queryGetFulfillmentOrder = <<<GQL
+        query getFulfillmentOrder(\$orderId: ID!) {
+          order(id: \$orderId) {
+            fulfillmentOrders(first: 5, types: [MERCHANT_MANAGED]) {
+              edges {
+                node {
+                  id
+                }
+              }
+            }
+          }
+        }
+        GQL;
+
+        $responseGet = Http::withHeaders([
+            'X-Shopify-Access-Token' => $accessToken,
+            'Content-Type' => 'application/json'
+        ])->post($url, [
+            'query' => $queryGetFulfillmentOrder,
+            'variables' => [
+                'orderId' => "gid://shopify/Order/" . $shopifyId
+            ]
+        ]);
+
+        if (!$responseGet->successful()) {
+            Log::error("Shopify Fulfill - Get Fulfillment Order ID Failed", [
+                'status' => $responseGet->status(),
+                'body' => $responseGet->body()
+            ]);
+            return ['success' => false, 'message' => 'Failed to retrieve Shopify fulfillment order ID'];
+        }
+
+        $getData = $responseGet->json();
+        $edges = $getData['data']['order']['fulfillmentOrders']['edges'] ?? [];
+        if (empty($edges)) {
+            Log::warning("Shopify Fulfill - No fulfillment orders found", ['shopify_id' => $shopifyId]);
+            return ['success' => false, 'message' => 'No unfulfilled items found for this order on Shopify'];
+        }
+
+        $fulfillmentOrderId = $edges[0]['node']['id'];
+
+        // Step 2: Call fulfillmentCreateV2
+        $queryFulfill = <<<GQL
+        mutation fulfillmentCreateV2(\$fulfillment: FulfillmentV2Input!) {
+          fulfillmentCreateV2(fulfillment: \$fulfillment) {
+            fulfillment {
+              id
+              status
+            }
+            userErrors {
+              field
+              message
+            }
+          }
+        }
+        GQL;
+
+        $variablesFulfill = [
+            "fulfillment" => [
+                "lineItemsByFulfillmentOrder" => [
+                    [
+                        "fulfillmentOrderId" => $fulfillmentOrderId
+                    ]
+                ],
+                "trackingInfo" => [
+                    "company" => $companyName,
+                    "number" => $awbNumber,
+                    "url" => $trackingUrl
+                ],
+                "notifyCustomer" => true
+            ]
+        ];
+
+        $responseFulfill = Http::withHeaders([
+            'X-Shopify-Access-Token' => $accessToken,
+            'Content-Type' => 'application/json'
+        ])->post($url, [
+            'query' => $queryFulfill,
+            'variables' => $variablesFulfill
+        ]);
+
+        if ($responseFulfill->successful()) {
+            $fulfillData = $responseFulfill->json();
+            if (isset($fulfillData['data']['fulfillmentCreateV2'])) {
+                $result = $fulfillData['data']['fulfillmentCreateV2'];
+                if (!empty($result['userErrors'])) {
+                    Log::warning("Shopify Fulfillment User Errors", [
+                        'shopify_id' => $shopifyId,
+                        'errors' => $result['userErrors']
+                    ]);
+                    return [
+                        'success' => false,
+                        'message' => $result['userErrors'][0]['message']
+                    ];
+                }
+                Log::info("Shopify Order Fulfilled Successfully", [
+                    'shopify_id' => $shopifyId,
+                    'awb' => $awbNumber,
+                    'courier' => $companyName
+                ]);
+                return [
+                    'success' => true,
+                    'message' => 'Order fulfilled successfully in Shopify'
+                ];
+            }
+        }
+
+        Log::error("Shopify Fulfill - Fulfillment Mutation Failed", [
+            'status' => $responseFulfill->status(),
+            'body' => $responseFulfill->body()
+        ]);
+
+        return ['success' => false, 'message' => 'Shopify API Error'];
+    }
 }
