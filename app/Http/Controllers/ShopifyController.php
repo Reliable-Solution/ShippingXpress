@@ -480,6 +480,9 @@ class ShopifyController extends Controller
             'shop' => $integration->shop_url,
             'vendor_id' => $integration->user_id
         ]);
+        Log::info("Shopify Webhook processWebhookOrderUpdate Raw Payload", [
+            'order_payload' => $order
+        ]);
 
         $courier = Courier::where('vendor_id', $integration->user_id)
             ->where('shopify_id', $shopifyId)
@@ -491,6 +494,29 @@ class ShopifyController extends Controller
             ]);
             // Fallback: If the order doesn't exist locally yet, create it.
             $this->processWebhookOrder($order, $integration);
+            return;
+        }
+
+        // Auto-cancel locally if order has been fulfilled on Shopify by another app (e.g., Shiprocket)
+        $fulfillmentStatus = $order['fulfillment_status'] ?? null;
+        if (($fulfillmentStatus === 'fulfilled' || $fulfillmentStatus === 'partial') && $courier->courier_status === 0 && empty($courier->awb_number)) {
+            Log::info("Shopify Webhook: Order has been fulfilled on Shopify externally. Automatically cancelling locally in ShippingXpress.", [
+                'shopify_id' => $shopifyId,
+                'courier_id' => $courier->id,
+                'fulfillment_status' => $fulfillmentStatus
+            ]);
+            $oldStatus = $courier->courier_status;
+            $courier->is_deleted = 0;
+            $courier->courier_status = 2; // Cancelled
+            $courier->save();
+
+            \App\Models\TrackingHistory::create([
+                'courier_id' => $courier->id,
+                'old_status' => $oldStatus,
+                'new_status' => 2,
+                'status_message' => 'Order Automatically Cancelled (Fulfilled externally on Shopify)',
+                'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+            ]);
             return;
         }
 
@@ -583,7 +609,7 @@ class ShopifyController extends Controller
 
         if (empty($courierCompany) || empty($awbNumber)) {
             $oldStatus = $courier->courier_status;
-            $courier->is_deleted = 1;
+            $courier->is_deleted = 0;
             $courier->courier_status = 2;
             $courier->save();
 
@@ -642,7 +668,7 @@ class ShopifyController extends Controller
 
             default:
                 $oldStatus = $courier->courier_status;
-                $courier->is_deleted = 1;
+                $courier->is_deleted = 0;
                 $courier->courier_status = 2;
                 $courier->save();
 
@@ -658,7 +684,7 @@ class ShopifyController extends Controller
 
         if ($result && $result['status']) {
             $oldStatus = $courier->courier_status;
-            $courier->is_deleted = 1;
+            $courier->is_deleted = 0;
             $courier->courier_status = 2;
             $courier->save();
 

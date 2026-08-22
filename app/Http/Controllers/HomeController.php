@@ -935,10 +935,12 @@ class HomeController extends Controller
                     else
                     {
                         // Try to get cached tracking data from TrackingHistory if available
-                        $trackData = TrackingHistory::where('awb_no', $awb_number)->latest()->first();
+                        $trackData = TrackingHistory::whereHas('courier', function ($query) use ($awb_number) {
+                            $query->where('awb_number', $awb_number)->orWhere('vendor_order_no', $awb_number);
+                        })->latest()->first();
 
                         if (!empty($trackData)) {
-                            $cachedResult = json_decode($trackData->tracking_response);
+                            $cachedResult = is_array($trackData->tracking_data) ? json_decode(json_encode($trackData->tracking_data)) : json_decode($trackData->tracking_data ?? $trackData->tracking_response ?? '{}');
                             if (isset($cachedResult->tracking_data)) {
                                 $str = $this->generateTrackingTimeline($cachedResult->tracking_data, $oredrData);
                                 $reponse = array(
@@ -1662,12 +1664,14 @@ class HomeController extends Controller
             else
             {
                 // Try to get cached tracking data from TrackingHistory if available
-                $trackData = TrackingHistory::where('awb_no', $awb_number)->latest()->first();
+                $trackData = TrackingHistory::whereHas('courier', function ($query) use ($awb_number) {
+                    $query->where('awb_number', $awb_number)->orWhere('vendor_order_no', $awb_number);
+                })->latest()->first();
 
                 if (!empty($trackData)) {
                     $str ="<h3>Tracking History</h3>str_1";
                     $str .= '<div class="timeline">';
-                    $resule = json_decode($trackData->tracking_response);
+                    $resule = is_array($trackData->tracking_data) ? json_decode(json_encode($trackData->tracking_data)) : json_decode($trackData->tracking_data ?? $trackData->tracking_response ?? '{}');
 
                     if (!empty($resule)) {
                         $ii = count($resule->ShipmentData[0]->Shipment->Scans)-1;

@@ -6165,7 +6165,7 @@ class CourierOrderController extends Controller
 
             default:
                 $oldStatus = $courier->courier_status;
-                $courier->is_deleted = 1;
+                $courier->is_deleted = 0;
                 $courier->courier_status = 2;
                 $courier->save();
 

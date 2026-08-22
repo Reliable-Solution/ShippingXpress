@@ -267,7 +267,9 @@
         <link data-minify="1" rel="stylesheet" href="{{ asset('frontend/css/aos.css') }}?ver=1752666723" />
 
         <script src="{{ asset('frontend/js/lenis.min.js') }}"></script>
+        @if(!request()->is('track-order-url*'))
         <script data-minify="1" src="{{ asset('frontend/js/homeSliders.js') }}?ver=1752666723"></script>
+        @endif
         <script src="{{ asset('frontend/js/ScrollTrigger.min.js') }}"></script>
         <script data-minify="1" src="{{ asset('frontend/js/aos.js') }}?ver=1752666723"></script>
         <script>
@@ -367,5 +369,10 @@
             }
         });
     </script>
+    <!-- Dummy elements to satisfy scripts.min.js scroll/wheel event listeners on subpages -->
+    <div class="caseStudyBanner" style="display:none;">
+        <div class="leftCards"></div>
+        <div class="rightCards"></div>
+    </div>
 </body>
 </html>

@@ -162,6 +162,26 @@ class Courier extends Model
     protected static function booted()
     {
         static::updated(function ($courier) {
+            // Trigger Shopify fulfillment on AWB assignment
+            if ($courier->isDirty('awb_number') && !empty($courier->awb_number) && empty($courier->getOriginal('awb_number'))) {
+                if (!empty($courier->shopify_id)) {
+                    try {
+                        $integration = \App\Models\ShopifyIntegration::where('user_id', $courier->vendor_id)->where('is_active', 1)->first();
+                        if ($integration) {
+                            \Log::info("Triggering Shopify fulfillment call on Courier AWB update", [
+                                'shopify_id' => $courier->shopify_id,
+                                'awb' => $courier->awb_number,
+                                'courier_company' => $courier->courier_company
+                            ]);
+                            $shopifyService = app(\App\Services\ShopifyService::class);
+                            $shopifyService->fulfillOrder($integration, $courier->shopify_id, $courier->courier_company, $courier->awb_number);
+                        }
+                    } catch (\Exception $e) {
+                        \Log::error('Failed to trigger Shopify fulfillment on Courier AWB update: ' . $e->getMessage());
+                    }
+                }
+            }
+
             if ($courier->isDirty('courier_status')) {
                 $newStatus = (int)$courier->courier_status;
                 

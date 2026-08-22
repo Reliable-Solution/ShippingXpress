@@ -319,13 +319,20 @@
         color: #d32f2f;
         border-left: 5px solid #d32f2f;
     }
+
+    @media (max-width: 768px) {
+        .contactFormSection {
+            padding-top: 50px !important;
+            margin-top: 10px !important;
+        }
+    }
 </style>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 @endpush
 
 @section('content')
-<section class="headerOne Section gradientBanner contactFormSection">
+<section class="headerOne Section gradientBanner contactFormSection" style="padding-top: 120px; margin-top: 50px;">
     <div class="container">
         <div class="row">
             <div class="col-12 col-md-7 mt-xl">
@@ -335,7 +342,7 @@
                         <span class="blueOrangeGradient"> orders easily </span>
                     </h1>
                     <p class="content">Just enter your AWB tracking number &amp; it’s done.</p>
-                    <img fetchpriority="high" width="1049" height="341" decoding="async" src="{{ asset('frontend/img/tracking.png') }}" style="max-width: 526px;" class="mt-xl" alt="Track">
+                    <img fetchpriority="high" width="1049" height="341" decoding="async" src="{{ asset('frontend/img/tracking.png') }}" style="max-width: 526px; width: 100%; height: auto;" class="mt-xl img-fluid" alt="Track">
                 </div>
             </div>
             <div class="col-12 col-md-5 mtm-15">
@@ -354,10 +361,10 @@
                     @endif
                     <button type="submit" class="btn btn-track btn-disable">Track now</button>
                     <hr class="divider">
-                    <div class="bottomContentWrapper">
+                    <!-- <div class="bottomContentWrapper">
                         <h3>Can’t Find Your Order Details?</h3>
                         <p>We sent your AWB tracking number to you via Email &amp; SMS upon order confirmation.</p>
-                    </div>
+                    </div> -->
                   </form>
                 </div>
             </div>
@@ -527,6 +534,7 @@
       // Function to handle tracking request
       function trackOrder(awbNumber, isAutoTrigger = false) {
           $('.btn-disable').prop('disabled', true);
+          console.log("trackOrder request initiated for AWB:", awbNumber, "isAutoTrigger:", isAutoTrigger);
           
           $.ajax({
               type: "POST",
@@ -539,45 +547,51 @@
                   'X-CSRF-TOKEN': csrfToken // Include CSRF token in headers
               },
               success: function(result) {
+                  console.log("trackOrder AJAX Success Result:", result);
                   $('.btn-disable').prop('disabled', false);
                   $('.custom-message').remove(); // Remove any existing messages
 
-                  if (result.message) {
-                      if (result.status) {
-                          // Show success message
-                          var successElement = $('<div class="custom-message success"><span class="icon">✔</span> Tracking Detail Found Successfully</div>');
-                          $('#awb_number').after(successElement);
+                   if (result.status) {
+                       // Show success message
+                       var successElement = $('<div class="custom-message success"><span class="icon">✔</span> Tracking Detail Found Successfully</div>');
+                       $('#awb_number').after(successElement);
 
-                          // Append tracking data
-                          $('.tracking-data-append').empty().append(result.data.trackingDetail);
+                       // Append tracking data
+                       $('.tracking-data-append').empty().append(result.data.trackingDetail);
 
-                          // Update URL without reloading
-                          var newUrl = '{{ route('trackOrderWithAwb', ['awb_number' => '__AWB__']) }}'.replace('__AWB__', awbNumber);
-                          window.history.pushState({}, '', newUrl);
+                       // Update URL without reloading
+                       var newUrl = '{{ route('trackOrderWithAwb', ['awb_number' => '__AWB__']) }}'.replace('__AWB__', awbNumber);
+                       window.history.pushState({}, '', newUrl);
 
-                          // Focus on tracking data
-                          $('.tracking-data-append').attr('tabindex', -1).focus();
+                       // Smooth scroll to tracking data
+                       $('html, body').animate({
+                           scrollTop: $('.tracking-data-append').offset().top - 50
+                       }, 800);
 
-                          // Remove success message after 2.5 seconds
-                          setTimeout(function() {
-                              successElement.remove();
-                          }, 2500);
-                      } else {
-                          // Show error message for invalid tracking number
-                          var errorElement = $('<div class="custom-message error"><span class="icon">✖</span> Tracking Number Not Found or Invalid</div>');
-                          $('#awb_number').after(errorElement);
+                       // Focus on tracking data
+                       $('.tracking-data-append').attr('tabindex', -1).focus();
 
-                          // Clear previous tracking data
-                          $('.tracking-data-append').empty();
+                       // Remove success message after 2.5 seconds
+                       setTimeout(function() {
+                           successElement.remove();
+                       }, 2500);
+                   } else {
+                       // Show error message for invalid tracking number
+                       var errMsg = result.message || 'Tracking Number Not Found or Invalid';
+                       var errorElement = $('<div class="custom-message error"><span class="icon">✖</span> ' + errMsg + '</div>');
+                       $('#awb_number').after(errorElement);
 
-                          // Remove error message after 2.5 seconds
-                          setTimeout(function() {
-                              errorElement.remove();
-                          }, 2500);
-                      }
-                  }
+                       // Clear previous tracking data
+                       $('.tracking-data-append').empty();
+
+                       // Remove error message after 2.5 seconds
+                       setTimeout(function() {
+                           errorElement.remove();
+                       }, 2500);
+                   }
               },
               error: function(xhr) {
+                  console.error("trackOrder AJAX Error:", xhr);
                   $('.btn-disable').prop('disabled', false);
                   $('.custom-message').remove(); // Remove any existing messages
 
@@ -601,6 +615,7 @@
       $("#idForm").submit(function(e) {
           e.preventDefault(); // Prevent default form submission
           var awbNumber = $('#awb_number').val().trim();
+          console.log("idForm submitted. Input value:", awbNumber);
           if (awbNumber) {
               trackOrder(awbNumber);
           }
@@ -608,6 +623,7 @@
 
       // Auto-trigger tracking if awb_number is present
       var awbNo = $('#awb_number').val().trim();
+      console.log("Initial AWB checking on page load:", awbNo);
       if (awbNo) {
           trackOrder(awbNo, true);
       }
