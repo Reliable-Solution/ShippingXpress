@@ -641,9 +641,11 @@ class ShopifyService
         query getFulfillmentOrder(\$orderId: ID!) {
           order(id: \$orderId) {
             fulfillmentOrders(first: 5, types: [MERCHANT_MANAGED]) {
+            fulfillmentOrders(first: 5) {
               edges {
                 node {
                   id
+                  status
                 }
               }
             }
@@ -674,9 +676,19 @@ class ShopifyService
         if (empty($edges)) {
             Log::warning("Shopify Fulfill - No fulfillment orders found", ['shopify_id' => $shopifyId]);
             return ['success' => false, 'message' => 'No unfulfilled items found for this order on Shopify'];
+
+        // Filter out closed fulfillment orders
+        $validEdges = array_filter($edges, function ($edge) {
+            return in_array($edge['node']['status'] ?? '', ['OPEN', 'IN_PROGRESS']);
+        });
+
+        if (empty($validEdges)) {
+            Log::warning("Shopify Fulfill - No open fulfillment orders found", ['shopify_id' => $shopifyId]);
+            return ['success' => false, 'message' => 'No open/unfulfilled items found for this order on Shopify'];
         }
 
         $fulfillmentOrderId = $edges[0]['node']['id'];
+        $fulfillmentOrderId = reset($validEdges)['node']['id'];
 
         // Step 2: Call fulfillmentCreateV2
         $queryFulfill = <<<GQL
@@ -751,4 +763,5 @@ class ShopifyService
 
         return ['success' => false, 'message' => 'Shopify API Error'];
     }
+}
 }
