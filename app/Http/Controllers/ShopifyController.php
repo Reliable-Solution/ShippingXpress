@@ -149,6 +149,55 @@ class ShopifyController extends Controller
                     $isCod = ($status === 'PENDING');
                     $totalAmount = $order['totalPriceSet']['shopMoney']['amount'] ?? 0;
 
+                    // Calculate total order weight in grams from line items or totalWeight
+                    $totalWeightGrams = 0;
+                    if (isset($order['lineItems']['edges'])) {
+                        foreach ($order['lineItems']['edges'] as $itemEdge) {
+                            $item = $itemEdge['node'];
+                            $qty = (int) ($item['quantity'] ?? 1);
+                            $wValue = (float) ($item['weight']['value'] ?? 0);
+                            $wUnit = strtoupper($item['weight']['unit'] ?? 'KILOGRAMS');
+
+                            if ($wValue > 0) {
+                                switch ($wUnit) {
+                                    case 'KILOGRAMS':
+                                    case 'KG':
+                                        $itemGrams = $wValue * 1000;
+                                        break;
+                                    case 'GRAMS':
+                                    case 'G':
+                                        $itemGrams = $wValue;
+                                        break;
+                                    case 'POUNDS':
+                                    case 'LB':
+                                    case 'LBS':
+                                        $itemGrams = $wValue * 453.59237;
+                                        break;
+                                    case 'OUNCES':
+                                    case 'OZ':
+                                        $itemGrams = $wValue * 28.3495;
+                                        break;
+                                    default:
+                                        $itemGrams = $wValue * 1000; // default assume kg
+                                        break;
+                                }
+                                $totalWeightGrams += ($itemGrams * $qty);
+                            }
+                        }
+                    }
+
+                    // Fallback to top-level totalWeight (Shopify returns totalWeight in grams) if line items weight is 0
+                    $totalTax = (float) ($order['totalTaxSet']['shopMoney']['amount'] ?? 0);
+
+                    Log::info("Shopify Order Sync Processing", [
+                        'shopify_id' => $shopifyId,
+                        'order_name' => $order['name'] ?? null,
+                        'total_amount' => $totalAmount,
+                        'total_tax' => $totalTax,
+                        'total_weight_grams' => $totalWeightGrams,
+                        'is_cod' => $isCod,
+                    ]);
+
                     $courier = Courier::create([
                         'vendor_id' => $integration->user_id,
                         'order_id' => $baseTime + $index,
@@ -157,11 +206,12 @@ class ShopifyController extends Controller
                         'courier_category' => 'B2C',
                         'courier_type' => 'Forward',
                         'transport_mode' => 'Surface',
-                        'weight' => 0, // Default weight
+                        'weight' => round($totalWeightGrams, 2),
                         'length' => 0,
                         'breadth' => 0,
                         'height' => 0,
-                        'vol_weight' => 0,
+                        'vol_weight' => round($totalWeightGrams / 1000, 3),
+                        'tax_amount' => $totalTax,
                         'cod_amt' => $isCod ? $totalAmount : 0,
                         'seller_name' => null,
                         'status' => 0,
@@ -384,6 +434,23 @@ class ShopifyController extends Controller
             $isCod = ($status === 'PENDING');
             $totalAmount = $order['total_price'] ?? 0;
 
+            // Calculate total weight in grams
+            $totalWeightGrams = 0;
+            if (isset($order['line_items']) && is_array($order['line_items'])) {
+                foreach ($order['line_items'] as $item) {
+                    $qty = (int) ($item['quantity'] ?? 1);
+                    $grams = (float) ($item['grams'] ?? 0);
+                    if ($grams > 0) {
+                        $totalWeightGrams += ($grams * $qty);
+                    }
+                }
+            }
+            if ($totalWeightGrams == 0 && isset($order['total_weight']) && (float)$order['total_weight'] > 0) {
+                $totalWeightGrams = (float)$order['total_weight'];
+            }
+
+            $totalTax = (float) ($order['total_tax'] ?? $order['current_total_tax'] ?? $order['total_tax_set']['shop_money']['amount'] ?? 0);
+
             $courier = Courier::create([
                 'vendor_id' => $integration->user_id,
                 'order_id' => time(),
@@ -392,11 +459,12 @@ class ShopifyController extends Controller
                 'courier_category' => 'B2C',
                 'courier_type' => 'Forward',
                 'transport_mode' => 'Surface',
-                'weight' => 0,
+                'weight' => round($totalWeightGrams, 2),
                 'length' => 0,
-                'breadth' =>0,
+                'breadth' => 0,
                 'height' => 0,
-                'vol_weight' =>0,
+                'vol_weight' => round($totalWeightGrams / 1000, 3),
+                'tax_amount' => $totalTax,
                 'cod_amt' => $isCod ? $totalAmount : 0,
                 'seller_name' => null,
                 'status' => 0,
@@ -525,16 +593,19 @@ class ShopifyController extends Controller
             $status = strtoupper($order['financial_status'] ?? '');
             $isCod = ($status === 'PENDING');
             $totalAmount = $order['total_price'] ?? 0;
+            $totalTax = (float) ($order['total_tax'] ?? $order['current_total_tax'] ?? $order['total_tax_set']['shop_money']['amount'] ?? 0);
 
             $courier->update([
                 'payment_method' => $isCod ? 'COD' : 'Prepaid',
                 'cod_amt' => $isCod ? $totalAmount : 0,
+                'tax_amount' => $totalTax,
             ]);
 
             Log::info("Shopify Webhook processWebhookOrderUpdate: Updated Courier fields", [
                 'courier_id' => $courier->id,
                 'payment_method' => $isCod ? 'COD' : 'Prepaid',
                 'cod_amt' => $isCod ? $totalAmount : 0,
+                'tax_amount' => $totalTax,
             ]);
 
             // 2. Update Shipping/Billing Details
