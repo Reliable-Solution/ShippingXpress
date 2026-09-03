@@ -271,11 +271,17 @@ class ShopifyController extends Controller
                             ]);
 
                             $sku = $item['sku'] ?? '';
+                            $imageUrl = $item['image']['url'] 
+                                ?? $item['variant']['image']['url'] 
+                                ?? $item['variant']['product']['featuredImage']['url'] 
+                                ?? null;
+
                             ProductMaster::create([
                                 'user_id' => $integration->user_id,
                                 'product_sku' => $sku,
                                 'product_name' => $item['title'],
                                 'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
+                                'product_image' => $imageUrl,
                                 'courier_id' => $courier->id,
                                 'status' => 1,
                                 'virtual_product' => 0,
@@ -525,11 +531,16 @@ class ShopifyController extends Controller
                     ]);
 
                     $sku = $item['sku'] ?? '';
+                    $imageUrl = $item['image']['src'] 
+                        ?? $item['featured_image']['url'] 
+                        ?? null;
+
                     ProductMaster::create([
                         'user_id' => $integration->user_id,
                         'product_sku' => $sku,
                         'product_name' => $item['title'],
                         'product_price' => $item['price'] ?? 0,
+                        'product_image' => $imageUrl,
                         'courier_id' => $courier->id,
                         'status' => 1,
                         'virtual_product' => 0,

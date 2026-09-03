@@ -295,9 +295,15 @@ class ShopifyService
                           }
                         }
                       }
+                      image {
+                        url
+                      }
                       variant {
                         id
                         price
+                        image {
+                          url
+                        }
                         product {
                           id
                           title
@@ -305,6 +311,9 @@ class ShopifyService
                           status
                           vendor
                           productType
+                          featuredImage {
+                            url
+                          }
                         }
                       }
                     }
