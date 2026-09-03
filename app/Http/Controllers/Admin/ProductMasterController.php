@@ -74,7 +74,8 @@ class ProductMasterController extends Controller
                 })
                 ->addColumn('image', function ($row) {
                     if ($row->product_image) {
-                        return '<div class="product-img-box mx-auto"><img src="' . asset($row->product_image) . '" alt="product"></div>';
+                        $src = filter_var($row->product_image, FILTER_VALIDATE_URL) ? $row->product_image : asset($row->product_image);
+                        return '<div class="product-img-box mx-auto"><img src="' . $src . '" alt="product"></div>';
                     }
                     return '<div class="product-img-box mx-auto"><i class="bx bx-image-alt text-muted fs-4"></i></div>';
                 })

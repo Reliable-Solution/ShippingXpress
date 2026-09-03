@@ -148,7 +148,7 @@ $moduleName = "Edit product"
                         <div class="col-md-4 mb-3 text-center">
                             <label class="form-label d-block" for="product_image">Product Image</label>
                             @if($product->product_image)
-                            <img src="{{ asset($product->product_image) }}" alt="current image" class="img-thumbnail mb-2" style="max-height: 100px;">
+                            <img src="{{ filter_var($product->product_image, FILTER_VALIDATE_URL) ? $product->product_image : asset($product->product_image) }}" alt="current image" class="img-thumbnail mb-2" style="max-height: 100px;">
                             @endif
                             <input type="file" class="form-control @error('product_image') is-invalid @enderror" id="product_image" name="product_image">
                             @error('product_image') <div class="invalid-feedback">{{ $message }}</div> @enderror
