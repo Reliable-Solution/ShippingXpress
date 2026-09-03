@@ -232,7 +232,14 @@ class ShopifyService
                 displayFulfillmentStatus
                 displayFinancialStatus
                 email
+                totalWeight
                 totalPriceSet {
+                  shopMoney {
+                    amount
+                    currencyCode
+                  }
+                }
+                totalTaxSet {
                   shopMoney {
                     amount
                     currencyCode
@@ -266,10 +273,26 @@ class ShopifyService
                       title
                       quantity
                       sku
+                      variantTitle
+                      weight {
+                        value
+                        unit
+                      }
                       originalUnitPriceSet {
                         shopMoney {
                           amount
                           currencyCode
+                        }
+                      }
+                      taxLines {
+                        title
+                        rate
+                        ratePercentage
+                        priceSet {
+                          shopMoney {
+                            amount
+                            currencyCode
+                          }
                         }
                       }
                       variant {
@@ -307,7 +330,11 @@ class ShopifyService
                 }
             }
             
-            Log::info("Shopify GraphQL Orders Fetched", ['count' => count($orders)]);
+            Log::info("Shopify GraphQL Orders Fetched", [
+                'shop' => $integration->shop_url,
+                'count' => count($orders),
+                'sample_order' => !empty($orders) ? $orders[0] : null
+            ]);
             return $orders;
         }
 
