@@ -119,13 +119,16 @@ $moduleName = "Product Master"
                 <tr>
                     <!-- <th style="width: 30px;"><input type="checkbox" id="select-all" class="form-check-input"></th> -->
                     <th>SR NO</th>
+                    @if(auth()->user()->type != 1)
+                    <th>Vendor</th>
+                    @endif
                     <th>Image</th>
-                    <th>Product Name <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="2" data-title="Product Name"></i></th>
-                    <th>SKU <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="3" data-title="SKU"></i></th>
-                    <th>Category <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Category"></i></th>
-                    <th>Price <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Price"></i></th>
-                    <th>Type <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Type"></i></th>
-                    <th>Status <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Status"></i></th>
+                    <th>Product Name <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ auth()->user()->type != 1 ? 3 : 2 }}" data-title="Product Name"></i></th>
+                    <th>SKU <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ auth()->user()->type != 1 ? 4 : 3 }}" data-title="SKU"></i></th>
+                    <th>Category <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ auth()->user()->type != 1 ? 5 : 4 }}" data-title="Category"></i></th>
+                    <th>Price <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ auth()->user()->type != 1 ? 6 : 5 }}" data-title="Price"></i></th>
+                    <th>Type <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ auth()->user()->type != 1 ? 7 : 6 }}" data-title="Type"></i></th>
+                    <th>Status <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="{{ auth()->user()->type != 1 ? 8 : 7 }}" data-title="Status"></i></th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -152,6 +155,9 @@ $moduleName = "Product Master"
                 columns: [
                     // { data: 'checkbox', name: 'checkbox', orderable: false, searchable: false, class: 'text-center' },
                     { data: 'DT_RowIndex', name: 'DT_RowIndex', orderable: false, searchable: false, class: 'text-center' },
+                    @if(auth()->user()->type != 1)
+                    { data: 'vendor_name', name: 'vendor_name' },
+                    @endif
                     { data: 'image', name: 'image', orderable: false, searchable: false },
                     { data: 'product_name_styled', name: 'product_name' },
                     { data: 'product_sku_styled', name: 'product_sku' },

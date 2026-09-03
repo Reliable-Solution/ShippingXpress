@@ -242,6 +242,7 @@ class ShopifyController extends Controller
                             'city' => $city,
                             'state' => $state,
                             'pin_code' => $zip,
+                            'same_as_shipping' => 'YES',
                         ]);
 
                         CourierShippingDetail::create([
@@ -271,6 +272,7 @@ class ShopifyController extends Controller
 
                             $sku = $item['sku'] ?? '';
                             ProductMaster::create([
+                                'user_id' => $integration->user_id,
                                 'product_sku' => $sku,
                                 'product_name' => $item['title'],
                                 'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
@@ -495,6 +497,7 @@ class ShopifyController extends Controller
                     'city' => $city,
                     'state' => $state,
                     'pin_code' => $zip,
+                    'same_as_shipping' => 'YES',
                 ]);
 
                 CourierShippingDetail::create([
@@ -523,6 +526,7 @@ class ShopifyController extends Controller
 
                     $sku = $item['sku'] ?? '';
                     ProductMaster::create([
+                        'user_id' => $integration->user_id,
                         'product_sku' => $sku,
                         'product_name' => $item['title'],
                         'product_price' => $item['price'] ?? 0,

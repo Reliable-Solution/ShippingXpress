@@ -53,6 +53,12 @@
       "slug": "admin.warehouses.*"
     },
     {
+      "url": "product-master",
+      "name": "Product Master",
+      "icon": "menu-icon tf-icons bx bx-collection",
+      "slug": "admin.product-master.*"
+    },
+    {
       "url": "pickup-requests",
       "name": "Pickup Requests",
       "icon": "menu-icon tf-icons bx bx-package",

@@ -11,6 +11,7 @@ class ProductMaster extends Model
     protected $table = 'product_master';
 
     protected $fillable = [
+        'user_id',
         'courier_id',
         'product_name',
         'product_sku',
@@ -26,7 +27,13 @@ class ProductMaster extends Model
         'length',
         'width',
         'height',
+        'productweight',
         'status',
         'virtual_product',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
 }

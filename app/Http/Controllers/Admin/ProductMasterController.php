@@ -16,7 +16,13 @@ class ProductMasterController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = ProductMaster::latest();
+            $user = auth()->user();
+            $query = ProductMaster::with('user')->latest();
+
+            // If user is vendor (type == 1), only show their products
+            if ($user && $user->type == 1) {
+                $query->where('user_id', $user->id);
+            }
             
             return DataTables::of($query)
                 ->addIndexColumn()
@@ -62,6 +68,9 @@ class ProductMasterController extends Controller
                 })
                 ->addColumn('checkbox', function ($row) {
                     return '<input type="checkbox" class="row-checkbox" value="' . $row->id . '">';
+                })
+                ->addColumn('vendor_name', function ($row) {
+                    return $row->user ? $row->user->name : 'Admin';
                 })
                 ->addColumn('image', function ($row) {
                     if ($row->product_image) {
@@ -121,7 +130,8 @@ class ProductMasterController extends Controller
      */
     public function create()
     {
-        return view('admin.product-master.create');
+        $vendors = \App\Models\User::where('type', 1)->get();
+        return view('admin.product-master.create', compact('vendors'));
     }
 
     /**
@@ -141,6 +151,13 @@ class ProductMasterController extends Controller
         ]);
 
         $data = $request->all();
+
+        // Assign user_id based on who is logged in
+        if (auth()->user()->type == 1) {
+            $data['user_id'] = auth()->user()->id;
+        } else {
+            $data['user_id'] = $request->input('user_id', auth()->user()->id);
+        }
 
         if ($request->hasFile('product_image')) {
             $imagePath = public_path('assets/product_master');
@@ -162,8 +179,14 @@ class ProductMasterController extends Controller
      */
     public function edit(string $id)
     {
-        $product = ProductMaster::findOrFail($id);
-        return view('admin.product-master.edit', compact('product'));
+        $user = auth()->user();
+        $query = ProductMaster::query();
+        if ($user && $user->type == 1) {
+            $query->where('user_id', $user->id);
+        }
+        $product = $query->findOrFail($id);
+        $vendors = \App\Models\User::where('type', 1)->get();
+        return view('admin.product-master.edit', compact('product', 'vendors'));
     }
 
     /**
@@ -171,7 +194,12 @@ class ProductMasterController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        $product = ProductMaster::findOrFail($id);
+        $user = auth()->user();
+        $query = ProductMaster::query();
+        if ($user && $user->type == 1) {
+            $query->where('user_id', $user->id);
+        }
+        $product = $query->findOrFail($id);
 
         $request->validate([
             'product_name' => 'string|max:255',
@@ -185,6 +213,12 @@ class ProductMasterController extends Controller
         ]);
 
         $data = $request->all();
+
+        if (auth()->user()->type == 1) {
+            $data['user_id'] = auth()->user()->id;
+        } elseif ($request->has('user_id')) {
+            $data['user_id'] = $request->input('user_id');
+        }
 
         if ($request->hasFile('product_image')) {
             // Delete old image
@@ -208,7 +242,12 @@ class ProductMasterController extends Controller
      */
     public function destroy(string $id)
     {
-        $product = ProductMaster::findOrFail($id);
+        $user = auth()->user();
+        $query = ProductMaster::query();
+        if ($user && $user->type == 1) {
+            $query->where('user_id', $user->id);
+        }
+        $product = $query->findOrFail($id);
 
         if ($product->product_image && \Illuminate\Support\Facades\File::exists(public_path($product->product_image))) {
             \Illuminate\Support\Facades\File::delete(public_path($product->product_image));
