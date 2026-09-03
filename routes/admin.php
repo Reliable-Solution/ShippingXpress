@@ -40,6 +40,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::resource('orders', CourierOrderController::class);
     Route::get('/reverseQcOrderCreate', [CourierOrderController::class, 'reverseQcOrderCreate'])->name('reverseQcOrderCreate');
     Route::post('/get-shipment-detail-by-mobile-no', [CourierOrderController::class, 'getShipmentDetailByMobileNo'])->name('getShipmentDetailByMobileNo');
+    Route::post('/get-product-detail-by-sku', [CourierOrderController::class, 'getProductDetailBySku'])->name('getProductDetailBySku');
     Route::post('/get-next-vendor-order-no', [CourierOrderController::class, 'getNextVendorOrderNo'])->name('getNextVendorOrderNo');
     Route::post('/verify-vendor-order-no', [CourierOrderController::class, 'verifyVendorOrderNo'])->name('verifyVendorOrderNo');
     Route::get('/get-warehouses-by-vendor', [CourierOrderController::class, 'getWarehousesByVendor'])->name('getWarehousesByVendor');

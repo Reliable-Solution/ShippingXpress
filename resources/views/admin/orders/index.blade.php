@@ -1740,7 +1740,7 @@ $moduleName = 'Orders';
                     $('.deleteOrder').prop('disabled', false);
                     if (result.status) {
                         alert("Order Cancelled Successfully.");
-                        dt_basic.ajax.reload(null, false);
+                        location.reload();
                     } else {
                         alert("Order Not Cancelled, Please Try Again.");
                     }

@@ -350,7 +350,8 @@ $moduleName = 'Create Order';
                                             <input type="text" autocomplete="nope" id="productrate{{ $index }}" name="products[{{ $index }}][product_price]" required="" class="form-control" placeholder="{{ __('Amount') }}" value="{{ $product['product_price'] ?? '' }}">
                                         </td>
                                         <td>
-                                            <input type="text" autocomplete="nope" id="productsku{{ $index }}" name="products[{{ $index }}][product_sku]" class="form-control" placeholder="{{ __('SKU') }}" value="{{ $product['product_sku'] ?? '' }}">
+                                            <input type="text" autocomplete="nope" id="productsku{{ $index }}" name="products[{{ $index }}][product_sku]" class="form-control product-sku-input" placeholder="{{ __('SKU') }}" value="{{ $product['product_sku'] ?? '' }}">
+                                            <small class="text-danger sku-error" style="display: none;"></small>
                                             <input type="hidden" id="product_id{{ $index }}" name="products[{{ $index }}][product_id]" class="form-control" value="{{ $product['product_id'] ?? '' }}">
                                         </td>
                                         <td>
@@ -374,7 +375,8 @@ $moduleName = 'Create Order';
                                         <input type="text" autocomplete="nope" id="productrate0" name="products[0][product_price]" required="" class="form-control" placeholder="{{ __('Amount') }}" value="">
                                     </td>
                                     <td>
-                                        <input type="text" autocomplete="nope" id="productsku0" name="products[0][product_sku]" class="form-control" placeholder="{{ __('SKU') }}" value="">
+                                        <input type="text" autocomplete="nope" id="productsku0" name="products[0][product_sku]" class="form-control product-sku-input" placeholder="{{ __('SKU') }}" value="">
+                                        <small class="text-danger sku-error" style="display: none;"></small>
                                         <input type="hidden" id="product_id0" name="products[0][product_id]" class="form-control" value="">
                                     </td>
                                     <td>
@@ -971,10 +973,10 @@ $moduleName = 'Create Order';
                             $('#shipping_getstate').val(billing.state || '');
 
                             $('#billing_shipping_phone').val(billing.phone || '');
-                            $('#billing_shipping_Alternative_phoneno').val(billing.Alternative_phoneNo || '');      
+                            $('#shipping_phone').val(billing.phone || '');
 
-
-                            $('#billings_gst_number').val(billing.gst_number || '');
+                            $('#billing_shipping_Alternative_phoneno').val(billing.Alternative_phoneNo || billing.Alternative_phoneno || '');      
+                            $('#shipping_Alternative_phoneno').val(billing.Alternative_phoneNo || billing.Alternative_phoneno || '');
                         }
                     },
                 });
@@ -1008,7 +1010,8 @@ $moduleName = 'Create Order';
                 '<input type="text" autocomplete="nope" id="productrate' + x + '" name="products[' + x + '][product_price]" required="" class="form-control" placeholder="' + amountPlaceholder + '">' +
                 '</td>' +
                 '<td>' +
-                '<input type="text" autocomplete="nope" id="productsku' + x + '" name="products[' + x + '][product_sku]" class="form-control" placeholder="' + skuPlaceholder + '">' +
+                '<input type="text" autocomplete="nope" id="productsku' + x + '" name="products[' + x + '][product_sku]" class="form-control product-sku-input" placeholder="' + skuPlaceholder + '">' +
+                '<small class="text-danger sku-error" style="display: none;"></small>' +
                 '<input type="hidden" id="products_id' + x + '" name="products[' + x + '][products_id]" class="form-control">' +
                 '</td>' +
                 '<td>' +
@@ -1018,6 +1021,72 @@ $moduleName = 'Create Order';
             x++;
             $(wrapper).append(fieldHTML);
             $('.js-example-data-array').select2();
+        });
+
+        // Product SKU lookup handler
+        $(document).on('change', '.product-sku-input', function() {
+            var $skuInput = $(this);
+            var sku = $skuInput.val().trim();
+            var $row = $skuInput.closest('tr');
+            var $errorSmall = $skuInput.siblings('.sku-error');
+            var vendorId = $('#vendor_id').val();
+
+            if (sku != '') {
+                $.ajax({
+                    type: 'POST',
+                    url: "{{ route('admin.getProductDetailBySku') }}",
+                    data: {
+                        'sku': sku,
+                        'vendor_id': vendorId,
+                        '_token': "{{ csrf_token() }}"
+                    },
+                    beforeSend: function() {
+                        $('.loader-main').show();
+                    },
+                    success: function(response) {
+                        $('.loader-main').hide();
+                        if (response.success && response.data && response.data.product) {
+                            var product = response.data.product;
+                            $errorSmall.hide().text('');
+                            $skuInput.css('border-color', '#71dd37');
+
+                            // Fill product row details
+                            $row.find('input[name*="[product_name]"]').val(product.product_name || '');
+                            $row.find('input[name*="[product_price]"]').val(product.product_price || '');
+
+                            // Fill dimensions and weight if available
+                            if (product.length) $('#length').val(product.length);
+                            if (product.width) $('#breadth').val(product.width);
+                            if (product.height) $('#height').val(product.height);
+                            if (product.productweight) $('#weight').val(product.productweight);
+
+                            // Recalculate volumetric weight & alert checks
+                            $('.calculate_vol_weight').trigger('change');
+                            if (typeof alertFunction === 'function') {
+                                alertFunction();
+                            }
+                        } else {
+                            $errorSmall.show().text('No SKU found');
+                            $skuInput.css('border-color', '#ff3e1d');
+                        }
+                    },
+                    error: function() {
+                        $('.loader-main').hide();
+                        $errorSmall.show().text('No SKU found');
+                        $skuInput.css('border-color', '#ff3e1d');
+                    }
+                });
+            } else {
+                $errorSmall.hide().text('');
+                $skuInput.css('border-color', '');
+            }
+        });
+
+        $(document).on('input', '.product-sku-input', function() {
+            var $skuInput = $(this);
+            var $errorSmall = $skuInput.siblings('.sku-error');
+            $errorSmall.hide().text('');
+            $skuInput.css('border-color', '');
         });
     });
 
