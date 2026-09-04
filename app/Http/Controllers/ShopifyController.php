@@ -12,6 +12,7 @@ use App\Models\ShopifyIntegration;
 use App\Services\ShopifyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -290,6 +291,7 @@ class ShopifyController extends Controller
                                 'product_name' => $item['title'],
                                 'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
                                 'product_image' => $imageUrl,
+                                'productweight'=> round($totalWeightGrams, 2),
                                 'courier_id' => $courier->id,
                                 'status' => 1,
                                 'virtual_product' => 0,
@@ -437,136 +439,162 @@ class ShopifyController extends Controller
     {
         $shopifyId = (string) $order['id'];
 
-        // Check if already synced for this specific vendor
-        $exists = Courier::where('vendor_id', $integration->user_id)
-            ->where('shopify_id', $shopifyId)
-            ->exists();
-        if ($exists) return;
+        // Acquire an atomic lock for 15 seconds to prevent race condition when orders/create and orders/updated arrive at the exact same millisecond
+        $lockKey = "shopify_order_lock_{$integration->user_id}_{$shopifyId}";
+        $lock = Cache::lock($lockKey, 15);
 
-        DB::transaction(function () use ($order, $integration, $shopifyId) {
-            // 1. Create Courier Order
-            // PENDING -> COD, PAID -> prepaid
-            $status = strtoupper($order['financial_status'] ?? '');
-            $isCod = ($status === 'PENDING');
-            $totalAmount = $order['total_price'] ?? 0;
-
-            // Calculate total weight in grams
-            $totalWeightGrams = 0;
-            if (isset($order['line_items']) && is_array($order['line_items'])) {
-                foreach ($order['line_items'] as $item) {
-                    $qty = (int) ($item['quantity'] ?? 1);
-                    $grams = (float) ($item['grams'] ?? 0);
-                    if ($grams > 0) {
-                        $totalWeightGrams += ($grams * $qty);
-                    }
+        try {
+            // Wait up to 5 seconds to acquire the lock
+            $lock->block(5, function () use ($order, $integration, $shopifyId) {
+                // Check if already synced for this specific vendor
+                $exists = Courier::where('vendor_id', $integration->user_id)
+                    ->where('shopify_id', $shopifyId)
+                    ->exists();
+                if ($exists) {
+                    Log::info("Shopify Webhook: Order already exists, skipping duplicate creation", ['shopify_id' => $shopifyId]);
+                    return;
                 }
-            }
-            if ($totalWeightGrams == 0 && isset($order['total_weight']) && (float)$order['total_weight'] > 0) {
-                $totalWeightGrams = (float)$order['total_weight'];
-            }
 
-            $totalTax = (float) ($order['total_tax'] ?? $order['current_total_tax'] ?? $order['total_tax_set']['shop_money']['amount'] ?? 0);
+                DB::transaction(function () use ($order, $integration, $shopifyId) {
+                    // Double check within transaction
+                    $existsInTx = Courier::where('vendor_id', $integration->user_id)
+                        ->where('shopify_id', $shopifyId)
+                        ->lockForUpdate()
+                        ->exists();
+                    if ($existsInTx) return;
 
-            $courier = Courier::create([
-                'vendor_id' => $integration->user_id,
-                'order_id' => time(),
-                'shopify_id' => $shopifyId,
-                'payment_method' => $isCod ? 'COD' : 'Prepaid',
-                'courier_category' => 'B2C',
-                'courier_type' => 'Forward',
-                'transport_mode' => 'Surface',
-                'weight' => round($totalWeightGrams, 2),
-                'length' => 0,
-                'breadth' => 0,
-                'height' => 0,
-                'vol_weight' => round($totalWeightGrams / 1000, 3),
-                'tax_amount' => $totalTax,
-                'cod_amt' => $isCod ? $totalAmount : 0,
-                'seller_name' => null,
-                'status' => 0,
-                'courier_status' => 0,
-                'channels' => 'Shopify'
+                    // 1. Create Courier Order
+                    // PENDING -> COD, PAID -> prepaid
+                    $status = strtoupper($order['financial_status'] ?? '');
+                    $isCod = ($status === 'PENDING');
+                    $totalAmount = $order['total_price'] ?? 0;
+
+                    // Calculate total weight in grams
+                    $totalWeightGrams = 0;
+                    if (isset($order['line_items']) && is_array($order['line_items'])) {
+                        foreach ($order['line_items'] as $item) {
+                            $qty = (int) ($item['quantity'] ?? 1);
+                            $grams = (float) ($item['grams'] ?? 0);
+                            if ($grams > 0) {
+                                $totalWeightGrams += ($grams * $qty);
+                            }
+                        }
+                    }
+                    if ($totalWeightGrams == 0 && isset($order['total_weight']) && (float)$order['total_weight'] > 0) {
+                        $totalWeightGrams = (float)$order['total_weight'];
+                    }
+
+                    $totalTax = (float) ($order['total_tax'] ?? $order['current_total_tax'] ?? $order['total_tax_set']['shop_money']['amount'] ?? 0);
+
+                    $courier = Courier::create([
+                        'vendor_id' => $integration->user_id,
+                        'order_id' => time(),
+                        'shopify_id' => $shopifyId,
+                        'payment_method' => $isCod ? 'COD' : 'Prepaid',
+                        'courier_category' => 'B2C',
+                        'courier_type' => 'Forward',
+                        'transport_mode' => 'Surface',
+                        'weight' => round($totalWeightGrams, 2),
+                        'length' => 0,
+                        'breadth' => 0,
+                        'height' => 0,
+                        'vol_weight' => round($totalWeightGrams / 1000, 3),
+                        'tax_amount' => $totalTax,
+                        'cod_amt' => $isCod ? $totalAmount : 0,
+                        'seller_name' => null,
+                        'status' => 0,
+                        'courier_status' => 0,
+                        'channels' => 'Shopify'
+                    ]);
+
+                    // 2. Create Billing/Shipping Detail
+                    $address = $order['shipping_address'] ?? $order['billing_address'] ?? [];
+                    
+                    if (!empty($address)) {
+                        $name = ($address['first_name'] ?? '');
+                        $lastName = ($address['last_name'] ?? '');
+                        $phone = $address['phone'] ?? '0000000000';
+                        $addr1 = $address['address1'] ?? '';
+                        $addr2 = $address['address2'] ?? '';
+                        $city = $address['city'] ?? '';
+                        $state = $address['province'] ?? '';
+                        $zip = $address['zip'] ?? '';
+
+                        CourierBillingDetail::create([
+                            'courier_id' => $courier->id,
+                            'first_name' => $name,
+                            'last_name' => $lastName,
+                            'phone' => $phone,
+                            'address_1' => $addr1,
+                            'address_2' => $addr2,
+                            'city' => $city,
+                            'state' => $state,
+                            'pin_code' => $zip,
+                            'same_as_shipping' => 'YES',
+                        ]);
+
+                        CourierShippingDetail::create([
+                            'courier_id' => $courier->id,
+                            'first_name' => $name,
+                            'last_name' => $lastName,
+                            'phone' => $phone,
+                            'address_1' => $addr1,
+                            'address_2' => $addr2,
+                            'city' => $city,
+                            'state' => $state,
+                            'pin_code' => $zip,
+                        ]);
+                    }
+
+                    // 3. Create Products
+                    if (isset($order['line_items'])) {
+                        foreach ($order['line_items'] as $item) {
+                            CourierProduct::create([
+                                'courier_id' => $courier->id,
+                                'name' => $item['title'],
+                                'qty' => $item['quantity'],
+                                'amount' => $item['price'] ?? 0,
+                                'sku' => $item['sku'] ?? '',
+                            ]);
+
+                            $sku = $item['sku'] ?? '';
+                            $imageUrl = $item['image']['src'] 
+                                ?? $item['featured_image']['url'] 
+                                ?? null;
+
+                            // If image is missing in webhook payload, fetch it directly via Shopify GraphQL
+                            if (!$imageUrl && (!empty($item['variant_id']) || !empty($item['product_id']))) {
+                                $imageUrl = $this->shopifyService->getProductImage(
+                                    $integration,
+                                    $item['product_id'] ?? null,
+                                    $item['variant_id'] ?? null
+                                );
+                            }
+
+                            ProductMaster::create([
+                                'user_id' => $integration->user_id,
+                                'product_sku' => $sku,
+                                'product_name' => $item['title'],
+                                'product_price' => $item['price'] ?? 0,
+                                'product_image' => $imageUrl,
+                                'productweight'=> round($totalWeightGrams, 2),
+                                'courier_id' => $courier->id,
+                                'status' => 1,
+                                'virtual_product' => 0,
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'updated_at' => date('Y-m-d H:i:s'),
+                            ]);
+                        }
+                    }
+                });
+            });
+        } catch (\Exception $e) {
+            Log::error("Shopify Webhook processWebhookOrder Lock/Processing Error: " . $e->getMessage(), [
+                'shopify_id' => $shopifyId
             ]);
-
-            // 2. Create Billing/Shipping Detail
-            $address = $order['shipping_address'] ?? $order['billing_address'] ?? [];
-            
-            if (!empty($address)) {
-                $name = ($address['first_name'] ?? '');
-                $lastName = ($address['last_name'] ?? '');
-                $phone = $address['phone'] ?? '0000000000';
-                $addr1 = $address['address1'] ?? '';
-                $addr2 = $address['address2'] ?? '';
-                $city = $address['city'] ?? '';
-                $state = $address['province'] ?? '';
-                $zip = $address['zip'] ?? '';
-
-                CourierBillingDetail::create([
-                    'courier_id' => $courier->id,
-                    'first_name' => $name,
-                    'last_name' => $lastName,
-                    'phone' => $phone,
-                    'address_1' => $addr1,
-                    'address_2' => $addr2,
-                    'city' => $city,
-                    'state' => $state,
-                    'pin_code' => $zip,
-                    'same_as_shipping' => 'YES',
-                ]);
-
-                CourierShippingDetail::create([
-                    'courier_id' => $courier->id,
-                    'first_name' => $name,
-                    'last_name' => $lastName,
-                    'phone' => $phone,
-                    'address_1' => $addr1,
-                    'address_2' => $addr2,
-                    'city' => $city,
-                    'state' => $state,
-                    'pin_code' => $zip,
-                ]);
-            }
-
-            // 3. Create Products
-            if (isset($order['line_items'])) {
-                foreach ($order['line_items'] as $item) {
-                    CourierProduct::create([
-                        'courier_id' => $courier->id,
-                        'name' => $item['title'],
-                        'qty' => $item['quantity'],
-                        'amount' => $item['price'] ?? 0,
-                        'sku' => $item['sku'] ?? '',
-                    ]);
-
-                    $sku = $item['sku'] ?? '';
-                    $imageUrl = $item['image']['src'] 
-                        ?? $item['featured_image']['url'] 
-                        ?? null;
-
-                    // If image is missing in webhook payload, fetch it directly via Shopify GraphQL
-                    if (!$imageUrl && (!empty($item['variant_id']) || !empty($item['product_id']))) {
-                        $imageUrl = $this->shopifyService->getProductImage(
-                            $integration,
-                            $item['product_id'] ?? null,
-                            $item['variant_id'] ?? null
-                        );
-                    }
-
-                    ProductMaster::create([
-                        'user_id' => $integration->user_id,
-                        'product_sku' => $sku,
-                        'product_name' => $item['title'],
-                        'product_price' => $item['price'] ?? 0,
-                        'product_image' => $imageUrl,
-                        'courier_id' => $courier->id,
-                        'status' => 1,
-                        'virtual_product' => 0,
-                        'created_at' => date('Y-m-d H:i:s'),
-                        'updated_at' => date('Y-m-d H:i:s'),
-                    ]);
-                }
-            }
-        });
+        } finally {
+            optional($lock)->release();
+        }
     }
 
     /**
