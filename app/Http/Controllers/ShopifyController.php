@@ -543,6 +543,15 @@ class ShopifyController extends Controller
                         ?? $item['featured_image']['url'] 
                         ?? null;
 
+                    // If image is missing in webhook payload, fetch it directly via Shopify GraphQL
+                    if (!$imageUrl && (!empty($item['variant_id']) || !empty($item['product_id']))) {
+                        $imageUrl = $this->shopifyService->getProductImage(
+                            $integration,
+                            $item['product_id'] ?? null,
+                            $item['variant_id'] ?? null
+                        );
+                    }
+
                     ProductMaster::create([
                         'user_id' => $integration->user_id,
                         'product_sku' => $sku,
