@@ -71,6 +71,8 @@ class ShopifyController extends Controller
             $integration = ShopifyIntegration::updateOrCreate(
                 ['user_id' => Auth::id(), 'shop_url' => $shop],
                 [
+                    'api_key' => config('services.shopify.api_key'),
+                    'api_secret' => config('services.shopify.api_secret'),
                     'access_token' => $tokenData['access_token'],
                     'refresh_token' => $tokenData['refresh_token'] ?? null,
                     'expires_at' => isset($tokenData['expires_in']) ? now()->addSeconds($tokenData['expires_in']) : null,
@@ -271,10 +273,16 @@ class ShopifyController extends Controller
                             ]);
 
                             $sku = $item['sku'] ?? '';
-                            $imageUrl = $item['image']['url'] 
+                            // $imageUrl = $item['image']['url'] 
+                            //     ?? $item['variant']['image']['url'] 
+                            //     ?? $item['variant']['product']['featuredImage']['url'] 
+                            //     ?? null;
+
+                            $imageUrl = $item['variant']['product']['featuredImage']['url']
                                 ?? $item['variant']['image']['url'] 
-                                ?? $item['variant']['product']['featuredImage']['url'] 
+                                ?? $item['image']['url'] 
                                 ?? null;
+
 
                             ProductMaster::create([
                                 'user_id' => $integration->user_id,
