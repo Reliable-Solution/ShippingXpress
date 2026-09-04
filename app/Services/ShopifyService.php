@@ -798,6 +798,7 @@ class ShopifyService
         ]);
 
         return ['success' => false, 'message' => 'Shopify API Error'];
+        }
     }
 
     /**
