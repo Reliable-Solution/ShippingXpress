@@ -47,7 +47,17 @@
 <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
 function deleteOrder(orderId) {
-    if (confirm('Are you sure you want to delete this order? This action cannot be undone.')) {
+    Swal.fire({
+        title: 'Delete Order',
+        text: 'Are you sure you want to delete this order? This action cannot be undone.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, delete it!'
+    }).then((result) => {
+        if (!result.isConfirmed) return;
+
         // First, get order details to check courier_company and awb_number
         $.ajax({
             type: "GET",
@@ -66,47 +76,51 @@ function deleteOrder(orderId) {
                 // If courier company exists and awb number exists, try to cancel in courier portal
                 if (courierCompany && awbNumber && (courierCompany === 'xpressbee' || courierCompany === 'delhivery')) {
                     // Show confirmation for cancel attempt
-                    var proceedWithDelete = confirm('This order has a shipment with ' + courierCompany + '. Do you want to cancel it in the courier portal and then delete?');
-                    
-                    if (proceedWithDelete) {
-                        // Call cancel API first
-                        $.ajax({
-                            type: "GET",
-                            url: "{{ route('admin.cancel_order') }}",
-                            data: {
-                                id: orderId,
-                            },
-                            dataType: "json",
-                            beforeSend: function() {
-                                $('.loader-main').show();
-                            },
-                            success: function(cancelResult) {
-                                $('.loader-main').hide();
-                                // Proceed with soft delete regardless of cancel API result
-                                submitDeleteForm(orderId);
-                            },
-                            error: function(cancelResult) {
-                                $('.loader-main').hide();
-                                // Proceed with soft delete even if cancel API fails
-                                submitDeleteForm(orderId);
-                            }
-                        });
-                    } else {
-                        // User chose not to cancel, just delete
-                        submitDeleteForm(orderId);
-                    }
+                    Swal.fire({
+                        title: 'Cancel Shipment',
+                        text: 'This order has a shipment with ' + courierCompany + '. Do you want to cancel it in the courier portal and then delete?',
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonColor: '#3085d6',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Yes, cancel in portal',
+                        cancelButtonText: 'No, just delete'
+                    }).then((cancelChoice) => {
+                        if (cancelChoice.isConfirmed) {
+                            // Call cancel API first
+                            $.ajax({
+                                type: "GET",
+                                url: "{{ route('admin.cancel_order') }}",
+                                data: {
+                                    id: orderId,
+                                },
+                                dataType: "json",
+                                beforeSend: function() {
+                                    $('.loader-main').show();
+                                },
+                                success: function(cancelResult) {
+                                    $('.loader-main').hide();
+                                    submitDeleteForm(orderId);
+                                },
+                                error: function(cancelResult) {
+                                    $('.loader-main').hide();
+                                    submitDeleteForm(orderId);
+                                }
+                            });
+                        } else {
+                            submitDeleteForm(orderId);
+                        }
+                    });
                 } else {
-                    // No courier company or awb number, directly do soft delete
                     submitDeleteForm(orderId);
                 }
             },
-            error: function(orderData) {
+            error: function() {
                 $('.loader-main').hide();
-                // Even if we can't get order details, try to soft delete
                 submitDeleteForm(orderId);
             }
         });
-    }
+    });
 }
 
 // Separate function to submit the delete form

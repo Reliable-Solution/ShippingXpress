@@ -2013,14 +2013,14 @@ $(document).ready(function() {
           $('.array-append').append(result.data.html);
           $('#shippingrate').val(result.shipping_charges);
         } else {
-          alert(result.message);
+          toastr.error(result.message || 'Operation failed');
         }
 
         $('.loader-main').hide();
       },
       error: function(result) {
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error occurred');
         $('.loader-main').hide();
       }
     });
@@ -2044,15 +2044,17 @@ $(document).ready(function() {
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Shipment created successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to create shipment');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
+        toastr.error(result.responseJSON?.message || result.message || 'Error creating shipment');
       }
     });
 
@@ -2074,15 +2076,17 @@ $(document).ready(function() {
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Order cancelled successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to cancel order');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error cancelling order');
       }
     });
   }
@@ -2103,15 +2107,17 @@ $(document).ready(function() {
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Pickup scheduled successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to schedule pickup');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error scheduling pickup');
       }
     });
   }
@@ -2132,15 +2138,17 @@ $(document).ready(function() {
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'RTO processed successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to process RTO');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error processing RTO');
       }
     });
   }
@@ -2154,9 +2162,6 @@ $(document).ready(function() {
     $.ajax({
       type: "GET",
       url: "{{ route('admin.pickup_shipment_selected',['orderId']) }}=" + newArray,
-      // data: {
-      //     id: newArray,
-      // },
       dataType: "json",
       beforeSend: function() {
         $('.btn-disable').prop('disabled', true);
@@ -2166,18 +2171,21 @@ $(document).ready(function() {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
 
-        if (result.message != "")
-          alert("Delivery Pickup API Message = " + result.message);
-        if (result.message1 != "")
-          alert("Xpressbee Pickup API Message = " + result.message1);
+        if (result.message) {
+          result.status ? toastr.success("Delivery: " + result.message) : toastr.info("Delivery: " + result.message);
+        }
+        if (result.message1) {
+          result.status1 ? toastr.success("Xpressbee: " + result.message1) : toastr.info("Xpressbee: " + result.message1);
+        }
 
-        if (result.status || result.status1)
-          location.reload();
+        if (result.status || result.status1) {
+          setTimeout(function() { location.reload(); }, 1000);
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error scheduling pickups');
       }
     });
   });
@@ -2199,61 +2207,74 @@ $(document).ready(function() {
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        if (result.message != "")
-          alert("Delivery Pickup API Message = " + result.message);
-        if (result.message1 != "")
-          alert("Xpressbee Pickup API Message = " + result.message1);
+        if (result.message) {
+          result.status ? toastr.success("Delivery: " + result.message) : toastr.info("Delivery: " + result.message);
+        }
+        if (result.message1) {
+          result.status1 ? toastr.success("Xpressbee: " + result.message1) : toastr.info("Xpressbee: " + result.message1);
+        }
 
-        if (result.status || result.status1)
-          location.reload();
+        if (result.status || result.status1) {
+          setTimeout(function() { location.reload(); }, 1000);
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error cancelling orders');
       }
     });
   });
 
   // delete courier
-  // sjr add new function for delete courier 05-11-2023
   $(document).on('click', '.delete-shipment', function() {
-    if (confirm("Are you sure?")) {
-      var newArray = [];
-      $(".order-check-box:checked").each(function() {
-        newArray.push($(this).attr('id'));
-      });
+    Swal.fire({
+      title: 'Delete Selected?',
+      text: 'Are you sure you want to delete the selected shipments?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#ff3e1d',
+      cancelButtonColor: '#8592a3',
+      confirmButtonText: 'Yes, Delete',
+      cancelButtonText: 'Cancel'
+    }).then((swalResult) => {
+      if (swalResult.isConfirmed) {
+        var newArray = [];
+        $(".order-check-box:checked").each(function() {
+          newArray.push($(this).attr('id'));
+        });
 
-      $('.deleteOrder').prop('disabled', true);
-      $.ajax({
-        type: "GET",
-        url: "{{ route('admin.deleteMultipleOrder') }}",
-        data: {
-          id: newArray,
-        },
-        dataType: "json",
-        beforeSend: function() {
-          $('.deleteOrder').prop('disabled', true);
-          $('.loader-main').show();
-        },
-        success: function(result) {
-          $('.deleteOrder').prop('disabled', false);
-          if (result == 1) {
-            alert("Data Delete Successfully.");
-            location.reload();
-          } else {
-            alert("Data Not Deleted,Please Try Again.");
+        $('.deleteOrder').prop('disabled', true);
+        $.ajax({
+          type: "GET",
+          url: "{{ route('admin.deleteMultipleOrder') }}",
+          data: {
+            id: newArray,
+          },
+          dataType: "json",
+          beforeSend: function() {
+            $('.deleteOrder').prop('disabled', true);
+            $('.loader-main').show();
+          },
+          success: function(result) {
+            $('.deleteOrder').prop('disabled', false);
+            if (result == 1) {
+              toastr.success("Data Deleted Successfully.");
+              setTimeout(function() { location.reload(); }, 1000);
+            } else {
+              toastr.error("Data Not Deleted, Please Try Again.");
+            }
+
+            $('.loader-main').hide();
+          },
+          error: function(result) {
+            $('.deleteOrder').prop('disabled', false);
+            toastr.error(result.responseJSON?.message || 'Error deleting shipments');
+            $('.loader-main').hide();
           }
-
-          $('.loader-main').hide();
-        },
-        error: function(result) {
-          $('.deleteOrder').prop('disabled', false);
-          alert('error');
-          $('.loader-main').hide();
-        }
-      });
-    }
+        });
+      }
+    });
   });
   // sjr end
 
@@ -2397,7 +2418,7 @@ $(document).ready(function() {
 
     // If none selected, alert
     if (selectedOrderIds.length === 0) {
-      alert('Please select at least one order.');
+      toastr.warning('Please select at least one order.');
       return;
     }
 
@@ -2437,7 +2458,7 @@ $(document).ready(function() {
       }
     });
     if (orderIds.length === 0) {
-      alert('No pending or error orders to process.');
+      toastr.info('No pending or error orders to process.');
       $form.find('.btn-disable').prop('disabled', false);
       return;
     }
@@ -2463,12 +2484,12 @@ $(document).ready(function() {
           }
         });
         if (allSuccess) {
+          toastr.success('Bulk processing completed successfully!');
           // Hide the modal
           $form.closest('.modal').modal('hide');
           // Refresh the page
-          location.reload();
+          setTimeout(function() { location.reload(); }, 1000);
         }
-        // If not all successful, do nothing (modal stays open)
         return;
       }
       var orderId = orderIds[index];
@@ -2476,7 +2497,7 @@ $(document).ready(function() {
       $box.css('background', '#f5f5f5');
       $box.find('.status-label').html('<span class="spinner-border spinner-border-sm text-secondary"></span>');
       $.ajax({
-        url: "{{ route('admin.xpressbee_bulk_order_create') }}", // You must define this route in web.php
+        url: "{{ route('admin.xpressbee_bulk_order_create') }}",
         type: 'POST',
         data: {
           order_id: orderId,
@@ -2505,22 +2526,20 @@ $(document).ready(function() {
   });
 });
 function showRemittancesModelAll(element) {
-    var order_id_value = $(element).attr('data-order-id'); // Get data-order-id from the clicked element
-    $('#courierId').val(order_id_value); // Set the value of the courierId input
-    $('.remittancesModel').modal('toggle'); // Toggle the modal
-    $('#remittancesType').val('all'); // Set remittancesType to 'all'
+    var order_id_value = $(element).attr('data-order-id');
+    $('#courierId').val(order_id_value);
+    $('.remittancesModel').modal('toggle');
+    $('#remittancesType').val('all');
 }
 
 function showRemittancesModelShow(element) {
-    var order_id_value = $(element).attr('data-order-id'); // Get data-order-id from the clicked element
+    var order_id_value = $(element).attr('data-order-id');
     $('#courierId').val(order_id_value);
     $.ajax({
         url: '/lost-couriers/' + order_id_value,
         method: 'GET',
         success: function(response) {
             if (response && response.lost_courier) {
-              console.log(response.lost_courier);
-
                 $('#viewLostDescription').text(response.lost_courier.lost_description || 'N/A');
                 $('#viewLostAmount').text(response.lost_courier.lost_amount ? '₹' + response.lost_courier.lost_amount : 'N/A');
                 if (response.lost_courier.lost_image) {
@@ -2540,7 +2559,7 @@ function showRemittancesModelShow(element) {
             }
         },
         error: function() {
-            alert('Error fetching lost courier details.');
+            toastr.error('Error fetching lost courier details.');
         }
     });
 }

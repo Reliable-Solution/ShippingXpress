@@ -47,6 +47,7 @@
     <link rel="stylesheet" href="{{ asset('frontend/css/style2.css') }}?ver=1752666721" media="all" />
     <link rel="stylesheet" href="{{ asset('frontend/css/vendor.min.css') }}?ver=1.0.10" media="all" />
     <link rel="stylesheet" href="{{ asset('frontend/css/styles.min.css') }}?ver=1752666721" media="all" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
     <link rel="icon" href="{{ ($generalSettings && $generalSettings->favicon_logo) ? asset('img/' . $generalSettings->favicon_logo) : asset('img/logo-white.png') }}" />
     <link rel="apple-touch-icon" href="{{ ($generalSettings && $generalSettings->favicon_logo) ? asset('img/' . $generalSettings->favicon_logo) : asset('img/logo-white.png') }}" />
     <meta name="msapplication-TileImage" content="{{ ($generalSettings && $generalSettings->favicon_logo) ? asset('img/' . $generalSettings->favicon_logo) : asset('img/logo-white.png') }}" />
@@ -369,10 +370,16 @@
             }
         });
     </script>
-    <!-- Dummy elements to satisfy scripts.min.js scroll/wheel event listeners on subpages -->
-    <div class="caseStudyBanner" style="display:none;">
-        <div class="leftCards"></div>
-        <div class="rightCards"></div>
-    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+    <script>
+        if (typeof toastr !== 'undefined') {
+            toastr.options = {
+                "closeButton": true,
+                "progressBar": true,
+                "positionClass": "toast-top-right",
+                "timeOut": "3500"
+            };
+        }
+    </script>
 </body>
 </html>

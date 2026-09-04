@@ -516,14 +516,14 @@ function myAjax($OrderId)
           }
           else
           {
-            alert(result.message);
+            toastr.error(result.message || 'Operation failed');
           }
 
           $('.loader-main').hide();
         },
         error: function(result) {
           $('.btn-disable').prop('disabled', false);
-            alert('error');
+            toastr.error(result.responseJSON?.message || 'Error loading shipment details');
             $('.loader-main').hide();
         }
     });
@@ -548,16 +548,18 @@ $.ajax({
     {
       $('.loader-main').hide();
       $('.btn-disable').prop('disabled', false);
-      alert(result.message);
-
-      if(result.status)
-        location.reload();
+      if(result.status) {
+        toastr.success(result.message || 'Shipment created successfully');
+        setTimeout(function() { location.reload(); }, 1000);
+      } else {
+        toastr.error(result.message || 'Failed to create shipment');
+      }
     },
     error: function(result)
     {
       $('.loader-main').hide();
       $('.btn-disable').prop('disabled', false);
-      alert(result.message);
+      toastr.error(result.responseJSON?.message || result.message || 'Error creating shipment');
     }
 });
 
@@ -580,15 +582,17 @@ function cancelOrder($OrderId)
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if(result.status)
-          location.reload();
+        if(result.status) {
+          toastr.success(result.message || 'Order cancelled successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to cancel order');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error cancelling order');
       }
   });
 }
@@ -610,15 +614,17 @@ function pickupShipment($OrderId)
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if(result.status)
-          location.reload();
+        if(result.status) {
+          toastr.success(result.message || 'Pickup scheduled successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to schedule pickup');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error scheduling pickup');
       }
   });
 }

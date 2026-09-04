@@ -238,29 +238,41 @@ $moduleName = ' NDR Shipments';
 
     // Add click handler for Fetch NDR button
     $('.fetch-ndr-btn').on('click', function() {
-      if (confirm('Are you sure you want to fetch NDR records?')) {
-        $.ajax({
-          url: "{{ route('admin.fetch.ndr') }}",
-          type: 'GET',
-          beforeSend: function() {
-            $('.fetch-ndr-btn').prop('disabled', true);
-            $('.loader-main').show();
-          },
-          success: function(response) {
-            $('.loader-main').hide();
-            $('.fetch-ndr-btn').prop('disabled', false);
-            alert(response.message);
-            if (response.status) {
-              location.reload();
+      Swal.fire({
+        title: 'Fetch NDR Records',
+        text: 'Are you sure you want to fetch NDR records?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#3085d6',
+        cancelButtonColor: '#d33',
+        confirmButtonText: 'Yes, fetch it!'
+      }).then((result) => {
+        if (result.isConfirmed) {
+          $.ajax({
+            url: "{{ route('admin.fetch.ndr') }}",
+            type: 'GET',
+            beforeSend: function() {
+              $('.fetch-ndr-btn').prop('disabled', true);
+              $('.loader-main').show();
+            },
+            success: function(response) {
+              $('.loader-main').hide();
+              $('.fetch-ndr-btn').prop('disabled', false);
+              if (response.status) {
+                toastr.success(response.message || 'NDR records fetched successfully');
+                setTimeout(function() { location.reload(); }, 1000);
+              } else {
+                toastr.error(response.message || 'Failed to fetch NDR records');
+              }
+            },
+            error: function() {
+              $('.loader-main').hide();
+              $('.fetch-ndr-btn').prop('disabled', false);
+              toastr.error('Error occurred while fetching NDR records');
             }
-          },
-          error: function() {
-            $('.loader-main').hide();
-            $('.fetch-ndr-btn').prop('disabled', false);
-            alert('Error occurred while fetching NDR records');
-          }
-        });
-      }
+          });
+        }
+      });
     });
   });
   $(function() {
@@ -486,15 +498,17 @@ $moduleName = ' NDR Shipments';
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Action completed successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Action failed');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
+        toastr.error(result.responseJSON?.message || result.message || 'Error occurred');
       }
     });
   });
@@ -514,15 +528,17 @@ $moduleName = ' NDR Shipments';
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Order cancelled successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to cancel order');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error cancelling order');
       }
     });
   }
@@ -542,15 +558,17 @@ $moduleName = ' NDR Shipments';
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Pickup scheduled successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to schedule pickup');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error scheduling pickup');
       }
     });
   }
@@ -571,15 +589,17 @@ $moduleName = ' NDR Shipments';
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'RTO processed successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to process RTO');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error processing RTO');
       }
     });
   }
@@ -602,18 +622,21 @@ $moduleName = ' NDR Shipments';
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
 
-        if (result.message != "")
-          alert("Delivery Pickup API Message = " + result.message);
-        if (result.message1 != "")
-          alert("Xpressbee Pickup API Message = " + result.message1);
+        if (result.message) {
+          result.status ? toastr.success("Delivery: " + result.message) : toastr.info("Delivery: " + result.message);
+        }
+        if (result.message1) {
+          result.status1 ? toastr.success("Xpressbee: " + result.message1) : toastr.info("Xpressbee: " + result.message1);
+        }
 
-        if (result.status || result.status1)
-          location.reload();
+        if (result.status || result.status1) {
+          setTimeout(function() { location.reload(); }, 1000);
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error scheduling pickups');
       }
     });
   });
@@ -635,18 +658,21 @@ $moduleName = ' NDR Shipments';
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        if (result.message != "")
-          alert("Delivery Pickup API Message = " + result.message);
-        if (result.message1 != "")
-          alert("Xpressbee Pickup API Message = " + result.message1);
+        if (result.message) {
+          result.status ? toastr.success("Delivery: " + result.message) : toastr.info("Delivery: " + result.message);
+        }
+        if (result.message1) {
+          result.status1 ? toastr.success("Xpressbee: " + result.message1) : toastr.info("Xpressbee: " + result.message1);
+        }
 
-        if (result.status || result.status1)
-          location.reload();
+        if (result.status || result.status1) {
+          setTimeout(function() { location.reload(); }, 1000);
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error cancelling orders');
       }
     });
   });

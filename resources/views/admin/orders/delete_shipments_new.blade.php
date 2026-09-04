@@ -532,81 +532,101 @@ $(function() {
 
   // delete courier
   $(document).on('click', '.delete-shipment', function() {
-    if (confirm("Are you sure you want to delete the selected shipments?")) {
-      var newArray = [];
-      $(".order-check-box:checked").each(function() {
-        newArray.push($(this).attr('id'));
-      });
+    Swal.fire({
+      title: 'Delete Shipments',
+      text: "Are you sure you want to delete the selected shipments?",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, delete!'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var newArray = [];
+        $(".order-check-box:checked").each(function() {
+          newArray.push($(this).attr('id'));
+        });
 
-      $('.delete-shipment').prop('disabled', true);
-      $.ajax({
-        type: "GET",
-        url: "{{ route('admin.parameterDeleteMultipleOrder') }}",
-        data: {
-          id: newArray,
-        },
-        dataType: "json",
-        beforeSend: function() {
-          $('.delete-shipment').prop('disabled', true);
-          $('.loader-main').show();
-        },
-        success: function(result) {
-          $('.delete-shipment').prop('disabled', false);
-          if (result == 1) {
-            toastr.success("Data Deleted Successfully.");
-            location.reload();
-          } else {
-            toastr.error('Data Not Deleted, Please Try Again.');
+        $('.delete-shipment').prop('disabled', true);
+        $.ajax({
+          type: "GET",
+          url: "{{ route('admin.parameterDeleteMultipleOrder') }}",
+          data: {
+            id: newArray,
+          },
+          dataType: "json",
+          beforeSend: function() {
+            $('.delete-shipment').prop('disabled', true);
+            $('.loader-main').show();
+          },
+          success: function(result) {
+            $('.delete-shipment').prop('disabled', false);
+            if (result == 1) {
+              toastr.success("Data Deleted Successfully.");
+              location.reload();
+            } else {
+              toastr.error('Data Not Deleted, Please Try Again.');
+            }
+
+            $('.loader-main').hide();
+          },
+          error: function(result) {
+            $('.delete-shipment').prop('disabled', false);
+            toastr.error('Something went wrong, Please Try Again.');
+            $('.loader-main').hide();
           }
-
-          $('.loader-main').hide();
-        },
-        error: function(result) {
-          $('.delete-shipment').prop('disabled', false);
-          toastr.error('Something went wrong, Please Try Again.');
-          $('.loader-main').hide();
-        }
-      });
-    }
+        });
+      }
+    });
   });
 
   $(document).on('click', '.restore-shipment', function() {
-    if (confirm("Are you sure you want to restore the selected shipments?")) {
-      var newArray = [];
-      $(".order-check-box:checked").each(function() {
-        newArray.push($(this).attr('id'));
-      });
+    Swal.fire({
+      title: 'Restore Shipments',
+      text: "Are you sure you want to restore the selected shipments?",
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, restore!'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        var newArray = [];
+        $(".order-check-box:checked").each(function() {
+          newArray.push($(this).attr('id'));
+        });
 
-      $('.restore-shipment').prop('disabled', true);
-      $.ajax({
-        type: "GET",
-        url: "{{ route('admin.restoreDeleteMultipleOrder') }}",
-        data: {
-          id: newArray,
-        },
-        dataType: "json",
-        beforeSend: function() {
-          $('.restore-shipment').prop('disabled', true);
-          $('.loader-main').show();
-        },
-        success: function(result) {
-          $('.restore-shipment').prop('disabled', false);
-          if (result == 1) {
-            toastr.success("Data Restored Successfully.");
-            location.reload();
-          } else {
-            toastr.error('Data Not Restored, Please Try Again.');
+        $('.restore-shipment').prop('disabled', true);
+        $.ajax({
+          type: "GET",
+          url: "{{ route('admin.restoreDeleteMultipleOrder') }}",
+          data: {
+            id: newArray,
+          },
+          dataType: "json",
+          beforeSend: function() {
+            $('.restore-shipment').prop('disabled', true);
+            $('.loader-main').show();
+          },
+          success: function(result) {
+            $('.restore-shipment').prop('disabled', false);
+            if (result == 1) {
+              toastr.success("Data Restored Successfully.");
+              location.reload();
+            } else {
+              toastr.error('Data Not Restored, Please Try Again.');
+            }
+
+            $('.loader-main').hide();
+          },
+          error: function(result) {
+            $('.restore-shipment').prop('disabled', false);
+            toastr.error('Something went wrong, Please Try Again.');
+            $('.loader-main').hide();
           }
-
-          $('.loader-main').hide();
-        },
-        error: function(result) {
-          $('.restore-shipment').prop('disabled', false);
-          toastr.error('Something went wrong, Please Try Again.');
-          $('.loader-main').hide();
-        }
-      });
-    }
+        });
+      }
+    });
   });
 });
 </script>

@@ -214,12 +214,12 @@ $auth_user_id = Auth::user()->id;
                     loadWarehouses();
                 } catch (e) {
                     console.error("Preview Rendering Error:", e);
-                    alert("A preview error occurred: " + e.message);
+                    toastr.error("A preview error occurred: " + e.message);
                 }
             });
 
             this.on("error", function(file, message) {
-                alert(message.error || "An error occurred during upload.");
+                toastr.error(message.error || message || "An error occurred during upload.");
                 this.removeFile(file);
             });
         }
@@ -341,7 +341,7 @@ $auth_user_id = Auth::user()->id;
                 $button.prop('disabled', false).text('Import Verified Data');
             },
             error: function(xhr) {
-                alert('An error occurred. Please try again.');
+                toastr.error(xhr.responseJSON?.message || 'An error occurred. Please try again.');
                 $button.prop('disabled', false).text('Import Verified Data');
             }
         });
