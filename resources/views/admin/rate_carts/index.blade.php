@@ -43,10 +43,10 @@ $moduleName = 'Rate Card';
                         <a href="{{ route('admin.rate_carts.edit', $rateCart->id) }}" class="btn-action btn-edit" title="Edit">
                             <i class="bx bx-edit-alt"></i>
                         </a>
-                        <form action="{{ route('admin.rate_carts.destroy', $rateCart->id) }}" method="POST" class="d-inline-block">
+                        <form action="{{ route('admin.rate_carts.destroy', $rateCart->id) }}" method="POST" class="d-inline-block delete-ratecart-form">
                             @csrf
                             @method('DELETE')
-                            <button type="submit" class="btn-action btn-delete" title="Delete" onclick="return confirm('Are you sure you want to delete this rate card?')">
+                            <button type="button" class="btn-action btn-delete btn-confirm-delete" title="Delete">
                                 <i class="bx bx-trash"></i>
                             </button>
                         </form>
@@ -129,6 +129,24 @@ $(document).ready(function() {
   
   // Initial call
   updateSequence();
+
+  $(document).on('click', '.btn-confirm-delete', function(e) {
+    e.preventDefault();
+    var form = $(this).closest('form');
+    Swal.fire({
+      title: 'Delete Rate Card',
+      text: 'Are you sure you want to delete this rate card?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, delete it!'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        form.submit();
+      }
+    });
+  });
 });
 </script>
 @endsection

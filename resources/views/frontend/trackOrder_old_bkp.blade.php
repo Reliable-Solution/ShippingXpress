@@ -400,7 +400,9 @@ $.ajax({
     error: function(result) 
     {
       $('.btn-disable').prop('disabled', false);
-      alert(result.message);
+      if (typeof toastr !== 'undefined') {
+        toastr.error(result.responseJSON?.message || result.message || 'Error occurred');
+      }
     }
 });
 
@@ -418,15 +420,18 @@ $(document).ready(function(){
             success: function(result)
             {
             $('.btn-disable').prop('disabled', false);
-            alert(result.message);
+            if (typeof toastr !== 'undefined') {
+              toastr.success(result.message || 'Tracking loaded');
+            }
             $('.tracking-data-append').empty();
             $('.tracking-data-append').append(result.data.trackingDetail);
-            //   location.reload();
             },
             error: function(result) 
             {
             $('.btn-disable').prop('disabled', false);
-            alert(result.message);
+            if (typeof toastr !== 'undefined') {
+              toastr.error(result.responseJSON?.message || result.message || 'Error occurred');
+            }
             }
         });
     }

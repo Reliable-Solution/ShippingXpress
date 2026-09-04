@@ -638,42 +638,53 @@ $moduleName = 'Orders';
         error: function(result) {
             $('.btn-disable').prop('disabled', false);
             $('.loader-main').hide();
-            alert('Error occurred');
+            toastr.error('Error occurred loading shipment details');
         }
     });
   }
 
     function deleteOrder(orderId) {
-        if (confirm("Are you sure you want to delete this order?")) {
-            $('.deleteOrder').prop('disabled', true);
-        $.ajax({
-            type: "GET",
-            url: "{{ route('admin.deleteOrder') }}",
-            data: {
-                id: orderId,
-            },
-            dataType: "json",
-            beforeSend: function() {
+        Swal.fire({
+            title: 'Delete Order?',
+            text: 'Are you sure you want to delete this order?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ff3e1d',
+            cancelButtonColor: '#8592a3',
+            confirmButtonText: 'Yes, Delete',
+            cancelButtonText: 'Cancel'
+        }).then((swalResult) => {
+            if (swalResult.isConfirmed) {
                 $('.deleteOrder').prop('disabled', true);
-                $('.loader-main').show();
-            },
-            success: function(result) {
-                $('.deleteOrder').prop('disabled', false);
-                if (result.status) {
-                    alert("Data Deleted Successfully.");
-                    dt_basic.ajax.reload(null, false);
-                } else {
-                    alert("Data Not Deleted, Please Try Again.");
-                }
-                $('.loader-main').hide();
-            },
-            error: function(result) {
-                $('.deleteOrder').prop('disabled', false);
-                    toastr.error('Error occurred');
-                $('.loader-main').hide();
+                $.ajax({
+                    type: "GET",
+                    url: "{{ route('admin.deleteOrder') }}",
+                    data: {
+                        id: orderId,
+                    },
+                    dataType: "json",
+                    beforeSend: function() {
+                        $('.deleteOrder').prop('disabled', true);
+                        $('.loader-main').show();
+                    },
+                    success: function(result) {
+                        $('.deleteOrder').prop('disabled', false);
+                        if (result.status) {
+                            toastr.success("Data Deleted Successfully.");
+                            dt_basic.ajax.reload(null, false);
+                        } else {
+                            toastr.error("Data Not Deleted, Please Try Again.");
+                        }
+                        $('.loader-main').hide();
+                    },
+                    error: function(result) {
+                        $('.deleteOrder').prop('disabled', false);
+                        toastr.error('Error occurred');
+                        $('.loader-main').hide();
+                    }
+                });
             }
         });
-        }
     }
   
   // Separate function to perform soft delete
@@ -693,20 +704,19 @@ $moduleName = 'Orders';
         $('.deleteOrder').prop('disabled', false);
         $('.loader-main').hide();
         if (result == 1) {
-          alert("Order deleted successfully.");
+          toastr.success("Order deleted successfully.");
           dt_basic.ajax.reload();
         } else {
-          alert("Order not deleted, please try again.");
+          toastr.error("Order not deleted, please try again.");
         }
       },
       error: function(result) {
         $('.deleteOrder').prop('disabled', false);
         $('.loader-main').hide();
-        alert("Error occurred during deletion.");
+        toastr.error("Error occurred during deletion.");
       }
     });
   }
-  // sjr end
 
   // order create
   $("#idForm").submit(function(e) {
@@ -726,17 +736,17 @@ $moduleName = 'Orders';
             $('.loader-main').hide();
             $('.btn-disable').prop('disabled', false);
             if (result.status) {
-                alert(result.message);
+                toastr.success(result.message || 'Shipment details updated successfully');
                 $('.shipmentmodel').modal('hide');
-                location.reload();
+                setTimeout(function() { location.reload(); }, 1000);
             } else {
-                alert(result.message);
+                toastr.error(result.message || 'Update failed');
             }
         },
         error: function(result) {
             $('.loader-main').hide();
             $('.btn-disable').prop('disabled', false);
-            alert('Error occurred');
+            toastr.error(result.responseJSON?.message || 'Error occurred');
         }
     });
   });
@@ -757,15 +767,17 @@ $moduleName = 'Orders';
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Order cancelled successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to cancel order');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error cancelling order');
       }
     });
   }
@@ -786,15 +798,17 @@ $moduleName = 'Orders';
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Pickup scheduled successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to schedule pickup');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error scheduling pickup');
       }
     });
   }
@@ -812,17 +826,19 @@ $moduleName = 'Orders';
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
         if (result.status) {
+          toastr.success(result.message);
           $('.pickupshipmentmodel').modal('toggle');
           $('#pickupcount').val(result.data.count);
           $('#pickupcount').attr("max", result.data.count);
+        } else {
+          toastr.error(result.message);
         }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert('error');
+        toastr.error(result.responseJSON?.message || 'Error occurred');
       }
     });
   }
@@ -844,15 +860,17 @@ $moduleName = 'Orders';
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Pickup request submitted successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to submit pickup request');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
+        toastr.error(result.responseJSON?.message || result.message || 'Error occurred');
       }
     });
   });
@@ -886,7 +904,7 @@ $moduleName = 'Orders';
     });
 
     if (selectedIds.length === 0) {
-      alert('Please select at least one order');
+      toastr.warning('Please select at least one order');
       return;
     }
 
@@ -901,7 +919,7 @@ $moduleName = 'Orders';
 
     var logisticsCompany = $('#logistics-company').val();
     if (!logisticsCompany) {
-      alert('Please select a logistics company');
+      toastr.warning('Please select a logistics company');
       return;
     }
 
@@ -934,7 +952,7 @@ $moduleName = 'Orders';
       success: function(response) {
         $('.loader-main').hide();
         if (response.status) {
-          alert(response.message);
+          toastr.success(response.message || 'Courier company updated successfully');
           $('.bulk-ship-modal').modal('hide');
           $('#logistics-company').val('');
           $('.row-checkbox').prop('checked', false);
@@ -942,12 +960,12 @@ $moduleName = 'Orders';
           $('#bulk-actions').hide();
           dt_basic.ajax.reload();
         } else {
-          alert(response.message);
+          toastr.error(response.message || 'Failed to update courier company');
         }
       },
-      error: function() {
+      error: function(xhr) {
         $('.loader-main').hide();
-        alert('Failed to update courier company');
+        toastr.error(xhr.responseJSON?.message || 'Failed to update courier company');
       }
     });
   });
@@ -975,11 +993,9 @@ $moduleName = 'Orders';
                 }
                 
                 if (response.failed_orders && response.failed_orders.length > 0) {
-                    var failedMsg = 'Failed orders: ';
                     response.failed_orders.forEach(function(order) {
-                        failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                        toastr.error('Order: ' + order.order_id + ' - ' + order.message);
                     });
-                    alert(failedMsg);
                 }
                 
                 $('.bulk-ship-modal').modal('hide');
@@ -989,7 +1005,7 @@ $moduleName = 'Orders';
                 $('#bulk-actions').hide();
                 dt_basic.ajax.reload();
             } else {
-                alert(response.message || 'Failed to create shipments');
+                toastr.error(response.message || 'Failed to create shipments');
             }
         },
         error: function(xhr) {
@@ -1000,7 +1016,7 @@ $moduleName = 'Orders';
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 errorMsg = xhr.responseJSON.message;
             }
-            alert(errorMsg);
+            toastr.error(errorMsg);
         }
     });
   }
@@ -1028,11 +1044,9 @@ $moduleName = 'Orders';
                 }
                 
                 if (response.failed_orders && response.failed_orders.length > 0) {
-                    var failedMsg = 'Failed orders: ';
                     response.failed_orders.forEach(function(order) {
-                        failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                        toastr.error('Order: ' + order.order_id + ' - ' + order.message);
                     });
-                    alert(failedMsg);
                 }
                 
                 $('.bulk-ship-modal').modal('hide');
@@ -1042,7 +1056,7 @@ $moduleName = 'Orders';
                 $('#bulk-actions').hide();
                 dt_basic.ajax.reload();
             } else {
-                alert(response.message || 'Failed to create shipments');
+                toastr.error(response.message || 'Failed to create shipments');
             }
         },
         error: function(xhr) {
@@ -1053,7 +1067,7 @@ $moduleName = 'Orders';
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 errorMsg = xhr.responseJSON.message;
             }
-            alert(errorMsg);
+            toastr.error(errorMsg);
         }
     });
   }
@@ -1079,14 +1093,12 @@ $moduleName = 'Orders';
             $('#update-courier-company-btn').prop('disabled', false);
             
             if (response.status) {
-                alert(response.message);
+                toastr.success(response.message || 'Shipments created successfully');
                 
                 if (response.failed_orders && response.failed_orders.length > 0) {
-                    var failedMsg = 'Failed orders: ';
                     response.failed_orders.forEach(function(order) {
-                        failedMsg += '\nOrder: ' + order.order_id + ' - ' + order.message;
+                        toastr.error('Order: ' + order.order_id + ' - ' + order.message);
                     });
-                    alert(failedMsg);
                 }
                 
                 $('.bulk-ship-modal').modal('hide');
@@ -1096,7 +1108,7 @@ $moduleName = 'Orders';
                 $('#bulk-actions').hide();
                 dt_basic.ajax.reload();
             } else {
-                alert(response.message || 'Failed to create shipments');
+                toastr.error(response.message || 'Failed to create shipments');
             }
         },
         error: function(xhr) {
@@ -1107,7 +1119,7 @@ $moduleName = 'Orders';
             if (xhr.responseJSON && xhr.responseJSON.message) {
                 errorMsg = xhr.responseJSON.message;
             }
-            alert(errorMsg);
+            toastr.error(errorMsg);
         }
     });
   }

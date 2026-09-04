@@ -227,12 +227,14 @@ $(document).ready(function() {
       contentType: false,
       success: function(response) {
         if(response.success) {
-          alert(response.message);
+          toastr.success(response.message || 'KYC updated successfully');
           loadKycData();
+        } else {
+          toastr.error(response.message || 'Failed to update KYC');
         }
       },
       error: function(xhr) {
-        alert('Error updating KYC');
+        toastr.error(xhr.responseJSON?.message || 'Error updating KYC');
       }
     });
   });

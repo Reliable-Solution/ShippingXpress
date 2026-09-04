@@ -534,15 +534,17 @@ $moduleName = "Remittances";
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Expected remittance updated');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to update expected remittance');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
+        toastr.error(result.responseJSON?.message || result.message || 'Error occurred');
       }
     });
   }
@@ -578,15 +580,17 @@ $moduleName = "Remittances";
       success: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
-
-        if (result.status)
-          location.reload();
+        if (result.status) {
+          toastr.success(result.message || 'Remittances added successfully');
+          setTimeout(function() { location.reload(); }, 1000);
+        } else {
+          toastr.error(result.message || 'Failed to add remittances');
+        }
       },
       error: function(result) {
         $('.loader-main').hide();
         $('.btn-disable').prop('disabled', false);
-        alert(result.message);
+        toastr.error(result.responseJSON?.message || result.message || 'Error adding remittances');
       }
     });
 

@@ -905,7 +905,7 @@
         error: function(result) 
         {
           $('.btn-disable').prop('disabled', false);
-          alert(result.message);
+          toastr.error(result.responseJSON?.message || result.message || 'Tracking details not found');
         }
     });
   });

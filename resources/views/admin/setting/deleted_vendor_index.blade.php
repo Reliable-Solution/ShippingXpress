@@ -377,28 +377,38 @@ $moduleName = "Delete Vendors";
     const vendorId = $(this).data('id');
     const vendorName = $(this).data('name');
 
-    if (confirm(`Are you sure you want to restore vendor "${vendorName}"?`)) {
-      $.ajax({
-        url: "{{ route('admin.restoreVendor') }}", // you'll create this route
-        type: "POST",
-        data: {
-          _token: "{{ csrf_token() }}",
-          id: vendorId
-        },
-        success: function (res) {
-          if (res == 1) {
-            alert('Vendor restored successfully!');
-            dt_basic.ajax.reload(null, false);
-          } else {
-            alert('Failed to restore vendor.');
+    Swal.fire({
+      title: 'Restore Vendor',
+      text: `Are you sure you want to restore vendor "${vendorName}"?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, restore!'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $.ajax({
+          url: "{{ route('admin.restoreVendor') }}", // you'll create this route
+          type: "POST",
+          data: {
+            _token: "{{ csrf_token() }}",
+            id: vendorId
+          },
+          success: function (res) {
+            if (res == 1) {
+              toastr.success('Vendor restored successfully!');
+              dt_basic.ajax.reload(null, false);
+            } else {
+              toastr.error('Failed to restore vendor.');
+            }
+          },
+          error: function (err) {
+            console.error(err);
+            toastr.error('Something went wrong while restoring vendor.');
           }
-        },
-        error: function (err) {
-          console.error(err);
-          alert('Something went wrong while restoring vendor.');
-        }
-      });
-    }
+        });
+      }
+    });
   });
 
 </script>

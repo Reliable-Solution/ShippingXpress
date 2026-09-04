@@ -1573,7 +1573,7 @@ $moduleName = 'Orders';
             error: function(result) {
                 $('.btn-disable').prop('disabled', false);
                 $('.loader-main').hide();
-                alert('Error occurred');
+                toastr.error('Error occurred loading shipment details');
             }
         });
     }
@@ -1671,8 +1671,6 @@ $moduleName = 'Orders';
     }
 
     function confirmShipment(orderId, courierCompany) {
-        if (!confirm('Are you sure you want to ship this order with ' + courierCompany + '?')) return;
-
         let ewayNo = $('#modal-eway-no').val();
         let transportId = $('#modal-transport-id').val();
 
@@ -1687,72 +1685,92 @@ $moduleName = 'Orders';
             }
         }
 
-        $.ajax({
-            url: "{{ route('admin.orders.processSingleShipment') }}",
-            type: "POST",
-            data: {
-                _token: "{{ csrf_token() }}",
-                order_id: orderId,
-                courier_company: courierCompany,
-                eway_no: ewayNo,
-                transport_id: transportId
-            },
-            beforeSend: function() {
-                $('.loader-main').show();
-                $('#shipmentPartnerModal').modal('hide');
-            },
-            success: function(response) {
-                $('.loader-main').hide();
-                if (response.status) {
-                    toastr.success(response.message);
-                    if (typeof dt_basic !== 'undefined') {
-                        dt_basic.ajax.reload(null, false);
-                    } else {
-                        location.reload();
+        Swal.fire({
+            title: 'Ship Order?',
+            text: 'Are you sure you want to ship this order with ' + courierCompany + '?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#696cff',
+            cancelButtonColor: '#8592a3',
+            confirmButtonText: 'Yes, Ship Now',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: "{{ route('admin.orders.processSingleShipment') }}",
+                    type: "POST",
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        order_id: orderId,
+                        courier_company: courierCompany,
+                        eway_no: ewayNo,
+                        transport_id: transportId
+                    },
+                    beforeSend: function() {
+                        $('.loader-main').show();
+                    },
+                    success: function(response) {
+                        $('.loader-main').hide();
+                        if (response.success) {
+                            toastr.success(response.message || 'Shipment created successfully');
+                            $('#shipmentPartnerModal').modal('hide');
+                            dt_basic.ajax.reload(null, false);
+                        } else {
+                            toastr.error(response.message || 'Shipment creation failed');
+                        }
+                    },
+                    error: function() {
+                        $('.loader-main').hide();
+                        toastr.error('Shipment creation failed');
                     }
-                } else {
-                    toastr.error(response.message);
-                }
-            },
-            error: function() {
-                $('.loader-main').hide();
-                toastr.error('Shipment creation failed');
+                });
             }
         });
     }
 
     // Delete order
     function deleteOrder(orderId) {
-        if (confirm("Are you sure you want to cancel this order?")) {
-            $('.deleteOrder').prop('disabled', true);
-            $.ajax({
-                type: "GET",
-                url: "{{ route('admin.deleteOrder') }}",
-                data: {
-                    id: orderId,
-                },
-                dataType: "json",
-                beforeSend: function() {
-                    $('.deleteOrder').prop('disabled', true);
-                    $('.loader-main').show();
-                },
-                success: function(result) {
-                    $('.deleteOrder').prop('disabled', false);
-                    if (result.status) {
-                        alert("Order Cancelled Successfully.");
-                        location.reload();
-                    } else {
-                        alert("Order Not Cancelled, Please Try Again.");
+        Swal.fire({
+            title: 'Cancel Order?',
+            text: 'Are you sure you want to cancel this order?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ff3e1d',
+            cancelButtonColor: '#8592a3',
+            confirmButtonText: 'Yes, Cancel Order',
+            cancelButtonText: 'No, Keep Order'
+        }).then((swalResult) => {
+            if (swalResult.isConfirmed) {
+                $('.deleteOrder').prop('disabled', true);
+                $.ajax({
+                    type: "GET",
+                    url: "{{ route('admin.deleteOrder') }}",
+                    data: {
+                        id: orderId,
+                    },
+                    dataType: "json",
+                    beforeSend: function() {
+                        $('.deleteOrder').prop('disabled', true);
+                        $('.loader-main').show();
+                    },
+                    success: function(result) {
+                        $('.deleteOrder').prop('disabled', false);
+                        if (result.status) {
+                            toastr.success("Order Cancelled Successfully.");
+                            setTimeout(function() { location.reload(); }, 1000);
+                        } else {
+                            toastr.error("Order Not Cancelled, Please Try Again.");
+                        }
+                        $('.loader-main').hide();
+                    },
+                    error: function(result) {
+                        $('.deleteOrder').prop('disabled', false);
+                        toastr.error('Error occurred');
+                        $('.loader-main').hide();
                     }
-                    $('.loader-main').hide();
-                },
-                error: function(result) {
-                    $('.deleteOrder').prop('disabled', false);
-                    toastr.error('Error occurred');
-                    $('.loader-main').hide();
-                }
-            });
-        }
+                });
+            }
+        });
     }
 
     // Order create
@@ -1805,15 +1823,17 @@ $moduleName = 'Orders';
             success: function(result) {
                 $('.loader-main').hide();
                 $('.btn-disable').prop('disabled', false);
-                alert(result.message);
                 if (result.status) {
-                    location.reload();
+                    toastr.success(result.message || 'Order cancelled successfully');
+                    setTimeout(function() { location.reload(); }, 1000);
+                } else {
+                    toastr.error(result.message || 'Failed to cancel order');
                 }
             },
             error: function(result) {
                 $('.loader-main').hide();
                 $('.btn-disable').prop('disabled', false);
-                alert('Error occurred');
+                toastr.error('Error occurred');
             }
         });
     }
@@ -1834,15 +1854,17 @@ $moduleName = 'Orders';
             success: function(result) {
                 $('.loader-main').hide();
                 $('.btn-disable').prop('disabled', false);
-                alert(result.message);
                 if (result.status) {
-                    location.reload();
+                    toastr.success(result.message || 'Pickup scheduled successfully');
+                    setTimeout(function() { location.reload(); }, 1000);
+                } else {
+                    toastr.error(result.message || 'Failed to schedule pickup');
                 }
             },
             error: function(result) {
                 $('.loader-main').hide();
                 $('.btn-disable').prop('disabled', false);
-                alert('Error occurred');
+                toastr.error('Error occurred');
             }
         });
     }
@@ -1860,17 +1882,19 @@ $moduleName = 'Orders';
             success: function(result) {
                 $('.loader-main').hide();
                 $('.btn-disable').prop('disabled', false);
-                alert(result.message);
                 if (result.status) {
+                    toastr.success(result.message);
                     $('.pickupshipmentmodel').modal('toggle');
                     $('#pickupcount').val(result.data.count);
                     $('#pickupcount').attr("max", result.data.count);
+                } else {
+                    toastr.error(result.message);
                 }
             },
             error: function(result) {
                 $('.loader-main').hide();
                 $('.btn-disable').prop('disabled', false);
-                alert('Error occurred');
+                toastr.error('Error occurred');
             }
         });
     }
@@ -1892,15 +1916,17 @@ $moduleName = 'Orders';
             success: function(result) {
                 $('.loader-main').hide();
                 $('.btn-disable').prop('disabled', false);
-                alert(result.message);
                 if (result.status) {
-                    location.reload();
+                    toastr.success(result.message || 'Pickup request submitted successfully');
+                    setTimeout(function() { location.reload(); }, 1000);
+                } else {
+                    toastr.error(result.message || 'Failed to submit pickup request');
                 }
             },
             error: function(result) {
                 $('.loader-main').hide();
                 $('.btn-disable').prop('disabled', false);
-                alert(result.message || 'Error occurred');
+                toastr.error(result.responseJSON?.message || result.message || 'Error occurred');
             }
         });
     });
@@ -2158,9 +2184,46 @@ $moduleName = 'Orders';
             return;
         }
 
-        if (confirm("Are you sure you want to cancel the selected " + selectedIds.length + " orders?")) {
-            deleteOrder(selectedIds.join(','));
-        }
+        Swal.fire({
+            title: 'Cancel Selected Orders?',
+            text: 'Are you sure you want to cancel the selected ' + selectedIds.length + ' orders?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ff3e1d',
+            cancelButtonColor: '#8592a3',
+            confirmButtonText: 'Yes, Cancel Orders',
+            cancelButtonText: 'Cancel'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $('.deleteOrder, #bulk-cancel-btn').prop('disabled', true);
+                $.ajax({
+                    type: "GET",
+                    url: "{{ route('admin.deleteOrder') }}",
+                    data: {
+                        id: selectedIds.join(','),
+                    },
+                    dataType: "json",
+                    beforeSend: function() {
+                        $('.loader-main').show();
+                    },
+                    success: function(result) {
+                        $('.deleteOrder, #bulk-cancel-btn').prop('disabled', false);
+                        if (result.status) {
+                            toastr.success("Orders Cancelled Successfully.");
+                            setTimeout(function() { location.reload(); }, 1000);
+                        } else {
+                            toastr.error("Orders Not Cancelled, Please Try Again.");
+                        }
+                        $('.loader-main').hide();
+                    },
+                    error: function(result) {
+                        $('.deleteOrder, #bulk-cancel-btn').prop('disabled', false);
+                        toastr.error('Error occurred while cancelling orders');
+                        $('.loader-main').hide();
+                    }
+                });
+            }
+        });
     });
 
     $('#bulk-ship-btn').on('click', function() {

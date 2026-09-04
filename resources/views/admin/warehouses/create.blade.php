@@ -460,7 +460,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     e.preventDefault();
                     addressError.style.display = 'block';
                     addressInput.focus();
-                    alert('Please remove special characters and symbols from the address before submitting.');
+                    toastr.warning('Please remove special characters and symbols from the address before submitting.');
                 }
             });
         }

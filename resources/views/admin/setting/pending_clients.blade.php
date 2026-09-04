@@ -276,26 +276,36 @@ $(document).ready(function() {
   $(document).on('click', '.delete-vendor', function() {
     var vendorId = $(this).data('id');
 
-    if(confirm('Are you sure you want to delete this vendor?')) {
-      $.ajax({
-        url: "{{ route('admin.deleteVendor') }}",
-        type: 'GET',
-        data: {
-          id: vendorId
-        },
-        success: function(response) {
-          if(response == 1) {
-            toastr.success('Vendor deleted successfully');
-            table.ajax.reload(null, false);
-          } else {
-            toastr.error('Failed to delete vendor');
+    Swal.fire({
+      title: 'Delete Vendor',
+      text: 'Are you sure you want to delete this vendor?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, delete it!'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $.ajax({
+          url: "{{ route('admin.deleteVendor') }}",
+          type: 'GET',
+          data: {
+            id: vendorId
+          },
+          success: function(response) {
+            if(response == 1) {
+              toastr.success('Vendor deleted successfully');
+              table.ajax.reload(null, false);
+            } else {
+              toastr.error('Failed to delete vendor');
+            }
+          },
+          error: function() {
+            toastr.error('Error deleting vendor');
           }
-        },
-        error: function() {
-          toastr.error('Error deleting vendor');
-        }
-      });
-    }
+        });
+      }
+    });
   });
 
   $('#filter_btn').on('click', function() {

@@ -492,17 +492,31 @@ $(document).ready(function() {
 
         window.updateStatus = function(id, status) {
             let statusText = status == 1 ? 'Accept' : (status == 2 ? 'Reject' : 'Update');
-            if (confirm(`Are you sure you want to ${statusText} this discrepancy?`)) {
-                $.post("{{ route('admin.weight-discrepancies.index') }}/" + id + "/status", {
-                    _token: "{{ csrf_token() }}",
-                    status: status
-                }, function(res) {
-                    if (res.success) {
-                        table.ajax.reload();
-                        alert(res.message);
-                    }
-                });
-            }
+            Swal.fire({
+                title: 'Weight Discrepancy',
+                text: `Are you sure you want to ${statusText} this discrepancy?`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#3085d6',
+                cancelButtonColor: '#d33',
+                confirmButtonText: `Yes, ${statusText}!`
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.post("{{ route('admin.weight-discrepancies.index') }}/" + id + "/status", {
+                        _token: "{{ csrf_token() }}",
+                        status: status
+                    }, function(res) {
+                        if (res.success) {
+                            table.ajax.reload();
+                            toastr.success(res.message || 'Status updated successfully');
+                        } else {
+                            toastr.error(res.message || 'Failed to update status');
+                        }
+                    }).fail(function(xhr) {
+                        toastr.error(xhr.responseJSON?.message || 'Error updating status');
+                    });
+                }
+            });
         };
 
         window.openRemarkModal = function(id) {
@@ -528,11 +542,13 @@ $(document).ready(function() {
                     if (res.success) {
                         $('#remarkModal').modal('hide');
                         table.ajax.reload();
-                        alert(res.message);
+                        toastr.success(res.message || 'Updated successfully');
+                    } else {
+                        toastr.error(res.message || 'Update failed');
                     }
                 },
                 error: function(xhr) {
-                    alert(xhr.responseJSON?.message || "Something went wrong.");
+                    toastr.error(xhr.responseJSON?.message || "Something went wrong.");
                 }
             });
         });
@@ -624,16 +640,20 @@ $(document).ready(function() {
                         // ✅ Reload datatable — now shows weight_discrepancies records
                         table.ajax.reload();
 
-                        alert(res.message);
+                        toastr.success(res.message || 'Ticket raised successfully');
+                    } else {
+                        toastr.error(res.message || 'Failed to raise ticket');
                     }
                 },
                 error: function(xhr) {
-                    let errors = xhr.responseJSON.errors;
-                    let errorMsg = '';
-                    for (let key in errors) {
-                        errorMsg += errors[key][0] + '\n';
+                    let errors = xhr.responseJSON?.errors;
+                    if (errors) {
+                        for (let key in errors) {
+                            toastr.error(errors[key][0]);
+                        }
+                    } else {
+                        toastr.error(xhr.responseJSON?.message || 'Something went wrong.');
                     }
-                    alert(errorMsg || 'Something went wrong.');
                 }
             });
         });

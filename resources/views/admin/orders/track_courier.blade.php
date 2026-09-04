@@ -202,7 +202,7 @@ $.ajax({
     error: function(result) 
     {
       $('.btn-disable').prop('disabled', false);
-      alert(result.message);
+      toastr.error(result.responseJSON?.message || result.message || 'Tracking error occurred');
     }
 });
 });
@@ -221,7 +221,11 @@ $(document).ready(function(){
             success: function(result)
             {
             $('.btn-disable').prop('disabled', false);
-            alert(result.message);
+            if (result.status) {
+                toastr.success(result.message || 'Tracking loaded successfully');
+            } else {
+                toastr.error(result.message || 'Failed to load tracking');
+            }
             $('.tracking-data-append').empty();
             $('.tracking-data-append').append(result.data.trackingDetail);
             //   location.reload();
@@ -229,7 +233,7 @@ $(document).ready(function(){
             error: function(result) 
             {
             $('.btn-disable').prop('disabled', false);
-            alert(result.message);
+            toastr.error(result.responseJSON?.message || result.message || 'Tracking error occurred');
             }
         });
     }

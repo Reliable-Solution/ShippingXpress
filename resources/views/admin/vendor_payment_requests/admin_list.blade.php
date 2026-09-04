@@ -149,14 +149,16 @@ $(function() {
                 $submitBtn.prop('disabled', false);
 
                 if (xhr.status === 422) {
-                    let errors = xhr.responseJSON.errors;
-                    let msg = '';
-                    $.each(errors, function(key, value) {
-                        msg += value[0] + "\n";
-                    });
-                    alert(msg);
+                    let errors = xhr.responseJSON?.errors;
+                    if (errors) {
+                        $.each(errors, function(key, value) {
+                            toastr.error(value[0]);
+                        });
+                    } else {
+                        toastr.error(xhr.responseJSON?.message || 'Validation error');
+                    }
                 } else {
-                    alert('Error! Please try again.');
+                    toastr.error(xhr.responseJSON?.message || 'Error! Please try again.');
                 }
             }
         });

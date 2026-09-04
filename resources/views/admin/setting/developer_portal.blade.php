@@ -244,13 +244,13 @@ function copyToken() {
   copyText.select();
   copyText.setSelectionRange(0, 99999);
   navigator.clipboard.writeText(copyText.value);
-  alert("Token copied successfully!");
+  toastr.success("Token copied successfully!");
 }
 
 function copyContent(elementId) {
   var text = document.getElementById(elementId).innerText;
   navigator.clipboard.writeText(text);
-  alert("cURL command copied successfully!");
+  toastr.success("cURL command copied successfully!");
 }
 </script>
 @endsection
