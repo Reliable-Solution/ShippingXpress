@@ -60,7 +60,10 @@ class ShopifyController extends Controller
 
         // Verify nonce
         if ($state !== session('shopify_nonce')) {
-            return redirect()->route('admin.integrations')->with('error', 'Invalid Shopify session.');
+            if (Auth::check()) {
+                return redirect()->route('admin.integrations')->with('error', 'Invalid Shopify session.');
+            }
+            return redirect()->route('create', ['shop' => $shop])->with('error', 'Invalid Shopify session.');
         }
 
         $tokenData = $this->shopifyService->getAccessToken($shop, $code);
@@ -68,26 +71,43 @@ class ShopifyController extends Controller
         Log::info("Shopify Token Exchange Response", ['data' => $tokenData]);
 
         if ($tokenData && isset($tokenData['access_token'])) {
-            // $shop from Shopify is already the full domain (e.g. store.myshopify.com)
-            $integration = ShopifyIntegration::updateOrCreate(
-                ['user_id' => Auth::id(), 'shop_url' => $shop],
-                [
-                    'api_key' => config('services.shopify.api_key'),
-                    'api_secret' => config('services.shopify.api_secret'),
+            // Case 1: User is already logged into ShippingXpress (Current Portal Flow)
+            if (Auth::check()) {
+                $integration = ShopifyIntegration::updateOrCreate(
+                    ['user_id' => Auth::id(), 'shop_url' => $shop],
+                    [
+                        'api_key' => config('services.shopify.api_key'),
+                        'api_secret' => config('services.shopify.api_secret'),
+                        'access_token' => $tokenData['access_token'],
+                        'refresh_token' => $tokenData['refresh_token'] ?? null,
+                        'expires_at' => isset($tokenData['expires_in']) ? now()->addSeconds($tokenData['expires_in']) : null,
+                        'is_active' => true
+                    ]
+                );
+
+                // Automatically register webhooks
+                $this->shopifyService->registerWebhooks($integration);
+
+                return redirect()->route('admin.integrations')->with('success', 'Shopify store connected successfully!');
+            }
+
+            // Case 2: New Merchant / Unauthenticated user installing from Shopify (New Flow)
+            session([
+                'pending_shopify_integration' => [
+                    'shop_url' => $shop,
                     'access_token' => $tokenData['access_token'],
                     'refresh_token' => $tokenData['refresh_token'] ?? null,
-                    'expires_at' => isset($tokenData['expires_in']) ? now()->addSeconds($tokenData['expires_in']) : null,
-                    'is_active' => true
+                    'expires_in' => $tokenData['expires_in'] ?? null,
                 ]
-            );
+            ]);
 
-            // Automatically register webhooks
-            $this->shopifyService->registerWebhooks($integration);
-
-            return redirect()->route('admin.integrations')->with('success', 'Shopify store connected successfully!');
+            return redirect()->route('create', ['shop' => $shop]);
         }
 
-        return redirect()->route('admin.integrations')->with('error', 'Failed to connect Shopify store.');
+        if (Auth::check()) {
+            return redirect()->route('admin.integrations')->with('error', 'Failed to connect Shopify store.');
+        }
+        return redirect()->route('create', ['shop' => $shop])->with('error', 'Failed to connect Shopify store.');
     }
 
     /**
@@ -650,6 +670,7 @@ class ShopifyController extends Controller
 
         DB::transaction(function () use ($order, $courier) {
             // 1. Update Courier Order fields
+            
             $status = strtoupper($order['financial_status'] ?? '');
             $isCod = ($status === 'PENDING');
             $totalAmount = $order['total_price'] ?? 0;
@@ -840,6 +861,34 @@ class ShopifyController extends Controller
     public function appIndex(Request $request)
     {
         $shop = $request->query('shop');
+        if (!$shop) {
+            return view('shopify.index', ['shop' => null]);
+        }
+
+        $shopDomain = str_replace(['https://', 'http://'], '', $shop);
+        if (!str_contains($shopDomain, '.')) {
+            $shopDomain .= '.myshopify.com';
+        }
+
+        // Check if store already exists & is active
+        $integration = ShopifyIntegration::where('shop_url', 'like', "%{$shopDomain}%")
+            ->where('is_active', true)
+            ->first();
+
+        // If store is NOT installed/connected yet, initiate OAuth automatically
+        if (!$integration || !$integration->access_token) {
+            $shopName = str_replace('.myshopify.com', '', $shopDomain);
+            $nonce = Str::random(16);
+            $scopes = 'read_orders,write_orders,read_products,write_products,read_locations,read_customers,read_fulfillments,write_fulfillments';
+            $redirectUri = route('shopify.callback');
+            $authUrl = $this->shopifyService->getAuthUrl($shopName, $redirectUri, $scopes, $nonce);
+
+            session(['shopify_nonce' => $nonce, 'shopify_shop' => $shopDomain]);
+
+            // Escape iframe if embedded
+            return "<script>window.top.location.href = '{$authUrl}';</script>";
+        }
+
         return view('shopify.index', compact('shop'));
     }
 
