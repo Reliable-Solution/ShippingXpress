@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="shopify-api-key" content="{{ config('services.shopify.api_key') }}" />
     <title>Shipping Xpress Order Management</title>
     <!-- Shopify App Bridge v4 -->
     <script src="https://cdn.shopify.com/shopifycloud/app-bridge.js"></script>

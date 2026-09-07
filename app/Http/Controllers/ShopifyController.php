@@ -861,6 +861,12 @@ class ShopifyController extends Controller
     public function appIndex(Request $request)
     {
         $shop = $request->query('shop');
+        Log::info('Shopify appIndex called', [
+            'shop' => $shop,
+            'query' => $request->all(),
+            'headers' => $request->headers->all(),
+        ]);
+
         if (!$shop) {
             return view('shopify.index', ['shop' => null]);
         }
@@ -883,10 +889,29 @@ class ShopifyController extends Controller
             $redirectUri = route('shopify.callback');
             $authUrl = $this->shopifyService->getAuthUrl($shopName, $redirectUri, $scopes, $nonce);
 
+            Log::info('Shopify initiating OAuth redirect', [
+                'shopDomain' => $shopDomain,
+                'shopName' => $shopName,
+                'authUrl' => $authUrl,
+                'redirectUri' => $redirectUri,
+            ]);
+
             session(['shopify_nonce' => $nonce, 'shopify_shop' => $shopDomain]);
 
-            // Escape iframe if embedded
-            return "<script>window.top.location.href = '{$authUrl}';</script>";
+            // If request comes from Shopify Admin or iframe
+            if ($request->has('embedded') || $request->has('host') || $request->ajax()) {
+                return response(
+                    "<!DOCTYPE html><html><head><script>window.top.location.href = " . json_encode($authUrl) . ";</script></head><body><p>Redirecting to install...</p></body></html>",
+                    200,
+                    [
+                        'Content-Type' => 'text/html',
+                        'X-Shopify-Redirect-To' => $authUrl,
+                    ]
+                );
+            }
+
+            // Direct browser hit
+            return redirect()->away($authUrl);
         }
 
         return view('shopify.index', compact('shop'));
