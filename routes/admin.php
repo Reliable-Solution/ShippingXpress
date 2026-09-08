@@ -44,7 +44,7 @@ Route::middleware(['vendor.verified'])->group(function () {
     Route::post('/get-next-vendor-order-no', [CourierOrderController::class, 'getNextVendorOrderNo'])->name('getNextVendorOrderNo');
     Route::post('/verify-vendor-order-no', [CourierOrderController::class, 'verifyVendorOrderNo'])->name('verifyVendorOrderNo');
     Route::get('/get-warehouses-by-vendor', [CourierOrderController::class, 'getWarehousesByVendor'])->name('getWarehousesByVendor');
-    Route::post('/get-city-state', [CourierOrderController::class, 'getCityState'])->name('getCityState');
+    // Route::post('/get-city-state', [CourierOrderController::class, 'getCityState'])->name('getCityState');
     Route::get('/vendorOrder', [CourierOrderController::class, 'vendorOrder'])->name('vendorOrder');
     Route::get('/deleteOrder', [CourierOrderController::class, 'deleteOrder'])->name('deleteOrder');
     Route::get('/deleteMultipleOrder', [CourierOrderController::class, 'deleteMultipleOrder'])->name('deleteMultipleOrder');
