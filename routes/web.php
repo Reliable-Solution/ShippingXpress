@@ -52,9 +52,7 @@ Route::middleware([
     Route::get('/CourierWiseDaraGet', [ HomeController::class, 'getCourierWiseDataCount' ])->name('CourierWiseDaraGet');
     Route::get('/ProductWiseDaraGet', [ HomeController::class, 'getCourierProductWiseDataCount' ])->name('ProductWiseDaraGet');
 
-    // Shopify Integration Routes
-    Route::get('/shopify/connect', [ShopifyController::class, 'connect'])->name('shopify.connect');
-    Route::get('/shopify/callback', [ShopifyController::class, 'callback'])->name('shopify.callback');
+    // Shopify Integration Disconnect Route
     Route::post('/shopify/disconnect', [ShopifyController::class, 'disconnect'])->name('shopify.disconnect');
     
     // WordPress/WooCommerce Integration Routes
@@ -66,6 +64,10 @@ Route::middleware([
     Route::get('/integrations', [App\Http\Controllers\Admin\SettingController::class, 'integrations'])->name('admin.integrations');
     Route::get('/developer-portal', [App\Http\Controllers\Admin\SettingController::class, 'developerPortal'])->name('admin.developer.index');
 });
+
+// Shopify Public OAuth Routes (Outside Auth Middleware)
+Route::get('/shopify/connect', [ShopifyController::class, 'connect'])->name('shopify.connect');
+Route::get('/shopify/callback', [ShopifyController::class, 'callback'])->name('shopify.callback');
 
 // Shopify App Iframe and Sync Routes (Outside Middleware)
 Route::get('/app', [ShopifyController::class, 'appIndex'])->name('shopify.app.index');
