@@ -71,6 +71,14 @@ class ShopifyController extends Controller
         Log::info("Shopify Token Exchange Response", ['data' => $tokenData]);
 
         if ($tokenData && isset($tokenData['access_token'])) {
+            $shopDomain = str_replace(['https://', 'http://'], '', $shop);
+            if (!str_contains($shopDomain, '.')) {
+                $shopDomain .= '.myshopify.com';
+            }
+
+            // Check if store already exists in DB
+            $existingIntegration = ShopifyIntegration::where('shop_url', 'like', "%{$shopDomain}%")->first();
+
             // Case 1: User is already logged into ShippingXpress (Current Portal Flow)
             if (Auth::check()) {
                 $integration = ShopifyIntegration::updateOrCreate(
@@ -88,10 +96,23 @@ class ShopifyController extends Controller
                 // Automatically register webhooks
                 $this->shopifyService->registerWebhooks($integration);
 
-                return redirect()->route('admin.integrations')->with('success', 'Shopify store connected successfully!');
+                return redirect()->route('dashboard')->with('success', 'Shopify store connected successfully!');
             }
 
-            // Case 2: New Merchant / Unauthenticated user installing from Shopify (New Flow)
+            // Case 2: Store already exists in DB, but user is not logged in -> Redirect to Login
+            if ($existingIntegration && $existingIntegration->user_id) {
+                // Update access token if renewed
+                $existingIntegration->update([
+                    'access_token' => $tokenData['access_token'],
+                    'refresh_token' => $tokenData['refresh_token'] ?? $existingIntegration->refresh_token,
+                    'expires_at' => isset($tokenData['expires_in']) ? now()->addSeconds($tokenData['expires_in']) : null,
+                    'is_active' => true,
+                ]);
+
+                return redirect()->route('userlogin', ['shop' => $shop])->with('info', 'Please log in to your ShippingXpress account.');
+            }
+
+            // Case 3: New Merchant / Store does NOT exist in DB -> Redirect to Register
             session([
                 'pending_shopify_integration' => [
                     'shop_url' => $shop,
