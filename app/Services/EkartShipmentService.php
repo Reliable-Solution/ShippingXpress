@@ -283,7 +283,7 @@ class EkartShipmentService
             $token = $this->getValidToken();
 
             $payload = $this->preparePayload($orderData);
-            dd($payload);
+            // dd($payload);
             
             $response = Http::withOptions([
                 'verify' => false

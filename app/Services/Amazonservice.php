@@ -39,7 +39,7 @@ class Amazonservice
         // Token expired or does not exist, get new token
         $clientId = $credential->clientId;
         // Use api_secret or api_key as client_secret
-        $clientSecret = $credential->api_secret ?: $credential->api_key;
+        $clientSecret = $credential->api_secret;
         $refreshToken = env('AMAZON_SHIPPING_REFRESH_TOKEN');
 
         if (empty($clientId) || empty($clientSecret)) {

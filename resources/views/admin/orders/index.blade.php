@@ -1712,12 +1712,17 @@ $moduleName = 'Orders';
                     },
                     success: function(response) {
                         $('.loader-main').hide();
-                        if (response.success) {
+                        var isSuccess = response.status || response.success;
+                        if (isSuccess) {
                             toastr.success(response.message || 'Shipment created successfully');
                             $('#shipmentPartnerModal').modal('hide');
                             dt_basic.ajax.reload(null, false);
                         } else {
-                            toastr.error(response.message || 'Shipment creation failed');
+                            var errMsg = response.message || 'Shipment creation failed';
+                            if (response.failed_orders && response.failed_orders.length > 0 && response.failed_orders[0].message) {
+                                errMsg = response.failed_orders[0].message;
+                            }
+                            toastr.error(errMsg);
                         }
                     },
                     error: function() {
