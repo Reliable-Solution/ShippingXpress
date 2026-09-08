@@ -558,36 +558,46 @@ $moduleName = 'Client Management ';
 
   // Delete order
   function deleteOrder(orderId) {
-    if (confirm("Are you sure?")) {
-      $('.deleteOrder').prop('disabled', true);
-      $.ajax({
-        type: "GET",
-        url: "{{ route('admin.deleteVendor') }}",
-        data: {
-          id: orderId,
-        },
-        dataType: "json",
-        beforeSend: function() {
-          $('.deleteOrder').prop('disabled', true);
-          $('.loader-main').show();
-        },
-        success: function(result) {
-          $('.deleteOrder').prop('disabled', false);
-          if (result == 1) {
-            alert("Data Deleted Successfully.");
-            dt_basic.ajax.reload(null, false);
-          } else {
-            alert("Data Not Deleted, Please Try Again.");
+    Swal.fire({
+      title: 'Are you sure?',
+      text: "You won't be able to revert this!",
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33',
+      confirmButtonText: 'Yes, delete it!'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $('.deleteOrder').prop('disabled', true);
+        $.ajax({
+          type: "GET",
+          url: "{{ route('admin.deleteVendor') }}",
+          data: {
+            id: orderId,
+          },
+          dataType: "json",
+          beforeSend: function() {
+            $('.deleteOrder').prop('disabled', true);
+            $('.loader-main').show();
+          },
+          success: function(result) {
+            $('.deleteOrder').prop('disabled', false);
+            if (result == 1) {
+              toastr.success("Data Deleted Successfully.");
+              dt_basic.ajax.reload(null, false);
+            } else {
+              toastr.error("Data Not Deleted, Please Try Again.");
+            }
+            $('.loader-main').hide();
+          },
+          error: function(result) {
+            $('.deleteOrder').prop('disabled', false);
+            toastr.error(result.responseJSON?.message || 'Error deleting vendor');
+            $('.loader-main').hide();
           }
-          $('.loader-main').hide();
-        },
-        error: function(result) {
-          $('.deleteOrder').prop('disabled', false);
-          alert('Error occurred');
-          $('.loader-main').hide();
-        }
-      });
-    }
+        });
+      }
+    });
   }
 
   $('#filter_btn').on('click', function() {

@@ -232,7 +232,14 @@ class ShopifyService
                 displayFulfillmentStatus
                 displayFinancialStatus
                 email
+                totalWeight
                 totalPriceSet {
+                  shopMoney {
+                    amount
+                    currencyCode
+                  }
+                }
+                totalTaxSet {
                   shopMoney {
                     amount
                     currencyCode
@@ -266,15 +273,37 @@ class ShopifyService
                       title
                       quantity
                       sku
+                      variantTitle
+                      weight {
+                        value
+                        unit
+                      }
                       originalUnitPriceSet {
                         shopMoney {
                           amount
                           currencyCode
                         }
                       }
+                      taxLines {
+                        title
+                        rate
+                        ratePercentage
+                        priceSet {
+                          shopMoney {
+                            amount
+                            currencyCode
+                          }
+                        }
+                      }
+                      image {
+                        url
+                      }
                       variant {
                         id
                         price
+                        image {
+                          url
+                        }
                         product {
                           id
                           title
@@ -282,6 +311,9 @@ class ShopifyService
                           status
                           vendor
                           productType
+                          featuredImage {
+                            url
+                          }
                         }
                       }
                     }
@@ -307,7 +339,11 @@ class ShopifyService
                 }
             }
             
-            Log::info("Shopify GraphQL Orders Fetched", ['count' => count($orders)]);
+            Log::info("Shopify GraphQL Orders Fetched", [
+                'shop' => $integration->shop_url,
+                'count' => count($orders),
+                'sample_order' => !empty($orders) ? $orders[0] : null
+            ]);
             return $orders;
         }
 
@@ -762,6 +798,103 @@ class ShopifyService
         ]);
 
         return ['success' => false, 'message' => 'Shopify API Error'];
+        }
     }
-}
+
+    /**
+     * Fetch product/variant featured image URL by product_id or variant_id using GraphQL
+     */
+    public function getProductImage(ShopifyIntegration $integration, $productId = null, $variantId = null)
+    {
+        $accessToken = $integration->access_token ?: $this->adminApiToken;
+        $isUsingAdminToken = empty($integration->access_token) && !empty($this->adminApiToken);
+
+        if (!$isUsingAdminToken && $integration->expires_at && $integration->expires_at->isPast()) {
+            $newToken = $this->refreshAccessToken($integration);
+            if (!$newToken) return null;
+            $accessToken = $newToken;
+        }
+
+        $url = "https://{$integration->shop_url}/admin/api/2025-01/graphql.json";
+
+        // 1. Query by variant first if variantId is provided
+        if ($variantId) {
+            $gidVariant = "gid://shopify/ProductVariant/" . $variantId;
+            $queryVariant = <<<GQL
+            query getVariantImage(\$id: ID!) {
+              productVariant(id: \$id) {
+                image {
+                  url
+                }
+                product {
+                  featuredImage {
+                    url
+                  }
+                }
+              }
+            }
+            GQL;
+
+            try {
+                $response = Http::withHeaders([
+                    'X-Shopify-Access-Token' => $accessToken,
+                    'Content-Type' => 'application/json'
+                ])->post($url, [
+                    'query' => $queryVariant,
+                    'variables' => ['id' => $gidVariant]
+                ]);
+
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $variant = $data['data']['productVariant'] ?? null;
+                    if ($variant) {
+                        $imageUrl = $variant['image']['url'] ?? $variant['product']['featuredImage']['url'] ?? null;
+                        if ($imageUrl) {
+                            Log::info("Shopify Webhook: Fetched variant image", ['variant_id' => $variantId, 'image_url' => $imageUrl]);
+                            return $imageUrl;
+                        }
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::warning("Shopify getProductImage variant lookup error: " . $e->getMessage());
+            }
+        }
+
+        // 2. Fallback to product query if variant image not found or only productId provided
+        if ($productId) {
+            $gidProduct = "gid://shopify/Product/" . $productId;
+            $queryProduct = <<<GQL
+            query getProductImage(\$id: ID!) {
+              product(id: \$id) {
+                featuredImage {
+                  url
+                }
+              }
+            }
+            GQL;
+
+            try {
+                $response = Http::withHeaders([
+                    'X-Shopify-Access-Token' => $accessToken,
+                    'Content-Type' => 'application/json'
+                ])->post($url, [
+                    'query' => $queryProduct,
+                    'variables' => ['id' => $gidProduct]
+                ]);
+
+                if ($response->successful()) {
+                    $data = $response->json();
+                    $imageUrl = $data['data']['product']['featuredImage']['url'] ?? null;
+                    if ($imageUrl) {
+                        Log::info("Shopify Webhook: Fetched product featured image", ['product_id' => $productId, 'image_url' => $imageUrl]);
+                        return $imageUrl;
+                    }
+                }
+            } catch (\Exception $e) {
+                Log::warning("Shopify getProductImage product lookup error: " . $e->getMessage());
+            }
+        }
+
+        return null;
+    }
 }

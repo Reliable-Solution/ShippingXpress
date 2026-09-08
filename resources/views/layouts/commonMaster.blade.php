@@ -23,21 +23,198 @@
   @include('layouts/sections/scriptsIncludes')
 </head>
 
-<!--SJR loader start -->
+<!-- ShippingXpress Logistics Modern Loader Start -->
 <div class="loader-main">
-	<div class="loader">
-		<svg viewBox="0 0 86 86" width="100px" height="100px" fill="none" xmlns="http://www.w3.org/2000/svg" class="svg-container">
-			<path d="M26.5 0.866025C27.4282 0.330127 28.5718 0.330127 29.5 0.866025L39.4904 6.63397C40.4186 7.16987 40.9904 8.16025 40.9904 9.23205V20.7679C40.9904 21.8397 40.4186 22.8301 39.4904 23.366L29.5 29.134C28.5718 29.6699 27.4282 29.6699 26.5 29.134L16.5096 23.366C15.5814 22.8301 15.0096 21.8397 15.0096 20.7679V9.23205C15.0096 8.16025 15.5814 7.16987 16.5096 6.63397L26.5 0.866025Z" fill="#f17f21" data-index="1" class="hex" />
-			<path d="M56.5 0.866025C57.4282 0.330127 58.5718 0.330127 59.5 0.866025L69.4904 6.63397C70.4186 7.16987 70.9904 8.16025 70.9904 9.23205V20.7679C70.9904 21.8397 70.4186 22.8301 69.4904 23.366L59.5 29.134C58.5718 29.6699 57.4282 29.6699 56.5 29.134L46.5096 23.366C45.5814 22.8301 45.0096 21.8397 45.0096 20.7679V9.23205C45.0096 8.16025 45.5814 7.16987 46.5096 6.63397L56.5 0.866025Z" fill="#f17f21" data-index="2" class="hex" />
-			<path d="M11.5 26.866C12.4282 26.3301 13.5718 26.3301 14.5 26.866L24.4904 32.634C25.4186 33.1699 25.9904 34.1603 25.9904 35.2321V46.7679C25.9904 47.8397 25.4186 48.8301 24.4904 49.366L14.5 55.134C13.5718 55.6699 12.4282 55.6699 11.5 55.134L1.50962 49.366C0.581416 48.8301 0.00961876 47.8397 0.00961876 46.7679V35.2321C0.00961876 34.1603 0.581416 33.1699 1.50962 32.634L11.5 26.866Z" fill="#f17f21" data-index="6" class="hex" />
-			<path d="M41.5 26.866C42.4282 26.3301 43.5718 26.3301 44.5 26.866L54.4904 32.634C55.4186 33.1699 55.9904 34.1603 55.9904 35.2321V46.7679C55.9904 47.8397 55.4186 48.8301 54.4904 49.366L44.5 55.134C43.5718 55.6699 42.4282 55.6699 41.5 55.134L31.5096 49.366C30.5814 48.8301 30.0096 47.8397 30.0096 46.7679V35.2321C30.0096 34.1603 30.5814 33.1699 31.5096 32.634L41.5 26.866Z" fill="#f17f21" data-index="7" class="hex" />
-			<path d="M71.5 26.866C72.4282 26.3301 73.5718 26.3301 74.5 26.866L84.4904 32.634C85.4186 33.1699 85.9904 34.1603 85.9904 35.2321V46.7679C85.9904 47.8397 85.4186 48.8301 84.4904 49.366L74.5 55.134C73.5718 55.6699 72.4282 55.6699 71.5 55.134L61.5096 49.366C60.5814 48.8301 60.0096 47.8397 60.0096 46.7679V35.2321C60.0096 34.1603 60.5814 33.1699 61.5096 32.634L71.5 26.866Z" fill="#f17f21" data-index="3" class="hex" />
-			<path d="M26.5 52.866C27.4282 52.3301 28.5718 52.3301 29.5 52.866L39.4904 58.634C40.4186 59.1699 40.9904 60.1603 40.9904 61.2321V72.7679C40.9904 73.8397 40.4186 74.8301 39.4904 75.366L29.5 81.134C28.5718 81.6699 27.4282 81.6699 26.5 81.134L16.5096 75.366C15.5814 74.8301 15.0096 73.8397 15.0096 72.7679V61.2321C15.0096 60.1603 15.5814 59.1699 16.5096 58.634L26.5 52.866Z" fill="#f17f21" data-index="5" class="hex" />
-			<path d="M56.5 52.866C57.4282 52.3301 58.5718 52.3301 59.5 52.866L69.4904 58.634C70.4186 59.1699 70.9904 60.1603 70.9904 61.2321V72.7679C70.9904 73.8397 70.4186 74.8301 69.4904 75.366L59.5 81.134C58.5718 81.6699 57.4282 81.6699 56.5 81.134L46.5096 75.366C45.5814 74.8301 45.0096 73.8397 45.0096 72.7679V61.2321C45.0096 60.1603 45.5814 59.1699 46.5096 58.634L56.5 52.866Z" fill="#f17f21" data-index="4" class="hex" />
-		</svg>
-	</div>
+  <div class="sx-loader-backdrop"></div>
+  <div class="sx-loader-card">
+    <div class="sx-loader-icon-wrapper">
+      <div class="sx-loader-ring"></div>
+      <div class="sx-loader-box">
+        <svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+      </div>
+      <div class="sx-truck-badge">
+        <i class="bx bxs-truck"></i>
+      </div>
+    </div>
+    <div class="sx-loader-text">
+      <h5>Processing Shipment</h5>
+      <p>Please wait a moment...</p>
+    </div>
+    <div class="sx-loader-progress">
+      <div class="sx-loader-bar"></div>
+    </div>
+  </div>
 </div>
-<!--SJR loader end -->
+<!-- ShippingXpress Logistics Modern Loader End -->
+
+<style>
+.loader-main {
+  display: none;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  transform: none !important;
+  z-index: 999999 !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+.loader-main[style*="display: block"],
+.loader-main[style*="display:block"],
+.loader-main[style*="display: flex"],
+.loader-main[style*="display:flex"] {
+  display: flex !important;
+}
+
+.sx-loader-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: sxFadeIn 0.25s ease-out forwards;
+}
+
+.sx-loader-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.96);
+  border-radius: 20px;
+  padding: 28px 36px 24px;
+  box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 270px;
+  max-width: 320px;
+  text-align: center;
+  animation: sxScaleUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.sx-loader-icon-wrapper {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.sx-loader-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid rgba(241, 127, 33, 0.15);
+  border-top-color: #f17f21;
+  border-right-color: #ff3e1d;
+  animation: sxSpin 1.1s cubic-bezier(0.5, 0.1, 0.5, 0.9) infinite;
+}
+
+.sx-loader-box {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #fff2e8 0%, #ffe0cc 100%);
+  color: #f17f21;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 15px rgba(241, 127, 33, 0.25);
+  animation: sxPulseBox 1.6s ease-in-out infinite;
+}
+
+.sx-truck-badge {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 28px;
+  height: 28px;
+  background: linear-gradient(135deg, #696cff, #5054ea);
+  color: #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(105, 108, 255, 0.4);
+  animation: sxBadgeBounce 1.6s ease-in-out infinite;
+}
+
+.sx-loader-text h5 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #2b3445;
+  margin: 0 0 4px 0;
+  letter-spacing: -0.2px;
+}
+
+.sx-loader-text p {
+  font-size: 0.82rem;
+  color: #7b889b;
+  margin: 0 0 16px 0;
+  font-weight: 500;
+}
+
+.sx-loader-progress {
+  width: 100%;
+  height: 4px;
+  background: #f0f2f5;
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+.sx-loader-bar {
+  position: absolute;
+  top: 0;
+  left: -40%;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, #f17f21, #ff3e1d);
+  border-radius: 10px;
+  animation: sxShimmerBar 1.4s ease-in-out infinite;
+}
+
+@keyframes sxSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes sxPulseBox {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes sxBadgeBounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+
+@keyframes sxShimmerBar {
+  0% { left: -40%; width: 40%; }
+  50% { left: 30%; width: 60%; }
+  100% { left: 100%; width: 40%; }
+}
+
+@keyframes sxFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sxScaleUp {
+  from { opacity: 0; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1); }
+}
+</style>
 <body>
   <!-- Layout Content -->
   @yield('layoutContent')

@@ -208,7 +208,7 @@ $moduleName= "Track Courier";
       },
       error: function(xhr) {
         $('.btn-disable').prop('disabled', false);
-        alert('An error occurred while tracking the order.');
+        toastr.error(xhr.responseJSON?.message || 'An error occurred while tracking the order.');
       }
     });
   });

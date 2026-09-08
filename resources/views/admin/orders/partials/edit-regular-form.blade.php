@@ -98,53 +98,53 @@ $moduleName = 'Edit Order ';
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('First Name') }}</label>
-                            <input type="text" name="shipping_name" class="form-control" value="{{ $courier->shippingDetail->first_name ?? '' }}" required>
+                            <input type="text" name="shipping_name" id="shipping_name" class="form-control" value="{{ $courier->shippingDetail->first_name ?? '' }}" required>
                         </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('Last name') }}</label>
-                            <input type="text" name="shipping_lname" class="form-control" value="{{ $courier->shippingDetail->last_name ?? '' }}">
+                            <input type="text" name="shipping_lname" id="shipping_lname" class="form-control" value="{{ $courier->shippingDetail->last_name ?? '' }}">
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-12">
                             <label>{{ __('Company Name') }}</label>
-                            <input type="text" name="shipping_company_name" class="form-control" value="{{ $courier->shippingDetail->company_name ?? '' }}">
+                            <input type="text" name="shipping_company_name" id="shipping_company_name" class="form-control" value="{{ $courier->shippingDetail->company_name ?? '' }}">
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('Address') }}</label>
-                            <textarea class="form-control" name="shipping_address_1" required>{{ $courier->shippingDetail->address_1 ?? '' }}</textarea>
+                            <textarea class="form-control" name="shipping_address_1" id="shipping_address_1" required>{{ $courier->shippingDetail->address_1 ?? '' }}</textarea>
                         </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('Address 2') }}</label>
-                            <textarea class="form-control" name="shipping_address_2">{{ $courier->shippingDetail->address_2 ?? '' }}</textarea>
+                            <textarea class="form-control" name="shipping_address_2" id="shipping_address_2">{{ $courier->shippingDetail->address_2 ?? '' }}</textarea>
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-12">
                             <label>{{ __('Pin Code') }}</label>
-                            <input type="text" name="shipping_pincode" class="form-control shipping-billing-pincode" value="{{ $courier->shippingDetail->pin_code ?? '' }}" required>
+                            <input type="text" name="shipping_pincode" id="shipping_pincode" class="form-control shipping-billing-pincode" value="{{ $courier->shippingDetail->pin_code ?? '' }}" required>
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('City') }}</label>
-                            <input type="text" name="shipping_city" class="form-control city" value="{{ $courier->shippingDetail->city ?? '' }}" required>
+                            <input type="text" name="shipping_city" id="shipping_city" class="form-control city" value="{{ $courier->shippingDetail->city ?? '' }}" required>
                         </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('State') }}</label>
-                            <input type="text" name="shipping_state" class="form-control state" value="{{ $courier->shippingDetail->state ?? '' }}" required>
+                            <input type="text" name="shipping_state" id="shipping_state" class="form-control state" value="{{ $courier->shippingDetail->state ?? '' }}" required>
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-6">
                             <label>{{ __('Phone') }}</label>
-                            <input type="text" name="shipping_phone" class="form-control" value="{{ $courier->shippingDetail->phone ?? '' }}" required>
+                            <input type="text" name="shipping_phone" id="shipping_phone" class="form-control" value="{{ $courier->shippingDetail->phone ?? '' }}" required>
                         </div>
                         <div class="form-group col-sm-6">
                             <label>{{ __('Alternative Phone') }}</label>
-                            <input type="text" name="shipping_Alternative_phoneno" class="form-control" value="{{ $courier->shippingDetail->Alternative_phoneno ?? '' }}" required>
+                            <input type="text" name="shipping_Alternative_phoneno" id="shipping_Alternative_phoneno" class="form-control" value="{{ $courier->shippingDetail->Alternative_phoneno ?? '' }}" required>
                         </div>
                     </div>
                 </div>
@@ -155,7 +155,7 @@ $moduleName = 'Edit Order ';
                 <div class="card-header">
                     <h5 class="mb-0">{{ __('Billing Information') }}</h5>
                     <br>
-                    <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" {{ $courier->billingDetail->same_as_shipping == 'YES' ? 'checked' : '' }}>
+                    <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" {{ (!isset($courier->billingDetail->same_as_shipping) || empty($courier->billingDetail->same_as_shipping) || $courier->billingDetail->same_as_shipping == 'YES') ? 'checked' : '' }}>
                     <em>{{ __('Check this box if Shipping and Billing Information are the same.') }}</em>
                 </div>
                 <div class="card-body">
@@ -242,7 +242,10 @@ $moduleName = 'Edit Order ';
                                     <td><input type="text" name="products[{{ $index }}][product_name]" class="form-control" value="{{ $product->name }}" required></td>
                                     <td><input type="number" name="products[{{ $index }}][product_qty]" class="form-control" value="{{ $product->qty }}" required></td>
                                     <td><input type="number" name="products[{{ $index }}][product_price]" class="form-control" value="{{ $product->amount }}" step="0.01" required></td>
-                                    <td><input type="text" name="products[{{ $index }}][product_sku]" class="form-control" value="{{ $product->sku }}"></td>
+                                    <td>
+                                        <input type="text" name="products[{{ $index }}][product_sku]" class="form-control product-sku-input" value="{{ $product->sku }}">
+                                        <small class="text-danger sku-error" style="display: none;"></small>
+                                    </td>
                                 </tr>
                                 @endforeach
                             </tbody>

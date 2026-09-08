@@ -470,7 +470,7 @@ $(document).ready(function() {
         $('#kycModal').modal('show');
       },
       error: function() {
-        alert('Error loading KYC details');
+        toastr.error('Error loading KYC details');
       }
     });
   });
@@ -491,11 +491,13 @@ $(document).ready(function() {
         if(response.success) {
           $('#kycModal').modal('hide');
           table.ajax.reload();
-          alert(response.message);
+          toastr.success(response.message || 'KYC updated successfully');
+        } else {
+          toastr.error(response.message || 'Failed to update KYC');
         }
       },
       error: function(xhr) {
-        alert('Error updating KYC');
+        toastr.error(xhr.responseJSON?.message || 'Error updating KYC');
       }
     });
   });

@@ -21,6 +21,19 @@ $moduleName = "Edit product"
                     @csrf
                     @method('PUT')
                     <div class="row">
+                        @if(auth()->user()->type != 1)
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label" for="user_id">Select Vendor <span class="text-danger">*</span></label>
+                            <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id" required>
+                                <option value="">Select Vendor</option>
+                                @foreach($vendors as $vendor)
+                                    <option value="{{ $vendor->id }}" {{ old('user_id', $product->user_id) == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }} ({{ $vendor->email }})</option>
+                                @endforeach
+                            </select>
+                            @error('user_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        @endif
+
                         <!-- Basic Info -->
                         <div class="col-md-6 mb-3">
                             <label class="form-label" for="product_name">Product Name <span class="text-danger">*</span></label>
@@ -107,19 +120,23 @@ $moduleName = "Edit product"
                             </div>
                         </div>
 
-                        <!-- Dimensions Section (Physical Only) -->
+                        <!-- Dimensions & Weight Section (Physical Only) -->
                         <div id="dimensions-section" class="row pe-0 me-0" style="{{ old('virtual_product', $product->virtual_product) == '1' ? 'display: none;' : '' }}">
-                            <div class="col-md-4 mb-3">
+                            <div class="col-md-3 mb-3">
                                 <label class="form-label" for="length">Length (cm)</label>
                                 <input type="number" step="0.01" class="form-control" id="length" name="length" value="{{ old('length', $product->length) }}">
                             </div>
-                            <div class="col-md-4 mb-3">
+                            <div class="col-md-3 mb-3">
                                 <label class="form-label" for="width">Width (cm)</label>
                                 <input type="number" step="0.01" class="form-control" id="width" name="width" value="{{ old('width', $product->width) }}">
                             </div>
-                            <div class="col-md-4 mb-3">
+                            <div class="col-md-3 mb-3">
                                 <label class="form-label" for="height">Height (cm)</label>
                                 <input type="number" step="0.01" class="form-control" id="height" name="height" value="{{ old('height', $product->height) }}">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label" for="productweight">Weight (KG)</label>
+                                <input type="number" step="0.01" class="form-control" id="productweight" name="productweight" value="{{ old('productweight', $product->productweight) }}">
                             </div>
                         </div>
 
@@ -131,7 +148,7 @@ $moduleName = "Edit product"
                         <div class="col-md-4 mb-3 text-center">
                             <label class="form-label d-block" for="product_image">Product Image</label>
                             @if($product->product_image)
-                            <img src="{{ asset($product->product_image) }}" alt="current image" class="img-thumbnail mb-2" style="max-height: 100px;">
+                            <img src="{{ filter_var($product->product_image, FILTER_VALIDATE_URL) ? $product->product_image : asset($product->product_image) }}" alt="current image" class="img-thumbnail mb-2" style="max-height: 100px;">
                             @endif
                             <input type="file" class="form-control @error('product_image') is-invalid @enderror" id="product_image" name="product_image">
                             @error('product_image') <div class="invalid-feedback">{{ $message }}</div> @enderror

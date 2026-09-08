@@ -101,7 +101,7 @@ class CourierOrderController extends Controller
                     $query->join('courier_billing_details', 'couriers.id', '=', 'courier_billing_details.courier_id')
                         ->orderBy('courier_billing_details.' . str_replace('billingDetail.', '', $column), $direction);
                 } elseif ($column === 'grand_total') {
-                    $query->orderByRaw('(SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) ' . $direction);
+                    $query->orderByRaw('(COALESCE((SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id), 0) + COALESCE(couriers.tax_amount, 0)) ' . $direction);
                 } elseif ($column === 'products') {
                     // Join courier_products and sort by product name
                     $query->join('courier_products', 'couriers.id', '=', 'courier_products.courier_id')
@@ -185,7 +185,7 @@ class CourierOrderController extends Controller
                                         break;
                                     case 'grand_total':
                                         $query->where(function($q) use ($searchValue) {
-                                            $q->whereRaw("CAST((SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) AS CHAR) LIKE ?", ["%{$searchValue}%"])
+                                            $q->whereRaw("CAST((COALESCE((SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id), 0) + COALESCE(couriers.tax_amount, 0)) AS CHAR) LIKE ?", ["%{$searchValue}%"])
                                               ->orWhere('payment_method', 'like', "%{$searchValue}%");
                                         });
                                         break;
@@ -289,7 +289,8 @@ class CourierOrderController extends Controller
                 })
 
                 ->addColumn('grand_total', function ($row) {
-                    $html = '<div><strong>Amount:</strong> ' . ($row->grand_total ?? 0) . '</div>';
+                    $total = (float) ($row->grand_total ?? 0) + (float) ($row->tax_amount ?? 0);
+                    $html = '<div><strong>Amount:</strong> ' . number_format($total, 2, '.', '') . '</div>';
                     $methodText = e($row->payment_method ?? '-');
                     if ($row->transport_mode == 'Surface') {
                         $methodText .= ' <i class="fa fa-truck" style="color: #ec1842;" aria-hidden="true"></i>';
@@ -735,6 +736,47 @@ class CourierOrderController extends Controller
         return response()->json($response);
     }
     // mobile number to order detail fetch and predefine
+
+    // product SKU to product detail fetch and predefine
+    public function getProductDetailBySku(Request $request)
+    {
+        $sku = trim($request->input('sku'));
+        $vendorId = $request->input('vendor_id');
+        $response = ['success' => false, 'message' => '', 'data' => null];
+
+        if ($sku != '') {
+            $query = \App\Models\ProductMaster::where('product_sku', $sku);
+            
+            // Scope by vendor if logged in as vendor or vendor_id is provided
+            if (Auth::user()->type == 1) {
+                $query->where('user_id', Auth::user()->id);
+            } elseif (!empty($vendorId)) {
+                $query->where(function($q) use ($vendorId) {
+                    $q->where('user_id', $vendorId)->orWhereNull('user_id');
+                });
+            }
+
+            $product = $query->latest()->first();
+
+            // Fallback: if not found with user_id, check general SKU match
+            if (!$product) {
+                $product = \App\Models\ProductMaster::where('product_sku', $sku)->latest()->first();
+            }
+
+            if ($product) {
+                $response['success'] = true;
+                $response['data'] = [
+                    'product' => $product,
+                ];
+            } else {
+                $response['message'] = __('No SKU found.');
+            }
+        } else {
+            $response['message'] = __('Invalid SKU.');
+        }
+
+        return response()->json($response);
+    }
 
     /**
      * Show the form for creating a new resource.

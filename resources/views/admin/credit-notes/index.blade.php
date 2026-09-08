@@ -462,26 +462,36 @@ $moduleName = 'Credit Notes';
 
     // Delete credit note
     function deleteCreditNote(id) {
-        if (confirm("Are you sure you want to delete this credit note?")) {
-            $.ajax({
-                type: "DELETE",
-                url: "{{ route('admin.credit-notes.destroy', ':id') }}".replace(':id', id),
-                data: {
-                    _token: '{{ csrf_token() }}'
-                },
-                success: function(result) {
-                    if (result.success) {
-                        toastr.success(result.message);
-                        dt_basic.ajax.reload(null, false);
-                    } else {
-                        toastr.error(result.message);
+        Swal.fire({
+            title: 'Delete Credit Note',
+            text: "Are you sure you want to delete this credit note?",
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#3085d6',
+            cancelButtonColor: '#d33',
+            confirmButtonText: 'Yes, delete it!'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    type: "DELETE",
+                    url: "{{ route('admin.credit-notes.destroy', ':id') }}".replace(':id', id),
+                    data: {
+                        _token: '{{ csrf_token() }}'
+                    },
+                    success: function(result) {
+                        if (result.success) {
+                            toastr.success(result.message);
+                            dt_basic.ajax.reload(null, false);
+                        } else {
+                            toastr.error(result.message);
+                        }
+                    },
+                    error: function(result) {
+                        toastr.error('Error occurred while deleting credit note');
                     }
-                },
-                error: function(result) {
-                    toastr.error('Error occurred while deleting credit note');
-                }
-            });
-        }
+                });
+            }
+        });
     }
 </script>
 @endsection

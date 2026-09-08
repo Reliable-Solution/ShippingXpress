@@ -363,14 +363,14 @@ $moduleName = "COD Payouts";
           if (res.status) {
             $('.payNowModal').modal('hide');
             dt_payout.ajax.reload();
-            alert(res.message);
+            toastr.success(res.message || 'Status updated successfully');
           } else {
-            alert(res.message);
+            toastr.error(res.message || 'Failed to update status');
           }
           $('#btn_submit').prop('disabled', false);
         },
-        error: function() {
-          alert('Something went wrong!');
+        error: function(xhr) {
+          toastr.error(xhr.responseJSON?.message || 'Something went wrong!');
           $('#btn_submit').prop('disabled', false);
         }
       });

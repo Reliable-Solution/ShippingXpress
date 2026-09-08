@@ -20,6 +20,19 @@ $moduleName = "Create Product";
                 <form action="{{ route('admin.product-master.store') }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="row">
+                        @if(auth()->user()->type != 1)
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label" for="user_id">Select Vendor <span class="text-danger">*</span></label>
+                            <select class="form-select @error('user_id') is-invalid @enderror" id="user_id" name="user_id" required>
+                                <option value="">Select Vendor</option>
+                                @foreach($vendors as $vendor)
+                                    <option value="{{ $vendor->id }}" {{ old('user_id') == $vendor->id ? 'selected' : '' }}>{{ $vendor->name }} ({{ $vendor->email }})</option>
+                                @endforeach
+                            </select>
+                            @error('user_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        @endif
+
                         <!-- Basic Info -->
                         <div class="col-md-6 mb-3">
                             <label class="form-label" for="product_name">Product Name <span class="text-danger">*</span></label>
@@ -106,19 +119,23 @@ $moduleName = "Create Product";
                             </div>
                         </div>
 
-                        <!-- Dimensions Section (Physical Only) -->
+                        <!-- Dimensions & Weight Section (Physical Only) -->
                         <div id="dimensions-section" class="row pe-0 me-0" style="{{ old('virtual_product') == '1' ? 'display: none;' : '' }}">
-                            <div class="col-md-4 mb-3">
+                            <div class="col-md-3 mb-3">
                                 <label class="form-label" for="length">Length (cm)</label>
                                 <input type="number" step="0.01" class="form-control" id="length" name="length" value="{{ old('length') }}" placeholder="0.00">
                             </div>
-                            <div class="col-md-4 mb-3">
+                            <div class="col-md-3 mb-3">
                                 <label class="form-label" for="width">Width (cm)</label>
                                 <input type="number" step="0.01" class="form-control" id="width" name="width" value="{{ old('width') }}" placeholder="0.00">
                             </div>
-                            <div class="col-md-4 mb-3">
+                            <div class="col-md-3 mb-3">
                                 <label class="form-label" for="height">Height (cm)</label>
                                 <input type="number" step="0.01" class="form-control" id="height" name="height" value="{{ old('height') }}" placeholder="0.00">
+                            </div>
+                            <div class="col-md-3 mb-3">
+                                <label class="form-label" for="productweight">Weight (KG)</label>
+                                <input type="number" step="0.01" class="form-control" id="productweight" name="productweight" value="{{ old('productweight') }}" placeholder="0.00">
                             </div>
                         </div>
 

@@ -46,9 +46,9 @@ $moduleName = "Integrations"
                     <a href="{{ route('shopify.sync') }}" class="btn btn-primary">
                       <i class="bx bx-refresh me-1"></i> Sync Orders
                     </a>
-                    <form action="{{ route('shopify.disconnect') }}" method="POST" onsubmit="return confirm('Are you sure you want to disconnect Shopify?');">
+                    <form id="shopify-disconnect-form" action="{{ route('shopify.disconnect') }}" method="POST">
                       @csrf
-                      <button type="submit" class="btn btn-outline-danger btn-sm w-100">Disconnect Store</button>
+                      <button type="button" class="btn btn-outline-danger btn-sm w-100 btn-disconnect-shopify">Disconnect Store</button>
                     </form>
                   </div>
                 @else
@@ -86,9 +86,9 @@ $moduleName = "Integrations"
                     <a href="{{ route('wordpress.sync') }}" class="btn btn-primary">
                       <i class="bx bx-refresh me-1"></i> Sync Orders
                     </a>
-                    <form action="{{ route('wordpress.disconnect') }}" method="POST" onsubmit="return confirm('Are you sure you want to disconnect WooCommerce?');">
+                    <form id="woo-disconnect-form" action="{{ route('wordpress.disconnect') }}" method="POST">
                       @csrf
-                      <button type="submit" class="btn btn-outline-danger btn-sm w-100">Disconnect Store</button>
+                      <button type="button" class="btn btn-outline-danger btn-sm w-100 btn-disconnect-woo">Disconnect Store</button>
                     </form>
                   </div>
                 @else
@@ -165,4 +165,44 @@ $moduleName = "Integrations"
     </div>
   </div>
 </div>
+@endsection
+
+@section('page-script')
+<script>
+$(document).ready(function() {
+  $('.btn-disconnect-shopify').on('click', function(e) {
+    e.preventDefault();
+    Swal.fire({
+      title: 'Disconnect Shopify',
+      text: 'Are you sure you want to disconnect Shopify?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, disconnect!'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $('#shopify-disconnect-form').submit();
+      }
+    });
+  });
+
+  $('.btn-disconnect-woo').on('click', function(e) {
+    e.preventDefault();
+    Swal.fire({
+      title: 'Disconnect WooCommerce',
+      text: 'Are you sure you want to disconnect WooCommerce?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, disconnect!'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        $('#woo-disconnect-form').submit();
+      }
+    });
+  });
+});
+</script>
 @endsection

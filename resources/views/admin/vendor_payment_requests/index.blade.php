@@ -337,7 +337,7 @@ $(function() {
     $('#btn-pay-now').click(function() {
       let amount = parseFloat($('#recharge_amount').val()) || 0;
       if (amount <= 0) {
-        alert('Please enter a valid amount');
+        toastr.warning('Please enter a valid amount');
         return;
       }
 
@@ -416,26 +416,36 @@ $(function() {
         });
       } else if (useCod && codUtil > 0) {
         if (amount > codBalance) {
-           alert('Insufficient COD balance for this amount.');
+           toastr.error('Insufficient COD balance for this amount.');
            return;
         }
         // Only COD utilization
-        if (confirm('Utilize ₹' + codUtil + ' from your COD balance to recharge wallet?')) {
-          $.ajax({
-            url: '{{ route("admin.vendorPaymentRequests.utilizeCod") }}',
-            method: 'POST',
-            data: {
-              amount: codUtil,
-              _token: '{{ csrf_token() }}'
-            },
-            success: function() {
-              location.reload();
-            },
-            error: function(xhr) {
-              alert(xhr.responseJSON?.message || 'Failed to utilize COD balance.');
-            }
-          });
-        }
+        Swal.fire({
+          title: 'Utilize COD Balance',
+          text: 'Utilize ₹' + codUtil + ' from your COD balance to recharge wallet?',
+          icon: 'question',
+          showCancelButton: true,
+          confirmButtonColor: '#3085d6',
+          cancelButtonColor: '#d33',
+          confirmButtonText: 'Yes, proceed!'
+        }).then((result) => {
+          if (result.isConfirmed) {
+            $.ajax({
+              url: '{{ route("admin.vendorPaymentRequests.utilizeCod") }}',
+              method: 'POST',
+              data: {
+                amount: codUtil,
+                _token: '{{ csrf_token() }}'
+              },
+              success: function() {
+                location.reload();
+              },
+              error: function(xhr) {
+                toastr.error(xhr.responseJSON?.message || 'Failed to utilize COD balance.');
+              }
+            });
+          }
+        });
       }
     });
 

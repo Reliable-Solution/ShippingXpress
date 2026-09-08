@@ -406,11 +406,30 @@ document.addEventListener('DOMContentLoaded', function() {
         document.getElementById('preview-note-section').style.display = labelNoteInput.value ? 'table-row' : 'none';
     }
 
-    // Initialize Select2 for Vendor selection
-    $('#contact_name').select2({
-        placeholder: 'Select Vendor',
-        allowClear: true,
-        width: '100%'
+    // Auto-fetch City and State from Pincode/Zip Code
+    $('#zip_code').on('input keyup change', function() {
+        var pincode = $(this).val();
+        if (pincode && pincode.length === 6) {
+            $.ajax({
+                type: 'POST',
+                url: "{{ route('get_city_state', ':pincode') }}".replace(':pincode', pincode),
+                data: { 'pincode': pincode, '_token': "{{ csrf_token() }}" },
+                success: function(data) {
+                    if (data && typeof data === 'object') {
+                        if (data.city) {
+                            $('#city').val(data.city);
+                            var previewCity = document.getElementById('preview-warehouse-city-val');
+                            if (previewCity) previewCity.textContent = data.city;
+                        }
+                        if (data.state) {
+                            $('#state').val(data.state);
+                            var previewState = document.getElementById('preview-warehouse-state-val');
+                            if (previewState) previewState.textContent = data.state;
+                        }
+                    }
+                }
+            });
+        }
     });
 });
 </script>

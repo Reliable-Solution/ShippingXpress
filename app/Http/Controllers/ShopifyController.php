@@ -12,6 +12,7 @@ use App\Models\ShopifyIntegration;
 use App\Services\ShopifyService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -59,7 +60,10 @@ class ShopifyController extends Controller
 
         // Verify nonce
         if ($state !== session('shopify_nonce')) {
-            return redirect()->route('admin.integrations')->with('error', 'Invalid Shopify session.');
+            if (Auth::check()) {
+                return redirect()->route('admin.integrations')->with('error', 'Invalid Shopify session.');
+            }
+            return redirect()->route('create', ['shop' => $shop])->with('error', 'Invalid Shopify session.');
         }
 
         $tokenData = $this->shopifyService->getAccessToken($shop, $code);
@@ -67,24 +71,64 @@ class ShopifyController extends Controller
         Log::info("Shopify Token Exchange Response", ['data' => $tokenData]);
 
         if ($tokenData && isset($tokenData['access_token'])) {
-            // $shop from Shopify is already the full domain (e.g. store.myshopify.com)
-            $integration = ShopifyIntegration::updateOrCreate(
-                ['user_id' => Auth::id(), 'shop_url' => $shop],
-                [
+            $shopDomain = str_replace(['https://', 'http://'], '', $shop);
+            if (!str_contains($shopDomain, '.')) {
+                $shopDomain .= '.myshopify.com';
+            }
+
+            // Check if store already exists in DB
+            $existingIntegration = ShopifyIntegration::where('shop_url', 'like', "%{$shopDomain}%")->first();
+
+            // Case 1: User is already logged into ShippingXpress (Current Portal Flow)
+            if (Auth::check()) {
+                $integration = ShopifyIntegration::updateOrCreate(
+                    ['user_id' => Auth::id(), 'shop_url' => $shop],
+                    [
+                        'api_key' => config('services.shopify.api_key'),
+                        'api_secret' => config('services.shopify.api_secret'),
+                        'access_token' => $tokenData['access_token'],
+                        'refresh_token' => $tokenData['refresh_token'] ?? null,
+                        'expires_at' => isset($tokenData['expires_in']) ? now()->addSeconds($tokenData['expires_in']) : null,
+                        'is_active' => true
+                    ]
+                );
+
+                // Automatically register webhooks
+                $this->shopifyService->registerWebhooks($integration);
+
+                return redirect()->route('dashboard')->with('success', 'Shopify store connected successfully!');
+            }
+
+            // Case 2: Store already exists in DB, but user is not logged in -> Redirect to Login
+            if ($existingIntegration && $existingIntegration->user_id) {
+                // Update access token if renewed
+                $existingIntegration->update([
+                    'access_token' => $tokenData['access_token'],
+                    'refresh_token' => $tokenData['refresh_token'] ?? $existingIntegration->refresh_token,
+                    'expires_at' => isset($tokenData['expires_in']) ? now()->addSeconds($tokenData['expires_in']) : null,
+                    'is_active' => true,
+                ]);
+
+                return redirect()->route('userlogin', ['shop' => $shop])->with('info', 'Please log in to your ShippingXpress account.');
+            }
+
+            // Case 3: New Merchant / Store does NOT exist in DB -> Redirect to Register
+            session([
+                'pending_shopify_integration' => [
+                    'shop_url' => $shop,
                     'access_token' => $tokenData['access_token'],
                     'refresh_token' => $tokenData['refresh_token'] ?? null,
-                    'expires_at' => isset($tokenData['expires_in']) ? now()->addSeconds($tokenData['expires_in']) : null,
-                    'is_active' => true
+                    'expires_in' => $tokenData['expires_in'] ?? null,
                 ]
-            );
+            ]);
 
-            // Automatically register webhooks
-            $this->shopifyService->registerWebhooks($integration);
-
-            return redirect()->route('admin.integrations')->with('success', 'Shopify store connected successfully!');
+            return redirect()->route('create', ['shop' => $shop]);
         }
 
-        return redirect()->route('admin.integrations')->with('error', 'Failed to connect Shopify store.');
+        if (Auth::check()) {
+            return redirect()->route('admin.integrations')->with('error', 'Failed to connect Shopify store.');
+        }
+        return redirect()->route('create', ['shop' => $shop])->with('error', 'Failed to connect Shopify store.');
     }
 
     /**
@@ -149,6 +193,55 @@ class ShopifyController extends Controller
                     $isCod = ($status === 'PENDING');
                     $totalAmount = $order['totalPriceSet']['shopMoney']['amount'] ?? 0;
 
+                    // Calculate total order weight in grams from line items or totalWeight
+                    $totalWeightGrams = 0;
+                    if (isset($order['lineItems']['edges'])) {
+                        foreach ($order['lineItems']['edges'] as $itemEdge) {
+                            $item = $itemEdge['node'];
+                            $qty = (int) ($item['quantity'] ?? 1);
+                            $wValue = (float) ($item['weight']['value'] ?? 0);
+                            $wUnit = strtoupper($item['weight']['unit'] ?? 'KILOGRAMS');
+
+                            if ($wValue > 0) {
+                                switch ($wUnit) {
+                                    case 'KILOGRAMS':
+                                    case 'KG':
+                                        $itemGrams = $wValue * 1000;
+                                        break;
+                                    case 'GRAMS':
+                                    case 'G':
+                                        $itemGrams = $wValue;
+                                        break;
+                                    case 'POUNDS':
+                                    case 'LB':
+                                    case 'LBS':
+                                        $itemGrams = $wValue * 453.59237;
+                                        break;
+                                    case 'OUNCES':
+                                    case 'OZ':
+                                        $itemGrams = $wValue * 28.3495;
+                                        break;
+                                    default:
+                                        $itemGrams = $wValue * 1000; // default assume kg
+                                        break;
+                                }
+                                $totalWeightGrams += ($itemGrams * $qty);
+                            }
+                        }
+                    }
+
+                    // Fallback to top-level totalWeight (Shopify returns totalWeight in grams) if line items weight is 0
+                    $totalTax = (float) ($order['totalTaxSet']['shopMoney']['amount'] ?? 0);
+
+                    Log::info("Shopify Order Sync Processing", [
+                        'shopify_id' => $shopifyId,
+                        'order_name' => $order['name'] ?? null,
+                        'total_amount' => $totalAmount,
+                        'total_tax' => $totalTax,
+                        'total_weight_grams' => $totalWeightGrams,
+                        'is_cod' => $isCod,
+                    ]);
+
                     $courier = Courier::create([
                         'vendor_id' => $integration->user_id,
                         'order_id' => $baseTime + $index,
@@ -157,11 +250,12 @@ class ShopifyController extends Controller
                         'courier_category' => 'B2C',
                         'courier_type' => 'Forward',
                         'transport_mode' => 'Surface',
-                        'weight' => 0, // Default weight
+                        'weight' => round($totalWeightGrams, 2),
                         'length' => 0,
                         'breadth' => 0,
                         'height' => 0,
-                        'vol_weight' => 0,
+                        'vol_weight' => round($totalWeightGrams / 1000, 3),
+                        'tax_amount' => $totalTax,
                         'cod_amt' => $isCod ? $totalAmount : 0,
                         'seller_name' => null,
                         'status' => 0,
@@ -192,6 +286,7 @@ class ShopifyController extends Controller
                             'city' => $city,
                             'state' => $state,
                             'pin_code' => $zip,
+                            'same_as_shipping' => 'YES',
                         ]);
 
                         CourierShippingDetail::create([
@@ -220,10 +315,24 @@ class ShopifyController extends Controller
                             ]);
 
                             $sku = $item['sku'] ?? '';
+                            // $imageUrl = $item['image']['url'] 
+                            //     ?? $item['variant']['image']['url'] 
+                            //     ?? $item['variant']['product']['featuredImage']['url'] 
+                            //     ?? null;
+
+                            $imageUrl = $item['variant']['product']['featuredImage']['url']
+                                ?? $item['variant']['image']['url'] 
+                                ?? $item['image']['url'] 
+                                ?? null;
+
+
                             ProductMaster::create([
+                                'user_id' => $integration->user_id,
                                 'product_sku' => $sku,
                                 'product_name' => $item['title'],
                                 'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
+                                'product_image' => $imageUrl,
+                                'productweight'=> round($totalWeightGrams, 2),
                                 'courier_id' => $courier->id,
                                 'status' => 1,
                                 'virtual_product' => 0,
@@ -371,102 +480,162 @@ class ShopifyController extends Controller
     {
         $shopifyId = (string) $order['id'];
 
-        // Check if already synced for this specific vendor
-        $exists = Courier::where('vendor_id', $integration->user_id)
-            ->where('shopify_id', $shopifyId)
-            ->exists();
-        if ($exists) return;
+        // Acquire an atomic lock for 15 seconds to prevent race condition when orders/create and orders/updated arrive at the exact same millisecond
+        $lockKey = "shopify_order_lock_{$integration->user_id}_{$shopifyId}";
+        $lock = Cache::lock($lockKey, 15);
 
-        DB::transaction(function () use ($order, $integration, $shopifyId) {
-            // 1. Create Courier Order
-            // PENDING -> COD, PAID -> prepaid
-            $status = strtoupper($order['financial_status'] ?? '');
-            $isCod = ($status === 'PENDING');
-            $totalAmount = $order['total_price'] ?? 0;
-
-            $courier = Courier::create([
-                'vendor_id' => $integration->user_id,
-                'order_id' => time(),
-                'shopify_id' => $shopifyId,
-                'payment_method' => $isCod ? 'COD' : 'Prepaid',
-                'courier_category' => 'B2C',
-                'courier_type' => 'Forward',
-                'transport_mode' => 'Surface',
-                'weight' => 0,
-                'length' => 0,
-                'breadth' =>0,
-                'height' => 0,
-                'vol_weight' =>0,
-                'cod_amt' => $isCod ? $totalAmount : 0,
-                'seller_name' => null,
-                'status' => 0,
-                'courier_status' => 0,
-                'channels' => 'Shopify'
-            ]);
-
-            // 2. Create Billing/Shipping Detail
-            $address = $order['shipping_address'] ?? $order['billing_address'] ?? [];
-            
-            if (!empty($address)) {
-                $name = ($address['first_name'] ?? '');
-                $lastName = ($address['last_name'] ?? '');
-                $phone = $address['phone'] ?? '0000000000';
-                $addr1 = $address['address1'] ?? '';
-                $addr2 = $address['address2'] ?? '';
-                $city = $address['city'] ?? '';
-                $state = $address['province'] ?? '';
-                $zip = $address['zip'] ?? '';
-
-                CourierBillingDetail::create([
-                    'courier_id' => $courier->id,
-                    'first_name' => $name,
-                    'last_name' => $lastName,
-                    'phone' => $phone,
-                    'address_1' => $addr1,
-                    'address_2' => $addr2,
-                    'city' => $city,
-                    'state' => $state,
-                    'pin_code' => $zip,
-                ]);
-
-                CourierShippingDetail::create([
-                    'courier_id' => $courier->id,
-                    'first_name' => $name,
-                    'last_name' => $lastName,
-                    'phone' => $phone,
-                    'address_1' => $addr1,
-                    'address_2' => $addr2,
-                    'city' => $city,
-                    'state' => $state,
-                    'pin_code' => $zip,
-                ]);
-            }
-
-            // 3. Create Products
-            if (isset($order['line_items'])) {
-                foreach ($order['line_items'] as $item) {
-                    CourierProduct::create([
-                        'courier_id' => $courier->id,
-                        'name' => $item['title'],
-                        'qty' => $item['quantity'],
-                        'amount' => $item['price'] ?? 0,
-                        'sku' => $item['sku'] ?? '',
-                    ]);
-
-                    $sku = $item['sku'] ?? '';
-                    ProductMaster::create([
-                        'product_sku' => $sku,
-                        'product_name' => $item['title'],
-                        'product_price' => $item['price'] ?? 0,
-                        'courier_id' => $courier->id,
-                        'status' => 1,
-                        'virtual_product' => 0,
-                        'created_at' => date('Y-m-d H:i:s'),
-                        'updated_at' => date('Y-m-d H:i:s'),
-                    ]);
+        try {
+            // Wait up to 5 seconds to acquire the lock
+            $lock->block(5, function () use ($order, $integration, $shopifyId) {
+                // Check if already synced for this specific vendor
+                $exists = Courier::where('vendor_id', $integration->user_id)
+                    ->where('shopify_id', $shopifyId)
+                    ->exists();
+                if ($exists) {
+                    Log::info("Shopify Webhook: Order already exists, skipping duplicate creation", ['shopify_id' => $shopifyId]);
+                    return;
                 }
-            }
-        });
+
+                DB::transaction(function () use ($order, $integration, $shopifyId) {
+                    // Double check within transaction
+                    $existsInTx = Courier::where('vendor_id', $integration->user_id)
+                        ->where('shopify_id', $shopifyId)
+                        ->lockForUpdate()
+                        ->exists();
+                    if ($existsInTx) return;
+
+                    // 1. Create Courier Order
+                    // PENDING -> COD, PAID -> prepaid
+                    $status = strtoupper($order['financial_status'] ?? '');
+                    $isCod = ($status === 'PENDING');
+                    $totalAmount = $order['total_price'] ?? 0;
+
+                    // Calculate total weight in grams
+                    $totalWeightGrams = 0;
+                    if (isset($order['line_items']) && is_array($order['line_items'])) {
+                        foreach ($order['line_items'] as $item) {
+                            $qty = (int) ($item['quantity'] ?? 1);
+                            $grams = (float) ($item['grams'] ?? 0);
+                            if ($grams > 0) {
+                                $totalWeightGrams += ($grams * $qty);
+                            }
+                        }
+                    }
+                    if ($totalWeightGrams == 0 && isset($order['total_weight']) && (float)$order['total_weight'] > 0) {
+                        $totalWeightGrams = (float)$order['total_weight'];
+                    }
+
+                    $totalTax = (float) ($order['total_tax'] ?? $order['current_total_tax'] ?? $order['total_tax_set']['shop_money']['amount'] ?? 0);
+
+                    $courier = Courier::create([
+                        'vendor_id' => $integration->user_id,
+                        'order_id' => time(),
+                        'shopify_id' => $shopifyId,
+                        'payment_method' => $isCod ? 'COD' : 'Prepaid',
+                        'courier_category' => 'B2C',
+                        'courier_type' => 'Forward',
+                        'transport_mode' => 'Surface',
+                        'weight' => round($totalWeightGrams, 2),
+                        'length' => 0,
+                        'breadth' => 0,
+                        'height' => 0,
+                        'vol_weight' => round($totalWeightGrams / 1000, 3),
+                        'tax_amount' => $totalTax,
+                        'cod_amt' => $isCod ? $totalAmount : 0,
+                        'seller_name' => null,
+                        'status' => 0,
+                        'courier_status' => 0,
+                        'channels' => 'Shopify'
+                    ]);
+
+                    // 2. Create Billing/Shipping Detail
+                    $address = $order['shipping_address'] ?? $order['billing_address'] ?? [];
+                    
+                    if (!empty($address)) {
+                        $name = ($address['first_name'] ?? '');
+                        $lastName = ($address['last_name'] ?? '');
+                        $phone = $address['phone'] ?? '0000000000';
+                        $addr1 = $address['address1'] ?? '';
+                        $addr2 = $address['address2'] ?? '';
+                        $city = $address['city'] ?? '';
+                        $state = $address['province'] ?? '';
+                        $zip = $address['zip'] ?? '';
+
+                        CourierBillingDetail::create([
+                            'courier_id' => $courier->id,
+                            'first_name' => $name,
+                            'last_name' => $lastName,
+                            'phone' => $phone,
+                            'address_1' => $addr1,
+                            'address_2' => $addr2,
+                            'city' => $city,
+                            'state' => $state,
+                            'pin_code' => $zip,
+                            'same_as_shipping' => 'YES',
+                        ]);
+
+                        CourierShippingDetail::create([
+                            'courier_id' => $courier->id,
+                            'first_name' => $name,
+                            'last_name' => $lastName,
+                            'phone' => $phone,
+                            'address_1' => $addr1,
+                            'address_2' => $addr2,
+                            'city' => $city,
+                            'state' => $state,
+                            'pin_code' => $zip,
+                        ]);
+                    }
+
+                    // 3. Create Products
+                    if (isset($order['line_items'])) {
+                        foreach ($order['line_items'] as $item) {
+                            CourierProduct::create([
+                                'courier_id' => $courier->id,
+                                'name' => $item['title'],
+                                'qty' => $item['quantity'],
+                                'amount' => $item['price'] ?? 0,
+                                'sku' => $item['sku'] ?? '',
+                            ]);
+
+                            $sku = $item['sku'] ?? '';
+                            $imageUrl = $item['image']['src'] 
+                                ?? $item['featured_image']['url'] 
+                                ?? null;
+
+                            // If image is missing in webhook payload, fetch it directly via Shopify GraphQL
+                            if (!$imageUrl && (!empty($item['variant_id']) || !empty($item['product_id']))) {
+                                $imageUrl = $this->shopifyService->getProductImage(
+                                    $integration,
+                                    $item['product_id'] ?? null,
+                                    $item['variant_id'] ?? null
+                                );
+                            }
+
+                            ProductMaster::create([
+                                'user_id' => $integration->user_id,
+                                'product_sku' => $sku,
+                                'product_name' => $item['title'],
+                                'product_price' => $item['price'] ?? 0,
+                                'product_image' => $imageUrl,
+                                'productweight'=> round($totalWeightGrams, 2),
+                                'courier_id' => $courier->id,
+                                'status' => 1,
+                                'virtual_product' => 0,
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'updated_at' => date('Y-m-d H:i:s'),
+                            ]);
+                        }
+                    }
+                });
+            });
+        } catch (\Exception $e) {
+            Log::error("Shopify Webhook processWebhookOrder Lock/Processing Error: " . $e->getMessage(), [
+                'shopify_id' => $shopifyId
+            ]);
+        } finally {
+            optional($lock)->release();
+        }
     }
 
     /**
@@ -522,19 +691,23 @@ class ShopifyController extends Controller
 
         DB::transaction(function () use ($order, $courier) {
             // 1. Update Courier Order fields
+            
             $status = strtoupper($order['financial_status'] ?? '');
             $isCod = ($status === 'PENDING');
             $totalAmount = $order['total_price'] ?? 0;
+            $totalTax = (float) ($order['total_tax'] ?? $order['current_total_tax'] ?? $order['total_tax_set']['shop_money']['amount'] ?? 0);
 
             $courier->update([
                 'payment_method' => $isCod ? 'COD' : 'Prepaid',
                 'cod_amt' => $isCod ? $totalAmount : 0,
+                'tax_amount' => $totalTax,
             ]);
 
             Log::info("Shopify Webhook processWebhookOrderUpdate: Updated Courier fields", [
                 'courier_id' => $courier->id,
                 'payment_method' => $isCod ? 'COD' : 'Prepaid',
                 'cod_amt' => $isCod ? $totalAmount : 0,
+                'tax_amount' => $totalTax,
             ]);
 
             // 2. Update Shipping/Billing Details
@@ -709,7 +882,56 @@ class ShopifyController extends Controller
     public function appIndex(Request $request)
     {
         $shop = $request->query('shop');
-        return view('shopify.index', compact('shop'));
+        Log::info('Shopify appIndex called', [
+            'shop' => $shop,
+            'query' => $request->all(),
+            'headers' => $request->headers->all(),
+        ]);
+
+        if (!$shop) {
+            return redirect()->route('userlogin');
+        }
+
+        $shopDomain = str_replace(['https://', 'http://'], '', $shop);
+        if (!str_contains($shopDomain, '.')) {
+            $shopDomain .= '.myshopify.com';
+        }
+
+        // Check if store already exists & is active in DB
+        $integration = ShopifyIntegration::where('shop_url', 'like', "%{$shopDomain}%")
+            ->where('is_active', true)
+            ->first();
+
+        // 1. If store ALREADY exists in database
+        if ($integration && $integration->access_token) {
+            // If user is already logged in to ShippingXpress -> Dashboard
+            if (Auth::check()) {
+                return redirect()->route('dashboard');
+            }
+            // If user is NOT logged in -> Login Page
+            return redirect()->route('userlogin', ['shop' => $shopDomain]);
+        }
+
+        // 2. If store does NOT exist in database -> Initiate OAuth for installation
+        $shopName = str_replace('.myshopify.com', '', $shopDomain);
+        $nonce = Str::random(16);
+        $scopes = 'read_orders,write_orders,read_products,write_products,read_locations,read_customers,read_fulfillments,write_fulfillments';
+        $redirectUri = route('shopify.callback');
+        $authUrl = $this->shopifyService->getAuthUrl($shopName, $redirectUri, $scopes, $nonce);
+
+        session(['shopify_nonce' => $nonce, 'shopify_shop' => $shopDomain]);
+
+        // If request is embedded inside Shopify iframe, break out to top window
+        if ($request->has('embedded') || $request->has('host') || $request->ajax()) {
+            return response(
+                "<!DOCTYPE html><html><head><script>window.top.location.href = " . json_encode($authUrl) . ";</script></head><body><p>Redirecting to install...</p></body></html>",
+                200,
+                ['Content-Type' => 'text/html', 'X-Shopify-Redirect-To' => $authUrl]
+            );
+        }
+
+        // Direct browser navigation
+        return redirect()->away($authUrl);
     }
 
     /**

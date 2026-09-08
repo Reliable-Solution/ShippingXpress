@@ -18,6 +18,8 @@ use App\Services\ClientCodeService;
 use App\Models\DemoVideo;
 use App\Models\Otp;
 use App\Models\Notification;
+use App\Models\ShopifyIntegration;
+use App\Services\ShopifyService;
 use App\Services\SmsService;
 use Illuminate\Support\Facades\Validator;
 use App\Helpers\NotificationHelper;
@@ -2015,6 +2017,30 @@ class HomeController extends Controller
 
             // Log the user in automatically
             Auth::login($user);
+
+            // If user came via Shopify App installation flow, link the store automatically
+            if ($pendingShopify = Session::get('pending_shopify_integration')) {
+                try {
+                    $integration = ShopifyIntegration::updateOrCreate(
+                        ['user_id' => $user->id, 'shop_url' => $pendingShopify['shop_url']],
+                        [
+                            'api_key' => config('services.shopify.api_key'),
+                            'api_secret' => config('services.shopify.api_secret'),
+                            'access_token' => $pendingShopify['access_token'],
+                            'refresh_token' => $pendingShopify['refresh_token'] ?? null,
+                            'expires_at' => isset($pendingShopify['expires_in']) ? now()->addSeconds($pendingShopify['expires_in']) : null,
+                            'is_active' => true
+                        ]
+                    );
+
+                    $shopifyService = app(ShopifyService::class);
+                    $shopifyService->registerWebhooks($integration);
+
+                    Session::forget('pending_shopify_integration');
+                } catch (\Exception $e) {
+                    \Log::error("Failed to link pending Shopify store on registration: " . $e->getMessage());
+                }
+            }
 
             return response()->json([
                 'status' => 'success',
