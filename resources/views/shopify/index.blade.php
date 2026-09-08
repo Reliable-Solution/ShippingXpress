@@ -356,10 +356,28 @@
                     <span>Order Sync Mode:</span>
                     <span class="sync-badge">Automatic</span>
                 </div>
-                <button class="ship-btn" id="sync-btn" onclick="syncOrders()" style="display: none;">
-                    <span class="ship-icon">📦</span>
-                    <span id="btn-text">Ship Orders Now</span>
-                </button>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <a href="{{ route('dashboard') }}" target="_blank" class="ship-btn" style="text-decoration: none; background: #ffffff; color: #4f46e5;">
+                        <span>🌐</span>
+                        <span>Open Shipping Xpress Portal</span>
+                    </a>
+                    <button class="ship-btn" id="sync-btn" onclick="syncOrders()" style="display: none;">
+                        <span class="ship-icon">📦</span>
+                        <span id="btn-text">Ship Orders Now</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Portal Access Card -->
+            <div style="background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 16px; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="color: #3730a3; margin-bottom: 4px; font-size: 16px;">📦 Manage Shipments, Labels & NDR</h3>
+                    <p style="color: #4338ca; font-size: 14px; margin: 0;">Access your full Shipping Xpress merchant portal to book couriers, download labels, and manage tracking.</p>
+                </div>
+                <a href="{{ route('dashboard') }}" target="_blank" style="background: #4f46e5; color: white; padding: 10px 20px; border-radius: 10px; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; transition: background 0.2s; white-space: nowrap;">
+                    <span>Go to Portal</span>
+                    <span>↗</span>
+                </a>
             </div>
 
             <!-- Banners -->
