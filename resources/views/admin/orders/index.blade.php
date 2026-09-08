@@ -971,8 +971,9 @@ $moduleName = 'Orders';
         top: 0;
     }
 
-    #shipmentPartnerModal .fs-tiny {
-        font-size: 0.75rem;
+    /* Ensure SweetAlert appears above Bootstrap modals */
+    .swal2-container {
+        z-index: 100000 !important;
     }
 
     .hover-bg-light:hover {

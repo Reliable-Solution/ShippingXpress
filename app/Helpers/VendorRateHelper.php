@@ -146,7 +146,7 @@ class VendorRateHelper
                 if ($assignment && !$assignment->is_custom) {
                     $rateCart = RateCart::find($assignment->rate_cart_id);
                 } else {
-                    $rateCart = RateCart::where('status', 1)->first();
+                    $rateCart = RateCart::where('status', 0)->first() ?? RateCart::where('status', 1)->first();
                 }
             }
         }

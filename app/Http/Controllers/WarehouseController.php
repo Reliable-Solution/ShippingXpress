@@ -16,7 +16,7 @@ class WarehouseController extends Controller
     public function index(Request $request)
     {
         if ($request->ajax()) {
-            $query = Warehouse::with('user');
+            $query = Warehouse::with('user')->where('warehouses.status', 1);
 
             // Filter by user type - vendors see only their warehouses
             if (auth()->user()->type == 1) {

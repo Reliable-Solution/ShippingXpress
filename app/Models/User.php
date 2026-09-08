@@ -46,6 +46,7 @@ class User extends Authenticatable
         'company',
         'role_id',
         'status',
+        'is_verify',
         'client_code',
         'wallet_balance',
         'terms_condition',

@@ -44,7 +44,7 @@
             overflow: hidden;
             display: flex;
             flex-direction: column;
-            justify-content: center;
+            /* justify-content: center; */
         }
 
         .form-section {
@@ -333,12 +333,12 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         $(document).ready(function() {
-            // Zip code lookup
-            $('#zip_code').on('blur', function() {
-                var zipCode = $(this).val();
+            // Zip code lookup (trigger on typing 6 digits or leaving field)
+            $('#zip_code').on('input blur', function() {
+                var zipCode = $(this).val().trim();
                 if (zipCode.length === 6) {
                     $.ajax({
-                        url: '/get-city-state',
+                        url: "{{ route('getCityState') }}",
                         type: 'POST',
                         data: {
                             _token: '{{ csrf_token() }}',

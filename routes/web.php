@@ -79,8 +79,9 @@ Route::post('/shopify/webhook/{topic?}', [\App\Http\Controllers\ShopifyControlle
     ->name('shopify.webhook');
 Route::post('/shopify/webhook/callback', [\App\Http\Controllers\ShopifyController::class, 'handleWebhook'])->name('shopify.webhook.generic');
 
-// Third-party APIs 
-Route::POST('getCityState/{pincode}', function ($pincode) {
+// Third-party & Public APIs 
+Route::post('/get-city-state', [CourierOrderController::class, 'getCityState'])->name('getCityState');
+Route::post('getCityState/{pincode}', function ($pincode) {
     return getCityState($pincode);
 })->name('get_city_state');
 

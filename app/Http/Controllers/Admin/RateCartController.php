@@ -11,7 +11,7 @@ class RateCartController extends Controller
 {
     public function index()
     {
-        $rateCarts = RateCart::latest()->get();
+        $rateCarts = RateCart::where('status', 1)->latest()->get();
         return view('admin.rate_carts.index', compact('rateCarts'));
     }
 

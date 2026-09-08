@@ -17,12 +17,14 @@ use App\Models\VendorDetail;
 use App\Services\ClientCodeService;
 use App\Models\DemoVideo;
 use App\Models\Otp;
-use App\Models\Notification;
+use Illuminate\Support\Facades\Validator;
+use App\Helpers\NotificationHelper;
 use App\Models\ShopifyIntegration;
 use App\Services\ShopifyService;
 use App\Services\SmsService;
-use Illuminate\Support\Facades\Validator;
-use App\Helpers\NotificationHelper;
+use App\Models\RateCart;
+use App\Models\VendorRateCartAssignment;
+use App\Models\Warehouse;
 
 class HomeController extends Controller
 {
@@ -1992,6 +1994,7 @@ class HomeController extends Controller
                 'password' => Hash::make($request->password),
                 'type' => "1",
                 'status' => "1",
+                'is_verify' => "1",
                 'client_code' => $clientCode,
                 'gender' => $request->gender ?? null,
                 'address' => $request->address ?? null,
@@ -2001,10 +2004,37 @@ class HomeController extends Controller
                 'country' => $request->country ?? null,
                 'company' => $request->company ?? null,
                 'terms_condition' => $request->terms_condition ?? 0,
+                'wallet_balance' => 500
             ]);
 
             VendorDetail::create([
                 'user_id' => $user->id
+            ]);
+
+            // Assign static default rate cart (status = 0) to new vendor
+            $defaultRateCart = RateCart::where('status', 0)->first();
+            if ($defaultRateCart) {
+                VendorRateCartAssignment::create([
+                    'vendor_id' => $user->id,
+                    'rate_cart_id' => $defaultRateCart->id,
+                    'is_custom' => false
+                ]);
+            }
+
+            // Create Default Warehouse for the new vendor (query default template with status = 0 first)
+            $templateWarehouse = Warehouse::where('status', 0)->first();
+            Warehouse::create([
+                'CompanyName'    => $templateWarehouse->CompanyName,
+                'contact_name'   => $user->id,
+                'contact_number' => $user->mobile_no ?? ($templateWarehouse->contact_number ?? null),
+                'warehouse_name' => $templateWarehouse->warehouse_name ?? 'Default Warehouse',
+                'address'        => $templateWarehouse->address ?? 'Default Address',
+                'zip_code'       => $templateWarehouse->zip_code ?? '110001',
+                'country'        => $templateWarehouse->country ?? 'India',
+                'state'          => $templateWarehouse->state ?? 'Delhi',
+                'city'           => $templateWarehouse->city ?? 'New Delhi',
+                'status'         => 1, // Active for this vendor
+                'is_default'     => 1,
             ]);
 
             // Notify Admin about new vendor registration
