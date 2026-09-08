@@ -283,6 +283,11 @@
                         <button type="submit" id="submit_register" style="width: 100%; padding: 16px; background: linear-gradient(45deg, #e74c3c, #c0392b); color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: 700; cursor: pointer; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; box-shadow: 0 8px 20px rgba(231,76,60,0.3);">
                             Register Now
                         </button>
+
+                        <div style="text-align: center; margin-top: 20px;">
+                            <span style="color: #7f8c8d; font-size: 14px;">Already have an account?</span>
+                            <a href="{{ route('login', request()->has('shop') ? ['shop' => request('shop')] : []) }}" style="color: #3498db; text-decoration: none; font-weight: 700; font-size: 14px; margin-left: 5px;">Log in</a>
+                        </div>
                     </form>
                 </div>
 

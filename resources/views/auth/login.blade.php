@@ -286,12 +286,10 @@
             <button class="btn-submit" type="submit">Sign In to Dashboard</button>
         </form>
 
-        @if (Route::has('register'))
-            <div class="footer-links">
-                <span>New on our platform?</span>
-                <a href="{{ route('register') }}">Create an account</a>
-            </div>
-        @endif
+        <div class="footer-links">
+            <span>New on our platform?</span>
+            <a href="{{ route('create', request()->has('shop') ? ['shop' => request('shop')] : []) }}">Create an account</a>
+        </div>
     </div>
 </div>
 
