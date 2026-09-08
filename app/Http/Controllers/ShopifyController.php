@@ -109,7 +109,7 @@ class ShopifyController extends Controller
                     'is_active' => true,
                 ]);
 
-                return redirect()->route('userlogin', ['shop' => $shop])->with('info', 'Please log in to your ShippingXpress account.');
+                return redirect()->route('login', ['shop' => $shop])->with('info', 'Please log in to your ShippingXpress account.');
             }
 
             // Case 3: New Merchant / Store does NOT exist in DB -> Redirect to Register
@@ -889,7 +889,7 @@ class ShopifyController extends Controller
         ]);
 
         if (!$shop) {
-            return redirect()->route('userlogin');
+            return redirect()->route('login');
         }
 
         $shopDomain = str_replace(['https://', 'http://'], '', $shop);
@@ -909,7 +909,7 @@ class ShopifyController extends Controller
                 return redirect()->route('dashboard');
             }
             // If user is NOT logged in -> Login Page
-            return redirect()->route('userlogin', ['shop' => $shopDomain]);
+            return redirect()->route('login', ['shop' => $shopDomain]);
         }
 
         // 2. If store does NOT exist in database -> Initiate OAuth for installation
