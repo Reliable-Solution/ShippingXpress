@@ -34,6 +34,53 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
 
+        // Custom Login Response to link pending Shopify store if merchant arrived via Shopify install
+        $this->app->instance(\Laravel\Fortify\Contracts\LoginResponse::class, new class implements \Laravel\Fortify\Contracts\LoginResponse {
+            public function toResponse($request)
+            {
+                $user = \Illuminate\Support\Facades\Auth::user();
+
+                if ($user && $pendingShopify = \Illuminate\Support\Facades\Session::get('pending_shopify_integration')) {
+                    try {
+                        \Illuminate\Support\Facades\Log::info("Linking pending Shopify store on Fortify LoginResponse", [
+                            'user_id' => $user->id,
+                            'shop_url' => $pendingShopify['shop_url'] ?? null
+                        ]);
+
+                        $integration = \App\Models\ShopifyIntegration::updateOrCreate(
+                            [
+                                'shop_url' => $pendingShopify['shop_url']
+                            ],
+                            [
+                                'user_id'       => $user->id,
+                                'api_key'       => config('services.shopify.api_key'),
+                                'api_secret'    => config('services.shopify.api_secret'),
+                                'access_token'  => $pendingShopify['access_token'],
+                                'refresh_token' => $pendingShopify['refresh_token'] ?? null,
+                                'expires_at'    => isset($pendingShopify['expires_in']) ? now()->addSeconds($pendingShopify['expires_in']) : null,
+                                'is_active'     => true
+                            ]
+                        );
+
+                        // Automatically register webhooks
+                        $shopifyService = app(\App\Services\ShopifyService::class);
+                        $shopifyService->registerWebhooks($integration);
+
+                        \Illuminate\Support\Facades\Session::forget('pending_shopify_integration');
+
+                        \Illuminate\Support\Facades\Log::info("Successfully linked Shopify store to user on Fortify LoginResponse", [
+                            'user_id' => $user->id,
+                            'integration_id' => $integration->id
+                        ]);
+                    } catch (\Exception $e) {
+                        \Illuminate\Support\Facades\Log::error("Failed to link pending Shopify store on Fortify LoginResponse: " . $e->getMessage());
+                    }
+                }
+
+                return redirect()->intended(config('fortify.home', '/dashboard'));
+            }
+        });
+
         // Log authentication attempts
         Fortify::authenticateUsing(function (Request $request) {
             Log::info('Fortify Login Attempt', [

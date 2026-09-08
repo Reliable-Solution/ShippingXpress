@@ -120,6 +120,16 @@ class ShopifyController extends Controller
                 return redirect()->route('dashboard')->with('success', 'Shopify store connected successfully!');
             }
 
+            // Store in session for unauthenticated flows (so login or register both link it)
+            session([
+                'pending_shopify_integration' => [
+                    'shop_url' => $shop,
+                    'access_token' => $tokenData['access_token'],
+                    'refresh_token' => $tokenData['refresh_token'] ?? null,
+                    'expires_in' => $tokenData['expires_in'] ?? null,
+                ]
+            ]);
+
             // Case 2: Store already exists in DB with an active user, but user is not logged in -> Redirect to Login
             if ($existingIntegration && !empty($existingIntegration->user_id)) {
                 // Update access token if renewed
@@ -134,15 +144,6 @@ class ShopifyController extends Controller
             }
 
             // Case 3: New Merchant / Store does NOT exist in DB -> Redirect to Register
-            session([
-                'pending_shopify_integration' => [
-                    'shop_url' => $shop,
-                    'access_token' => $tokenData['access_token'],
-                    'refresh_token' => $tokenData['refresh_token'] ?? null,
-                    'expires_in' => $tokenData['expires_in'] ?? null,
-                ]
-            ]);
-
             Log::info("Shopify redirecting to register (create)", ['shop' => $shop]);
 
             return redirect()->route('create', ['shop' => $shop]);
