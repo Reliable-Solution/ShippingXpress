@@ -66,6 +66,14 @@ class ShopifyController extends Controller
             return redirect()->route('create', ['shop' => $shop])->with('error', 'Invalid Shopify session.');
         }
 
+        Log::info("Shopify callback received", [
+            'shop' => $shop,
+            'code' => $code ? 'present' : 'null',
+            'state' => $state,
+            'auth_check' => Auth::check(),
+            'auth_id' => Auth::id()
+        ]);
+
         $tokenData = $this->shopifyService->getAccessToken($shop, $code);
 
         Log::info("Shopify Token Exchange Response", ['data' => $tokenData]);
@@ -78,6 +86,19 @@ class ShopifyController extends Controller
 
             // Check if store already exists in DB
             $existingIntegration = ShopifyIntegration::where('shop_url', 'like', "%{$shopDomain}%")->first();
+            $allMatchingIntegrations = ShopifyIntegration::where('shop_url', 'like', "%{$shopDomain}%")->get();
+
+            Log::info("Shopify DB Check in Callback", [
+                'searched_shopDomain' => $shopDomain,
+                'raw_shop_param' => $shop,
+                'found_count' => $allMatchingIntegrations->count(),
+                'matching_records' => $allMatchingIntegrations->toArray(),
+                'existingIntegration_is_null' => is_null($existingIntegration),
+                'existing_user_id' => $existingIntegration->user_id ?? null,
+                'is_active' => $existingIntegration->is_active ?? null,
+                'auth_check' => Auth::check(),
+                'auth_id' => Auth::id()
+            ]);
 
             // Case 1: User is already logged into ShippingXpress (Current Portal Flow)
             if (Auth::check()) {
@@ -99,8 +120,8 @@ class ShopifyController extends Controller
                 return redirect()->route('dashboard')->with('success', 'Shopify store connected successfully!');
             }
 
-            // Case 2: Store already exists in DB, but user is not logged in -> Redirect to Login
-            if ($existingIntegration && $existingIntegration->user_id) {
+            // Case 2: Store already exists in DB with an active user, but user is not logged in -> Redirect to Login
+            if ($existingIntegration && !empty($existingIntegration->user_id)) {
                 // Update access token if renewed
                 $existingIntegration->update([
                     'access_token' => $tokenData['access_token'],
@@ -121,6 +142,8 @@ class ShopifyController extends Controller
                     'expires_in' => $tokenData['expires_in'] ?? null,
                 ]
             ]);
+
+            Log::info("Shopify redirecting to register (create)", ['shop' => $shop]);
 
             return redirect()->route('create', ['shop' => $shop]);
         }
@@ -901,6 +924,19 @@ class ShopifyController extends Controller
         $integration = ShopifyIntegration::where('shop_url', 'like', "%{$shopDomain}%")
             ->where('is_active', true)
             ->first();
+
+        $allMatchingIntegrations = ShopifyIntegration::where('shop_url', 'like', "%{$shopDomain}%")->get();
+
+        Log::info("Shopify DB Check in appIndex", [
+            'searched_shopDomain' => $shopDomain,
+            'raw_shop_param' => $shop,
+            'found_count' => $allMatchingIntegrations->count(),
+            'matching_records' => $allMatchingIntegrations->toArray(),
+            'has_active_integration' => (bool)$integration,
+            'integration_user_id' => $integration->user_id ?? null,
+            'auth_check' => Auth::check(),
+            'auth_id' => Auth::id()
+        ]);
 
         // 1. If store ALREADY exists in database
         if ($integration && $integration->access_token) {
