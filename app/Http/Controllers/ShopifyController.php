@@ -889,7 +889,7 @@ class ShopifyController extends Controller
         ]);
 
         if (!$shop) {
-            return view('shopify.index', ['shop' => null]);
+            return redirect()->route('userlogin');
         }
 
         $shopDomain = str_replace(['https://', 'http://'], '', $shop);
@@ -897,45 +897,41 @@ class ShopifyController extends Controller
             $shopDomain .= '.myshopify.com';
         }
 
-        // Check if store already exists & is active
+        // Check if store already exists & is active in DB
         $integration = ShopifyIntegration::where('shop_url', 'like', "%{$shopDomain}%")
             ->where('is_active', true)
             ->first();
 
-        // If store is NOT installed/connected yet, initiate OAuth automatically
-        if (!$integration || !$integration->access_token) {
-            $shopName = str_replace('.myshopify.com', '', $shopDomain);
-            $nonce = Str::random(16);
-            $scopes = 'read_orders,write_orders,read_products,write_products,read_locations,read_customers,read_fulfillments,write_fulfillments';
-            $redirectUri = route('shopify.callback');
-            $authUrl = $this->shopifyService->getAuthUrl($shopName, $redirectUri, $scopes, $nonce);
-
-            Log::info('Shopify initiating OAuth redirect', [
-                'shopDomain' => $shopDomain,
-                'shopName' => $shopName,
-                'authUrl' => $authUrl,
-                'redirectUri' => $redirectUri,
-            ]);
-
-            session(['shopify_nonce' => $nonce, 'shopify_shop' => $shopDomain]);
-
-            // If request comes from Shopify Admin or iframe
-            if ($request->has('embedded') || $request->has('host') || $request->ajax()) {
-                return response(
-                    "<!DOCTYPE html><html><head><script>window.top.location.href = " . json_encode($authUrl) . ";</script></head><body><p>Redirecting to install...</p></body></html>",
-                    200,
-                    [
-                        'Content-Type' => 'text/html',
-                        'X-Shopify-Redirect-To' => $authUrl,
-                    ]
-                );
+        // 1. If store ALREADY exists in database
+        if ($integration && $integration->access_token) {
+            // If user is already logged in to ShippingXpress -> Dashboard
+            if (Auth::check()) {
+                return redirect()->route('dashboard');
             }
-
-            // Direct browser hit
-            return redirect()->away($authUrl);
+            // If user is NOT logged in -> Login Page
+            return redirect()->route('userlogin', ['shop' => $shopDomain]);
         }
 
-        return view('shopify.index', compact('shop'));
+        // 2. If store does NOT exist in database -> Initiate OAuth for installation
+        $shopName = str_replace('.myshopify.com', '', $shopDomain);
+        $nonce = Str::random(16);
+        $scopes = 'read_orders,write_orders,read_products,write_products,read_locations,read_customers,read_fulfillments,write_fulfillments';
+        $redirectUri = route('shopify.callback');
+        $authUrl = $this->shopifyService->getAuthUrl($shopName, $redirectUri, $scopes, $nonce);
+
+        session(['shopify_nonce' => $nonce, 'shopify_shop' => $shopDomain]);
+
+        // If request is embedded inside Shopify iframe, break out to top window
+        if ($request->has('embedded') || $request->has('host') || $request->ajax()) {
+            return response(
+                "<!DOCTYPE html><html><head><script>window.top.location.href = " . json_encode($authUrl) . ";</script></head><body><p>Redirecting to install...</p></body></html>",
+                200,
+                ['Content-Type' => 'text/html', 'X-Shopify-Redirect-To' => $authUrl]
+            );
+        }
+
+        // Direct browser navigation
+        return redirect()->away($authUrl);
     }
 
     /**
