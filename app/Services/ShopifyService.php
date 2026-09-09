@@ -676,7 +676,6 @@ class ShopifyService
         $queryGetFulfillmentOrder = <<<GQL
         query getFulfillmentOrder(\$orderId: ID!) {
           order(id: \$orderId) {
-            fulfillmentOrders(first: 5, types: [MERCHANT_MANAGED]) {
             fulfillmentOrders(first: 5) {
               edges {
                 node {
@@ -710,20 +709,26 @@ class ShopifyService
         $getData = $responseGet->json();
         $edges = $getData['data']['order']['fulfillmentOrders']['edges'] ?? [];
         if (empty($edges)) {
-            Log::warning("Shopify Fulfill - No fulfillment orders found", ['shopify_id' => $shopifyId]);
+            Log::warning("Shopify Fulfill - No fulfillment orders found", [
+                'shopify_id' => $shopifyId,
+                'raw_response' => $getData
+            ]);
             return ['success' => false, 'message' => 'No unfulfilled items found for this order on Shopify'];
+        }
 
-        // Filter out closed fulfillment orders
+        // Filter for open/in-progress fulfillment orders
         $validEdges = array_filter($edges, function ($edge) {
-            return in_array($edge['node']['status'] ?? '', ['OPEN', 'IN_PROGRESS']);
+            return in_array($edge['node']['status'] ?? '', ['OPEN', 'IN_PROGRESS', 'SCHEDULED']);
         });
 
         if (empty($validEdges)) {
-            Log::warning("Shopify Fulfill - No open fulfillment orders found", ['shopify_id' => $shopifyId]);
-            return ['success' => false, 'message' => 'No open/unfulfilled items found for this order on Shopify'];
+            Log::warning("Shopify Fulfill - No open fulfillment orders found", [
+                'shopify_id' => $shopifyId,
+                'existing_statuses' => array_column(array_column($edges, 'node'), 'status')
+            ]);
+            return ['success' => false, 'message' => 'Order is already fulfilled or closed on Shopify'];
         }
 
-        $fulfillmentOrderId = $edges[0]['node']['id'];
         $fulfillmentOrderId = reset($validEdges)['node']['id'];
 
         // Step 2: Call fulfillmentCreateV2
@@ -798,7 +803,6 @@ class ShopifyService
         ]);
 
         return ['success' => false, 'message' => 'Shopify API Error'];
-        }
     }
 
     /**

@@ -617,11 +617,11 @@ class DelhiveryShipmentService
                     'waybill' => $awbNumber
                 ]);
 
-            Log::info('Delhivery Tracking Response', [
-                'awb' => $awbNumber,
-                'status' => $response->status(),
-                'response' => $response->json()
-            ]);
+            // Log::info('Delhivery Tracking Response', [
+            //     'awb' => $awbNumber,
+            //     'status' => $response->status(),
+            //     'response' => $response->json()
+            // ]);
 
             if ($response->successful()) {
                 $data = $response->json();
@@ -662,14 +662,14 @@ class DelhiveryShipmentService
                     $instructions
                 );
 
-                Log::info('Delhivery Tracking Mapped', [
-                    'awb' => $awbNumber,
-                    'delhivery_status' => $delhiveryStatus,
-                    'scan_type' => $scanType,
-                    'scan_status' => $scanStatus,
-                    'courier_status' => $courierStatus,
-                    'message' => $instructions
-                ]);
+                // Log::info('Delhivery Tracking Mapped', [
+                //     'awb' => $awbNumber,
+                //     'delhivery_status' => $delhiveryStatus,
+                //     'scan_type' => $scanType,
+                //     'scan_status' => $scanStatus,
+                //     'courier_status' => $courierStatus,
+                //     'message' => $instructions
+                // ]);
 
                 return [
                     'status' => true,

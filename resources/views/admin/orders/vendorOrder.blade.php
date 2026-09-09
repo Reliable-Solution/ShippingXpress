@@ -1181,7 +1181,7 @@ $moduleName = 'Orders';
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="weight" class="form-label">Weight (KG)</label>
-                            <input type="number" name="weight" id="weight" class="form-control" step="0.01" required>
+                            <input type="number" name="weight" id="weight" class="form-control" step="any" required>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="length" class="form-label">Length (CM)</label>

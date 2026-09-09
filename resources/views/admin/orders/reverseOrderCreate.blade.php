@@ -354,7 +354,7 @@
                                 <input type="number"
                                     autocomplete="nope"
                                     min="0"
-                                    step="0.01"
+                                    step="any"
                                     id="weight"
                                     name="weight"
                                     required

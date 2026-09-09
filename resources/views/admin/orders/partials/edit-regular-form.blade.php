@@ -309,7 +309,7 @@ $moduleName = 'Edit Order ';
                     <div class="row g-3">
                         <div class="col-12">
                             <label class="form-label">{{ __('Weight (KG)') }}*</label>
-                            <input type="number" name="weight" class="form-control" value="{{ $courier->weight / 1000 }}" step="0.01" required>
+                            <input type="number" name="weight" class="form-control" value="{{ $courier->weight / 1000 }}" step="any" required>
                         </div>
                         <div class="col-12">
                             <label class="form-label">{{ __('Dimensions (CM)') }}*</label>

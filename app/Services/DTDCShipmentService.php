@@ -352,11 +352,11 @@ class DTDCShipmentService
             ->withoutVerifying()
             ->get($url);
 
-            Log::info('DTDC Tracking Response', [
-                'awb' => $awbNumber,
-                'status' => $response->status(),
-                'response' => $response->json()
-            ]);
+            // Log::info('DTDC Tracking Response', [
+            //     'awb' => $awbNumber,
+            //     'status' => $response->status(),
+            //     'response' => $response->json()
+            // ]);
 
             $responseData = $response->json();
 
@@ -388,13 +388,13 @@ class DTDCShipmentService
                 // Mapping
                 $courierStatus = $this->mapDTDCStatusToCourierStatus($dtdcStatus, $eventType, $customerUpdate);
 
-                Log::info('DTDC Tracking Mapped', [
-                    'awb' => $awbNumber,
-                    'dtdc_status' => $dtdcStatus,
-                    'eventType' => $eventType,
-                    'customerUpdate' => $customerUpdate,
-                    'mapped_status' => $courierStatus
-                ]);
+                // Log::info('DTDC Tracking Mapped', [
+                //     'awb' => $awbNumber,
+                //     'dtdc_status' => $dtdcStatus,
+                //     'eventType' => $eventType,
+                //     'customerUpdate' => $customerUpdate,
+                //     'mapped_status' => $courierStatus
+                // ]);
 
                 return [
                     'status' => true,

@@ -598,11 +598,11 @@ $moduleName = 'Orders';
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="weight" class="form-label">Weight (KG)</label>
-                            <input type="number" name="weight" id="weight" class="form-control" step="0.01" required>
+                            <input type="number" name="weight" id="weight" class="form-control" step="any" required>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="length" class="form-label">Length (CM)</label>
-                            <input type="number" name="length" id="length" class="form-control" required>
+                            <input type="number" name="length" id="length" class="form-control" step="any" required>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="breadth" class="form-label">Breadth (CM)</label>
@@ -1028,19 +1028,19 @@ $moduleName = 'Orders';
                         </div> -->
                         <div class="col-md-3">
                             <label class="form-label">Weight (gms)</label>
-                            <input type="number" name="gm" id="update_gm" class="form-control" step="0.01" placeholder="Optional">
+                            <input type="number" name="gm" id="update_gm" class="form-control" step="any" placeholder="Optional">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Height (cm)</label>
-                            <input type="number" name="shipment_height" id="update_height" class="form-control" step="0.01" placeholder="Optional">
+                            <input type="number" name="shipment_height" id="update_height" class="form-control" step="any" placeholder="Optional">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Width (cm)</label>
-                            <input type="number" name="shipment_width" id="update_width" class="form-control" step="0.01" placeholder="Optional">
+                            <input type="number" name="shipment_width" id="update_width" class="form-control" step="any" placeholder="Optional">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Length (cm)</label>
-                            <input type="number" name="shipment_length" id="update_length" class="form-control" step="0.01" placeholder="Optional">
+                            <input type="number" name="shipment_length" id="update_length" class="form-control" step="any" placeholder="Optional">
                         </div>
                     </div>
                 </div>

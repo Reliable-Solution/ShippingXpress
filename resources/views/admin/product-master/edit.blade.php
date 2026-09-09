@@ -124,19 +124,19 @@ $moduleName = "Edit product"
                         <div id="dimensions-section" class="row pe-0 me-0" style="{{ old('virtual_product', $product->virtual_product) == '1' ? 'display: none;' : '' }}">
                             <div class="col-md-3 mb-3">
                                 <label class="form-label" for="length">Length (cm)</label>
-                                <input type="number" step="0.01" class="form-control" id="length" name="length" value="{{ old('length', $product->length) }}">
+                                <input type="number" step="any" class="form-control" id="length" name="length" value="{{ old('length', $product->length) }}">
                             </div>
                             <div class="col-md-3 mb-3">
                                 <label class="form-label" for="width">Width (cm)</label>
-                                <input type="number" step="0.01" class="form-control" id="width" name="width" value="{{ old('width', $product->width) }}">
+                                <input type="number" step="any" class="form-control" id="width" name="width" value="{{ old('width', $product->width) }}">
                             </div>
                             <div class="col-md-3 mb-3">
                                 <label class="form-label" for="height">Height (cm)</label>
-                                <input type="number" step="0.01" class="form-control" id="height" name="height" value="{{ old('height', $product->height) }}">
+                                <input type="number" step="any" class="form-control" id="height" name="height" value="{{ old('height', $product->height) }}">
                             </div>
                             <div class="col-md-3 mb-3">
                                 <label class="form-label" for="productweight">Weight (KG)</label>
-                                <input type="number" step="0.01" class="form-control" id="productweight" name="productweight" value="{{ old('productweight', $product->productweight) }}">
+                                <input type="number" step="any" class="form-control" id="productweight" name="productweight" value="{{ old('productweight', $product->productweight) }}">
                             </div>
                         </div>
 

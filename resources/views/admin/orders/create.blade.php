@@ -439,7 +439,7 @@ $moduleName = 'Create Order';
                         <div class="col-12">
                             <label class="form-label">{{ __('Weight') }}*</label>
                             <div class="input-group">
-                                <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" onkeypress="return /[0-9.]/.test(event.key)" name="weight" required id="weight" class="form-control" placeholder="{{ __('in kilo grams') }}" value="{{ old('weight', isset($clonedOrder) ? $clonedOrder->weight/1000 : '0.5') }}" step="0.01">
+                                <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" onkeypress="return /[0-9.]/.test(event.key)" name="weight" required id="weight" class="form-control" placeholder="{{ __('in kilo grams') }}" value="{{ old('weight', isset($clonedOrder) ? $clonedOrder->weight/1000 : '0.5') }}" step="any">
                             </div>
                             @include('layouts.sections.input-error', [ 'field' => 'weight' ])
                             <p class="mb-2">{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>

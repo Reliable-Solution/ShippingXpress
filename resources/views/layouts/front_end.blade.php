@@ -19,6 +19,20 @@
             margin: 0 !important;
             font-family: 'Plus Jakarta Sans', sans-serif !important;
         }
+        .container {
+            width: 100% !important;
+            max-width: 1240px !important;
+            margin-left: auto !important;
+            margin-right: auto !important;
+            padding-left: 20px !important;
+            padding-right: 20px !important;
+        }
+        @media (max-width: 768px) {
+            .container {
+                padding-left: 15px !important;
+                padding-right: 15px !important;
+            }
+        }
     </style>
     <title>@yield('title', 'My Website')</title>
     <link rel="preload" data-rocket-preload as="image" href="frontend/img/bg-colors-scaled-1.webp" fetchpriority="high">
@@ -98,8 +112,8 @@
             height: auto !important;
             box-shadow: none !important;
             margin: 0 auto !important;
-            padding: 0 30px !important;
-            max-width: 100% !important;
+            padding: 0 20px !important;
+            max-width: 1240px !important;
             display: flex !important;
             justify-content: space-between !important;
             align-items: center !important;
@@ -139,9 +153,9 @@
             color: #2d3436 !important;
             font-weight: 700 !important;
             font-family: 'Plus Jakarta Sans', sans-serif !important;
-            font-size: 20px !important;
+            font-size: 16px !important;
             text-transform: none !important;
-            padding: 8px 8px !important;
+            padding: 8px 16px !important;
             transition: color 0.3s ease !important;
             opacity: 1 !important;
             transition: all 0.3s ease !important;
@@ -245,7 +259,7 @@
 
         /* Logo Sizing */
         header.site-header .logo img {
-            height: 70px !important;
+            height: 55px !important;
             width: auto !important;
             display: block !important;
         }

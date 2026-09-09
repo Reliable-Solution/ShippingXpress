@@ -785,11 +785,11 @@ class EkartShipmentService
                 ])->get($apiurl . '/data/v1/elite/track/' . $awbNumber);
             // dd($response->json());
 
-            Log::info('Ekart Tracking Response', [
-                'awb' => $awbNumber,
-                'status' => $response->status(),
-                'response' => $response->json()
-            ]);
+            // Log::info('Ekart Tracking Response', [
+            //     'awb' => $awbNumber,
+            //     'status' => $response->status(),
+            //     'response' => $response->json()
+            // ]);
 
             if ($response->successful()) {
 

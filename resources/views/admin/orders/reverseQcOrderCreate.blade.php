@@ -469,7 +469,7 @@ $moduleName = 'Reverse QC Order';
 
                         <div class="mb-3">
                             <label for="weight" class="form-label">{{ __('Weight') }}*</label>
-                            <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" required class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') ?: '0.5' }}" step="0.01">
+                            <input type="number" autocomplete="nope" min="0" onkeyup="alertFunction()" name="weight" id="weight" required class="form-control" placeholder="{{ __('in grams') }}" value="{{ old('weight') ?: '0.5' }}" step="any">
                             @include('layouts.sections.input-error', ['field' => 'weight'])
                             <p class="text-muted mb-0">{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>
                         </div>

@@ -31,9 +31,29 @@
     .red-link { color: var(--primary); text-decoration: none; font-weight: 600; }
     .red-link:hover { color: var(--primary-dark); }
 
+    /* Standard responsive container across landing page */
+    .container {
+        width: 100% !important;
+        max-width: 1240px !important;
+        margin-left: auto !important;
+        margin-right: auto !important;
+        padding-left: 24px !important;
+        padding-right: 24px !important;
+    }
+
+    @media (max-width: 768px) {
+        .container {
+            padding-left: 16px !important;
+            padding-right: 16px !important;
+        }
+    }
+
     /* Hero Section */
     .premium-hero {
-        padding: 150px 0 150px;
+        padding: 120px 0 60px;
+        min-height: calc(100vh - 70px);
+        display: flex;
+        align-items: center;
         background: linear-gradient(135deg, #fefefe 0%, #f7f6f2 100%);
         position: relative;
         overflow: hidden;
@@ -46,8 +66,8 @@
         top: 0;
         left: 0;
         width: 100%;
-        height: 250px;
-        background: linear-gradient(to bottom, rgba(0,0,0,0.2) 0%, transparent 100%);
+        height: 120px;
+        background: linear-gradient(to bottom, rgba(0,0,0,0.06) 0%, transparent 100%);
         z-index: 0;
         pointer-events: none;
     }
@@ -73,36 +93,43 @@
         font-weight: 700;
         font-size: 13px;
         text-transform: uppercase;
-        letter-spacing: 1px;
-        margin-bottom: 24px;
+        letter-spacing: 0.8px;
+        margin-bottom: 20px;
         border: 1px solid rgba(236, 24, 66, 0.2);
     }
 
     .hero-h1 {
-        font-size: 4.5rem;
-        line-height: 1.1;
-        margin-bottom: 24px;
+        font-size: clamp(2.2rem, 3.5vw, 3.5rem);
+        line-height: 1.15;
+        margin-bottom: 20px;
         color: var(--charcoal);
+        letter-spacing: -0.02em;
     }
 
     .hero-h1 span { color: var(--primary); }
 
     .hero-p {
-        font-size: 1.25rem;
+        font-size: 1.1rem;
         color: var(--mid-grey);
-        max-width: 550px;
-        margin-bottom: 40px;
-        font-weight: 300;
+        max-width: 520px;
+        margin-bottom: 30px;
+        font-weight: 400;
+        line-height: 1.6;
     }
 
-    .main-cta-group { display: flex; gap: 16px; }
+    .main-cta-group { 
+        display: flex; 
+        gap: 16px; 
+        flex-wrap: wrap;
+    }
 
     .btn-red {
         background: var(--primary);
         color: white !important;
-        padding: 16px 36px;
+        padding: 13px 30px;
         border-radius: 100px;
         font-weight: 700;
+        font-size: 15px;
         transition: all 0.3s;
         box-shadow: 0 10px 20px var(--primary-glow);
         text-decoration: none;
@@ -115,10 +142,11 @@
     }
 
     .btn-outline-dark {
-        padding: 16px 36px;
+        padding: 13px 30px;
         border: 2px solid rgba(0,0,0,0.1);
         border-radius: 100px;
         font-weight: 700;
+        font-size: 15px;
         color: var(--charcoal);
         transition: all 0.3s;
         text-decoration: none;
@@ -161,16 +189,16 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        gap: 60px;
+        gap: 36px;
         flex-wrap: wrap;
-        opacity: 0.7;
+        opacity: 0.85;
         transition: opacity 0.3s;
     }
 
     .courier-logos:hover { opacity: 1; }
 
     .courier-logo-item img {
-        height: 40px;
+        height: 50px;
         transition: all 0.4s;
         opacity: 0.9;
     }
@@ -597,18 +625,17 @@
     /* Hero Image Wrapper */
     .hero-image-wrapper {
         position: relative;
-        border-radius: 40px;
+        border-radius: 26px;
         overflow: hidden;
-        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.15);
-        max-height: 600px; /* Slightly taller to accommodate more of the portrait image */
-        border: 8px solid rgba(255, 255, 255, 0.8);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.1);
+        max-height: 420px;
+        border: 5px solid rgba(255, 255, 255, 0.9);
         backdrop-filter: blur(10px);
         transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         background: linear-gradient(135deg, #ffffff 0%, #f7f6f2 100%);
         display: flex;
         align-items: center;
         justify-content: center;
-        /* margin-top: 4rem; */
     }
 
     .hero-image-wrapper img {
@@ -636,17 +663,19 @@
 <section class="premium-hero">
     <div class="hero-glow"></div>
     <div class="container hero-content">
-        <div class="row align-items-center">
-            <div class="col-lg-6 order-2 order-lg-1" data-aos="fade-up" data-aos-duration="1000" style="margin-top:100px">
-                <span class="hero-badge">📦 Next-Gen Logistics Gateway</span>
-                <h1 class="hero-h1">Empowering India's eCommerce <span>Network</span></h1>
-                <p class="hero-p">Simplify your end-to-end logistics with our AI-powered multi-courier platform. Trusted by thousands of growing brands.</p>
-                <div class="main-cta-group">
-                    <a href="{{ config('app.url') }}/register" class="btn-red">Join the Network</a>
-                    <a href="#benefits" class="btn-outline-dark">Explore Benefits</a>
+        <div class="row align-items-center justify-content-between">
+            <div class="col-lg-6 order-2 order-lg-1 d-flex flex-column justify-content-center" data-aos="fade-up" data-aos-duration="1000">
+                <div class="hero-text-block my-auto">
+                    <span class="hero-badge">📦 Next-Gen Logistics Gateway</span>
+                    <h1 class="hero-h1">Empowering India's eCommerce <span>Network</span></h1>
+                    <p class="hero-p">Simplify your end-to-end logistics with our AI-powered multi-courier platform. Trusted by thousands of growing brands.</p>
+                    <div class="main-cta-group">
+                        <a href="{{ config('app.url') }}/register" class="btn-red">Join the Network</a>
+                        <a href="#benefits" class="btn-outline-dark">Explore Benefits</a>
+                    </div>
                 </div>
             </div>
-            <div class="col-lg-6 mt-5 mt-lg-0 text-center order-1 order-lg-2" data-aos="zoom-in" data-aos-delay="200">
+            <div class="col-lg-6 mt-4 mt-lg-0 text-center order-1 order-lg-2 d-flex align-items-center justify-content-center" data-aos="zoom-in" data-aos-delay="200">
                 <div class="hero-image-wrapper">
                     <img src="{{ asset('frontend/img/landing_page.png') }}" alt="ShippingXpress Dashboard">
                 </div>
@@ -678,11 +707,6 @@
                     </div>
                     <input type="text" class="form-control" id="awb_number" name="awb_number" placeholder="Enter AWB number" value="{{ isset($_GET['awbno'])?$_GET['awbno']:'' }}" required>
                     <button type="submit" class="btn btn-track btn-disable mt-3">Track now</button>
-                    <!-- <hr class="divider"> -->
-                    <!-- <div class="bottomContentWrapper">
-                        <h3>Can’t Find Your Order Details?</h3>
-                        <p>We sent your AWB tracking number to you via Email &amp; SMS upon order confirmation.</p>
-                    </div> -->
                   </form>
                 </div>
             </div>
@@ -711,6 +735,12 @@
             </div>
             <div class="courier-logo-item">
                 <img src="{{ asset('img/Logo.png') }}" alt="Xpressbees" />
+            </div>
+            <div class="courier-logo-item" style >
+                <img src="{{ asset('img/amazon.png') }}" alt="Amazon Shipping" />
+            </div>
+            <div class="courier-logo-item" >
+                <img src="{{ asset('img/shadowfax.png') }}" alt="Shadowfax" />
             </div>
         </div>
     </div>

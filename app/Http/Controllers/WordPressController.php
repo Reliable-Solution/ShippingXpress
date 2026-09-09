@@ -187,8 +187,9 @@ class WordPressController extends Controller
 
             // 3. Create Shipping Detail
             $billing = $order['billing'] ?? [];
-            $shipping = $order['shipping'] ?? [];
-            
+            $rawPhone = $shipping['phone'] ?? ($billing['phone'] ?? '0000000000');
+            $phone = $this->cleanPhoneNumber($rawPhone);
+
             CourierShippingDetail::create([
                 'courier_id' => $courier->id,
                 'first_name' => $shipping['first_name'] ?? $billing['first_name'] ?? '',
@@ -199,7 +200,7 @@ class WordPressController extends Controller
                 'city' => $shipping['city'] ?? $billing['city'] ?? '',
                 'state' => $shipping['state'] ?? $billing['state'] ?? '',
                 'pin_code' => $shipping['postcode'] ?? $billing['postcode'] ?? '',
-                'phone' => $shipping['phone'] ?? $billing['phone'] ?? '0000000000',
+                'phone' => $phone,
             ]);
 
             // 4. Create Billing Detail
@@ -213,7 +214,7 @@ class WordPressController extends Controller
                 'city' => $billing['city'] ?? '',
                 'state' => $billing['state'] ?? '',
                 'pin_code' => $billing['postcode'] ?? '',
-                'phone' => $billing['phone'] ?? '0000000000',
+                'phone' => $phone,
             ]);
 
             // 5. Create Products
@@ -247,5 +248,25 @@ class WordPressController extends Controller
             return redirect()->back()->with('success', 'WooCommerce store disconnected successfully!');
         }
         return redirect()->back()->with('error', 'No connected WooCommerce store found.');
+    }
+
+    /**
+     * Helper to clean phone numbers and remove +91/91 prefix
+     */
+    private function cleanPhoneNumber($phone)
+    {
+        if (empty($phone)) {
+            return '0000000000';
+        }
+
+        $cleaned = preg_replace('/[^0-9]/', '', (string) $phone);
+
+        if (strlen($cleaned) === 12 && str_starts_with($cleaned, '91')) {
+            $cleaned = substr($cleaned, 2);
+        } elseif (strlen($cleaned) === 11 && str_starts_with($cleaned, '0')) {
+            $cleaned = substr($cleaned, 1);
+        }
+
+        return !empty($cleaned) ? $cleaned : '0000000000';
     }
 }

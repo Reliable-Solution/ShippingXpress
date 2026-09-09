@@ -431,11 +431,11 @@ class Amazonservice
                 'carrierId' => 'ATS'
             ]);
 
-            Log::info('Amazon Tracking Response', [
-                'tracking_id' => $awbNumber,
-                'status' => $response->status(),
-                'response' => $response->json()
-            ]);
+            // Log::info('Amazon Tracking Response', [
+            //     'tracking_id' => $awbNumber,
+            //     'status' => $response->status(),
+            //     'response' => $response->json()
+            // ]);
 
             if ($response->successful()) {
                 $responseData = $response->json();
@@ -475,13 +475,13 @@ class Amazonservice
 
                 $statusMessage = $descriptionMap[$eventCode] ?? $eventCode ?? 'Tracking status updated';
 
-                Log::info('Amazon Tracking Mapped', [
-                    'awb' => $awbNumber,
-                    'event_code' => $eventCode,
-                    'courier_status' => $courierStatus,
-                    'event_time' => $eventTime,
-                    'message' => $statusMessage
-                ]);
+                // Log::info('Amazon Tracking Mapped', [
+                //     'awb' => $awbNumber,
+                //     'event_code' => $eventCode,
+                //     'courier_status' => $courierStatus,
+                //     'event_time' => $eventTime,
+                //     'message' => $statusMessage
+                // ]);
 
                 return [
                     'status' => true,

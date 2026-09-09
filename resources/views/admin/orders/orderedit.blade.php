@@ -298,7 +298,7 @@
                     <div class="col-12">
                         <label class="form-label">{{ __('Weight') }}*</label>
                         <div class="input-group">
-                            <input type="number" autocomplete="nope" min="0" step="0.01" onkeyup="alertFunction()" onkeypress="return /[0-9.]/.test(event.key)" name="weight" id="weight" required class="form-control" placeholder="{{ __('in kilo grams') }}" value="{{ !empty($couriersData)?$couriersData[0]->weight/1000:'0.5' }}">
+                            <input type="number" autocomplete="nope" min="0" step="any" onkeyup="alertFunction()" onkeypress="return /[0-9.]/.test(event.key)" name="weight" id="weight" required class="form-control" placeholder="{{ __('in kilo grams') }}" value="{{ !empty($couriersData)?$couriersData[0]->weight/1000:'0.5' }}">
                         </div>
                         @include('layouts.sections.input-error', [ 'field' => 'weight' ])
                         <p class="mb-2 small text-muted">{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>

@@ -75,7 +75,7 @@ $moduleName = "Rate Calculator"
                                 <label for="weight" class="form-label">Weight (KG)</label>
                                 <div class="input-group">
                                     <span class="input-group-text">Kg</span>
-                                    <input type="number" step="0.01" class="form-control" id="weight" name="weight" placeholder="0.5" value="{{ old('weight','0.5') }}">
+                                    <input type="number" step="any" class="form-control" id="weight" name="weight" placeholder="0.5" value="{{ old('weight','0.5') }}">
                                 </div>
                                 <div class="invalid-feedback" id="weight_error"></div>
                             </div>

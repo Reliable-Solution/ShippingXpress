@@ -380,13 +380,13 @@ class DelhiveryB2BShipmentService
                 // Map to courier status
                 $courierStatus = $this->mapDelhiveryStatusToCourierStatus($wbnStatus, $scanRemark);
                 
-                Log::info('Delhivery B2B Tracking Mapped', [
-                    'lrn' => $lrn,
-                    'delhivery_status' => $delhiveryStatus,
-                    'wbn_status' => $wbnStatus,
-                    'scan_remark' => $scanRemark,
-                    'courier_status' => $courierStatus
-                ]);
+                // Log::info('Delhivery B2B Tracking Mapped', [
+                //     'lrn' => $lrn,
+                //     'delhivery_status' => $delhiveryStatus,
+                //     'wbn_status' => $wbnStatus,
+                //     'scan_remark' => $scanRemark,
+                //     'courier_status' => $courierStatus
+                // ]);
 
                 return [
                     'status' => true,

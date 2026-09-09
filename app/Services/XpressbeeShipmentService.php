@@ -424,11 +424,11 @@ class XpressbeeShipmentService
                 'Content-Type' => 'application/json',
             ])->get($apiurl . '/api/shipments2/track/' . $awbNumber);
 
-            Log::info('Xpressbee Tracking Response', [
-                'awb' => $awbNumber,
-                'status' => $response->status(),
-                'response' => $response->json()
-            ]);
+            // Log::info('Xpressbee Tracking Response', [
+            //     'awb' => $awbNumber,
+            //     'status' => $response->status(),
+            //     'response' => $response->json()
+            // ]);
 
             if ($response->successful()) {
                 $data = $response->json();
@@ -455,13 +455,13 @@ class XpressbeeShipmentService
                 // Map to courier status
                 $courierStatus = $this->mapXpressbeeStatusToCourierStatus($statusCode);
 
-                Log::info('Xpressbee Tracking Mapped', [
-                    'awb' => $awbNumber,
-                    'status_code' => $statusCode,
-                    'courier_status' => $courierStatus,
-                    'event_time' => $eventTime,
-                    'message' => $statusMessage
-                ]);
+                // Log::info('Xpressbee Tracking Mapped', [
+                //     'awb' => $awbNumber,
+                //     'status_code' => $statusCode,
+                //     'courier_status' => $courierStatus,
+                //     'event_time' => $eventTime,
+                //     'message' => $statusMessage
+                // ]);
 
                 return [
                     'status' => true,

@@ -293,7 +293,8 @@ class ShopifyController extends Controller
                     if (!empty($address)) {
                         $fName = $address['firstName'] ?? '';
                         $lName = $address['lastName'] ?? '';
-                        $phone = $address['phone'] ?? '0000000000';
+                        $rawPhone = $address['phone'] ?? ($order['customer']['phone'] ?? ($order['phone'] ?? '0000000000'));
+                        $phone = $this->cleanPhoneNumber($rawPhone);
                         $addr1 = $address['address1'] ?? '';
                         $addr2 = $address['address2'] ?? '';
                         $city = $address['city'] ?? '';
@@ -578,7 +579,8 @@ class ShopifyController extends Controller
                     if (!empty($address)) {
                         $name = ($address['first_name'] ?? '');
                         $lastName = ($address['last_name'] ?? '');
-                        $phone = $address['phone'] ?? '0000000000';
+                        $rawPhone = $address['phone'] ?? ($order['customer']['phone'] ?? ($order['phone'] ?? '0000000000'));
+                        $phone = $this->cleanPhoneNumber($rawPhone);
                         $addr1 = $address['address1'] ?? '';
                         $addr2 = $address['address2'] ?? '';
                         $city = $address['city'] ?? '';
@@ -977,5 +979,29 @@ class ShopifyController extends Controller
             return redirect()->back()->with('success', 'Shopify store disconnected successfully!');
         }
         return redirect()->back()->with('error', 'No connected Shopify store found.');
+    }
+
+    /**
+     * Helper to clean phone numbers and remove +91/91 prefix
+     */
+    private function cleanPhoneNumber($phone)
+    {
+        if (empty($phone)) {
+            return '0000000000';
+        }
+
+        // Remove all non-numeric characters (spaces, dashes, plus, brackets, etc.)
+        $cleaned = preg_replace('/[^0-9]/', '', (string) $phone);
+
+        // If it starts with 91 and has 12 digits (e.g., 919876543210), strip the leading 91
+        if (strlen($cleaned) === 12 && str_starts_with($cleaned, '91')) {
+            $cleaned = substr($cleaned, 2);
+        }
+        // If it starts with 0 and has 11 digits (e.g., 09876543210), strip the leading 0
+        elseif (strlen($cleaned) === 11 && str_starts_with($cleaned, '0')) {
+            $cleaned = substr($cleaned, 1);
+        }
+
+        return !empty($cleaned) ? $cleaned : '0000000000';
     }
 }

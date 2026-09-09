@@ -148,7 +148,7 @@
                         <div class="card-body">
                             <div class="mb-3">
                                 <label class="form-label">{{ __('Weight') }}*</label>
-                                <input type="number" name="weight" id="weight" class="form-control" value="{{ $courier->weight / 1000 }}" step="0.01" required>
+                                <input type="number" name="weight" id="weight" class="form-control" value="{{ $courier->weight / 1000 }}" step="any" required>
                                 <p class="text-muted mb-0">{{ __('eg: 5, 7 (in Kilo Grams(KG))') }}</p>
                             </div>
 

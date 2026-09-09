@@ -362,21 +362,21 @@ class Shadowfaxservice
             $baseUrl = ($credential && $credential->api_url) ? $credential->api_url : 'https://dale.shadowfax.in';
             $url = rtrim($baseUrl, '/') . '/api/v4/clients/orders/' . $awbNumber . '/track/';
 
-            Log::info('Shadowfax Tracking Request', [
-                'awb_number' => $awbNumber,
-                'url' => $url
-            ]);
+            // Log::info('Shadowfax Tracking Request', [
+            //     'awb_number' => $awbNumber,
+            //     'url' => $url
+            // ]);
 
             $response = Http::withHeaders([
                 'Authorization' => 'Token ' . $token,
                 'Accept' => 'application/json',
             ])->get($url);
 
-            Log::info('Shadowfax Tracking Response', [
-                'awb_number' => $awbNumber,
-                'status' => $response->status(),
-                'response' => $response->json()
-            ]);
+            // Log::info('Shadowfax Tracking Response', [
+            //     'awb_number' => $awbNumber,
+            //     'status' => $response->status(),
+            //     'response' => $response->json()
+            // ]);
 
              if ($response->successful()) {
                 $resData = $response->json();
