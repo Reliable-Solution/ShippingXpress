@@ -945,9 +945,12 @@ class ShopifyController extends Controller
             'auth_id' => Auth::id()
         ]);
 
-        // 1. If store ALREADY exists in database -> Show Embedded App Dashboard
+        // 1. If store ALREADY exists in database
         if ($integration && $integration->access_token) {
-            return view('shopify.index', compact('shop'));
+            if (Auth::check()) {
+                return redirect()->route('dashboard');
+            }
+            return redirect()->route('login', ['shop' => $shop])->with('info', 'Please log in to your ShippingXpress account.');
         }
 
         // 2. If store does NOT exist in database -> Initiate OAuth for installation
