@@ -255,6 +255,10 @@ class ShopifyController extends Controller
                     }
 
                     // Fallback to top-level totalWeight (Shopify returns totalWeight in grams) if line items weight is 0
+                    if ($totalWeightGrams == 0 && isset($order['totalWeight']) && (float)$order['totalWeight'] > 0) {
+                        $totalWeightGrams = (float)$order['totalWeight'];
+                    }
+
                     $totalTax = (float) ($order['totalTaxSet']['shopMoney']['amount'] ?? 0);
 
                     Log::info("Shopify Order Sync Processing", [
@@ -353,13 +357,34 @@ class ShopifyController extends Controller
                                 ?? null;
 
 
+                            $wVal = (float) ($item['weight']['value'] ?? 0);
+                            $wUnit = strtoupper($item['weight']['unit'] ?? 'KILOGRAMS');
+                            switch ($wUnit) {
+                                case 'GRAMS':
+                                case 'G':
+                                    $itemWeightInKg = $wVal / 1000;
+                                    break;
+                                case 'POUNDS':
+                                case 'LB':
+                                case 'LBS':
+                                    $itemWeightInKg = $wVal * 0.45359237;
+                                    break;
+                                case 'OUNCES':
+                                case 'OZ':
+                                    $itemWeightInKg = $wVal * 0.0283495;
+                                    break;
+                                default:
+                                    $itemWeightInKg = $wVal;
+                                    break;
+                            }
+
                             ProductMaster::create([
                                 'user_id' => $integration->user_id,
                                 'product_sku' => $sku,
                                 'product_name' => $item['title'],
                                 'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
                                 'product_image' => $imageUrl,
-                                'productweight'=> round($totalWeightGrams, 2),
+                                'productweight'=> round($itemWeightInKg, 4),
                                 'courier_id' => $courier->id,
                                 'status' => 1,
                                 'virtual_product' => 0,
@@ -642,13 +667,16 @@ class ShopifyController extends Controller
                                 );
                             }
 
+                            $itemGrams = (float) ($item['grams'] ?? 0);
+                            $itemWeightInKg = $itemGrams > 0 ? ($itemGrams / 1000) : 0;
+
                             ProductMaster::create([
                                 'user_id' => $integration->user_id,
                                 'product_sku' => $sku,
                                 'product_name' => $item['title'],
                                 'product_price' => $item['price'] ?? 0,
                                 'product_image' => $imageUrl,
-                                'productweight'=> round($totalWeightGrams, 2),
+                                'productweight'=> round($itemWeightInKg, 4),
                                 'courier_id' => $courier->id,
                                 'status' => 1,
                                 'virtual_product' => 0,

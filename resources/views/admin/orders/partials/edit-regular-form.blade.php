@@ -155,7 +155,7 @@ $moduleName = 'Edit Order ';
                 <div class="card-header">
                     <h5 class="mb-0">{{ __('Billing Information') }}</h5>
                     <br>
-                    <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" {{ (!isset($courier->billingDetail->same_as_shipping) || empty($courier->billingDetail->same_as_shipping) || $courier->billingDetail->same_as_shipping == 'YES') ? 'checked' : '' }}>
+                    <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" {{ (isset($courier->billingDetail->same_as_shipping) && strtoupper($courier->billingDetail->same_as_shipping) === 'YES') ? 'checked' : '' }}>
                     <em>{{ __('Check this box if Shipping and Billing Information are the same.') }}</em>
                 </div>
                 <div class="card-body">

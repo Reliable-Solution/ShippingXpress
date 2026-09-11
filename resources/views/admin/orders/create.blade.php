@@ -771,6 +771,25 @@ $moduleName = 'Create Order';
             }
         });
 
+        function syncShippingToBilling() {
+            if ($("#toshipping_checkbox").prop('checked') == true) {
+                $("#billing_shipping_name").val($("#shipping_name").val());
+                $("#billing_shipping_lname").val($("#shipping_lname").val());
+                $("#billing_shipping_company_name").val($("#shipping_company_name").val());
+                $("#billing_shipping_address_1").val($("#shipping_address_1").val());
+                $("#billing_shipping_address_2").val($("#shipping_address_2").val());
+                $("#billing_shipping_pincode").val($("#shipping_pincode").val());
+                $("#billing_shipping_getcity").val($("#shipping_getcity").val());
+                $("#billing_shipping_getstate").val($("#shipping_getstate").val());
+                $("#billing_shipping_phone").val($("#shipping_phone").val());
+                $("#billing_shipping_Alternative_phoneno").val($("#shipping_Alternative_phoneno").val());
+            }
+        }
+
+        $("#toshipping_checkbox").on("change click", function() {
+            syncShippingToBilling();
+        });
+
     });
 
     function alertFunction() {
@@ -875,12 +894,19 @@ $moduleName = 'Create Order';
     $('.shipping-billing-pincode').change(function() {
         var _eThis = $(this);
         var pincode = _eThis.val();
+        var isSameAsShipping = $("#toshipping_checkbox").prop('checked') == true;
+        var isShippingInput = _eThis.attr('id') === 'shipping_pincode';
+
         if (pincode == '') {
             if (_eThis.closest('.card').find('.city').val() != '') {
                 _eThis.closest('.card').find('.city').val('');
             }
             if (_eThis.closest('.card').find('.state').val() != '') {
                 _eThis.closest('.card').find('.state').val('');
+            }
+            if (isShippingInput && isSameAsShipping) {
+                $("#billing_shipping_getcity").val('');
+                $("#billing_shipping_getstate").val('');
             }
         } else {
             var ajaxUrl = "{{ route('get_city_state', ':pincode') }}";
@@ -895,10 +921,12 @@ $moduleName = 'Create Order';
                     if (data == '') {
                         if (_eThis.closest('.card').find('.city').val() != '') {
                             _eThis.closest('.card').find('.city').val('');
-                            $("#billing_shipping_getcity").val('');
                         }
                         if (_eThis.closest('.card').find('.state').val() != '') {
                             _eThis.closest('.card').find('.state').val('');
+                        }
+                        if (isShippingInput && isSameAsShipping) {
+                            $("#billing_shipping_getcity").val('');
                             $("#billing_shipping_getstate").val('');
                         }
                         return false;
@@ -909,11 +937,15 @@ $moduleName = 'Create Order';
                         }
                         if (getData.city != '' && _eThis.closest('.card').find('.city').val() != getData.city) {
                             _eThis.closest('.card').find('.city').val(getData.city);
-                            $("#billing_shipping_getcity").val(getData.city);
+                            if (isShippingInput && isSameAsShipping) {
+                                $("#billing_shipping_getcity").val(getData.city);
+                            }
                         }
                         if (getData.state != '' && _eThis.closest('.card').find('.state').val() != getData.state) {
                             _eThis.closest('.card').find('.state').val(getData.state);
-                            $("#billing_shipping_getstate").val(getData.state);
+                            if (isShippingInput && isSameAsShipping) {
+                                $("#billing_shipping_getstate").val(getData.state);
+                            }
                         }
                     }
                 },
@@ -947,36 +979,31 @@ $moduleName = 'Create Order';
                         $('.loader-main').hide();
                         if (response.success && response.data && response.data.billing_detail) {
                             var billing = response.data.billing_detail;
-                            // Fill billing fields
-                            $('#billing_shipping_name').val(billing.first_name || '');
+                            var isSameAsShipping = $("#toshipping_checkbox").prop('checked') == true;
+
                             $('#shipping_name').val(billing.first_name || '');
-
-                            $('#billing_shipping_lname').val(billing.last_name || '');
                             $('#shipping_lname').val(billing.last_name || '');
-
-                            $('#billing_shipping_company_name').val(billing.company_name || '');
                             $('#shipping_company_name').val(billing.company_name || '');
-
-                            $('#billing_shipping_address_1').val(billing.address_1 || '');
                             $('#shipping_address_1').val(billing.address_1 || '');
-
-                            $('#billing_shipping_address_2').val(billing.address_2 || '');
                             $('#shipping_address_2').val(billing.address_2 || '');
-
-                            $('#billing_shipping_pincode').val(billing.pin_code || '');
                             $('#shipping_pincode').val(billing.pin_code || '');
-
-                            $('#billing_shipping_getcity').val(billing.city || '');
                             $('#shipping_getcity').val(billing.city || '');
-
-                            $('#billing_shipping_getstate').val(billing.state || '');
                             $('#shipping_getstate').val(billing.state || '');
-
-                            $('#billing_shipping_phone').val(billing.phone || '');
                             $('#shipping_phone').val(billing.phone || '');
-
-                            $('#billing_shipping_Alternative_phoneno').val(billing.Alternative_phoneNo || billing.Alternative_phoneno || '');      
                             $('#shipping_Alternative_phoneno').val(billing.Alternative_phoneNo || billing.Alternative_phoneno || '');
+
+                            if (isSameAsShipping) {
+                                $('#billing_shipping_name').val(billing.first_name || '');
+                                $('#billing_shipping_lname').val(billing.last_name || '');
+                                $('#billing_shipping_company_name').val(billing.company_name || '');
+                                $('#billing_shipping_address_1').val(billing.address_1 || '');
+                                $('#billing_shipping_address_2').val(billing.address_2 || '');
+                                $('#billing_shipping_pincode').val(billing.pin_code || '');
+                                $('#billing_shipping_getcity').val(billing.city || '');
+                                $('#billing_shipping_getstate').val(billing.state || '');
+                                $('#billing_shipping_phone').val(billing.phone || '');
+                                $('#billing_shipping_Alternative_phoneno').val(billing.Alternative_phoneNo || billing.Alternative_phoneno || '');
+                            }
                         }
                     },
                 });
