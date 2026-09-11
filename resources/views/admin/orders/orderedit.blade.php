@@ -161,7 +161,7 @@
           <div class="card-header">
               <h5 class="mb-0">{{ __('Billing Information') }}</h5>
               <br>
-              <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" {{ !empty($couriersBillingData) && $couriersBillingData[0]->same_as_shipping=='YES'?'checked':'' }}>
+              <input type="checkbox" id="toshipping_checkbox" name="toshipping_checkbox" {{ (!empty($couriersBillingData) && isset($couriersBillingData[0]->same_as_shipping) && strtoupper($couriersBillingData[0]->same_as_shipping) === 'YES') ? 'checked' : '' }}>
               <em>{{ __('Check this box if Shipping and Billing Information are the same.') }}</em>
           </div>
           <div class="card-body ">
@@ -450,6 +450,25 @@
                 $("#billing_shipping_Alternative_phoneno").val(firstNameValue);
             }
         });
+
+        function syncShippingToBilling() {
+            if ($("#toshipping_checkbox").prop('checked') == true) {
+                $("#billing_shipping_name").val($("#shipping_name").val());
+                $("#billing_shipping_lname").val($("#shipping_lname").val());
+                $("#billing_shipping_company_name").val($("#shipping_company_name").val());
+                $("#billing_shipping_address_1").val($("#shipping_address_1").val());
+                $("#billing_shipping_address_2").val($("#shipping_address_2").val());
+                $("#billing_shipping_pincode").val($("#shipping_pincode").val());
+                $("#billing_shipping_getcity").val($("#shipping_getcity").val());
+                $("#billing_shipping_getstate").val($("#shipping_getstate").val());
+                $("#billing_shipping_phone").val($("#shipping_phone").val());
+                $("#billing_shipping_Alternative_phoneno").val($("#shipping_Alternative_phoneno").val());
+            }
+        }
+
+        $("#toshipping_checkbox").on("change click", function() {
+            syncShippingToBilling();
+        });
     });
     function alertFunction() {
         var total_weight = $("#weight").val();
@@ -472,18 +491,14 @@
         var totalsum = sum / 5000;
         var weight = (totalsum * 1000);
 
-        if (weight >= 50001){
+        if (weight >= 50001) {
             $("#errmsgbox").html("<b>Note:</b> Enter weight is greater then 50 kg please cross verify before order created");
         }
     }
 
-    $(document).ready(function () {
+    $(document).ready(function() {
         $('.calculate_vol_weight').trigger('change');
-        <?php
-            if(!empty($couriersBillingData) && $couriersBillingData[0]->same_as_shipping=='YES'){
-        ?>
         $("#toshipping_checkbox").trigger('change');
-        <?php }?>
     });
 
     $('.calculate_vol_weight').on("keyup, change", function() {
@@ -527,12 +542,19 @@
     $('.shipping-billing-pincode').change(function() {
         var _eThis = $(this);
         var pincode = _eThis.val();
+        var isSameAsShipping = $("#toshipping_checkbox").prop('checked') == true;
+        var isShippingInput = _eThis.attr('id') === 'shipping_pincode';
+
         if (pincode == '') {
             if (_eThis.closest('.card').find('.city').val() != '') {
                 _eThis.closest('.card').find('.city').val('');
             }
             if (_eThis.closest('.card').find('.state').val() != '') {
                 _eThis.closest('.card').find('.state').val('');
+            }
+            if (isShippingInput && isSameAsShipping) {
+                $("#billing_shipping_getcity").val('');
+                $("#billing_shipping_getstate").val('');
             }
         } else {
             var ajaxUrl = "{{ route('get_city_state', ':pincode') }}";
@@ -551,6 +573,10 @@
                         if (_eThis.closest('.card').find('.state').val() != '') {
                             _eThis.closest('.card').find('.state').val('');
                         }
+                        if (isShippingInput && isSameAsShipping) {
+                            $("#billing_shipping_getcity").val('');
+                            $("#billing_shipping_getstate").val('');
+                        }
                         return false;
                     } else {
                         var getData = data;
@@ -559,9 +585,15 @@
                         }
                         if (getData.city != '' && _eThis.closest('.card').find('.city').val() != getData.city) {
                             _eThis.closest('.card').find('.city').val(getData.city);
+                            if (isShippingInput && isSameAsShipping) {
+                                $("#billing_shipping_getcity").val(getData.city);
+                            }
                         }
                         if (getData.state != '' && _eThis.closest('.card').find('.state').val() != getData.state) {
                             _eThis.closest('.card').find('.state').val(getData.state);
+                            if (isShippingInput && isSameAsShipping) {
+                                $("#billing_shipping_getstate").val(getData.state);
+                            }
                         }
                     }
                 },

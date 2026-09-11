@@ -653,6 +653,24 @@
                 $("#billing_shipping_phone").val(firstNameValue);
             }
         });
+
+        function syncShippingToBilling() {
+            if ($("#toshipping_checkbox").prop('checked') == true) {
+                $("#billing_shipping_name").val($("#shipping_name").val());
+                $("#billing_shipping_lname").val($("#shipping_lname").val());
+                $("#billing_shipping_company_name").val($("#shipping_company_name").val());
+                $("#billing_shipping_address_1").val($("#shipping_address_1").val());
+                $("#billing_shipping_address_2").val($("#shipping_address_2").val());
+                $("#billing_shipping_pincode").val($("#shipping_pincode").val());
+                $("#billing_shipping_getcity").val($("#shipping_getcity").val());
+                $("#billing_shipping_getstate").val($("#shipping_getstate").val());
+                $("#billing_shipping_phone").val($("#shipping_phone").val());
+            }
+        }
+
+        $("#toshipping_checkbox").on("change click", function() {
+            syncShippingToBilling();
+        });
     });
 
     function alertFunction() {
@@ -732,12 +750,19 @@
     $('.shipping-billing-pincode').change(function() {
         var _eThis = $(this);
         var pincode = _eThis.val();
+        var isSameAsShipping = $("#toshipping_checkbox").prop('checked') == true;
+        var isShippingInput = _eThis.attr('id') === 'shipping_pincode';
+
         if (pincode == '') {
             if (_eThis.closest('.card').find('.city').val() != '') {
                 _eThis.closest('.card').find('.city').val('');
             }
             if (_eThis.closest('.card').find('.state').val() != '') {
                 _eThis.closest('.card').find('.state').val('');
+            }
+            if (isShippingInput && isSameAsShipping) {
+                $("#billing_shipping_getcity").val('');
+                $("#billing_shipping_getstate").val('');
             }
         } else {
             var ajaxUrl = "{{ route('get_city_state', ':pincode') }}";
@@ -752,10 +777,12 @@
                     if (data == '') {
                         if (_eThis.closest('.card').find('.city').val() != '') {
                             _eThis.closest('.card').find('.city').val('');
-                            $("#billing_shipping_getcity").val('');
                         }
                         if (_eThis.closest('.card').find('.state').val() != '') {
                             _eThis.closest('.card').find('.state').val('');
+                        }
+                        if (isShippingInput && isSameAsShipping) {
+                            $("#billing_shipping_getcity").val('');
                             $("#billing_shipping_getstate").val('');
                         }
                         return false;
@@ -766,11 +793,15 @@
                         }
                         if (getData.city != '' && _eThis.closest('.card').find('.city').val() != getData.city) {
                             _eThis.closest('.card').find('.city').val(getData.city);
-                            $("#billing_shipping_getcity").val(getData.city);
+                            if (isShippingInput && isSameAsShipping) {
+                                $("#billing_shipping_getcity").val(getData.city);
+                            }
                         }
                         if (getData.state != '' && _eThis.closest('.card').find('.state').val() != getData.state) {
                             _eThis.closest('.card').find('.state').val(getData.state);
-                            $("#billing_shipping_getstate").val(getData.state);
+                            if (isShippingInput && isSameAsShipping) {
+                                $("#billing_shipping_getstate").val(getData.state);
+                            }
                         }
                     }
                 },
