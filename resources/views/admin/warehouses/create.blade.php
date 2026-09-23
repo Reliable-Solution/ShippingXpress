@@ -237,6 +237,27 @@ $moduleName = 'create Warehouse';
                 </div>
                 <div class="col-md-12">
                   <div class="form-check">
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_sku]"
+                           id="Hide_sku" value="1" {{ old('label_settings.Hide_sku') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_sku">Hide SKU in Label</label>
+                  </div>
+                </div>
+                <div class="col-md-12">
+                  <div class="form-check">
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_quantity]"
+                           id="Hide_quantity" value="1" {{ old('label_settings.Hide_quantity') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_quantity">Hide Quantity in Label</label>
+                  </div>
+                </div>
+                <div class="col-md-12">
+                  <div class="form-check">
+                    <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_discount]"
+                           id="Hide_discount" value="1" {{ old('label_settings.Hide_discount') ? 'checked' : '' }}>
+                    <label class="form-check-label" for="Hide_discount">Hide Discount in Label</label>
+                  </div>
+                </div>
+                <div class="col-md-12">
+                  <div class="form-check">
                     <input class="form-check-input label-setting-check" type="checkbox" name="label_settings[Hide_amount]"
                            id="Hide_amount" value="1" {{ old('label_settings.Hide_amount') ? 'checked' : '' }}>
                     <label class="form-check-label" for="Hide_amount">Hide Amount in Label</label>
@@ -332,6 +353,8 @@ document.addEventListener('DOMContentLoaded', function() {
         'Hide_warehouse_address': 'preview-warehouse-address',
         'Hide_warehouse_mobile_number': 'preview-warehouse-mobile',
         'Hide_product_details': 'preview-product-section',
+        'Hide_sku': 'preview-sku-span',
+        'Hide_quantity': 'preview-qty-span',
         'Hide_amount': 'preview-amount-box',
         'Hide_dimensions': 'preview-weight-box',
         'Hide_logo': 'preview-logo-box',
@@ -360,6 +383,8 @@ document.addEventListener('DOMContentLoaded', function() {
             const updatePreview = () => {
                 if (checkId === 'Hide_product_details') {
                     previewSection.style.display = checkbox.checked ? 'none' : 'table-row';
+                } else if (checkId === 'Hide_sku' || checkId === 'Hide_quantity') {
+                    previewSection.style.display = checkbox.checked ? 'none' : 'inline';
                 } else {
                     previewSection.style.display = checkbox.checked ? 'none' : 'block';
                 }
@@ -368,6 +393,20 @@ document.addEventListener('DOMContentLoaded', function() {
             updatePreview(); // Initial state
         }
     });
+
+    // Handle discount hide in preview table
+    const hideDiscountCheck = document.getElementById('Hide_discount');
+    const previewDiscountTh = document.getElementById('preview-discount-th');
+    const previewDiscountTd = document.getElementById('preview-discount-td');
+    if (hideDiscountCheck && previewDiscountTh && previewDiscountTd) {
+        const updateDiscountPreview = () => {
+            const displayVal = hideDiscountCheck.checked ? 'none' : '';
+            previewDiscountTh.style.display = displayVal;
+            previewDiscountTd.style.display = displayVal;
+        };
+        hideDiscountCheck.addEventListener('change', updateDiscountPreview);
+        updateDiscountPreview();
+    }
 
     // Handle logo preview
     const logoInput = document.getElementById('label_logo');

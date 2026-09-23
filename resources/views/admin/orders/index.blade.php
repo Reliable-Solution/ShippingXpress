@@ -999,6 +999,10 @@ $moduleName = 'Orders';
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-md-6">
+                            <label class="form-label" id="update_order_identifier_label">Shopify Id</label>
+                            <input type="text" name="spid" id="update_spid" class="form-control" readonly tabindex="-1" style="background-color: #e9ecef; cursor: not-allowed; pointer-events: none;">
+                        </div>
+                        <div class="col-md-6">
                             <label class="form-label">Waybill (AWB)</label>
                             <input type="text" name="waybill" id="update_waybill" class="form-control" readonly>
                         </div>
@@ -2895,6 +2899,15 @@ $moduleName = 'Orders';
 
     function openUpdateDelhiveryModal(data) {
         $('#update_order_id').val(data.id);
+
+        if (data.spid && data.spid.trim() !== '') {
+            $('#update_order_identifier_label').text('Shopify Id');
+            $('#update_spid').val(data.spid);
+        } else {
+            $('#update_order_identifier_label').text('Order ID');
+            $('#update_spid').val(data.order_id || data.vendor_order_no || '');
+        }
+
         $('#update_waybill').val(data.awb);
         $('#update_name').val(data.name);
         $('#update_phone').val(data.phone);

@@ -3077,6 +3077,9 @@ class XpressbeeController extends Controller
         $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$_GET['orderId'];
         $courierProductData = collect(DB::select($courierProductSql))->groupBy('courier_id');
 
+        $courierProductMasterSql = "SELECT * FROM `product_master` WHERE courier_id=".$_GET['orderId'];
+        $courierProductMastersData = collect(DB::select($courierProductMasterSql))->groupBy('courier_id');
+
         $courierShippingSql="SELECT * FROM `courier_shipping_details` WHERE courier_id=".$_GET['orderId'];
         $courierShippingData = collect(DB::select($courierShippingSql))->keyBy('courier_id');
 
@@ -3084,7 +3087,7 @@ class XpressbeeController extends Controller
         $settingData = DB::select($settingSql);
 
         $view = $request->query('label_size') == '4x4' ? 'admin.orders.label_4x4' : 'admin.orders.label_new_format';
-        return view($view, compact('settingData', 'courierDetailsNew', 'courierProductData', 'courierShippingData'));
+        return view($view, compact('settingData', 'courierDetailsNew', 'courierProductData', 'courierShippingData', 'courierProductMastersData'));
     }
 
     public function labelPrintAll(Request $request)
@@ -3097,6 +3100,9 @@ class XpressbeeController extends Controller
         $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id IN (".$orderId.")";
         $courierProductData = collect(DB::select($courierProductSql))->groupBy('courier_id');
 
+        $courierProductMasterSql = "SELECT * FROM `product_master` WHERE courier_id IN (".$orderId.")";
+        $courierProductMastersData = collect(DB::select($courierProductMasterSql))->groupBy('courier_id');
+
         $courierShippingSql="SELECT * FROM `courier_shipping_details` WHERE courier_id IN (".$orderId.")";
         $courierShippingData = collect(DB::select($courierShippingSql))->keyBy('courier_id');
 
@@ -3104,7 +3110,7 @@ class XpressbeeController extends Controller
         $settingData = DB::select($settingSql);
         
         $view = $request->query('label_size') == '4x4' ? 'admin.orders.label_4x4' : 'admin.orders.label_new_format';
-        return view($view, compact('settingData', 'courierDetailsNew', 'courierShippingData', 'courierProductData'));
+        return view($view, compact('settingData', 'courierDetailsNew', 'courierShippingData', 'courierProductData', 'courierProductMastersData'));
     }
 
     public function labelPrintMobile()
@@ -3122,6 +3128,9 @@ class XpressbeeController extends Controller
         $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$courierDetailsNew[0]->id;
         $courierProductData = DB::select($courierProductSql);
 
+        $courierProductMasterSql = "SELECT * FROM `product_master` WHERE courier_id=".$courierDetailsNew[0]->id;
+        $courierProductMastersData = DB::select($courierProductMasterSql);
+
         $courierShippingSql="SELECT * FROM `courier_shipping_details` WHERE courier_id=".$courierDetailsNew[0]->id;
         $courierShippingData = DB::select($courierShippingSql);
 
@@ -3130,7 +3139,7 @@ class XpressbeeController extends Controller
 
         $awbno = $_GET['awbno'];
 
-        return view('admin.orders.label_new_format_mobile',compact('settingData','courierDetailsNew','courierProductData','courierShippingData','awbno'));
+        return view('admin.orders.label_new_format_mobile',compact('settingData','courierDetailsNew','courierProductData','courierShippingData','courierProductMastersData','awbno'));
     }
 
     public function labelDownload()

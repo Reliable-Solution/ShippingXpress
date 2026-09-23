@@ -62,16 +62,22 @@
                             <table class="product-table" style="width: 100%; border-collapse: collapse; margin-top: 2px;">
                                 <thead style="background: #f0f0f0;">
                                     <tr>
-                                        <th style="width: 60%; border: 1px solid #000; padding: 2px 4px; font-size: 9px; text-align: left;">Product</th>
-                                        <th style="width: 20%; border: 1px solid #000; padding: 2px 4px; font-size: 9px; text-align: right;">Price</th>
-                                        <th style="width: 20%; border: 1px solid #000; padding: 2px 4px; font-size: 9px; text-align: right;">Total</th>
+                                        <th style="border: 1px solid #000; padding: 2px 4px; font-size: 8px; text-align: left;">Product</th>
+                                        <th style="border: 1px solid #000; padding: 2px 4px; font-size: 8px; text-align: right;">Price</th>
+                                        <th id="preview-discount-th" style="border: 1px solid #000; padding: 2px 4px; font-size: 8px; text-align: right;">Discount</th>
+                                        <th style="border: 1px solid #000; padding: 2px 4px; font-size: 8px; text-align: right;">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td style="border: 1px solid #000; padding: 2px 4px; font-size: 8px;">Sample Product - (Qty: 1)</td>
+                                        <td style="border: 1px solid #000; padding: 2px 4px; font-size: 8px;">
+                                            Sample Product 
+                                            <span id="preview-qty-span">- (Qty: 1)</span>
+                                            <span id="preview-sku-span">- (Sku: SKU001)</span>
+                                        </td>
                                         <td style="border: 1px solid #000; padding: 2px 4px; font-size: 8px; text-align: right;">1,500.00</td>
-                                        <td style="border: 1px solid #000; padding: 2px 4px; font-size: 8px; text-align: right;">1,500.00</td>
+                                        <td id="preview-discount-td" style="border: 1px solid #000; padding: 2px 4px; font-size: 8px; text-align: right;">100.00</td>
+                                        <td style="border: 1px solid #000; padding: 2px 4px; font-size: 8px; text-align: right;">1,400.00</td>
                                     </tr>
                                 </tbody>
                             </table>

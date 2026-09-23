@@ -122,6 +122,7 @@ class CourierOrderController extends Controller
                         $query->where(function ($q) use ($search) {
                             $q->where('couriers.order_id', 'like', "%{$search}%")
                               ->orWhere('couriers.shopify_id', 'like', "%{$search}%")
+                              ->orWhere('couriers.spid', 'like', "%{$search}%")
                               ->orWhere('couriers.wc_id', 'like', "%{$search}%")
                               ->orWhere('couriers.awb_number', 'like', "%{$search}%")
                               ->orWhere('couriers.vendor_order_no', 'like', "%{$search}%")
@@ -166,6 +167,7 @@ class CourierOrderController extends Controller
                                         $query->where(function($q) use ($searchValue) {
                                             $q->where('order_id', 'like', "%{$searchValue}%")
                                               ->orWhere('shopify_id', 'like', "%{$searchValue}%")
+                                              ->orWhere('spid', 'like', "%{$searchValue}%")
                                               ->orWhere('wc_id', 'like', "%{$searchValue}%")
                                               ->orWhere('awb_number', 'like', "%{$searchValue}%");
                                         });
@@ -234,8 +236,8 @@ class CourierOrderController extends Controller
 
                 ->addColumn('order_id', function ($row) {
                     $html = '<div><strong>ID:</strong> ' . ($row->order_id ?? '-') . '</div>';
-                    if (stripos($row->channels, 'Shopify') !== false && !empty($row->shopify_id)) {
-                        $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>Shopify ID:</strong> ' . $row->shopify_id . '</div>';
+                    if (stripos($row->channels, 'Shopify') !== false && !empty($row->spid)) {
+                        $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>Shopify ID:</strong> ' . $row->spid . '</div>';
                     } elseif (stripos($row->channels, 'WooCommerce') !== false && !empty($row->wc_id)) {
                         $html .= '<div style="font-size: 11px; color: #566a7f;"><strong>WooCommerce ID:</strong> ' . $row->wc_id . '</div>';
                     }
@@ -289,7 +291,25 @@ class CourierOrderController extends Controller
                 })
 
                 ->addColumn('grand_total', function ($row) {
-                    $total = (float) ($row->grand_total ?? 0) + (float) ($row->tax_amount ?? 0);
+                    $productMasters = $row->productMasters ?? collect();
+                    $totalProductNetPrice = 0;
+                    foreach ($row->products ?? [] as $index => $product) {
+                        $matchedMaster = $productMasters->where('product_sku', $product->sku)->first() 
+                            ?? $productMasters->get($index);
+                        $itemDiscount = (float) ($matchedMaster->product_discount ?? 0);
+                        $itemGrossPrice = (float) $product->amount * (int) $product->qty;
+                        $itemNetPrice = max(0, $itemGrossPrice - $itemDiscount);
+                        $totalProductNetPrice += $itemNetPrice;
+                    }
+
+                    $grandTotal = $totalProductNetPrice 
+                        - (float)($row->discount ?? 0)
+                        + (float)($row->tax_amount ?? 0)
+                        + (float)($row->cod_charges ?? 0)
+                        + (float)($row->shopify_shipping_charges ?? 0)
+                        + (float)($row->shipping_charges ?? 0);
+
+                    $total = max(0, $grandTotal);
                     $html = '<div><strong>Amount:</strong> ' . number_format($total, 2, '.', '') . '</div>';
                     $methodText = e($row->payment_method ?? '-');
                     if ($row->transport_mode == 'Surface') {
@@ -386,6 +406,9 @@ class CourierOrderController extends Controller
                     if ($row->courier_company == 'delhivery' && !empty($row->awb_number) && in_array($row->courier_status, [1, 5, 14])) {
                         $orderData = [
                             'id' => $row->id,
+                            'order_id' => $row->order_id,
+                            'spid' => $row->spid ?? null,
+                            'vendor_order_no' => $row->vendor_order_no ?? null,
                             'awb' => $row->awb_number,
                             'name' => ($row->shippingDetail->first_name ?? '') . ' ' . ($row->shippingDetail->last_name ?? ''),
                             'phone' => $row->shippingDetail->phone ?? '',
@@ -500,7 +523,7 @@ class CourierOrderController extends Controller
         $userType = Auth::user()->type;
         $type = $request->input('type', '');
 
-        $query = Courier::with(['billingDetail', 'shippingDetail', 'firstProduct', 'products', 'vendor'])
+        $query = Courier::with(['billingDetail', 'shippingDetail', 'firstProduct', 'products', 'productMasters', 'vendor'])
             ->where('is_deleted', 0)
             ->selectRaw('couriers.*, (SELECT SUM(qty * amount) FROM courier_products WHERE courier_products.courier_id = couriers.id) as grand_total');
 

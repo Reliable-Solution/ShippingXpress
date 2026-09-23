@@ -2051,6 +2051,11 @@ class HomeController extends Controller
             // If user came via Shopify App installation flow, link the store automatically
             if ($pendingShopify = Session::get('pending_shopify_integration')) {
                 try {
+                    // Remove old store(s) for this user to ensure only 1 store is connected per user
+                    ShopifyIntegration::where('user_id', $user->id)
+                        ->where('shop_url', '!=', $pendingShopify['shop_url'])
+                        ->delete();
+
                     $integration = ShopifyIntegration::updateOrCreate(
                         ['user_id' => $user->id, 'shop_url' => $pendingShopify['shop_url']],
                         [

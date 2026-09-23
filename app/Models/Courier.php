@@ -22,6 +22,7 @@ class Courier extends Model
         'volumetric_weight',
         'vol_weight',
         'shipping_charges',
+        'shopify_shipping_charges',
         'cod_charges',
         'cod_amt',
         'tax_amount',
@@ -41,6 +42,7 @@ class Courier extends Model
         'seller_name',
         'is_deleted',
         'shopify_id',
+        'spid',
         'channels',
         'wc_id',
         'error',
@@ -99,6 +101,11 @@ class Courier extends Model
     public function products()
     {
         return $this->hasMany(CourierProduct::class);
+    }
+
+    public function productMasters()
+    {
+        return $this->hasMany(ProductMaster::class, 'courier_id');
     }
 
     /**

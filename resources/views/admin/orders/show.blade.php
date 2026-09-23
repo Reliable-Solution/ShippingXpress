@@ -123,6 +123,12 @@ if ($zone === 'within_city') {
                                         <strong>Order No:</strong>
                                         <p>{{ $courier->order_id }}</p>
                                     </div>
+                                    @if(!empty($courier->spid))
+                                    <div class="col-md-3">
+                                        <strong>Shopify Order No (SPID):</strong>
+                                        <p>{{ $courier->spid }}</p>
+                                    </div>
+                                    @endif
                                     <div class="col-md-3">
                                         <strong>Order Date:</strong>
                                         <p>{{ \Carbon\Carbon::createFromFormat('Y-m-d H:i:s', $courier->created_at)->format('M d, Y H:i A') }}</p>
@@ -254,36 +260,70 @@ if ($zone === 'within_city') {
                                         <th>SKU</th>
                                         <th class="text-center">Quantity</th>
                                         <th class="text-end">Price</th>
+                                        <th class="text-end">Discount</th>
                                         <th class="text-end">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($courier->products ?? [] as $product)
-                                    <tr>
-                                        <td>{{ $product->name }}</td>
-                                        <td>{{ $product->sku ?? 'N/A' }}</td>
-                                        <td class="text-center">{{ $product->qty }}</td>
-                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ $product->amount }}</td>
-                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ $product->total }}</td>
-                                    </tr>
+                                    @php
+                                        $productMasters = $courier->productMasters ?? collect();
+                                        $totalProductNetPrice = 0;
+                                    @endphp
+                                    @foreach($courier->products ?? [] as $index => $product)
+                                        @php
+                                            $matchedMaster = $productMasters->where('product_sku', $product->sku)->first() 
+                                                ?? $productMasters->get($index);
+                                            $itemDiscount = (float) ($matchedMaster->product_discount ?? 0);
+                                            $itemGrossPrice = (float) $product->amount * (int) $product->qty;
+                                            $itemNetPrice = max(0, $itemGrossPrice - $itemDiscount);
+                                            $totalProductNetPrice += $itemNetPrice;
+                                        @endphp
+                                        <tr>
+                                            <td>{{ $product->name }}</td>
+                                            <td>{{ $product->sku ?? 'N/A' }}</td>
+                                            <td class="text-center">{{ $product->qty }}</td>
+                                            <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format($product->amount, 2) }}</td>
+                                            <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format($itemDiscount, 2) }}</td>
+                                            <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format($itemNetPrice, 2) }}</td>
+                                        </tr>
                                     @endforeach
                                 </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td colspan="4" class="text-end"><strong>Shipping Charge:</strong></td>
-                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ $courier->shipping_charges }}</td>
+                                        <td colspan="5" class="text-end"><strong>Total Product Price:</strong></td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format($totalProductNetPrice, 2) }}</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="4" class="text-end"><strong>COD Charge:</strong></td>
-                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ $courier->cod_charges ?? 0 }}</td>
+                                        <td colspan="5" class="text-end"><strong>Shopify Discount:</strong></td>
+                                        <td class="text-end">- {{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->discount ?? 0), 2) }}</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="4" class="text-end"><strong>Tax Amount:</strong></td>
-                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ $courier->tax_amount ?? 0 }}</td>
+                                        <td colspan="5" class="text-end"><strong>Tax Amount:</strong></td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->tax_amount ?? 0), 2) }}</td>
                                     </tr>
+                                    <tr>
+                                        <td colspan="5" class="text-end"><strong>COD Charges:</strong></td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->cod_charges ?? 0), 2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="5" class="text-end"><strong>Shopify Shipping Charges:</strong></td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->shopify_shipping_charges ?? 0), 2) }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td colspan="5" class="text-end"><strong>Shipping Charges:</strong></td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->shipping_charges ?? 0), 2) }}</td>
+                                    </tr>
+                                    @php
+                                        $grandTotal = $totalProductNetPrice 
+                                            - (float)($courier->discount ?? 0)
+                                            + (float)($courier->tax_amount ?? 0)
+                                            + (float)($courier->cod_charges ?? 0)
+                                            + (float)($courier->shopify_shipping_charges ?? 0)
+                                            + (float)($courier->shipping_charges ?? 0);
+                                    @endphp
                                     <tr class="table-active">
-                                        <td colspan="4" class="text-end"><strong>Grand Total:</strong></td>
-                                        <td class="text-end"><strong>{{ env('CURRENCY', 'Rs.') }} {{ $courier->grand_total + $courier->shipping_charges + ($courier->cod_charges ?? 0) + ($courier->tax_amount ?? 0) }}</strong></td>
+                                        <td colspan="5" class="text-end"><strong>Grand Total:</strong></td>
+                                        <td class="text-end"><strong>{{ env('CURRENCY', 'Rs.') }} {{ number_format(max(0, $grandTotal), 2) }}</strong></td>
                                     </tr>
                                 </tfoot>
                             </table>
