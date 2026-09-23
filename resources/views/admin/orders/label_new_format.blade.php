@@ -55,14 +55,18 @@
         padding: 5px 0;
     }
     .barcode-img {
-        max-width: 90%;
-        height: 50px;
+        max-width: 95%;
+        height: 55px;
+    }
+    .awb-barcode-img {
+        max-width: 98%;
+        height: 70px;
     }
     .barcode-text {
-        font-size: 14px;
+        font-size: 15px;
         font-weight: bold;
         letter-spacing: 2px;
-        margin-top: 2px;
+        margin-top: 3px;
     }
     .payment-box {
         text-align: center;
@@ -108,15 +112,34 @@
                 $settings = isset($order->label_settings) ? json_decode($order->label_settings, true) : [];
                 
                 $orderProducts = isset($courierProductData[$order->id]) ? $courierProductData[$order->id] : [];
-                $totalAmount = 0;
-                foreach($orderProducts as $p) {
-                    $totalAmount += ($p->amount * $p->qty);
+                $productMasters = isset($courierProductMastersData[$order->id]) ? collect($courierProductMastersData[$order->id]) : collect();
+                
+                $totalProductNetPrice = 0;
+                foreach($orderProducts as $index => $p) {
+                    $matchedMaster = $productMasters->where('product_sku', $p->sku)->first() 
+                        ?? $productMasters->get($index);
+                    $itemDiscount = (float) ($matchedMaster->product_discount ?? 0);
+                    $itemGrossPrice = (float) $p->amount * (int) $p->qty;
+                    $itemNetPrice = max(0, $itemGrossPrice - $itemDiscount);
+                    $totalProductNetPrice += $itemNetPrice;
                 }
+
+                $grandTotal = $totalProductNetPrice 
+                    - (float)($order->discount ?? 0)
+                    + (float)($order->tax_amount ?? 0)
+                    + (float)($order->cod_charges ?? 0)
+                    + (float)($order->shopify_shipping_charges ?? 0)
+                    + (float)($order->shipping_charges ?? 0);
+
+                $totalAmount = max(0, $grandTotal);
 
                 $hideLogo = isset($settings['Hide_logo']) && $settings['Hide_logo'] == 1;
                 $hideAmount = isset($settings['Hide_amount']) && $settings['Hide_amount'] == 1;
                 $hideDimensions = isset($settings['Hide_dimensions']) && $settings['Hide_dimensions'] == 1;
                 $hideProductDetails = isset($settings['Hide_product_details']) && $settings['Hide_product_details'] == 1;
+                $hideSku = isset($settings['Hide_sku']) && $settings['Hide_sku'] == 1;
+                $hideQty = isset($settings['Hide_quantity']) && $settings['Hide_quantity'] == 1;
+                $hideDiscount = isset($settings['Hide_discount']) && $settings['Hide_discount'] == 1;
                 $hideWarehouseAddress = isset($settings['Hide_warehouse_address']) && $settings['Hide_warehouse_address'] == 1;
                 $hideWarehouseMobile = isset($settings['Hide_warehouse_mobile_number']) && $settings['Hide_warehouse_mobile_number'] == 1;
                 $hideCustomerContact = isset($settings['Hide_end_customer_contact_number']) && $settings['Hide_end_customer_contact_number'] == 1;
@@ -127,9 +150,9 @@
                 <table class="label-table">
                     <!-- AWB Barcode Top -->
                     <tr>
-                        <td colspan="2" class="barcode-container" style="border-bottom: 2px solid #000;">
+                        <td colspan="2" class="barcode-container" style="border-bottom: 2px solid #000; padding: 6px 0;">
                             @if(isset($order->awb_number))
-                                <img src="data:image/png;base64,{{ DNS1D::getBarcodePNG($order->awb_number, 'C128', 1, 60) }}" class="barcode-img">
+                                <img src="data:image/png;base64,{{ DNS1D::getBarcodePNG($order->awb_number, 'C128', 1.5, 75) }}" class="awb-barcode-img">
                                 <div class="barcode-text">{{ $order->awb_number }}</div>
                             @endif
                         </td>
@@ -187,21 +210,38 @@
                             <table class="product-table">
                                 <thead style="background: #f0f0f0;">
                                     <tr>
-                                        <th style="width: 60%;">Product</th>
-                                        <th style="width: 20%; text-align: right;">Price</th>
-                                        <th style="width: 20%; text-align: right;">Total</th>
+                                        <th style="width: {{ $hideDiscount ? '55%' : '45%' }};">Product</th>
+                                        <th style="width: 15%; text-align: right;">Price</th>
+                                        @if(!$hideDiscount)
+                                            <th style="width: 15%; text-align: right;">Discount</th>
+                                        @endif
+                                        <th style="width: {{ $hideDiscount ? '30%' : '25%' }}; text-align: right;">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($orderProducts as $product)
+                                    @foreach($orderProducts as $index => $product)
+                                        @php
+                                            $matchedMaster = $productMasters->where('product_sku', $product->sku)->first() 
+                                                ?? $productMasters->get($index);
+                                            $prodDiscount = (float) ($matchedMaster->product_discount ?? 0);
+                                            $itemGrossPrice = (float) $product->amount * (int) $product->qty;
+                                            $itemNetPrice = max(0, $itemGrossPrice - $prodDiscount);
+                                        @endphp
                                         <tr>
-                                            <td>{{ $product->name }} - (Qty: {{ $product->qty }}) - (Sku:{{ $product->sku ?: 'N/A' }})</td>
+                                            <td>
+                                                {{ $product->name }}
+                                                @if(!$hideQty) - (Qty: {{ $product->qty }}) @endif
+                                                @if(!$hideSku) - (Sku: {{ $product->sku ?: 'N/A' }}) @endif
+                                            </td>
                                             <td style="text-align: right;">{{ number_format($product->amount, 2) }}</td>
-                                            <td style="text-align: right;">{{ number_format($product->amount * $product->qty, 2) }}</td>
+                                            @if(!$hideDiscount)
+                                                <td style="text-align: right;">{{ number_format($prodDiscount, 2) }}</td>
+                                            @endif
+                                            <td style="text-align: right;">{{ number_format($itemNetPrice, 2) }}</td>
                                         </tr>
                                     @endforeach
                                     <tr>
-                                        <td colspan="2" style="text-align: right; font-weight: bold;">Total</td>
+                                        <td colspan="{{ $hideDiscount ? '2' : '3' }}" style="text-align: right; font-weight: bold;">Total</td>
                                         <td style="text-align: right; font-weight: bold;">{{ number_format($totalAmount, 2) }}</td>
                                     </tr>
                                 </tbody>

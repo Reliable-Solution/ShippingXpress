@@ -23,6 +23,7 @@ class ProductMaster extends Model
         'product_description',
         'product_image',
         'product_price',
+        'product_discount',
         'tax_slab',
         'length',
         'width',

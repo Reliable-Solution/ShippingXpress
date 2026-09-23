@@ -232,7 +232,6 @@ class ShopifyService
                 displayFulfillmentStatus
                 displayFinancialStatus
                 email
-                totalWeight
                 totalPriceSet {
                   shopMoney {
                     amount
@@ -245,6 +244,75 @@ class ShopifyService
                     currencyCode
                   }
                 }
+                totalWeight
+
+                totalDiscountsSet {
+                  shopMoney {
+                    amount
+                    currencyCode
+                  }
+                }
+
+                discountApplications(first: 10) {
+                  edges {
+                    node {
+                      allocationMethod
+                      targetSelection
+                      targetType
+                      value {
+                        ... on MoneyV2 {
+                          amount
+                          currencyCode
+                        }
+                        ... on PricingPercentageValue {
+                          percentage
+                        }
+                      }
+                      ... on DiscountCodeApplication {
+                        code
+                      }
+                      ... on ManualDiscountApplication {
+                        title
+                        description
+                      }
+                      ... on AutomaticDiscountApplication {
+                        title
+                      }
+                      ... on ScriptDiscountApplication {
+                        title
+                      }
+                    }
+                  }
+                }
+
+                totalShippingPriceSet {
+                  shopMoney {
+                    amount
+                    currencyCode
+                  }
+                }
+                shippingLines(first: 5) {
+                  edges {
+                    node {
+                      title
+                      code
+                      source
+                      originalPriceSet {
+                        shopMoney {
+                          amount
+                          currencyCode
+                        }
+                      }
+                      discountedPriceSet {
+                        shopMoney {
+                          amount
+                          currencyCode
+                        }
+                      }
+                    }
+                  }
+                }
+
                 billingAddress {
                   firstName
                   lastName
@@ -267,6 +335,7 @@ class ShopifyService
                   zip
                   country
                 }
+
                 lineItems(first: 50) {
                   edges {
                     node {
@@ -274,16 +343,46 @@ class ShopifyService
                       quantity
                       sku
                       variantTitle
-                      weight {
-                        value
-                        unit
-                      }
                       originalUnitPriceSet {
                         shopMoney {
                           amount
                           currencyCode
                         }
                       }
+                      discountedUnitPriceSet {
+                        shopMoney {
+                          amount
+                          currencyCode
+                        }
+                      }
+
+                      discountAllocations {
+                        allocatedAmountSet {
+                          shopMoney {
+                            amount
+                            currencyCode
+                          }
+                        }
+                        discountApplication {
+                          allocationMethod
+                          targetSelection
+                          targetType
+                          ... on DiscountCodeApplication {
+                            code
+                          }
+                          ... on ManualDiscountApplication {
+                            title
+                            description
+                          }
+                          ... on AutomaticDiscountApplication {
+                            title
+                          }
+                          ... on ScriptDiscountApplication {
+                            title
+                          }
+                        }
+                      }
+
                       taxLines {
                         title
                         rate
@@ -294,6 +393,10 @@ class ShopifyService
                             currencyCode
                           }
                         }
+                      }
+                      weight {
+                        value
+                        unit
                       }
                       image {
                         url
@@ -313,6 +416,7 @@ class ShopifyService
                           productType
                           featuredImage {
                             url
+                            altText
                           }
                         }
                       }

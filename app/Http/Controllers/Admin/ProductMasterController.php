@@ -140,9 +140,17 @@ class ProductMasterController extends Controller
      */
     public function store(Request $request)
     {
+        $userId = (auth()->user()->type == 1) ? auth()->user()->id : $request->input('user_id', auth()->user()->id);
+
         $request->validate([
             'product_name' => 'string|max:255',
-            'product_sku' => 'string|unique:product_master,product_sku',
+            'product_sku' => [
+                'required',
+                'string',
+                \Illuminate\Validation\Rule::unique('product_master', 'product_sku')->where(function ($query) use ($userId) {
+                    return $query->where('user_id', $userId);
+                }),
+            ],
             'product_category' => 'string',
             'product_price' => 'numeric',
             'tax_slab' => 'string',
@@ -152,13 +160,7 @@ class ProductMasterController extends Controller
         ]);
 
         $data = $request->all();
-
-        // Assign user_id based on who is logged in
-        if (auth()->user()->type == 1) {
-            $data['user_id'] = auth()->user()->id;
-        } else {
-            $data['user_id'] = $request->input('user_id', auth()->user()->id);
-        }
+        $data['user_id'] = $userId;
 
         if ($request->hasFile('product_image')) {
             $imagePath = public_path('assets/product_master');
@@ -202,9 +204,19 @@ class ProductMasterController extends Controller
         }
         $product = $query->findOrFail($id);
 
+        $userId = (auth()->user()->type == 1) ? auth()->user()->id : $request->input('user_id', $product->user_id);
+
         $request->validate([
             'product_name' => 'string|max:255',
-            'product_sku' => 'string|unique:product_master,product_sku,' . $id,
+            'product_sku' => [
+                'required',
+                'string',
+                \Illuminate\Validation\Rule::unique('product_master', 'product_sku')
+                    ->where(function ($query) use ($userId) {
+                        return $query->where('user_id', $userId);
+                    })
+                    ->ignore($id),
+            ],
             'product_category' => 'string',
             'product_price' => 'numeric',
             'tax_slab' => 'string',
@@ -214,12 +226,7 @@ class ProductMasterController extends Controller
         ]);
 
         $data = $request->all();
-
-        if (auth()->user()->type == 1) {
-            $data['user_id'] = auth()->user()->id;
-        } elseif ($request->has('user_id')) {
-            $data['user_id'] = $request->input('user_id');
-        }
+        $data['user_id'] = $userId;
 
         if ($request->hasFile('product_image')) {
             // Delete old image

@@ -47,6 +47,11 @@ class FortifyServiceProvider extends ServiceProvider
                             'shop_url' => $pendingShopify['shop_url'] ?? null
                         ]);
 
+                        // Remove old store(s) for this user to ensure only 1 active store per user
+                        \App\Models\ShopifyIntegration::where('user_id', $user->id)
+                            ->where('shop_url', '!=', $pendingShopify['shop_url'])
+                            ->delete();
+
                         $integration = \App\Models\ShopifyIntegration::updateOrCreate(
                             [
                                 'shop_url' => $pendingShopify['shop_url']

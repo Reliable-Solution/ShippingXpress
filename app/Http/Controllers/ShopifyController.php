@@ -102,8 +102,15 @@ class ShopifyController extends Controller
 
             // Case 1: User is already logged into ShippingXpress (Current Portal Flow)
             if (Auth::check()) {
+                $userId = Auth::id();
+
+                // Remove any old connected store(s) for this user to ensure only 1 store is connected per user
+                ShopifyIntegration::where('user_id', $userId)
+                    ->where('shop_url', '!=', $shop)
+                    ->delete();
+
                 $integration = ShopifyIntegration::updateOrCreate(
-                    ['user_id' => Auth::id(), 'shop_url' => $shop],
+                    ['user_id' => $userId, 'shop_url' => $shop],
                     [
                         'api_key' => config('services.shopify.api_key'),
                         'api_secret' => config('services.shopify.api_secret'),
@@ -260,12 +267,49 @@ class ShopifyController extends Controller
                     }
 
                     $totalTax = (float) ($order['totalTaxSet']['shopMoney']['amount'] ?? 0);
+                    $shippingCharges = (float) ($order['totalShippingPriceSet']['shopMoney']['amount'] ?? 0);
+
+                    // Check if 100% shipping discount application is present
+                    $has100PercentShippingDiscount = false;
+                    if (isset($order['discountApplications']['edges']) && is_array($order['discountApplications']['edges'])) {
+                        foreach ($order['discountApplications']['edges'] as $discEdge) {
+                            $node = $discEdge['node'] ?? [];
+                            $targetType = strtoupper($node['targetType'] ?? '');
+                            $pct = isset($node['value']['percentage']) ? (float)$node['value']['percentage'] : null;
+                            if ($targetType === 'SHIPPING_LINE' && $pct !== null && $pct == 100.0) {
+                                $has100PercentShippingDiscount = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if ($has100PercentShippingDiscount) {
+                        $shippingCharges = 0;
+                    }
+
+                    // Calculate courier level custom discount (from discountAllocations with 'title')
+                    $totalCourierDiscount = 0;
+                    if (isset($order['lineItems']['edges'])) {
+                        foreach ($order['lineItems']['edges'] as $itemEdge) {
+                            $item = $itemEdge['node'];
+                            if (isset($item['discountAllocations']) && is_array($item['discountAllocations'])) {
+                                foreach ($item['discountAllocations'] as $allocation) {
+                                    $app = $allocation['discountApplication'] ?? [];
+                                    if (!empty($app['title'])) {
+                                        $totalCourierDiscount += (float) ($allocation['allocatedAmountSet']['shopMoney']['amount'] ?? 0);
+                                    }
+                                }
+                            }
+                        }
+                    }
 
                     Log::info("Shopify Order Sync Processing", [
                         'shopify_id' => $shopifyId,
                         'order_name' => $order['name'] ?? null,
                         'total_amount' => $totalAmount,
                         'total_tax' => $totalTax,
+                        'shipping_charges' => $shippingCharges,
+                        'courier_discount' => $totalCourierDiscount,
                         'total_weight_grams' => $totalWeightGrams,
                         'is_cod' => $isCod,
                     ]);
@@ -274,6 +318,7 @@ class ShopifyController extends Controller
                         'vendor_id' => $integration->user_id,
                         'order_id' => $baseTime + $index,
                         'shopify_id' => $shopifyId,
+                        'spid' => $order['name'] ?? null,
                         'payment_method' => $isCod ? 'COD' : 'Prepaid',
                         'courier_category' => 'B2C',
                         'courier_type' => 'Forward',
@@ -283,7 +328,10 @@ class ShopifyController extends Controller
                         'breadth' => 0,
                         'height' => 0,
                         'vol_weight' => round($totalWeightGrams / 1000, 3),
+                        'shipping_charges' => 0,
+                        'shopify_shipping_charges' => $shippingCharges,
                         'tax_amount' => $totalTax,
+                        'discount' => $totalCourierDiscount,
                         'cod_amt' => $isCod ? $totalAmount : 0,
                         'seller_name' => null,
                         'status' => 0,
@@ -378,19 +426,38 @@ class ShopifyController extends Controller
                                     break;
                             }
 
-                            ProductMaster::create([
-                                'user_id' => $integration->user_id,
-                                'product_sku' => $sku,
-                                'product_name' => $item['title'],
-                                'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
-                                'product_image' => $imageUrl,
-                                'productweight'=> round($itemWeightInKg, 4),
-                                'courier_id' => $courier->id,
-                                'status' => 1,
-                                'virtual_product' => 0,
-                                'created_at' => date('Y-m-d H:i:s'),
-                                'updated_at' => date('Y-m-d H:i:s'),
-                            ]);
+                            // Calculate line item product_discount (from discountAllocations with 'code')
+                            $productDiscount = 0;
+                            if (isset($item['discountAllocations']) && is_array($item['discountAllocations'])) {
+                                foreach ($item['discountAllocations'] as $allocation) {
+                                    $app = $allocation['discountApplication'] ?? [];
+                                    if (!empty($app['code'])) {
+                                        $productDiscount += (float) ($allocation['allocatedAmountSet']['shopMoney']['amount'] ?? 0);
+                                    }
+                                }
+                            }
+
+                            // Create product in catalog only if this SKU does not already exist for this user
+                            $existingProduct = !empty($sku)
+                                ? ProductMaster::where('user_id', $integration->user_id)->where('product_sku', $sku)->first()
+                                : null;
+
+                            if (!$existingProduct) {
+                                ProductMaster::create([
+                                    'user_id' => $integration->user_id,
+                                    'product_sku' => $sku,
+                                    'product_name' => $item['title'],
+                                    'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
+                                    'product_discount' => $productDiscount,
+                                    'product_image' => $imageUrl,
+                                    'productweight'=> round($itemWeightInKg, 4),
+                                    'courier_id' => $courier->id,
+                                    'status' => 1,
+                                    'virtual_product' => 0,
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                    'updated_at' => date('Y-m-d H:i:s'),
+                                ]);
+                            }
                         }
                     }
 
@@ -578,11 +645,46 @@ class ShopifyController extends Controller
                     }
 
                     $totalTax = (float) ($order['total_tax'] ?? $order['current_total_tax'] ?? $order['total_tax_set']['shop_money']['amount'] ?? 0);
+                    $shippingCharges = (float) ($order['total_shipping_price_set']['shop_money']['amount'] ?? ($order['shipping_lines'][0]['price'] ?? 0));
+
+                    // Check if 100% shipping discount application is present
+                    $has100PercentShippingDiscount = false;
+                    if (isset($order['discount_applications']) && is_array($order['discount_applications'])) {
+                        foreach ($order['discount_applications'] as $discApp) {
+                            $targetType = strtoupper($discApp['target_type'] ?? '');
+                            $pct = isset($discApp['value']) && ($discApp['value_type'] ?? '') === 'percentage' ? (float)$discApp['value'] : null;
+                            if ($targetType === 'SHIPPING_LINE' && $pct !== null && $pct == 100.0) {
+                                $has100PercentShippingDiscount = true;
+                                break;
+                            }
+                        }
+                    }
+
+                    if ($has100PercentShippingDiscount) {
+                        $shippingCharges = 0;
+                    }
+
+                    // Calculate courier level custom discount from discount_allocations
+                    $totalCourierDiscount = 0;
+                    if (isset($order['line_items']) && is_array($order['line_items'])) {
+                        foreach ($order['line_items'] as $item) {
+                            if (isset($item['discount_allocations']) && is_array($item['discount_allocations'])) {
+                                foreach ($item['discount_allocations'] as $allocation) {
+                                    $discIndex = $allocation['discount_application_index'] ?? null;
+                                    $discApp = ($discIndex !== null && isset($order['discount_applications'][$discIndex])) ? $order['discount_applications'][$discIndex] : null;
+                                    if ($discApp && !empty($discApp['title'])) {
+                                        $totalCourierDiscount += (float) ($allocation['amount'] ?? 0);
+                                    }
+                                }
+                            }
+                        }
+                    }
 
                     $courier = Courier::create([
                         'vendor_id' => $integration->user_id,
                         'order_id' => time(),
                         'shopify_id' => $shopifyId,
+                        'spid' => $order['name'] ?? null,
                         'payment_method' => $isCod ? 'COD' : 'Prepaid',
                         'courier_category' => 'B2C',
                         'courier_type' => 'Forward',
@@ -592,7 +694,10 @@ class ShopifyController extends Controller
                         'breadth' => 0,
                         'height' => 0,
                         'vol_weight' => round($totalWeightGrams / 1000, 3),
+                        'shipping_charges' => 0,
+                        'shopify_shipping_charges' => $shippingCharges,
                         'tax_amount' => $totalTax,
+                        'discount' => $totalCourierDiscount,
                         'cod_amt' => $isCod ? $totalAmount : 0,
                         'seller_name' => null,
                         'status' => 0,
@@ -670,19 +775,39 @@ class ShopifyController extends Controller
                             $itemGrams = (float) ($item['grams'] ?? 0);
                             $itemWeightInKg = $itemGrams > 0 ? ($itemGrams / 1000) : 0;
 
-                            ProductMaster::create([
-                                'user_id' => $integration->user_id,
-                                'product_sku' => $sku,
-                                'product_name' => $item['title'],
-                                'product_price' => $item['price'] ?? 0,
-                                'product_image' => $imageUrl,
-                                'productweight'=> round($itemWeightInKg, 4),
-                                'courier_id' => $courier->id,
-                                'status' => 1,
-                                'virtual_product' => 0,
-                                'created_at' => date('Y-m-d H:i:s'),
-                                'updated_at' => date('Y-m-d H:i:s'),
-                            ]);
+                            // Calculate line item product_discount from discount_allocations
+                            $productDiscount = 0;
+                            if (isset($item['discount_allocations']) && is_array($item['discount_allocations'])) {
+                                foreach ($item['discount_allocations'] as $allocation) {
+                                    $discIndex = $allocation['discount_application_index'] ?? null;
+                                    $discApp = ($discIndex !== null && isset($order['discount_applications'][$discIndex])) ? $order['discount_applications'][$discIndex] : null;
+                                    if ($discApp && !empty($discApp['code'])) {
+                                        $productDiscount += (float) ($allocation['amount'] ?? 0);
+                                    }
+                                }
+                            }
+
+                            // Create product in catalog only if this SKU does not already exist for this user
+                            $existingProduct = !empty($sku)
+                                ? ProductMaster::where('user_id', $integration->user_id)->where('product_sku', $sku)->first()
+                                : null;
+
+                            if (!$existingProduct) {
+                                ProductMaster::create([
+                                    'user_id' => $integration->user_id,
+                                    'product_sku' => $sku,
+                                    'product_name' => $item['title'],
+                                    'product_price' => $item['price'] ?? 0,
+                                    'product_discount' => $productDiscount,
+                                    'product_image' => $imageUrl,
+                                    'productweight'=> round($itemWeightInKg, 4),
+                                    'courier_id' => $courier->id,
+                                    'status' => 1,
+                                    'virtual_product' => 0,
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                    'updated_at' => date('Y-m-d H:i:s'),
+                                ]);
+                            }
                         }
                     }
                 });
