@@ -284,9 +284,10 @@
                             Register Now
                         </button>
 
-                        <div style="text-align: center; margin-top: 20px;">
-                            <span style="color: #7f8c8d; font-size: 14px;">Already have an account?</span>
-                            <a href="{{ route('login', request()->has('shop') ? ['shop' => request('shop')] : []) }}" style="color: #3498db; text-decoration: none; font-weight: 700; font-size: 14px; margin-left: 5px;">Log in</a>
+                        <div style="margin-top: 15px; text-align: center;">
+                            <a href="{{ route('login', request()->has('shop') ? ['shop' => request('shop')] : []) }}" style="display: block; width: 100%; padding: 14px; background: #fff; color: #2c3e50; border: 2px solid #e0e6ed; border-radius: 12px; font-size: 16px; font-weight: 700; text-align: center; text-decoration: none; transition: all 0.3s ease; text-transform: uppercase; letter-spacing: 1px; box-sizing: border-box;">
+                                <i class="fas fa-sign-in-alt" style="margin-right: 8px; color: #3498db;"></i> Already have an account? Log In
+                            </a>
                         </div>
                     </form>
                 </div>
