@@ -385,11 +385,24 @@ class ShopifyController extends Controller
                     if (isset($order['lineItems']['edges'])) {
                         foreach ($order['lineItems']['edges'] as $itemEdge) {
                             $item = $itemEdge['node'];
+
+                            // Calculate line item product_discount (from discountAllocations with 'code')
+                            $productDiscount = 0;
+                            if (isset($item['discountAllocations']) && is_array($item['discountAllocations'])) {
+                                foreach ($item['discountAllocations'] as $allocation) {
+                                    $app = $allocation['discountApplication'] ?? [];
+                                    if (!empty($app['code'])) {
+                                        $productDiscount += (float) ($allocation['allocatedAmountSet']['shopMoney']['amount'] ?? 0);
+                                    }
+                                }
+                            }
+
                             CourierProduct::create([
                                 'courier_id' => $courier->id,
                                 'name' => $item['title'],
                                 'qty' => $item['quantity'],
                                 'amount' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
+                                'discount_amount' => $productDiscount,
                                 'sku' => $item['sku'] ?? '',
                             ]);
 
@@ -426,16 +439,7 @@ class ShopifyController extends Controller
                                     break;
                             }
 
-                            // Calculate line item product_discount (from discountAllocations with 'code')
-                            $productDiscount = 0;
-                            if (isset($item['discountAllocations']) && is_array($item['discountAllocations'])) {
-                                foreach ($item['discountAllocations'] as $allocation) {
-                                    $app = $allocation['discountApplication'] ?? [];
-                                    if (!empty($app['code'])) {
-                                        $productDiscount += (float) ($allocation['allocatedAmountSet']['shopMoney']['amount'] ?? 0);
-                                    }
-                                }
-                            }
+
 
                             // Create product in catalog only if this SKU does not already exist for this user
                             $existingProduct = !empty($sku)
@@ -750,11 +754,24 @@ class ShopifyController extends Controller
                     // 3. Create Products
                     if (isset($order['line_items'])) {
                         foreach ($order['line_items'] as $item) {
+                            // Calculate line item product_discount from discount_allocations
+                            $productDiscount = 0;
+                            if (isset($item['discount_allocations']) && is_array($item['discount_allocations'])) {
+                                foreach ($item['discount_allocations'] as $allocation) {
+                                    $discIndex = $allocation['discount_application_index'] ?? null;
+                                    $discApp = ($discIndex !== null && isset($order['discount_applications'][$discIndex])) ? $order['discount_applications'][$discIndex] : null;
+                                    if ($discApp && !empty($discApp['code'])) {
+                                        $productDiscount += (float) ($allocation['amount'] ?? 0);
+                                    }
+                                }
+                            }
+
                             CourierProduct::create([
                                 'courier_id' => $courier->id,
                                 'name' => $item['title'],
                                 'qty' => $item['quantity'],
                                 'amount' => $item['price'] ?? 0,
+                                'discount_amount' => $productDiscount,
                                 'sku' => $item['sku'] ?? '',
                             ]);
 
@@ -775,17 +792,7 @@ class ShopifyController extends Controller
                             $itemGrams = (float) ($item['grams'] ?? 0);
                             $itemWeightInKg = $itemGrams > 0 ? ($itemGrams / 1000) : 0;
 
-                            // Calculate line item product_discount from discount_allocations
-                            $productDiscount = 0;
-                            if (isset($item['discount_allocations']) && is_array($item['discount_allocations'])) {
-                                foreach ($item['discount_allocations'] as $allocation) {
-                                    $discIndex = $allocation['discount_application_index'] ?? null;
-                                    $discApp = ($discIndex !== null && isset($order['discount_applications'][$discIndex])) ? $order['discount_applications'][$discIndex] : null;
-                                    if ($discApp && !empty($discApp['code'])) {
-                                        $productDiscount += (float) ($allocation['amount'] ?? 0);
-                                    }
-                                }
-                            }
+
 
                             // Create product in catalog only if this SKU does not already exist for this user
                             $existingProduct = !empty($sku)

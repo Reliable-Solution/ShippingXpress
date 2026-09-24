@@ -133,10 +133,8 @@
                 $productMasters = isset($courierProductMastersData[$order->id]) ? collect($courierProductMastersData[$order->id]) : collect();
                 
                 $totalProductNetPrice = 0;
-                foreach($orderProducts as $index => $p) {
-                    $matchedMaster = $productMasters->where('product_sku', $p->sku)->first() 
-                        ?? $productMasters->get($index);
-                    $itemDiscount = (float) ($matchedMaster->product_discount ?? 0);
+                foreach($orderProducts as $p) {
+                    $itemDiscount = (float) ($p->discount_amount ?? 0);
                     $itemGrossPrice = (float) $p->amount * (int) $p->qty;
                     $itemNetPrice = max(0, $itemGrossPrice - $itemDiscount);
                     $totalProductNetPrice += $itemNetPrice;
@@ -250,11 +248,9 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                @foreach($orderProducts as $index => $product)
+                                @foreach($orderProducts as $product)
                                     @php
-                                        $matchedMaster = $productMasters->where('product_sku', $product->sku)->first() 
-                                            ?? $productMasters->get($index);
-                                        $prodDiscount = (float) ($matchedMaster->product_discount ?? 0);
+                                        $prodDiscount = (float) ($product->discount_amount ?? 0);
                                         $itemGrossPrice = (float) $product->amount * (int) $product->qty;
                                         $itemNetPrice = max(0, $itemGrossPrice - $prodDiscount);
                                     @endphp

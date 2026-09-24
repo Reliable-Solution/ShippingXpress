@@ -291,12 +291,9 @@ class CourierOrderController extends Controller
                 })
 
                 ->addColumn('grand_total', function ($row) {
-                    $productMasters = $row->productMasters ?? collect();
                     $totalProductNetPrice = 0;
-                    foreach ($row->products ?? [] as $index => $product) {
-                        $matchedMaster = $productMasters->where('product_sku', $product->sku)->first() 
-                            ?? $productMasters->get($index);
-                        $itemDiscount = (float) ($matchedMaster->product_discount ?? 0);
+                    foreach ($row->products ?? [] as $product) {
+                        $itemDiscount = (float) ($product->discount_amount ?? 0);
                         $itemGrossPrice = (float) $product->amount * (int) $product->qty;
                         $itemNetPrice = max(0, $itemGrossPrice - $itemDiscount);
                         $totalProductNetPrice += $itemNetPrice;

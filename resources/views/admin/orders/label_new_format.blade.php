@@ -115,10 +115,8 @@
                 $productMasters = isset($courierProductMastersData[$order->id]) ? collect($courierProductMastersData[$order->id]) : collect();
                 
                 $totalProductNetPrice = 0;
-                foreach($orderProducts as $index => $p) {
-                    $matchedMaster = $productMasters->where('product_sku', $p->sku)->first() 
-                        ?? $productMasters->get($index);
-                    $itemDiscount = (float) ($matchedMaster->product_discount ?? 0);
+                foreach($orderProducts as $p) {
+                    $itemDiscount = (float) ($p->discount_amount ?? 0);
                     $itemGrossPrice = (float) $p->amount * (int) $p->qty;
                     $itemNetPrice = max(0, $itemGrossPrice - $itemDiscount);
                     $totalProductNetPrice += $itemNetPrice;
@@ -213,17 +211,15 @@
                                         <th style="width: {{ $hideDiscount ? '55%' : '45%' }};">Product</th>
                                         <th style="width: 15%; text-align: right;">Price</th>
                                         @if(!$hideDiscount)
-                                            <th style="width: 15%; text-align: right;">Discount</th>
+                                             <th style="width: 15%; text-align: right;">Discount</th>
                                         @endif
                                         <th style="width: {{ $hideDiscount ? '30%' : '25%' }}; text-align: right;">Total</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    @foreach($orderProducts as $index => $product)
+                                    @foreach($orderProducts as $product)
                                         @php
-                                            $matchedMaster = $productMasters->where('product_sku', $product->sku)->first() 
-                                                ?? $productMasters->get($index);
-                                            $prodDiscount = (float) ($matchedMaster->product_discount ?? 0);
+                                            $prodDiscount = (float) ($product->discount_amount ?? 0);
                                             $itemGrossPrice = (float) $product->amount * (int) $product->qty;
                                             $itemNetPrice = max(0, $itemGrossPrice - $prodDiscount);
                                         @endphp
