@@ -301,6 +301,7 @@ class CourierOrderController extends Controller
 
                     $grandTotal = $totalProductNetPrice 
                         - (float)($row->discount ?? 0)
+                        - (float)($row->Amt_off ?? 0)
                         + (float)($row->tax_amount ?? 0)
                         + (float)($row->cod_charges ?? 0)
                         + (float)($row->shopify_shipping_charges ?? 0)

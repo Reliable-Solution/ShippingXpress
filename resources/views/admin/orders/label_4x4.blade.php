@@ -142,6 +142,7 @@
 
                 $grandTotal = $totalProductNetPrice 
                     - (float)($order->discount ?? 0)
+                    - (float)($order->Amt_off ?? 0)
                     + (float)($order->tax_amount ?? 0)
                     + (float)($order->cod_charges ?? 0)
                     + (float)($order->shopify_shipping_charges ?? 0)

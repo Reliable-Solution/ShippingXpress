@@ -27,6 +27,7 @@ class Courier extends Model
         'cod_amt',
         'tax_amount',
         'discount',
+        'Amt_off',
         'status',
         'vendor_id',
         'vendor_order_no',

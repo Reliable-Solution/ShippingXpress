@@ -125,7 +125,7 @@ if ($zone === 'within_city') {
                                     </div>
                                     @if(!empty($courier->spid))
                                     <div class="col-md-3">
-                                        <strong>Shopify Order No (SPID):</strong>
+                                        <strong>Shopify Order No:</strong>
                                         <p>{{ $courier->spid }}</p>
                                     </div>
                                     @endif
@@ -294,6 +294,12 @@ if ($zone === 'within_city') {
                                         <td colspan="5" class="text-end"><strong>Shopify Discount:</strong></td>
                                         <td class="text-end">- {{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->discount ?? 0), 2) }}</td>
                                     </tr>
+                                    @if((float)($courier->Amt_off ?? 0) > 0)
+                                    <tr>
+                                        <td colspan="5" class="text-end"><strong>Coupon Discount (Amt Off):</strong></td>
+                                        <td class="text-end">- {{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->Amt_off ?? 0), 2) }}</td>
+                                    </tr>
+                                    @endif
                                     <tr>
                                         <td colspan="5" class="text-end"><strong>Tax Amount:</strong></td>
                                         <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->tax_amount ?? 0), 2) }}</td>
@@ -313,6 +319,7 @@ if ($zone === 'within_city') {
                                     @php
                                         $grandTotal = $totalProductNetPrice 
                                             - (float)($courier->discount ?? 0)
+                                            - (float)($courier->Amt_off ?? 0)
                                             + (float)($courier->tax_amount ?? 0)
                                             + (float)($courier->cod_charges ?? 0)
                                             + (float)($courier->shopify_shipping_charges ?? 0)

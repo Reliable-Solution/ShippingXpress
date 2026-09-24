@@ -288,15 +288,22 @@ class ShopifyController extends Controller
                     }
 
                     // Calculate courier level custom discount (from discountAllocations with 'title')
+                    // and Amt_off (from discountAllocations with 'code' and allocationMethod 'ACROSS')
                     $totalCourierDiscount = 0;
+                    $totalAmtOff = 0;
                     if (isset($order['lineItems']['edges'])) {
                         foreach ($order['lineItems']['edges'] as $itemEdge) {
                             $item = $itemEdge['node'];
                             if (isset($item['discountAllocations']) && is_array($item['discountAllocations'])) {
                                 foreach ($item['discountAllocations'] as $allocation) {
                                     $app = $allocation['discountApplication'] ?? [];
+                                    $allocMethod = strtoupper($app['allocationMethod'] ?? '');
+                                    $amount = (float) ($allocation['allocatedAmountSet']['shopMoney']['amount'] ?? 0);
+
                                     if (!empty($app['title'])) {
-                                        $totalCourierDiscount += (float) ($allocation['allocatedAmountSet']['shopMoney']['amount'] ?? 0);
+                                        $totalCourierDiscount += $amount;
+                                    } elseif (!empty($app['code']) && $allocMethod === 'ACROSS') {
+                                        $totalAmtOff += $amount;
                                     }
                                 }
                             }
@@ -310,6 +317,7 @@ class ShopifyController extends Controller
                         'total_tax' => $totalTax,
                         'shipping_charges' => $shippingCharges,
                         'courier_discount' => $totalCourierDiscount,
+                        'amt_off' => $totalAmtOff,
                         'total_weight_grams' => $totalWeightGrams,
                         'is_cod' => $isCod,
                     ]);
@@ -332,6 +340,7 @@ class ShopifyController extends Controller
                         'shopify_shipping_charges' => $shippingCharges,
                         'tax_amount' => $totalTax,
                         'discount' => $totalCourierDiscount,
+                        'Amt_off' => $totalAmtOff,
                         'cod_amt' => $isCod ? $totalAmount : 0,
                         'seller_name' => null,
                         'status' => 0,
@@ -386,12 +395,13 @@ class ShopifyController extends Controller
                         foreach ($order['lineItems']['edges'] as $itemEdge) {
                             $item = $itemEdge['node'];
 
-                            // Calculate line item product_discount (from discountAllocations with 'code')
+                            // Calculate line item product_discount (from discountAllocations with 'code' and NOT 'ACROSS')
                             $productDiscount = 0;
                             if (isset($item['discountAllocations']) && is_array($item['discountAllocations'])) {
                                 foreach ($item['discountAllocations'] as $allocation) {
                                     $app = $allocation['discountApplication'] ?? [];
-                                    if (!empty($app['code'])) {
+                                    $allocMethod = strtoupper($app['allocationMethod'] ?? '');
+                                    if (!empty($app['code']) && $allocMethod !== 'ACROSS') {
                                         $productDiscount += (float) ($allocation['allocatedAmountSet']['shopMoney']['amount'] ?? 0);
                                     }
                                 }
@@ -669,15 +679,22 @@ class ShopifyController extends Controller
                     }
 
                     // Calculate courier level custom discount from discount_allocations
+                    // and Amt_off (from discount_allocations with 'code' and allocation_method 'across')
                     $totalCourierDiscount = 0;
+                    $totalAmtOff = 0;
                     if (isset($order['line_items']) && is_array($order['line_items'])) {
                         foreach ($order['line_items'] as $item) {
                             if (isset($item['discount_allocations']) && is_array($item['discount_allocations'])) {
                                 foreach ($item['discount_allocations'] as $allocation) {
                                     $discIndex = $allocation['discount_application_index'] ?? null;
                                     $discApp = ($discIndex !== null && isset($order['discount_applications'][$discIndex])) ? $order['discount_applications'][$discIndex] : null;
+                                    $allocMethod = strtolower($discApp['allocation_method'] ?? '');
+                                    $amount = (float) ($allocation['amount'] ?? 0);
+
                                     if ($discApp && !empty($discApp['title'])) {
-                                        $totalCourierDiscount += (float) ($allocation['amount'] ?? 0);
+                                        $totalCourierDiscount += $amount;
+                                    } elseif ($discApp && !empty($discApp['code']) && $allocMethod === 'across') {
+                                        $totalAmtOff += $amount;
                                     }
                                 }
                             }
@@ -702,6 +719,7 @@ class ShopifyController extends Controller
                         'shopify_shipping_charges' => $shippingCharges,
                         'tax_amount' => $totalTax,
                         'discount' => $totalCourierDiscount,
+                        'Amt_off' => $totalAmtOff,
                         'cod_amt' => $isCod ? $totalAmount : 0,
                         'seller_name' => null,
                         'status' => 0,
@@ -754,13 +772,14 @@ class ShopifyController extends Controller
                     // 3. Create Products
                     if (isset($order['line_items'])) {
                         foreach ($order['line_items'] as $item) {
-                            // Calculate line item product_discount from discount_allocations
+                            // Calculate line item product_discount from discount_allocations (not 'across')
                             $productDiscount = 0;
                             if (isset($item['discount_allocations']) && is_array($item['discount_allocations'])) {
                                 foreach ($item['discount_allocations'] as $allocation) {
                                     $discIndex = $allocation['discount_application_index'] ?? null;
                                     $discApp = ($discIndex !== null && isset($order['discount_applications'][$discIndex])) ? $order['discount_applications'][$discIndex] : null;
-                                    if ($discApp && !empty($discApp['code'])) {
+                                    $allocMethod = strtolower($discApp['allocation_method'] ?? '');
+                                    if ($discApp && !empty($discApp['code']) && $allocMethod !== 'across') {
                                         $productDiscount += (float) ($allocation['amount'] ?? 0);
                                     }
                                 }
