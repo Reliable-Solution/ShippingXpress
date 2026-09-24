@@ -239,7 +239,7 @@
                                     @endforeach
                                     <tr>
                                         <td colspan="{{ $hideDiscount ? '2' : '3' }}" style="text-align: right; font-weight: bold;">Total</td>
-                                        <td style="text-align: right; font-weight: bold;">{{ number_format($totalAmount, 2) }}</td>
+                                        <td style="text-align: right; font-weight: bold;">{{ number_format($totalProductNetPrice, 2) }}</td>
                                     </tr>
                                 </tbody>
                             </table>

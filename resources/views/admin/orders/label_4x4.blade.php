@@ -273,7 +273,7 @@
                             </tbody>
                         </table>
                         <div style="text-align: right; border-top: 1px solid #000; padding: 2px; font-weight: bold; font-size: 8px;">
-                            Total : Rs. {{ number_format($totalAmount, 2) }}
+                            Total : Rs. {{ number_format($totalProductNetPrice, 2) }}
                         </div>
                     @endif
 
