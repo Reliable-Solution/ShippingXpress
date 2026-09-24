@@ -266,14 +266,11 @@ if ($zone === 'within_city') {
                                 </thead>
                                 <tbody>
                                     @php
-                                        $productMasters = $courier->productMasters ?? collect();
                                         $totalProductNetPrice = 0;
                                     @endphp
-                                    @foreach($courier->products ?? [] as $index => $product)
+                                    @foreach($courier->products ?? [] as $product)
                                         @php
-                                            $matchedMaster = $productMasters->where('product_sku', $product->sku)->first() 
-                                                ?? $productMasters->get($index);
-                                            $itemDiscount = (float) ($matchedMaster->product_discount ?? 0);
+                                            $itemDiscount = (float) ($product->discount_amount ?? 0);
                                             $itemGrossPrice = (float) $product->amount * (int) $product->qty;
                                             $itemNetPrice = max(0, $itemGrossPrice - $itemDiscount);
                                             $totalProductNetPrice += $itemNetPrice;
