@@ -219,10 +219,21 @@ class ShopifyController extends Controller
                 DB::transaction(function () use ($order, $integration, $shopifyId, &$syncedCount, $baseTime, $index) {
                     // 1. Create Courier Order
                     // Mapping financial status to payment method
-                    // PENDING -> COD, PAID -> prepaid
+                    // PENDING / PARTIALLY_PAID -> COD, PAID -> Prepaid
                     $status = strtoupper($order['displayFinancialStatus'] ?? '');
-                    $isCod = ($status === 'PENDING');
-                    $totalAmount = $order['totalPriceSet']['shopMoney']['amount'] ?? 0;
+                    $totalAmount = (float) ($order['totalPriceSet']['shopMoney']['amount'] ?? 0);
+                    $totalOutstanding = isset($order['totalOutstandingSet']['shopMoney']['amount']) ? (float)$order['totalOutstandingSet']['shopMoney']['amount'] : null;
+
+                    if ($status === 'PARTIALLY_PAID' || ($totalOutstanding !== null && $totalOutstanding > 0 && $status !== 'PAID')) {
+                        $isCod = true;
+                        $codAmt = $totalOutstanding > 0 ? $totalOutstanding : $totalAmount;
+                    } elseif ($status === 'PENDING') {
+                        $isCod = true;
+                        $codAmt = $totalAmount;
+                    } else {
+                        $isCod = false;
+                        $codAmt = 0;
+                    }
 
                     // Calculate total order weight in grams from line items or totalWeight
                     $totalWeightGrams = 0;
@@ -341,7 +352,7 @@ class ShopifyController extends Controller
                         'tax_amount' => $totalTax,
                         'discount' => $totalCourierDiscount,
                         'Amt_off' => $totalAmtOff,
-                        'cod_amt' => $isCod ? $totalAmount : 0,
+                        'cod_amt' => $codAmt,
                         'seller_name' => null,
                         'status' => 0,
                         'courier_status' => 0,
@@ -638,10 +649,21 @@ class ShopifyController extends Controller
                     if ($existsInTx) return;
 
                     // 1. Create Courier Order
-                    // PENDING -> COD, PAID -> prepaid
+                    // PENDING / PARTIALLY_PAID -> COD, PAID -> prepaid
                     $status = strtoupper($order['financial_status'] ?? '');
-                    $isCod = ($status === 'PENDING');
-                    $totalAmount = $order['total_price'] ?? 0;
+                    $totalAmount = (float) ($order['total_price'] ?? 0);
+                    $totalOutstanding = isset($order['total_outstanding']) ? (float)$order['total_outstanding'] : null;
+
+                    if ($status === 'PARTIALLY_PAID' || ($totalOutstanding !== null && $totalOutstanding > 0 && $status !== 'PAID')) {
+                        $isCod = true;
+                        $codAmt = $totalOutstanding > 0 ? $totalOutstanding : $totalAmount;
+                    } elseif ($status === 'PENDING') {
+                        $isCod = true;
+                        $codAmt = $totalAmount;
+                    } else {
+                        $isCod = false;
+                        $codAmt = 0;
+                    }
 
                     // Calculate total weight in grams
                     $totalWeightGrams = 0;
@@ -720,7 +742,7 @@ class ShopifyController extends Controller
                         'tax_amount' => $totalTax,
                         'discount' => $totalCourierDiscount,
                         'Amt_off' => $totalAmtOff,
-                        'cod_amt' => $isCod ? $totalAmount : 0,
+                        'cod_amt' => $codAmt,
                         'seller_name' => null,
                         'status' => 0,
                         'courier_status' => 0,
@@ -898,41 +920,125 @@ class ShopifyController extends Controller
             return;
         }
 
-        DB::transaction(function () use ($order, $courier) {
-            // 1. Update Courier Order fields
-            
-            $status = strtoupper($order['financial_status'] ?? '');
-            $isCod = ($status === 'PENDING');
-            $totalAmount = $order['total_price'] ?? 0;
-            $totalTax = (float) ($order['total_tax'] ?? $order['current_total_tax'] ?? $order['total_tax_set']['shop_money']['amount'] ?? 0);
+        DB::transaction(function () use ($order, $courier, $integration) {
+            // 1. Calculate weight, taxes, shipping charges, discounts
+            $totalWeightGrams = 0;
+            if (isset($order['line_items']) && is_array($order['line_items'])) {
+                foreach ($order['line_items'] as $item) {
+                    $qty = (int) ($item['quantity'] ?? 1);
+                    $grams = (float) ($item['grams'] ?? 0);
+                    if ($grams > 0) {
+                        $totalWeightGrams += ($grams * $qty);
+                    }
+                }
+            }
+            if ($totalWeightGrams == 0 && isset($order['total_weight']) && (float)$order['total_weight'] > 0) {
+                $totalWeightGrams = (float)$order['total_weight'];
+            }
 
-            $courier->update([
+            $totalTax = (float) ($order['total_tax'] ?? $order['current_total_tax'] ?? $order['total_tax_set']['shop_money']['amount'] ?? 0);
+            $shippingCharges = (float) ($order['total_shipping_price_set']['shop_money']['amount'] ?? ($order['shipping_lines'][0]['price'] ?? 0));
+
+            // Check if 100% shipping discount application is present
+            $has100PercentShippingDiscount = false;
+            if (isset($order['discount_applications']) && is_array($order['discount_applications'])) {
+                foreach ($order['discount_applications'] as $discApp) {
+                    $targetType = strtoupper($discApp['target_type'] ?? '');
+                    $pct = isset($discApp['value']) && ($discApp['value_type'] ?? '') === 'percentage' ? (float)$discApp['value'] : null;
+                    if ($targetType === 'SHIPPING_LINE' && $pct !== null && $pct == 100.0) {
+                        $has100PercentShippingDiscount = true;
+                        break;
+                    }
+                }
+            }
+            if ($has100PercentShippingDiscount) {
+                $shippingCharges = 0;
+            }
+
+            // Calculate courier level custom discount and Amt_off
+            $totalCourierDiscount = 0;
+            $totalAmtOff = 0;
+            if (isset($order['line_items']) && is_array($order['line_items'])) {
+                foreach ($order['line_items'] as $item) {
+                    if (isset($item['discount_allocations']) && is_array($item['discount_allocations'])) {
+                        foreach ($item['discount_allocations'] as $allocation) {
+                            $discIndex = $allocation['discount_application_index'] ?? null;
+                            $discApp = ($discIndex !== null && isset($order['discount_applications'][$discIndex])) ? $order['discount_applications'][$discIndex] : null;
+                            $allocMethod = strtolower($discApp['allocation_method'] ?? '');
+                            $amount = (float) ($allocation['amount'] ?? 0);
+
+                            if ($discApp && !empty($discApp['title'])) {
+                                $totalCourierDiscount += $amount;
+                            } elseif ($discApp && !empty($discApp['code']) && $allocMethod === 'across') {
+                                $totalAmtOff += $amount;
+                            }
+                        }
+                    }
+                }
+            }
+
+            $status = strtoupper($order['financial_status'] ?? '');
+            $totalAmount = (float) ($order['total_price'] ?? 0);
+            $totalOutstanding = isset($order['total_outstanding']) ? (float)$order['total_outstanding'] : null;
+
+            if ($status === 'PARTIALLY_PAID' || ($totalOutstanding !== null && $totalOutstanding > 0 && $status !== 'PAID')) {
+                $isCod = true;
+                $codAmt = $totalOutstanding > 0 ? $totalOutstanding : $totalAmount;
+            } elseif ($status === 'PENDING') {
+                $isCod = true;
+                $codAmt = $totalAmount;
+            } else {
+                $isCod = false;
+                $codAmt = 0;
+            }
+
+            // Update Courier header fields
+            $courierUpdateData = [
                 'payment_method' => $isCod ? 'COD' : 'Prepaid',
-                'cod_amt' => $isCod ? $totalAmount : 0,
+                'cod_amt' => $codAmt,
                 'tax_amount' => $totalTax,
-            ]);
+                'shopify_shipping_charges' => $shippingCharges,
+                'discount' => $totalCourierDiscount,
+                'Amt_off' => $totalAmtOff,
+            ];
+
+            // Only update weight if order not yet booked with courier
+            if ($courier->courier_status === 0 && empty($courier->awb_number)) {
+                $courierUpdateData['weight'] = round($totalWeightGrams, 2);
+                $courierUpdateData['vol_weight'] = round($totalWeightGrams / 1000, 3);
+            }
+
+            $courier->update($courierUpdateData);
 
             Log::info("Shopify Webhook processWebhookOrderUpdate: Updated Courier fields", [
                 'courier_id' => $courier->id,
-                'payment_method' => $isCod ? 'COD' : 'Prepaid',
-                'cod_amt' => $isCod ? $totalAmount : 0,
-                'tax_amount' => $totalTax,
+                'data' => $courierUpdateData
             ]);
 
-            // 2. Update Shipping/Billing Details
+            // 2. Update Shipping/Billing Details (Name, Phone, Address1, Address2, City, State, Zip)
             $address = $order['shipping_address'] ?? $order['billing_address'] ?? [];
-            
-            if (!empty($address)) {
-                $addr1 = $address['address1'] ?? '';
-                $city = $address['city'] ?? '';
-                $state = $address['province'] ?? '';
-                $zip = $address['zip'] ?? '';
-                $country = $address['country'] ?? '';
+            $customer = $order['customer'] ?? [];
 
+            $name = $address['first_name'] ?? ($customer['first_name'] ?? '');
+            $lastName = $address['last_name'] ?? ($customer['last_name'] ?? '');
+            $rawPhone = $address['phone'] ?? ($customer['phone'] ?? ($order['phone'] ?? '0000000000'));
+            $phone = $this->cleanPhoneNumber($rawPhone);
+            $addr1 = $address['address1'] ?? '';
+            $addr2 = $address['address2'] ?? '';
+            $city = $address['city'] ?? '';
+            $state = $address['province'] ?? '';
+            $zip = $address['zip'] ?? '';
+
+            // If either address or customer information is provided, create or update the details
+            if (!empty($address) || !empty($customer)) {
                 $courier->shippingDetail()->updateOrCreate(
                     ['courier_id' => $courier->id],
                     [
+                        'first_name' => $name,
+                        'last_name' => $lastName,
+                        'phone' => $phone,
                         'address_1' => $addr1,
+                        'address_2' => $addr2,
                         'city' => $city,
                         'state' => $state,
                         'pin_code' => $zip,
@@ -942,7 +1048,11 @@ class ShopifyController extends Controller
                 $courier->billingDetail()->updateOrCreate(
                     ['courier_id' => $courier->id],
                     [
+                        'first_name' => $name,
+                        'last_name' => $lastName,
+                        'phone' => $phone,
                         'address_1' => $addr1,
+                        'address_2' => $addr2,
                         'city' => $city,
                         'state' => $state,
                         'pin_code' => $zip,
@@ -951,12 +1061,84 @@ class ShopifyController extends Controller
 
                 Log::info("Shopify Webhook processWebhookOrderUpdate: Updated Shipping/Billing details", [
                     'courier_id' => $courier->id,
-                    'address' => [
-                        'address_1' => $addr1,
-                        'city' => $city,
-                        'state' => $state,
-                        'pin_code' => $zip,
-                    ]
+                    'first_name' => $name,
+                    'last_name' => $lastName,
+                    'phone' => $phone,
+                    'address_1' => $addr1,
+                    'address_2' => $addr2,
+                    'city' => $city,
+                    'state' => $state,
+                    'pin_code' => $zip,
+                ]);
+            }
+
+            // 3. Update Products (Option A: Intelligent Upsert & Re-sync)
+            // Only update products if order is unmanifested / unbooked
+            if ($courier->courier_status === 0 && empty($courier->awb_number) && isset($order['line_items']) && is_array($order['line_items'])) {
+                $existingProducts = $courier->products()->get();
+                $processedIds = [];
+
+                foreach ($order['line_items'] as $item) {
+                    $sku = $item['sku'] ?? '';
+                    $title = $item['title'] ?? '';
+                    $qty = (int) ($item['quantity'] ?? 1);
+                    $price = (float) ($item['price'] ?? 0);
+
+                    // Calculate line item product_discount from discount_allocations (not 'across')
+                    $productDiscount = 0;
+                    if (isset($item['discount_allocations']) && is_array($item['discount_allocations'])) {
+                        foreach ($item['discount_allocations'] as $allocation) {
+                            $discIndex = $allocation['discount_application_index'] ?? null;
+                            $discApp = ($discIndex !== null && isset($order['discount_applications'][$discIndex])) ? $order['discount_applications'][$discIndex] : null;
+                            $allocMethod = strtolower($discApp['allocation_method'] ?? '');
+                            if ($discApp && !empty($discApp['code']) && $allocMethod !== 'across') {
+                                $productDiscount += (float) ($allocation['amount'] ?? 0);
+                            }
+                        }
+                    }
+
+                    // Find matching existing product in this order
+                    // Prefer matching by SKU; if SKU is empty, match by product name
+                    $matched = $existingProducts->first(function ($p) use ($sku, $title, $processedIds) {
+                        if (in_array($p->id, $processedIds)) {
+                            return false; // Already matched to another line item
+                        }
+                        if (!empty($sku)) {
+                            return $p->sku === $sku;
+                        }
+                        return $p->name === $title;
+                    });
+
+                    if ($matched) {
+                        // In-place UPDATE: Preserves the same row ID
+                        $matched->update([
+                            'name' => $title,
+                            'qty' => $qty,
+                            'amount' => $price,
+                            'discount_amount' => $productDiscount,
+                            'sku' => $sku,
+                        ]);
+                        $processedIds[] = $matched->id;
+                    } else {
+                        // INSERT newly added line item
+                        $newProd = CourierProduct::create([
+                            'courier_id' => $courier->id,
+                            'name' => $title,
+                            'qty' => $qty,
+                            'amount' => $price,
+                            'discount_amount' => $productDiscount,
+                            'sku' => $sku,
+                        ]);
+                        $processedIds[] = $newProd->id;
+                    }
+                }
+
+                // Delete any previous items that were removed in Shopify
+                $courier->products()->whereNotIn('id', $processedIds)->delete();
+
+                Log::info("Shopify Webhook processWebhookOrderUpdate: Products upserted and synced", [
+                    'courier_id' => $courier->id,
+                    'processed_product_ids' => $processedIds
                 ]);
             }
         });

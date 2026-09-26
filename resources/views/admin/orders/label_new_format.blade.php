@@ -169,8 +169,13 @@
                             @endif
                         </td>
                         <td style="width: 30%;" class="payment-box">
-                            <div style="font-size: 11px;">{{ strtoupper($order->payment_method ?? 'PREPAID') }}</div>
-                            <div style="font-size: 9px;">(SURFACE)</div>
+                            <div style="font-size: 11px;">
+                                {{ strtoupper($order->payment_method ?? 'PREPAID') }}
+                                @if(strtoupper($order->payment_method ?? '') === 'COD' && (float)($order->cod_amt ?? 0) > 0)
+                                    <div style="font-size: 11px; font-weight: bold; margin-top: 2px;">(₹{{ number_format((float)$order->cod_amt, 2) }})</div>
+                                @endif
+                            </div>
+                            <div style="font-size: 9px;">({{ strtoupper($order->transport_mode ?? 'SURFACE') }})</div>
                             @if(!$hideAmount)
                                 <div class="amount">INR <b>{{ number_format($totalAmount, 2) }}</b></div>
                             @endif

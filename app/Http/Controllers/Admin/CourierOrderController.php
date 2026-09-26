@@ -310,6 +310,9 @@ class CourierOrderController extends Controller
                     $total = max(0, $grandTotal);
                     $html = '<div><strong>Amount:</strong> ' . number_format($total, 2, '.', '') . '</div>';
                     $methodText = e($row->payment_method ?? '-');
+                    if (strtoupper($row->payment_method ?? '') === 'COD' && (float)($row->cod_amt ?? 0) > 0) {
+                        $methodText .= ' <span class="badge bg-label-warning" style="font-size: 10px;">To Collect: ₹' . number_format((float)$row->cod_amt, 2) . '</span>';
+                    }
                     if ($row->transport_mode == 'Surface') {
                         $methodText .= ' <i class="fa fa-truck" style="color: #ec1842;" aria-hidden="true"></i>';
                     } elseif ($row->transport_mode == 'Express') {

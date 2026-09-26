@@ -206,6 +206,9 @@
                         </div>
                         <div class="payment-box">
                             {{ strtoupper($order->payment_method ?? 'PREPAID') }}
+                            @if(strtoupper($order->payment_method ?? '') === 'COD' && (float)($order->cod_amt ?? 0) > 0)
+                                <div style="font-size: 11px; font-weight: bold; margin-top: 1px;">(₹{{ number_format((float)$order->cod_amt, 2) }})</div>
+                            @endif
                         </div>
                     </div>
 

@@ -135,7 +135,12 @@ if ($zone === 'within_city') {
                                     </div>
                                     <div class="col-md-3">
                                         <strong>Payment Method:</strong>
-                                        <p>{{ $courier->payment_method }}</p>
+                                        <p>
+                                            {{ $courier->payment_method }}
+                                            @if(strtoupper($courier->payment_method ?? '') === 'COD' && (float)($courier->cod_amt ?? 0) > 0)
+                                                <span class="badge bg-label-warning ms-1">To Collect: {{ env('CURRENCY', 'Rs.') }} {{ number_format((float)$courier->cod_amt, 2) }}</span>
+                                            @endif
+                                        </p>
                                     </div>
                                     <div class="col-md-3">
                                         <strong>AWB Number:</strong>
