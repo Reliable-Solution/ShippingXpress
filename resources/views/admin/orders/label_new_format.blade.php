@@ -122,10 +122,12 @@
                     $totalProductNetPrice += $itemNetPrice;
                 }
 
+                $taxToAdd = ((int)($order->TaxIncluded ?? 0) === 1) ? 0 : (float)($order->tax_amount ?? 0);
+
                 $grandTotal = $totalProductNetPrice 
                     - (float)($order->discount ?? 0)
                     - (float)($order->Amt_off ?? 0)
-                    + (float)($order->tax_amount ?? 0)
+                    + $taxToAdd
                     + (float)($order->cod_charges ?? 0)
                     + (float)($order->shopify_shipping_charges ?? 0)
                     + (float)($order->shipping_charges ?? 0);

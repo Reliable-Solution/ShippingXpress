@@ -95,6 +95,14 @@ $moduleName = "Edit product"
                             </select>
                             @error('tax_slab') <div class="invalid-feedback">{{ $message }}</div> @enderror
                         </div>
+                        <div class="col-md-3 mb-3">
+                            <label class="form-label" for="TaxIncluded">Tax Included <span class="text-danger">*</span></label>
+                            <select class="form-select @error('TaxIncluded') is-invalid @enderror" id="TaxIncluded" name="TaxIncluded">
+                                <option value="1" {{ old('TaxIncluded', $product->TaxIncluded ?? 1) == '1' ? 'selected' : '' }}>Included</option>
+                                <option value="0" {{ old('TaxIncluded', $product->TaxIncluded ?? 1) == '0' ? 'selected' : '' }}>Excluded</option>
+                            </select>
+                            @error('TaxIncluded') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
 
                         <!-- Product Type Logic -->
                         <div class="col-md-6 mb-3">

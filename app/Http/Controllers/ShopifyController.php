@@ -321,11 +321,15 @@ class ShopifyController extends Controller
                         }
                     }
 
+                    $taxesIncluded = isset($order['taxesIncluded']) ? (bool) $order['taxesIncluded'] : false;
+                    $taxIncludedVal = $taxesIncluded ? 1 : 0;
+
                     Log::info("Shopify Order Sync Processing", [
                         'shopify_id' => $shopifyId,
                         'order_name' => $order['name'] ?? null,
                         'total_amount' => $totalAmount,
                         'total_tax' => $totalTax,
+                        'taxes_included' => $taxesIncluded,
                         'shipping_charges' => $shippingCharges,
                         'courier_discount' => $totalCourierDiscount,
                         'amt_off' => $totalAmtOff,
@@ -350,6 +354,7 @@ class ShopifyController extends Controller
                         'shipping_charges' => 0,
                         'shopify_shipping_charges' => $shippingCharges,
                         'tax_amount' => $totalTax,
+                        'TaxIncluded' => $taxIncludedVal,
                         'discount' => $totalCourierDiscount,
                         'Amt_off' => $totalAmtOff,
                         'cod_amt' => $codAmt,
@@ -474,6 +479,7 @@ class ShopifyController extends Controller
                                     'product_name' => $item['title'],
                                     'product_price' => $item['originalUnitPriceSet']['shopMoney']['amount'] ?? 0,
                                     'product_discount' => $productDiscount,
+                                    'TaxIncluded' => $taxIncludedVal,
                                     'product_image' => $imageUrl,
                                     'productweight'=> round($itemWeightInKg, 4),
                                     'courier_id' => $courier->id,
@@ -723,6 +729,9 @@ class ShopifyController extends Controller
                         }
                     }
 
+                    $taxesIncluded = isset($order['taxes_included']) ? (bool) $order['taxes_included'] : false;
+                    $taxIncludedVal = $taxesIncluded ? 1 : 0;
+
                     $courier = Courier::create([
                         'vendor_id' => $integration->user_id,
                         'order_id' => time(),
@@ -740,6 +749,7 @@ class ShopifyController extends Controller
                         'shipping_charges' => 0,
                         'shopify_shipping_charges' => $shippingCharges,
                         'tax_amount' => $totalTax,
+                        'TaxIncluded' => $taxIncludedVal,
                         'discount' => $totalCourierDiscount,
                         'Amt_off' => $totalAmtOff,
                         'cod_amt' => $codAmt,
@@ -847,6 +857,7 @@ class ShopifyController extends Controller
                                     'product_name' => $item['title'],
                                     'product_price' => $item['price'] ?? 0,
                                     'product_discount' => $productDiscount,
+                                    'TaxIncluded' => $taxIncludedVal,
                                     'product_image' => $imageUrl,
                                     'productweight'=> round($itemWeightInKg, 4),
                                     'courier_id' => $courier->id,
@@ -992,11 +1003,15 @@ class ShopifyController extends Controller
                 $codAmt = 0;
             }
 
+            $taxesIncluded = isset($order['taxes_included']) ? (bool) $order['taxes_included'] : false;
+            $taxIncludedVal = $taxesIncluded ? 1 : 0;
+
             // Update Courier header fields
             $courierUpdateData = [
                 'payment_method' => $isCod ? 'COD' : 'Prepaid',
                 'cod_amt' => $codAmt,
                 'tax_amount' => $totalTax,
+                'TaxIncluded' => $taxIncludedVal,
                 'shopify_shipping_charges' => $shippingCharges,
                 'discount' => $totalCourierDiscount,
                 'Amt_off' => $totalAmtOff,

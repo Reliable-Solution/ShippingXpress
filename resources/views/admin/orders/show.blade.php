@@ -306,7 +306,12 @@ if ($zone === 'within_city') {
                                     </tr>
                                     @endif
                                     <tr>
-                                        <td colspan="5" class="text-end"><strong>Tax Amount:</strong></td>
+                                        <td colspan="5" class="text-end">
+                                            <strong>Tax Amount:</strong>
+                                            @if((int)($courier->TaxIncluded ?? 0) === 1)
+                                                <span class="badge bg-label-success ms-1" style="font-size: 11px;">Tax Included</span>
+                                            @endif
+                                        </td>
                                         <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->tax_amount ?? 0), 2) }}</td>
                                     </tr>
                                     <tr>
@@ -322,10 +327,11 @@ if ($zone === 'within_city') {
                                         <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->shipping_charges ?? 0), 2) }}</td>
                                     </tr>
                                     @php
+                                        $taxToAdd = ((int)($courier->TaxIncluded ?? 0) === 1) ? 0 : (float)($courier->tax_amount ?? 0);
                                         $grandTotal = $totalProductNetPrice 
                                             - (float)($courier->discount ?? 0)
                                             - (float)($courier->Amt_off ?? 0)
-                                            + (float)($courier->tax_amount ?? 0)
+                                            + $taxToAdd
                                             + (float)($courier->cod_charges ?? 0)
                                             + (float)($courier->shopify_shipping_charges ?? 0)
                                             + (float)($courier->shipping_charges ?? 0);

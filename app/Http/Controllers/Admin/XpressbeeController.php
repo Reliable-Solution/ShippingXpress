@@ -8,6 +8,7 @@ use Auth;
 use Illuminate\Support\Facades\DB;
 use PDF;
 use App\Models\TrackingHistory;
+use App\Models\Courier;
 use App\Http\Requests\RateCalculatorRequest;
 use App\Helpers\VendorRateHelper;
 use Illuminate\Support\Facades\Log;
@@ -3062,14 +3063,10 @@ class XpressbeeController extends Controller
     // label print
     public function labelPrint(Request $request)
     {
-        // $courierDetailSql="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];
-        // $courierDetails = DB::select($courierDetailSql);
-
-        // $packageSlipData = array();
-        // if(!empty($courierDetails))
-        // {
-        //     $packageSlipData = $this->DeliveryLabelPrint($courierDetails[0]->awb_number,$_GET['orderId']);
-        // }
+        // Update label to 1 only if courier_status is 1
+        if (!empty($_GET['orderId'])) {
+            Courier::where('id', $_GET['orderId'])->where('courier_status', 1)->update(['label' => 1]);
+        }
 
         $courierDetailSqlNew="SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as vendor_email,users.mobile_no as vendor_mobile_no, vendor_details.gst_no as vendor_gst_no, warehouses.warehouse_name, warehouses.address as warehouse_address, warehouses.city as warehouse_city, warehouses.state as warehouse_state, warehouses.zip_code as warehouse_pin_code, warehouses.contact_number as warehouse_phone, warehouses.contact_name as warehouse_contact_name, warehouses.label_settings,warehouses.label_note, courier_credentials.api_key as courier_logo FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id LEFT JOIN vendor_details ON users.id = vendor_details.user_id LEFT JOIN warehouses ON couriers.warehouse_id = warehouses.id LEFT JOIN courier_credentials ON couriers.courier_company = courier_credentials.courier_name WHERE couriers.id=".$_GET['orderId'];
         $courierDetailsNew = DB::select($courierDetailSqlNew);
@@ -3093,6 +3090,14 @@ class XpressbeeController extends Controller
     public function labelPrintAll(Request $request)
     {
         $orderId = $_GET['orderId'];
+
+        // Update label to 1 only if courier_status is 1
+        if (!empty($orderId)) {
+            $ids = array_filter(explode(',', $orderId), 'is_numeric');
+            if (!empty($ids)) {
+                Courier::whereIn('id', $ids)->where('courier_status', 1)->update(['label' => 1]);
+            }
+        }
 
         $courierDetailSqlNew = "SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as vendor_email,users.mobile_no as vendor_mobile_no, users.company as vendor_company, vendor_details.gst_no as vendor_gst_no, warehouses.warehouse_name, warehouses.address as warehouse_address, warehouses.city as warehouse_city, warehouses.state as warehouse_state, warehouses.zip_code as warehouse_pin_code, warehouses.contact_number as warehouse_phone, warehouses.contact_name as warehouse_contact_name, warehouses.label_settings, warehouses.label_note, courier_credentials.api_key as courier_logo FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id LEFT JOIN vendor_details ON users.id = vendor_details.user_id LEFT JOIN warehouses ON couriers.warehouse_id = warehouses.id LEFT JOIN courier_credentials ON couriers.courier_company = courier_credentials.courier_name WHERE couriers.id IN (".$orderId.")";
         $courierDetailsNew = DB::select($courierDetailSqlNew);
@@ -3125,6 +3130,9 @@ class XpressbeeController extends Controller
             exit;
         }
 
+        // Update label to 1 only if courier_status is 1
+        Courier::where('id', $courierDetailsNew[0]->id)->where('courier_status', 1)->update(['label' => 1]);
+
         $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$courierDetailsNew[0]->id;
         $courierProductData = DB::select($courierProductSql);
 
@@ -3144,6 +3152,10 @@ class XpressbeeController extends Controller
 
     public function labelDownload()
     {
+        if (!empty($_GET['orderId'])) {
+            Courier::where('id', $_GET['orderId'])->where('courier_status', 1)->update(['label' => 1]);
+        }
+
         $courierDetailSqlNew="SELECT * FROM `couriers` WHERE couriers.id=".$_GET['orderId'];
         $courierDetailsNew = DB::select($courierDetailSqlNew);
 

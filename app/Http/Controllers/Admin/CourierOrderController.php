@@ -299,10 +299,12 @@ class CourierOrderController extends Controller
                         $totalProductNetPrice += $itemNetPrice;
                     }
 
+                    $taxToAdd = ((int)($row->TaxIncluded ?? 0) === 1) ? 0 : (float)($row->tax_amount ?? 0);
+
                     $grandTotal = $totalProductNetPrice 
                         - (float)($row->discount ?? 0)
                         - (float)($row->Amt_off ?? 0)
-                        + (float)($row->tax_amount ?? 0)
+                        + $taxToAdd
                         + (float)($row->cod_charges ?? 0)
                         + (float)($row->shopify_shipping_charges ?? 0)
                         + (float)($row->shipping_charges ?? 0);
@@ -561,7 +563,13 @@ class CourierOrderController extends Controller
         // Apply additional filters
         if ($request->has('courier_status') && $request->courier_status !== 'all') {
             $status = $request->courier_status;
-            if (str_contains($status, ',')) {
+            if ($status === 'ready_to_ship') {
+                $query->where('courier_status', 1)->where(function ($q) {
+                    $q->whereNull('label')->orWhere('label', '!=', 1);
+                });
+            } elseif ($status === 'pending_pickup') {
+                $query->where('courier_status', 1)->where('label', 1);
+            } elseif (str_contains($status, ',')) {
                 $query->whereIn('courier_status', explode(',', $status));
             } else {
                 $query->where('courier_status', $status);
@@ -619,7 +627,10 @@ class CourierOrderController extends Controller
 
         return [
             'new' => (clone $query)->where('courier_status', 0)->count(),
-            'ready_to_ship' => (clone $query)->whereIn('courier_status', [1, 3, 4])->count(),
+            'ready_to_ship' => (clone $query)->where('courier_status', 1)->where(function ($q) {
+                $q->whereNull('label')->orWhere('label', '!=', 1);
+            })->count(),
+            'pending_pickup' => (clone $query)->where('courier_status', 1)->where('label', 1)->count(),
             'in_transit' => (clone $query)->whereIn('courier_status', [5, 6])->count(),
             'out_for_delivery' => (clone $query)->where('courier_status', 7)->count(),
             'delivered' => (clone $query)->where('courier_status', 8)->count(),
@@ -646,7 +657,13 @@ class CourierOrderController extends Controller
         }
 
         if ($status && $status !== 'all') {
-            if (str_contains($status, ',')) {
+            if ($status === 'ready_to_ship') {
+                $query->where('courier_status', 1)->where(function ($q) {
+                    $q->whereNull('label')->orWhere('label', '!=', 1);
+                });
+            } elseif ($status === 'pending_pickup') {
+                $query->where('courier_status', 1)->where('label', 1);
+            } elseif (str_contains($status, ',')) {
                 $query->whereIn('courier_status', explode(',', $status));
             } else {
                 $query->where('courier_status', $status);
@@ -907,6 +924,7 @@ class CourierOrderController extends Controller
             $courier->cod_charges = $request->cod_charges ?? 0;
             $courier->cod_amt = $request->cod_amt ?? 0;
             $courier->tax_amount = $request->tax_amount ?? 0;
+            $courier->TaxIncluded = isset($request->TaxIncluded) ? (int)$request->TaxIncluded : 0;
             $courier->discount = $request->discount ?? 0;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
             $courier->vendor_id = $request->vendor_id;
@@ -1090,6 +1108,7 @@ class CourierOrderController extends Controller
             $courier->shipping_charges = $request->shipping_charges ?? 0;
             $courier->cod_charges = $request->cod_charges ?? 0;
             $courier->tax_amount = $request->tax_amount ?? 0;
+            $courier->TaxIncluded = isset($request->TaxIncluded) ? (int)$request->TaxIncluded : 0;
             $courier->discount = $request->discount ?? 0;
             $courier->status = 0; // 0 = Orders, 1 = Shipments
             $courier->vendor_id = $request->vendor_id;

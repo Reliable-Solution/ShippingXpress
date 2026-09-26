@@ -26,6 +26,7 @@ class Courier extends Model
         'cod_charges',
         'cod_amt',
         'tax_amount',
+        'TaxIncluded',
         'discount',
         'Amt_off',
         'status',

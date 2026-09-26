@@ -25,6 +25,7 @@ class ProductMaster extends Model
         'product_price',
         'product_discount',
         'tax_slab',
+        'TaxIncluded',
         'length',
         'width',
         'height',

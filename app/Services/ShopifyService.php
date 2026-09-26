@@ -231,6 +231,7 @@ class ShopifyService
                 createdAt
                 displayFulfillmentStatus
                 displayFinancialStatus
+                taxesIncluded
                 email
                 totalPriceSet {
                   shopMoney {

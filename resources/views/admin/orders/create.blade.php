@@ -339,20 +339,22 @@ $moduleName = 'Create Order';
                                 @endphp
                                 @if(!empty($products))
                                     @foreach($products as $index => $product)
-                                    <tr id="customerfield{{ $index }}">
+                                    <tr id="customerfield{{ $index }}" data-tax-slab="{{ $product['tax_slab'] ?? 0 }}" data-tax-included="{{ $product['TaxIncluded'] ?? 0 }}">
                                         <td>
                                             <input type="text" autocomplete="nope" id="perproduct_ids{{ $index }}" name="products[{{ $index }}][product_name]" required="" class="form-control" placeholder="{{ __('Product Name') }}" value="{{ $product['product_name'] ?? '' }}">
                                         </td>
                                         <td>
-                                            <input type="text" autocomplete="nope" name="products[{{ $index }}][product_qty]" id="basic_unit{{ $index }}" class="form-control" required="" value="{{ $product['product_qty'] ?? '' }}">
+                                            <input type="text" autocomplete="nope" name="products[{{ $index }}][product_qty]" id="basic_unit{{ $index }}" class="form-control product-qty-input" required="" value="{{ $product['product_qty'] ?? '' }}">
                                         </td>
                                         <td>
-                                            <input type="text" autocomplete="nope" id="productrate{{ $index }}" name="products[{{ $index }}][product_price]" required="" class="form-control" placeholder="{{ __('Amount') }}" value="{{ $product['product_price'] ?? '' }}">
+                                            <input type="text" autocomplete="nope" id="productrate{{ $index }}" name="products[{{ $index }}][product_price]" required="" class="form-control product-price-input" placeholder="{{ __('Amount') }}" value="{{ $product['product_price'] ?? '' }}">
                                         </td>
                                         <td>
                                             <input type="text" autocomplete="nope" id="productsku{{ $index }}" name="products[{{ $index }}][product_sku]" class="form-control product-sku-input" placeholder="{{ __('SKU') }}" value="{{ $product['product_sku'] ?? '' }}">
                                             <small class="text-danger sku-error" style="display: none;"></small>
                                             <input type="hidden" id="product_id{{ $index }}" name="products[{{ $index }}][product_id]" class="form-control" value="{{ $product['product_id'] ?? '' }}">
+                                            <input type="hidden" class="row-tax-slab" value="{{ $product['tax_slab'] ?? 0 }}">
+                                            <input type="hidden" class="row-tax-included" value="{{ $product['TaxIncluded'] ?? 0 }}">
                                         </td>
                                         <td>
                                             @if($index == 0)
@@ -364,20 +366,22 @@ $moduleName = 'Create Order';
                                     </tr>
                                     @endforeach
                                 @else
-                                <tr id="customerfield0">
+                                <tr id="customerfield0" data-tax-slab="0" data-tax-included="0">
                                     <td>
                                         <input type="text" autocomplete="nope" id="perproduct_ids0" name="products[0][product_name]" required="" class="form-control" placeholder="{{ __('Product Name') }}" value="">
                                     </td>
                                     <td>
-                                        <input type="text" autocomplete="nope" name="products[0][product_qty]" id="basic_unit0" class="form-control" required="" value="">
+                                        <input type="text" autocomplete="nope" name="products[0][product_qty]" id="basic_unit0" class="form-control product-qty-input" required="" value="">
                                     </td>
                                     <td>
-                                        <input type="text" autocomplete="nope" id="productrate0" name="products[0][product_price]" required="" class="form-control" placeholder="{{ __('Amount') }}" value="">
+                                        <input type="text" autocomplete="nope" id="productrate0" name="products[0][product_price]" required="" class="form-control product-price-input" placeholder="{{ __('Amount') }}" value="">
                                     </td>
                                     <td>
                                         <input type="text" autocomplete="nope" id="productsku0" name="products[0][product_sku]" class="form-control product-sku-input" placeholder="{{ __('SKU') }}" value="">
                                         <small class="text-danger sku-error" style="display: none;"></small>
                                         <input type="hidden" id="product_id0" name="products[0][product_id]" class="form-control" value="">
+                                        <input type="hidden" class="row-tax-slab" value="0">
+                                        <input type="hidden" class="row-tax-included" value="0">
                                     </td>
                                     <td>
                                         <a class="btn btn-primary btn-sm btn-square" id="addmorefields" href="javascript:void(0);" title="Product"><i class="fas fa-plus"></i><i class="fas fa-1"></i></a>
@@ -492,7 +496,8 @@ $moduleName = 'Create Order';
                     </div>
                     <div class="form-group col-sm-6 d-none">
                         <label>{{ __('Tax Amount') }}</label>
-                        <input type="number" autocomplete="nope" name="tax_amount" required="" class="form-control" placeholder="{{ __('Tax Amount') }}" value="{{ old('tax_amount') ?: '0' }}">
+                        <input type="number" autocomplete="nope" name="tax_amount" id="tax_amount" required="" class="form-control" placeholder="{{ __('Tax Amount') }}" value="{{ old('tax_amount') ?: '0' }}">
+                        <input type="hidden" name="TaxIncluded" id="TaxIncluded" value="{{ old('TaxIncluded', $clonedOrder->TaxIncluded ?? 0) }}">
                         @include('layouts.sections.input-error', [ 'field' => 'tax_amount' ])
                     </div>
                     <div class="form-group col-sm-6 d-none">
@@ -1016,6 +1021,34 @@ $moduleName = 'Create Order';
     // mobile number to order detail fetch and predefine
 
 
+    function recalculateTaxAmount() {
+        var totalTax = 0;
+        var hasTaxIncluded = 0;
+
+        $('#field_wrapper tr').each(function() {
+            var $row = $(this);
+            var qty = parseFloat($row.find('input[name*="[product_qty]"]').val()) || 0;
+            var price = parseFloat($row.find('input[name*="[product_price]"]').val()) || 0;
+            var taxSlab = parseFloat($row.find('.row-tax-slab').val()) || 0;
+            var taxIncluded = parseInt($row.find('.row-tax-included').val(), 10) || 0;
+
+            if (taxIncluded === 1) {
+                hasTaxIncluded = 1;
+                // If tax is included, product price remains same and no extra tax added
+            } else {
+                // If tax is excluded (0), calculate tax slab % on product amount
+                if (taxSlab > 0 && price > 0 && qty > 0) {
+                    var lineAmount = price * qty;
+                    var lineTax = lineAmount * (taxSlab / 100);
+                    totalTax += lineTax;
+                }
+            }
+        });
+
+        $('#tax_amount').val(totalTax.toFixed(2));
+        $('#TaxIncluded').val(hasTaxIncluded);
+    }
+
     $(document).ready(function() {
         var addButton = $('#addmorefields');
         var wrapper = $('#field_wrapper');
@@ -1026,20 +1059,22 @@ $moduleName = 'Create Order';
         var skuPlaceholder = @json(__('SKU'));
 
         $(addButton).click(function() {
-            var fieldHTML = '<tr id="customerfield' + x + '">' +
+            var fieldHTML = '<tr id="customerfield' + x + '" data-tax-slab="0" data-tax-included="0">' +
                 '<td>' +
                 '<input type="text" autocomplete="nope" id="perproduct_ids' + x + '" name="products[' + x + '][product_name]" required="" class="form-control" placeholder="' + productNamePlaceholder + '">' +
                 '</td>' +
                 '<td>' +
-                '<input type="text" autocomplete="nope" name="products[' + x + '][product_qty]" id="basic_unit' + x + '" class="form-control" required="" value="1">' +
+                '<input type="text" autocomplete="nope" name="products[' + x + '][product_qty]" id="basic_unit' + x + '" class="form-control product-qty-input" required="" value="1">' +
                 '</td>' +
                 '<td>' +
-                '<input type="text" autocomplete="nope" id="productrate' + x + '" name="products[' + x + '][product_price]" required="" class="form-control" placeholder="' + amountPlaceholder + '">' +
+                '<input type="text" autocomplete="nope" id="productrate' + x + '" name="products[' + x + '][product_price]" required="" class="form-control product-price-input" placeholder="' + amountPlaceholder + '">' +
                 '</td>' +
                 '<td>' +
                 '<input type="text" autocomplete="nope" id="productsku' + x + '" name="products[' + x + '][product_sku]" class="form-control product-sku-input" placeholder="' + skuPlaceholder + '">' +
                 '<small class="text-danger sku-error" style="display: none;"></small>' +
                 '<input type="hidden" id="products_id' + x + '" name="products[' + x + '][products_id]" class="form-control">' +
+                '<input type="hidden" class="row-tax-slab" value="0">' +
+                '<input type="hidden" class="row-tax-included" value="0">' +
                 '</td>' +
                 '<td>' +
                 '<a href="javascript:void(0);" class="btn btn-danger btn-sm btn-square" id="remove_button" onclick="removediv(' + x + ');" title="Remove Field"><i class="fas fa-minus"></i></a>' +
@@ -1048,6 +1083,11 @@ $moduleName = 'Create Order';
             x++;
             $(wrapper).append(fieldHTML);
             $('.js-example-data-array').select2();
+        });
+
+        // Recalculate tax when qty or price changes
+        $(document).on('input change', '.product-qty-input, .product-price-input', function() {
+            recalculateTaxAmount();
         });
 
         // Product SKU lookup handler
@@ -1081,6 +1121,17 @@ $moduleName = 'Create Order';
                             $row.find('input[name*="[product_name]"]').val(product.product_name || '');
                             $row.find('input[name*="[product_price]"]').val(product.product_price || '');
 
+                            // Store tax_slab and TaxIncluded on the row
+                            var taxSlab = product.tax_slab ? parseFloat(product.tax_slab) : 0;
+                            var taxIncluded = (product.TaxIncluded !== undefined && product.TaxIncluded !== null) ? parseInt(product.TaxIncluded, 10) : 0;
+                            $row.attr('data-tax-slab', taxSlab);
+                            $row.attr('data-tax-included', taxIncluded);
+                            $row.find('.row-tax-slab').val(taxSlab);
+                            $row.find('.row-tax-included').val(taxIncluded);
+
+                            // Recalculate Tax Amount for the order
+                            recalculateTaxAmount();
+
                             // Fill dimensions and weight if available
                             if (product.length) $('#length').val(product.length);
                             if (product.width) $('#breadth').val(product.width);
@@ -1095,6 +1146,11 @@ $moduleName = 'Create Order';
                         } else {
                             $errorSmall.show().text('No SKU found');
                             $skuInput.css('border-color', '#ff3e1d');
+                            $row.attr('data-tax-slab', 0);
+                            $row.attr('data-tax-included', 0);
+                            $row.find('.row-tax-slab').val(0);
+                            $row.find('.row-tax-included').val(0);
+                            recalculateTaxAmount();
                         }
                     },
                     error: function() {
@@ -1106,6 +1162,11 @@ $moduleName = 'Create Order';
             } else {
                 $errorSmall.hide().text('');
                 $skuInput.css('border-color', '');
+                $row.attr('data-tax-slab', 0);
+                $row.attr('data-tax-included', 0);
+                $row.find('.row-tax-slab').val(0);
+                $row.find('.row-tax-included').val(0);
+                recalculateTaxAmount();
             }
         });
 
@@ -1119,7 +1180,10 @@ $moduleName = 'Create Order';
 
     function removediv(id) {
         var element = document.getElementById("customerfield" + id);
-        element.parentNode.removeChild(element);
+        if (element) {
+            element.parentNode.removeChild(element);
+            recalculateTaxAmount();
+        }
     }
 
     $("#toshipping_checkbox").on("change", function(e) {

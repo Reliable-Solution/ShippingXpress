@@ -462,7 +462,8 @@ $moduleName = 'Orders';
                         @endphp
                         @foreach([
                         ['label' => 'New', 'status' => '0', 'count' => $statusCounts['new'], 'icon' => 'bx-plus-circle', 'color' => 'primary'],
-                        ['label' => 'Ready To Ship', 'status' => '1,3,4', 'count' => $statusCounts['ready_to_ship'], 'icon' => 'bx-package', 'color' => 'info'],
+                        ['label' => 'Ready To Ship', 'status' => 'ready_to_ship', 'count' => $statusCounts['ready_to_ship'], 'icon' => 'bx-package', 'color' => 'info'],
+                        ['label' => 'Pending Pickup', 'status' => 'pending_pickup', 'count' => $statusCounts['pending_pickup'] ?? 0, 'icon' => 'bx-time-five', 'color' => 'warning'],
                         ['label' => 'In Transit', 'status' => '5,6', 'count' => $statusCounts['in_transit'], 'icon' => 'bx-transfer', 'color' => 'secondary'],
                         ['label' => 'Out For Delivery', 'status' => '7', 'count' => $statusCounts['out_for_delivery'], 'icon' => 'bx-cycling', 'color' => 'warning'],
                         ['label' => 'Delivered', 'status' => '8', 'count' => $statusCounts['delivered'], 'icon' => 'bx-check-double', 'color' => 'success'],
