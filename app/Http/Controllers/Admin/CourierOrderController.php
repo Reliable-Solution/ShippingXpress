@@ -564,11 +564,11 @@ class CourierOrderController extends Controller
         if ($request->has('courier_status') && $request->courier_status !== 'all') {
             $status = $request->courier_status;
             if ($status === 'ready_to_ship') {
-                $query->where('courier_status', 1)->where(function ($q) {
+                $query->whereIn('courier_status', [1, 3, 4])->where(function ($q) {
                     $q->whereNull('label')->orWhere('label', '!=', 1);
                 });
             } elseif ($status === 'pending_pickup') {
-                $query->where('courier_status', 1)->where('label', 1);
+                $query->whereIn('courier_status', [1, 3, 4])->where('label', 1);
             } elseif (str_contains($status, ',')) {
                 $query->whereIn('courier_status', explode(',', $status));
             } else {
@@ -627,10 +627,10 @@ class CourierOrderController extends Controller
 
         return [
             'new' => (clone $query)->where('courier_status', 0)->count(),
-            'ready_to_ship' => (clone $query)->where('courier_status', 1)->where(function ($q) {
+            'ready_to_ship' => (clone $query)->whereIn('courier_status', [1, 3, 4])->where(function ($q) {
                 $q->whereNull('label')->orWhere('label', '!=', 1);
             })->count(),
-            'pending_pickup' => (clone $query)->where('courier_status', 1)->where('label', 1)->count(),
+            'pending_pickup' => (clone $query)->whereIn('courier_status', [1, 3, 4])->where('label', 1)->count(),
             'in_transit' => (clone $query)->whereIn('courier_status', [5, 6])->count(),
             'out_for_delivery' => (clone $query)->where('courier_status', 7)->count(),
             'delivered' => (clone $query)->where('courier_status', 8)->count(),
@@ -658,11 +658,11 @@ class CourierOrderController extends Controller
 
         if ($status && $status !== 'all') {
             if ($status === 'ready_to_ship') {
-                $query->where('courier_status', 1)->where(function ($q) {
+                $query->whereIn('courier_status', [1, 3, 4])->where(function ($q) {
                     $q->whereNull('label')->orWhere('label', '!=', 1);
                 });
             } elseif ($status === 'pending_pickup') {
-                $query->where('courier_status', 1)->where('label', 1);
+                $query->whereIn('courier_status', [1, 3, 4])->where('label', 1);
             } elseif (str_contains($status, ',')) {
                 $query->whereIn('courier_status', explode(',', $status));
             } else {
@@ -5019,7 +5019,7 @@ class CourierOrderController extends Controller
                 // COD and financial details
                 'cod_amount' => $courier->payment_method == 'COD' ? $finalAmount : 0,
                 'total_amount' => $finalAmount,
-                'taxable_amount' => $finalAmount - ($courier->tax_amount ?? 0),
+                'taxable_amount' => 1,
                 'commodity_value' => $finalAmount,
                 'tax_value' => $courier->tax_amount ?? 0,
 
