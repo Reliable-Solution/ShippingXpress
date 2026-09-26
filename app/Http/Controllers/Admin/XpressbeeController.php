@@ -3063,9 +3063,9 @@ class XpressbeeController extends Controller
     // label print
     public function labelPrint(Request $request)
     {
-        // Update label to 1 only if courier_status is 1
+        // Update label to 1 if courier_status is 1, 3, or 4
         if (!empty($_GET['orderId'])) {
-            Courier::where('id', $_GET['orderId'])->where('courier_status', 1)->update(['label' => 1]);
+            Courier::where('id', $_GET['orderId'])->whereIn('courier_status', [1, 3, 4])->update(['label' => 1]);
         }
 
         $courierDetailSqlNew="SELECT couriers.*, users.id as user_id,users.profile_photo_path,users.name as vendor_name,users.email as vendor_email,users.mobile_no as vendor_mobile_no, vendor_details.gst_no as vendor_gst_no, warehouses.warehouse_name, warehouses.address as warehouse_address, warehouses.city as warehouse_city, warehouses.state as warehouse_state, warehouses.zip_code as warehouse_pin_code, warehouses.contact_number as warehouse_phone, warehouses.contact_name as warehouse_contact_name, warehouses.label_settings,warehouses.label_note, courier_credentials.api_key as courier_logo FROM `couriers` LEFT JOIN users ON couriers.vendor_id = users.id LEFT JOIN vendor_details ON users.id = vendor_details.user_id LEFT JOIN warehouses ON couriers.warehouse_id = warehouses.id LEFT JOIN courier_credentials ON couriers.courier_company = courier_credentials.courier_name WHERE couriers.id=".$_GET['orderId'];
@@ -3091,11 +3091,11 @@ class XpressbeeController extends Controller
     {
         $orderId = $_GET['orderId'];
 
-        // Update label to 1 only if courier_status is 1
+        // Update label to 1 if courier_status is 1, 3, or 4
         if (!empty($orderId)) {
             $ids = array_filter(explode(',', $orderId), 'is_numeric');
             if (!empty($ids)) {
-                Courier::whereIn('id', $ids)->where('courier_status', 1)->update(['label' => 1]);
+                Courier::whereIn('id', $ids)->whereIn('courier_status', [1, 3, 4])->update(['label' => 1]);
             }
         }
 
@@ -3130,8 +3130,8 @@ class XpressbeeController extends Controller
             exit;
         }
 
-        // Update label to 1 only if courier_status is 1
-        Courier::where('id', $courierDetailsNew[0]->id)->where('courier_status', 1)->update(['label' => 1]);
+        // Update label to 1 if courier_status is 1, 3, or 4
+        Courier::where('id', $courierDetailsNew[0]->id)->whereIn('courier_status', [1, 3, 4])->update(['label' => 1]);
 
         $courierProductSql="SELECT * FROM `courier_products` WHERE courier_id=".$courierDetailsNew[0]->id;
         $courierProductData = DB::select($courierProductSql);
