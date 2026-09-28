@@ -208,9 +208,6 @@
                         </div>
                         <div class="payment-box">
                             {{ strtoupper($order->payment_method ?? 'PREPAID') }}
-                            @if(strtoupper($order->payment_method ?? '') === 'COD' && (float)($order->cod_amt ?? 0) > 0)
-                                <div style="font-size: 11px; font-weight: bold; margin-top: 1px;">(₹{{ number_format((float)$order->cod_amt, 2) }})</div>
-                            @endif
                         </div>
                     </div>
 
@@ -228,7 +225,12 @@
                             <p><b>Order Id :</b> {{ $order->order_id ?: 0 }}</p>
                             <p><b>Date :</b> {{ date('Y-m-d') }}</p>
                             @if(!$hideAmount)
-                                <p><b>Invoice Value :</b> Rs. {{ number_format($totalAmount, 2) }}</p>
+                                @php
+                                    $displayAmount = (strtoupper($order->payment_method ?? '') === 'COD' && (float)($order->cod_amt ?? 0) > 0)
+                                        ? (float)$order->cod_amt
+                                        : $totalAmount;
+                                @endphp
+                                <p><b>{{ strtoupper($order->payment_method ?? '') === 'COD' ? 'Collectable Amount' : 'Invoice Value' }} :</b> Rs. {{ number_format($displayAmount, 2) }}</p>
                             @endif
                             <p><b>Weight :</b> {{ number_format($order->weight / 1000, 2) }} kg</p>
                         </div>

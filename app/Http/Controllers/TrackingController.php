@@ -28,6 +28,16 @@ class TrackingController extends Controller
             ], 400);
         }
 
+        // If order is cancelled (status = 2), do not call courier tracking API; return current cancelled status directly
+        if ((int)$courier->courier_status === 2) {
+            return response()->json([
+                'status' => true,
+                'courier_status' => 2,
+                'message' => 'Order is Cancelled',
+                'tracking_data' => null
+            ]);
+        }
+
         $trackingResult = $this->fetchTrackingFromAPI($courier);
 
         return response()->json($trackingResult);

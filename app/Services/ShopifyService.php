@@ -527,6 +527,76 @@ class ShopifyService
 
         $url = "https://{$integration->shop_url}/admin/api/2025-01/graphql.json";
 
+        // 1. First check if order has active fulfillments, and cancel them
+        $orderFulfillmentsQuery = <<<GQL
+        query GetOrderFulfillments(\$id: ID!) {
+          order(id: \$id) {
+            id
+            fulfillments {
+              id
+              status
+            }
+          }
+        }
+        GQL;
+
+        $fulfillmentRes = Http::withHeaders([
+            'X-Shopify-Access-Token' => $accessToken,
+            'Content-Type' => 'application/json'
+        ])->post($url, [
+            'query' => $orderFulfillmentsQuery,
+            'variables' => [
+                'id' => "gid://shopify/Order/" . $shopifyId
+            ]
+        ]);
+
+        if ($fulfillmentRes->successful()) {
+            $fData = $fulfillmentRes->json();
+            $fulfillments = $fData['data']['order']['fulfillments'] ?? [];
+
+            foreach ($fulfillments as $fulfillment) {
+                // Cancel fulfillment if it is not already CANCELLED
+                if (isset($fulfillment['status']) && strtoupper($fulfillment['status']) !== 'CANCELLED') {
+                    Log::info("Shopify Cancelling Fulfillment before Order Cancel", [
+                        'shopify_id' => $shopifyId,
+                        'fulfillment_id' => $fulfillment['id'],
+                        'status' => $fulfillment['status']
+                    ]);
+
+                    $cancelFulfillmentMutation = <<<GQL
+                    mutation FulfillmentCancel(\$id: ID!) {
+                      fulfillmentCancel(id: \$id) {
+                        fulfillment {
+                          id
+                          status
+                        }
+                        userErrors {
+                          field
+                          message
+                        }
+                      }
+                    }
+                    GQL;
+
+                    $cRes = Http::withHeaders([
+                        'X-Shopify-Access-Token' => $accessToken,
+                        'Content-Type' => 'application/json'
+                    ])->post($url, [
+                        'query' => $cancelFulfillmentMutation,
+                        'variables' => [
+                            'id' => $fulfillment['id']
+                        ]
+                    ]);
+
+                    Log::info("Shopify Fulfillment Cancel Response", [
+                        'fulfillment_id' => $fulfillment['id'],
+                        'response' => $cRes->json()
+                    ]);
+                }
+            }
+        }
+
+        // 2. Now proceed to cancel the order
         $query = <<<GQL
         mutation OrderCancel(\$orderId: ID!, \$notifyCustomer: Boolean, \$refundMethod: OrderCancelRefundMethodInput!, \$restock: Boolean!, \$reason: OrderCancelReason!, \$staffNote: String) {
           orderCancel(orderId: \$orderId, notifyCustomer: \$notifyCustomer, refundMethod: \$refundMethod, restock: \$restock, reason: \$reason, staffNote: \$staffNote) {
@@ -786,6 +856,15 @@ class ShopifyService
                 node {
                   id
                   status
+                  supportedActions {
+                    action
+                  }
+                  assignedLocation {
+                    name
+                  }
+                  deliveryMethod {
+                    methodType
+                  }
                 }
               }
             }

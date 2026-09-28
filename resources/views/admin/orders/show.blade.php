@@ -308,11 +308,14 @@ if ($zone === 'within_city') {
                                     <tr>
                                         <td colspan="5" class="text-end">
                                             <strong>Tax Amount:</strong>
+                                        </td>
+                                        <td class="text-end">
                                             @if((int)($courier->TaxIncluded ?? 0) === 1)
-                                                <span class="badge bg-label-success ms-1" style="font-size: 11px;">Tax Included</span>
+                                                <span class="badge bg-label-success" style="font-size: 11px;">Tax Included</span>
+                                            @else
+                                                {{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->tax_amount ?? 0), 2) }}
                                             @endif
                                         </td>
-                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->tax_amount ?? 0), 2) }}</td>
                                     </tr>
                                     <tr>
                                         <td colspan="5" class="text-end"><strong>COD Charges:</strong></td>
@@ -410,6 +413,7 @@ if ($zone === 'within_city') {
 <script>
     const courierId = '{{ $courier->id }}';
     const awbNumber = '{{ $courier->awb_number ?? "" }}';
+    const courierStatus = {{ (int)($courier->courier_status ?? 0) }};
 
     // Load tracking when modal opens
     document.getElementById('trackingModal').addEventListener('show.bs.modal', function() {
@@ -419,6 +423,17 @@ if ($zone === 'within_city') {
     function loadTracking() {
         const trackingContent = document.getElementById('trackingContent');
         trackingContent.innerHTML = '<p>Loading tracking information...</p>';
+
+        // If courier status is 2 (Cancelled), do not call courier tracking API, show database tracking history directly
+        if (courierStatus === 2) {
+            displayTrackingInfo({
+                status: true,
+                courier_status: 2,
+                message: 'Order is Cancelled'
+            });
+            loadTrackingHistory();
+            return;
+        }
 
         $.ajax({
             type: 'POST',
