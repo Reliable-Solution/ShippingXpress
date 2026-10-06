@@ -10,6 +10,7 @@ use App\Models\Courier;
 use App\Models\CourierBillingDetail;
 use App\Models\CourierShippingDetail;
 use App\Models\CourierProduct;
+use App\Models\ProductMaster;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
@@ -89,33 +90,52 @@ class WordPressController extends Controller
                 'name'         => 'Shipping Xpress Order Created',
                 'topic'        => 'order.created',
                 'delivery_url' => url("/api/woo-webhook/{$integration->id}/order-created"),
-                'secret'       => config('services.woocommerce.webhook_secret'),
+                'secret'       => config('services.woocommerce.webhook_secret') ?: $integration->consumer_secret,
                 'status'       => 'active',
             ],
-            // [
-            //     'name'         => 'Shipping Xpress Order Updated',
-            //     'topic'        => 'order.updated',
-            //     'delivery_url' => url("/api/woo-webhook/{$integration->id}/order-updated"),
-            //     'secret'       => config('services.woocommerce.webhook_secret'),
-            //     'status'       => 'active',
-            // ],
+            [
+                'name'         => 'Shipping Xpress Order Updated',
+                'topic'        => 'order.updated',
+                'delivery_url' => url("/api/woo-webhook/{$integration->id}/order-updated"),
+                'secret'       => config('services.woocommerce.webhook_secret') ?: $integration->consumer_secret,
+                'status'       => 'active',
+            ],
+            [
+                'name'         => 'Shipping Xpress Order Deleted',
+                'topic'        => 'order.deleted',
+                'delivery_url' => url("/api/woo-webhook/{$integration->id}/order-deleted"),
+                'secret'       => config('services.woocommerce.webhook_secret') ?: $integration->consumer_secret,
+                'status'       => 'active',
+            ],
+            [
+                'name'         => 'Shipping Xpress Order Restored',
+                'topic'        => 'order.restored',
+                'delivery_url' => url("/api/woo-webhook/{$integration->id}/order-restored"),
+                'secret'       => config('services.woocommerce.webhook_secret') ?: $integration->consumer_secret,
+                'status'       => 'active',
+            ],
         ];
 
         foreach ($webhooks as $webhook) {
-            $response = Http::withBasicAuth(
-                $integration->consumer_key,
-                $integration->consumer_secret
-            )->post(rtrim($integration->store_url, '/') . '/wp-json/wc/v3/webhooks', $webhook);
+            try {
+                $response = Http::withBasicAuth(
+                    $integration->consumer_key,
+                    $integration->consumer_secret
+                )->post(rtrim($integration->store_url, '/') . '/wp-json/wc/v3/webhooks', $webhook);
 
-            if ($response->successful()) {
-                // Save webhook ID in your DB for later reference
-                $integration->webhooks()->create([
-                    'woo_webhook_id' => $response->json()['id'],
-                    'topic'          => $webhook['topic'],
-                ]);
+                if ($response->successful()) {
+                    Log::info("WooCommerce Webhook Registered: " . $webhook['topic'], ['store' => $integration->store_url]);
+                } else {
+                    Log::warning("WooCommerce Webhook Registration response: " . $webhook['topic'], [
+                        'response' => $response->body()
+                    ]);
+                }
+            } catch (\Exception $e) {
+                Log::error("WooCommerce Webhook Registration Exception: " . $webhook['topic'], ['error' => $e->getMessage()]);
+            }
         }
     }
-    }
+
     /**
      * Handle WooCommerce Order Created Webhook
      */
@@ -140,6 +160,92 @@ class WordPressController extends Controller
     public function handleOrderUpdatedWebhook(Request $request, $id)
     {
         Log::info("WooCommerce Webhook Received: order.updated", ['id' => $id]);
+
+        $integration = WordPressIntegration::find($id);
+        if (!$integration) {
+            return response()->json(['error' => 'Integration not found'], 404);
+        }
+
+        $order = $request->all();
+        $wcId = $order['id'] ?? null;
+        if (!$wcId) {
+            return response()->json(['status' => 'ignored'], 200);
+        }
+
+        $courier = Courier::where('vendor_id', $integration->user_id)
+            ->where('wc_id', (string)$wcId)
+            ->first();
+
+        if ($courier) {
+            $wcStatus = strtolower($order['status'] ?? '');
+            if (in_array($wcStatus, ['cancelled', 'refunded', 'failed', 'trash'])) {
+                if ($courier->status == 0) { // Unfulfilled
+                    $courier->update(['status' => 2]); // Cancelled
+                    Log::info("Cancelled courier order #{$courier->id} from WooCommerce updated webhook");
+                }
+            }
+        } else {
+            // Import order if it doesn't exist yet
+            $this->processWooOrder($order, $integration, time(), 0);
+        }
+
+        return response()->json(['status' => 'success'], 200);
+    }
+
+    /**
+     * Handle WooCommerce Order Deleted Webhook
+     */
+    public function handleOrderDeletedWebhook(Request $request, $id)
+    {
+        Log::info("WooCommerce Webhook Received: order.deleted", ['id' => $id]);
+
+        $integration = WordPressIntegration::find($id);
+        if (!$integration) {
+            return response()->json(['error' => 'Integration not found'], 404);
+        }
+
+        $order = $request->all();
+        $wcId = $order['id'] ?? null;
+        if ($wcId) {
+            $courier = Courier::where('vendor_id', $integration->user_id)
+                ->where('wc_id', (string)$wcId)
+                ->first();
+
+            if ($courier && $courier->status == 0) {
+                $courier->update(['status' => 2]); // Cancelled
+                Log::info("Cancelled courier order #{$courier->id} from WooCommerce deleted webhook");
+            }
+        }
+
+        return response()->json(['status' => 'success'], 200);
+    }
+
+    /**
+     * Handle WooCommerce Order Restored Webhook
+     */
+    public function handleOrderRestoredWebhook(Request $request, $id)
+    {
+        Log::info("WooCommerce Webhook Received: order.restored", ['id' => $id]);
+
+        $integration = WordPressIntegration::find($id);
+        if (!$integration) {
+            return response()->json(['error' => 'Integration not found'], 404);
+        }
+
+        $order = $request->all();
+        $wcId = $order['id'] ?? null;
+        if ($wcId) {
+            $courier = Courier::where('vendor_id', $integration->user_id)
+                ->where('wc_id', (string)$wcId)
+                ->first();
+
+            if ($courier && $courier->status == 2) {
+                $courier->update(['status' => 0]); // Reopen / Back to Pending
+            } elseif (!$courier) {
+                $this->processWooOrder($order, $integration, time(), 0);
+            }
+        }
+
         return response()->json(['status' => 'success'], 200);
     }
 
@@ -162,7 +268,11 @@ class WordPressController extends Controller
             // 2. Create Courier Order
             $paymentMethod = strtolower($order['payment_method'] ?? '');
             $isCod = in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
-            $totalAmount = $order['total'] ?? 0;
+            $totalAmount = (float)($order['total'] ?? 0);
+            $discountTotal = (float)($order['discount_total'] ?? 0);
+            $totalTax = (float)($order['total_tax'] ?? 0);
+            $shippingCharges = (float)($order['shipping_total'] ?? 0);
+            $taxIncludedVal = !empty($order['prices_include_tax']) ? 'YES' : 'NO';
 
             $courier = Courier::create([
                 'vendor_id' => $integration->user_id,
@@ -177,6 +287,11 @@ class WordPressController extends Controller
                 'breadth' => 0,
                 'height' => 0,
                 'vol_weight' => 0,
+                'shipping_charges' => 0,
+                'shopify_shipping_charges' => $shippingCharges,
+                'tax_amount' => $totalTax,
+                'TaxIncluded' => $taxIncludedVal,
+                'discount' => $discountTotal,
                 'cod_amt' => $isCod ? $totalAmount : 0,
                 'seller_name' => null,
                 'channels' => 'WooCommerce',
@@ -185,8 +300,10 @@ class WordPressController extends Controller
                 'courier_status' => 0,
             ]);
 
-            // 3. Create Shipping Detail
-            $billing = $order['billing'] ?? [];
+            // 3. Billing & Shipping Details
+            $shipping = !empty($order['shipping']['address_1']) ? $order['shipping'] : ($order['billing'] ?? []);
+            $billing = !empty($order['billing']['address_1']) ? $order['billing'] : $shipping;
+
             $rawPhone = $shipping['phone'] ?? ($billing['phone'] ?? '0000000000');
             $phone = $this->cleanPhoneNumber($rawPhone);
 
@@ -201,9 +318,9 @@ class WordPressController extends Controller
                 'state' => $shipping['state'] ?? $billing['state'] ?? '',
                 'pin_code' => $shipping['postcode'] ?? $billing['postcode'] ?? '',
                 'phone' => $phone,
+                'Alternative_phoneno' => '9316809586',
             ]);
 
-            // 4. Create Billing Detail
             CourierBillingDetail::create([
                 'courier_id' => $courier->id,
                 'first_name' => $billing['first_name'] ?? '',
@@ -215,18 +332,54 @@ class WordPressController extends Controller
                 'state' => $billing['state'] ?? '',
                 'pin_code' => $billing['postcode'] ?? '',
                 'phone' => $phone,
+                'Alternative_phoneNo' => '9316809586',
+                'same_as_shipping' => 'YES',
             ]);
 
-            // 5. Create Products
+            // 4. Create Line Item Products & ProductMaster Catalog
             if (isset($order['line_items']) && is_array($order['line_items'])) {
                 foreach ($order['line_items'] as $item) {
+                    $itemPrice = (float)($item['price'] ?? 0);
+                    $subtotal = (float)($item['subtotal'] ?? 0);
+                    $total = (float)($item['total'] ?? 0);
+                    $itemDiscount = ($subtotal > $total) ? round($subtotal - $total, 2) : 0;
+                    $sku = $item['sku'] ?? '';
+                    $imageUrl = $item['image']['src'] ?? null;
+
+                    // A. Create CourierProduct line item
                     CourierProduct::create([
                         'courier_id' => $courier->id,
                         'name' => $item['name'] ?? 'Product',
                         'qty' => $item['quantity'] ?? 1,
-                        'amount' => $item['price'] ?? 0,
-                        'sku' => $item['sku'] ?? '',
+                        'amount' => $itemPrice,
+                        'discount_amount' => $itemDiscount,
+                        'sku' => $sku,
                     ]);
+
+                    // B. Store in ProductMaster catalog if SKU does not already exist
+                    if (!empty($sku)) {
+                        $existingProduct = ProductMaster::where('user_id', $integration->user_id)
+                            ->where('product_sku', $sku)
+                            ->first();
+
+                        if (!$existingProduct) {
+                            ProductMaster::create([
+                                'user_id' => $integration->user_id,
+                                'product_sku' => $sku,
+                                'product_name' => $item['name'] ?? 'Product',
+                                'product_price' => $itemPrice,
+                                'product_discount' => $itemDiscount,
+                                'TaxIncluded' => $taxIncludedVal,
+                                'product_image' => $imageUrl,
+                                'productweight' => 0.5, // Default weight
+                                'courier_id' => $courier->id,
+                                'status' => 1,
+                                'virtual_product' => 0,
+                                'created_at' => date('Y-m-d H:i:s'),
+                                'updated_at' => date('Y-m-d H:i:s'),
+                            ]);
+                        }
+                    }
                 }
             }
 

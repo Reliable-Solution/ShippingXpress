@@ -171,8 +171,9 @@ class Courier extends Model
     protected static function booted()
     {
         static::updated(function ($courier) {
-            // Trigger Shopify fulfillment on AWB assignment
+            // Trigger Shopify / WooCommerce fulfillment on AWB assignment
             if ($courier->isDirty('awb_number') && !empty($courier->awb_number) && empty($courier->getOriginal('awb_number'))) {
+                // 1. Shopify
                 if (!empty($courier->shopify_id)) {
                     try {
                         $integration = \App\Models\ShopifyIntegration::where('user_id', $courier->vendor_id)->where('is_active', 1)->first();
@@ -187,6 +188,24 @@ class Courier extends Model
                         }
                     } catch (\Exception $e) {
                         \Log::error('Failed to trigger Shopify fulfillment on Courier AWB update: ' . $e->getMessage());
+                    }
+                }
+
+                // 2. WooCommerce
+                if (!empty($courier->wc_id)) {
+                    try {
+                        $wcIntegration = \App\Models\WordPressIntegration::where('user_id', $courier->vendor_id)->where('is_active', 1)->first();
+                        if ($wcIntegration) {
+                            \Log::info("Triggering WooCommerce fulfillment call on Courier AWB update", [
+                                'wc_id' => $courier->wc_id,
+                                'awb' => $courier->awb_number,
+                                'courier_company' => $courier->courier_company
+                            ]);
+                            $wordPressService = app(\App\Services\WordPressService::class);
+                            $wordPressService->fulfillOrder($wcIntegration, $courier->wc_id, $courier->courier_company, $courier->awb_number);
+                        }
+                    } catch (\Exception $e) {
+                        \Log::error('Failed to trigger WooCommerce fulfillment on Courier AWB update: ' . $e->getMessage());
                     }
                 }
             }

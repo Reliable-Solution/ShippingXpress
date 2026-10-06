@@ -2,18 +2,18 @@
 @php
 $moduleName = ' View Orders';
 
-$originCity = $courier->warehouse->city ?? '';
-$originState = $courier->warehouse->state ?? '';
-$deliverCity = $courier->shippingDetail->city ?? '';
-$deliverState = $courier->shippingDetail->state ?? '';
+$originCity = $courier->warehouse?->city ?? '';
+$originState = $courier->warehouse?->state ?? '';
+$deliverCity = $courier->shippingDetail?->city ?? '';
+$deliverState = $courier->shippingDetail?->state ?? '';
 
 if (!$originCity || !$originState) {
-    $originData = getCityState($courier->warehouse->zip_code ?? '');
+    $originData = getCityState($courier->warehouse?->zip_code ?? $courier->warehouse?->pin_code ?? '');
     $originCity = $originData['city'] ?? '';
     $originState = $originData['state'] ?? '';
 }
 if (!$deliverCity || !$deliverState) {
-    $destData = getCityState($courier->shippingDetail->pin_code ?? '');
+    $destData = getCityState($courier->shippingDetail?->pin_code ?? '');
     $deliverCity = $destData['city'] ?? '';
     $deliverState = $destData['state'] ?? '';
 }
@@ -23,8 +23,8 @@ $zone = \App\Helpers\ShippingZoneHelper::determineZone(
     $originState,
     $deliverCity,
     $deliverState,
-    $courier->warehouse->zip_code ?? $courier->warehouse->pin_code ?? '',
-    $courier->shippingDetail->pin_code ?? ''
+    $courier->warehouse?->zip_code ?? $courier->warehouse?->pin_code ?? '',
+    $courier->shippingDetail?->pin_code ?? ''
 );
 
 $estimatedDays = '5–7 days';
@@ -195,20 +195,20 @@ if ($zone === 'within_city') {
                         <div class="row">
                             <div class="col-md-6">
                                 <strong>Name:</strong>
-                                <p>{{ $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? '') }}</p>
+                                <p>{{ trim(($courier->shippingDetail?->first_name ?? '') . ' ' . ($courier->shippingDetail?->last_name ?? '')) ?: 'N/A' }}</p>
                             </div>
                             <div class="col-md-6">
                                 <strong>Phone:</strong>
-                                <p>{{ $courier->shippingDetail->phone ?? '' }}</p>
+                                <p>{{ $courier->shippingDetail?->phone ?? 'N/A' }}</p>
                             </div>
                             <div class="col-md-12">
                                 <strong>Address:</strong>
                                 <p>
-                                    {{ $courier->shippingDetail->address_1 ?? '' }}
-                                    @if($courier->shippingDetail->address_2 ?? '')
+                                    {{ $courier->shippingDetail?->address_1 ?? '' }}
+                                    @if($courier->shippingDetail?->address_2)
                                     <br>{{ $courier->shippingDetail->address_2 }}
                                     @endif
-                                    <br>{{ $courier->shippingDetail->city ?? '' }}, {{ $courier->shippingDetail->state ?? '' }} - {{ $courier->shippingDetail->pin_code ?? '' }}
+                                    <br>{{ $courier->shippingDetail?->city ?? '' }}{{ ($courier->shippingDetail?->city && $courier->shippingDetail?->state) ? ', ' : '' }}{{ $courier->shippingDetail?->state ?? '' }}{{ $courier->shippingDetail?->pin_code ? ' - ' . $courier->shippingDetail->pin_code : '' }}
                                     <br>{{ $courier->country ?: 'India' }}
                                 </p>
                             </div>
@@ -225,23 +225,23 @@ if ($zone === 'within_city') {
                         <div class="row">
                             <div class="col-md-6">
                                 <strong>Name:</strong>
-                                <p>{{ $courier->billingDetail->first_name ?? '' }} {{ $courier->billingDetail->last_name ?? '' }}</p>
+                                <p>{{ trim(($courier->billingDetail?->first_name ?? '') . ' ' . ($courier->billingDetail?->last_name ?? '')) ?: 'N/A' }}</p>
                             </div>
                             <div class="col-md-6">
                                 <strong>Phone:</strong>
-                                <p>{{ $courier->billingDetail->phone ?? '' }}</p>
+                                <p>{{ $courier->billingDetail?->phone ?? 'N/A' }}</p>
                             </div>
                             <div class="col-md-12">
                                 <strong>Address:</strong>
                                 <p>
-                                    {{ $courier->billingDetail->address_1 ?? '' }}
-                                    @if($courier->billingDetail->address_2 ?? '')
+                                    {{ $courier->billingDetail?->address_1 ?? '' }}
+                                    @if($courier->billingDetail?->address_2)
                                     <br>{{ $courier->billingDetail->address_2 }}
                                     @endif
-                                    <br>{{ $courier->billingDetail->city ?? '' }}, {{ $courier->billingDetail->state ?? '' }} - {{ $courier->billingDetail->pin_code ?? '' }}
+                                    <br>{{ $courier->billingDetail?->city ?? '' }}{{ ($courier->billingDetail?->city && $courier->billingDetail?->state) ? ', ' : '' }}{{ $courier->billingDetail?->state ?? '' }}{{ $courier->billingDetail?->pin_code ? ' - ' . $courier->billingDetail->pin_code : '' }}
                                 </p>
                             </div>
-                            @if($courier->billingDetail->gst_number ?? '')
+                            @if($courier->billingDetail?->gst_number)
                             <div class="col-md-6">
                                 <strong>GST Number:</strong>
                                 <p>{{ $courier->billingDetail->gst_number }}</p>

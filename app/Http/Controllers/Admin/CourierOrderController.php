@@ -6189,6 +6189,15 @@ class CourierOrderController extends Controller
                 }
             }
 
+            // WooCommerce Cancel API logic
+            if (in_array($oldStatus, [0, 1, 3, 4]) && !empty($courier->wc_id)) {
+                $wcIntegration = \App\Models\WordPressIntegration::where('user_id', $courier->vendor_id)->where('is_active', true)->first();
+                if ($wcIntegration) {
+                    $wordPressService = app(\App\Services\WordPressService::class);
+                    $wordPressService->cancelOrder($wcIntegration, $courier->wc_id);
+                }
+            }
+
             $courier->courier_status = 2;
             $courier->save();
 
@@ -6281,6 +6290,15 @@ class CourierOrderController extends Controller
                 if ($integration) {
                     $shopifyService = app(\App\Services\ShopifyService::class);
                     $shopifyService->cancelOrder($integration, $courier->shopify_id);
+                }
+            }
+
+            // WooCommerce Cancel API logic
+            if (in_array($oldStatus, [0, 1, 3, 4]) && !empty($courier->wc_id)) {
+                $wcIntegration = \App\Models\WordPressIntegration::where('user_id', $courier->vendor_id)->where('is_active', true)->first();
+                if ($wcIntegration) {
+                    $wordPressService = app(\App\Services\WordPressService::class);
+                    $wordPressService->cancelOrder($wcIntegration, $courier->wc_id);
                 }
             }
 

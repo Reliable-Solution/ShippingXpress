@@ -92,12 +92,6 @@ $moduleName = "Integrations"
                     </form>
                   </div>
                 @else
-                  <div class="d-grid">
-                    <button type="button" class="btn btn-primary" data-bs-toggle="collapse" data-bs-target="#wooForm">Connect Store</button>
-                  </div>
-                @endif
-
-                <div class="collapse mt-3" id="wooForm">
                   <form action="{{ route('wordpress.connect') }}" method="POST" class="text-start">
                     @csrf
                     <div class="mb-2">
@@ -106,17 +100,17 @@ $moduleName = "Integrations"
                     </div>
                     <div class="mb-2">
                       <label class="form-label small">Consumer Key (ck_...)</label>
-                      <input type="text" name="consumer_key" class="form-control form-control-sm" required>
+                      <input type="text" name="consumer_key" class="form-control form-control-sm" placeholder="ck_..." required>
                     </div>
-                    <div class="mb-2">
+                    <div class="mb-3">
                       <label class="form-label small">Consumer Secret (cs_...)</label>
-                      <input type="text" name="consumer_secret" class="form-control form-control-sm" required>
+                      <input type="text" name="consumer_secret" class="form-control form-control-sm" placeholder="cs_..." required>
                     </div>
-                    <div class="d-grid mt-3">
-                      <button type="submit" class="btn btn-success btn-sm">Save Credentials</button>
+                    <div class="d-grid">
+                      <button type="submit" class="btn btn-primary">Connect Store</button>
                     </div>
                   </form>
-                </div>
+                @endif
               </div>
             </div>
           </div>
