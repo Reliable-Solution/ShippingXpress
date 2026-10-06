@@ -291,142 +291,154 @@ class WordPressController extends Controller
             return false;
         }
 
-        $wcNumber = $order['number'] ?? $wcId;
-
-        // 1. Check if already synced
+        // 1. Check if already synced (check wc_id for this vendor)
         $exists = Courier::where('vendor_id', $integration->user_id)
-            ->where(function($q) use ($wcId, $wcNumber) {
-                $q->where('wc_id', (string)$wcId)
-                  ->orWhere('order_id', (string)$wcNumber);
-            })
+            ->where('wc_id', (string)$wcId)
             ->exists();
         
-        if ($exists) return false;
+        if ($exists) {
+            Log::info("WooCommerce order #{$wcId} skipped - already exists in system for vendor {$integration->user_id}");
+            return false;
+        }
 
-        return DB::transaction(function () use ($order, $integration, $baseTime, $index, $wcId) {
-            // 2. Create Courier Order
-            $paymentMethod = strtolower($order['payment_method'] ?? '');
-            $isCod = in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
-            $totalAmount = (float)($order['total'] ?? 0);
-            $discountTotal = (float)($order['discount_total'] ?? 0);
-            $totalTax = (float)($order['total_tax'] ?? 0);
-            $shippingCharges = (float)($order['shipping_total'] ?? 0);
-            $taxIncludedVal = !empty($order['prices_include_tax']) ? 'YES' : 'NO';
+        try {
+            return DB::transaction(function () use ($order, $integration, $baseTime, $index, $wcId) {
+                // 2. Create Courier Order
+                $paymentMethod = strtolower($order['payment_method'] ?? '');
+                $isCod = in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
+                $totalAmount = (float)($order['total'] ?? 0);
+                $discountTotal = (float)($order['discount_total'] ?? 0);
+                $totalTax = (float)($order['total_tax'] ?? 0);
+                $shippingCharges = (float)($order['shipping_total'] ?? 0);
+                $taxIncludedVal = !empty($order['prices_include_tax']) ? 'YES' : 'NO';
 
-            $courier = Courier::create([
-                'vendor_id' => $integration->user_id,
-                'order_id' => $baseTime + $index, 
-                'shopify_id' => null,
-                'spid' => null,
-                'payment_method' => $isCod ? 'COD' : 'Prepaid',
-                'transport_mode' => 'Surface',
-                'courier_category' => 'B2C',
-                'courier_type' => 'Forward',
-                'weight' => 0.5,
-                'length' => 10,
-                'breadth' => 10,
-                'height' => 10,
-                'vol_weight' => 0.2,
-                'shipping_charges' => 0,
-                'shopify_shipping_charges' => $shippingCharges,
-                'tax_amount' => $totalTax,
-                'TaxIncluded' => $taxIncludedVal,
-                'discount' => $discountTotal,
-                'cod_amt' => $isCod ? $totalAmount : 0,
-                'seller_name' => null,
-                'channels' => 'WooCommerce',
-                'wc_id' => (string)$wcId,
-                'status' => 0,
-                'courier_status' => 0,
-            ]);
+                $generatedOrderId = ($baseTime ?: time()) . rand(100, 999) . $index;
 
-            // 3. Billing & Shipping Details
-            $shipping = !empty($order['shipping']['address_1']) ? $order['shipping'] : ($order['billing'] ?? []);
-            $billing = !empty($order['billing']['address_1']) ? $order['billing'] : $shipping;
+                $courier = Courier::create([
+                    'vendor_id' => $integration->user_id,
+                    'order_id' => $generatedOrderId, 
+                    'shopify_id' => null,
+                    'spid' => null,
+                    'payment_method' => $isCod ? 'COD' : 'Prepaid',
+                    'transport_mode' => 'Surface',
+                    'courier_category' => 'B2C',
+                    'courier_type' => 'Forward',
+                    'weight' => 0.5,
+                    'length' => 10,
+                    'breadth' => 10,
+                    'height' => 10,
+                    'vol_weight' => 0.2,
+                    'shipping_charges' => 0,
+                    'shopify_shipping_charges' => $shippingCharges,
+                    'tax_amount' => $totalTax,
+                    'TaxIncluded' => $taxIncludedVal,
+                    'discount' => $discountTotal,
+                    'cod_amt' => $isCod ? $totalAmount : 0,
+                    'seller_name' => null,
+                    'channels' => 'WooCommerce',
+                    'wc_id' => (string)$wcId,
+                    'status' => 0,
+                    'courier_status' => 0,
+                ]);
 
-            $rawPhone = $shipping['phone'] ?? ($billing['phone'] ?? '0000000000');
-            $phone = $this->cleanPhoneNumber($rawPhone);
+                // 3. Billing & Shipping Details
+                $shipping = !empty($order['shipping']['address_1']) ? $order['shipping'] : ($order['billing'] ?? []);
+                $billing = !empty($order['billing']['address_1']) ? $order['billing'] : $shipping;
 
-            CourierShippingDetail::create([
-                'courier_id' => $courier->id,
-                'first_name' => $shipping['first_name'] ?? $billing['first_name'] ?? '',
-                'last_name' => $shipping['last_name'] ?? $billing['last_name'] ?? '',
-                'company_name' => $shipping['company'] ?? $billing['company'] ?? '',
-                'address_1' => $shipping['address_1'] ?? $billing['address_1'] ?? '',
-                'address_2' => $shipping['address_2'] ?? $billing['address_2'] ?? '',
-                'city' => $shipping['city'] ?? $billing['city'] ?? '',
-                'state' => $shipping['state'] ?? $billing['state'] ?? '',
-                'pin_code' => $shipping['postcode'] ?? $billing['postcode'] ?? '',
-                'phone' => $phone,
-                'Alternative_phoneno' => '9316809586',
-            ]);
+                $rawPhone = $shipping['phone'] ?? ($billing['phone'] ?? '0000000000');
+                $phone = $this->cleanPhoneNumber($rawPhone);
 
-            CourierBillingDetail::create([
-                'courier_id' => $courier->id,
-                'first_name' => $billing['first_name'] ?? '',
-                'last_name' => $billing['last_name'] ?? '',
-                'company_name' => $billing['company'] ?? '',
-                'address_1' => $billing['address_1'] ?? '',
-                'address_2' => $billing['address_2'] ?? '',
-                'city' => $billing['city'] ?? '',
-                'state' => $billing['state'] ?? '',
-                'pin_code' => $billing['postcode'] ?? '',
-                'phone' => $phone,
-                'Alternative_phoneNo' => '9316809586',
-                'same_as_shipping' => 'YES',
-            ]);
+                CourierShippingDetail::create([
+                    'courier_id' => $courier->id,
+                    'first_name' => $shipping['first_name'] ?? $billing['first_name'] ?? '',
+                    'last_name' => $shipping['last_name'] ?? $billing['last_name'] ?? '',
+                    'company_name' => $shipping['company'] ?? $billing['company'] ?? '',
+                    'address_1' => $shipping['address_1'] ?? $billing['address_1'] ?? '',
+                    'address_2' => $shipping['address_2'] ?? $billing['address_2'] ?? '',
+                    'city' => $shipping['city'] ?? $billing['city'] ?? '',
+                    'state' => $shipping['state'] ?? $billing['state'] ?? '',
+                    'pin_code' => $shipping['postcode'] ?? $billing['postcode'] ?? '',
+                    'phone' => $phone,
+                    'Alternative_phoneno' => '9316809586',
+                ]);
 
-            // 4. Create Line Item Products & ProductMaster Catalog
-            if (isset($order['line_items']) && is_array($order['line_items'])) {
-                foreach ($order['line_items'] as $item) {
-                    $itemPrice = (float)($item['price'] ?? 0);
-                    $subtotal = (float)($item['subtotal'] ?? 0);
-                    $total = (float)($item['total'] ?? 0);
-                    $itemDiscount = ($subtotal > $total) ? round($subtotal - $total, 2) : 0;
-                    $sku = $item['sku'] ?? '';
-                    $imageUrl = $item['image']['src'] ?? null;
+                CourierBillingDetail::create([
+                    'courier_id' => $courier->id,
+                    'first_name' => $billing['first_name'] ?? '',
+                    'last_name' => $billing['last_name'] ?? '',
+                    'company_name' => $billing['company'] ?? '',
+                    'address_1' => $billing['address_1'] ?? '',
+                    'address_2' => $billing['address_2'] ?? '',
+                    'city' => $billing['city'] ?? '',
+                    'state' => $billing['state'] ?? '',
+                    'pin_code' => $billing['postcode'] ?? '',
+                    'phone' => $phone,
+                    'Alternative_phoneNo' => '9316809586',
+                    'same_as_shipping' => 'YES',
+                ]);
 
-                    // A. Create CourierProduct line item
-                    CourierProduct::create([
-                        'courier_id' => $courier->id,
-                        'name' => $item['name'] ?? 'Product',
-                        'qty' => $item['quantity'] ?? 1,
-                        'amount' => $itemPrice,
-                        'discount_amount' => $itemDiscount,
-                        'sku' => $sku,
-                    ]);
+                // 4. Create Line Item Products & ProductMaster Catalog
+                if (isset($order['line_items']) && is_array($order['line_items'])) {
+                    foreach ($order['line_items'] as $item) {
+                        $itemPrice = (float)($item['price'] ?? 0);
+                        $subtotal = (float)($item['subtotal'] ?? 0);
+                        $total = (float)($item['total'] ?? 0);
+                        $itemDiscount = ($subtotal > $total) ? round($subtotal - $total, 2) : 0;
+                        $sku = $item['sku'] ?? '';
+                        $imageUrl = $item['image']['src'] ?? null;
 
-                    // B. Store in ProductMaster catalog if SKU does not already exist
-                    if (!empty($sku)) {
-                        $existingProduct = ProductMaster::where('user_id', $integration->user_id)
-                            ->where('product_sku', $sku)
-                            ->first();
+                        // A. Create CourierProduct line item
+                        CourierProduct::create([
+                            'courier_id' => $courier->id,
+                            'name' => $item['name'] ?? 'Product',
+                            'qty' => $item['quantity'] ?? 1,
+                            'amount' => $itemPrice,
+                            'discount_amount' => $itemDiscount,
+                            'sku' => $sku,
+                        ]);
 
-                        if (!$existingProduct) {
-                            ProductMaster::create([
-                                'user_id' => $integration->user_id,
-                                'product_sku' => $sku,
-                                'product_name' => $item['name'] ?? 'Product',
-                                'product_price' => $itemPrice,
-                                'product_discount' => $itemDiscount,
-                                'TaxIncluded' => $taxIncludedVal,
-                                'product_image' => $imageUrl,
-                                'productweight' => 0.5, // Default weight
-                                'courier_id' => $courier->id,
-                                'status' => 1,
-                                'virtual_product' => 0,
-                                'created_at' => date('Y-m-d H:i:s'),
-                                'updated_at' => date('Y-m-d H:i:s'),
-                            ]);
+                        // B. Store in ProductMaster catalog if SKU does not already exist
+                        if (!empty($sku)) {
+                            try {
+                                $existingProduct = ProductMaster::where('user_id', $integration->user_id)
+                                    ->where('product_sku', $sku)
+                                    ->first();
+
+                                if (!$existingProduct) {
+                                    ProductMaster::create([
+                                        'user_id' => $integration->user_id,
+                                        'product_sku' => $sku,
+                                        'product_name' => $item['name'] ?? 'Product',
+                                        'product_price' => $itemPrice,
+                                        'product_discount' => $itemDiscount,
+                                        'TaxIncluded' => $taxIncludedVal,
+                                        'product_image' => $imageUrl,
+                                        'productweight' => 0.5,
+                                        'courier_id' => $courier->id,
+                                        'status' => 1,
+                                        'virtual_product' => 0,
+                                        'created_at' => date('Y-m-d H:i:s'),
+                                        'updated_at' => date('Y-m-d H:i:s'),
+                                    ]);
+                                }
+                            } catch (\Exception $e) {
+                                Log::warning("Could not add product SKU {$sku} to ProductMaster: " . $e->getMessage());
+                            }
                         }
                     }
                 }
-            }
 
-            Log::info("WooCommerce Order Synced Successfully: #{$wcId} -> Courier ID: {$courier->id}, Order ID: {$courier->order_id}");
+                Log::info("WooCommerce Order Synced Successfully: #{$wcId} -> Courier ID: {$courier->id}, Order ID: {$courier->order_id}");
 
-            return true;
-        });
+                return true;
+            });
+        } catch (\Exception $e) {
+            Log::error("Failed to process WooCommerce order #{$wcId}: " . $e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
+                'order' => $order
+            ]);
+            return false;
+        }
     }
 
     /**
