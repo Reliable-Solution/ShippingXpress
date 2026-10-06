@@ -312,7 +312,36 @@ class WordPressController extends Controller
                 $shippingCharges = (float)($order['shipping_total'] ?? 0);
                 $taxIncludedVal = !empty($order['prices_include_tax']) ? 'YES' : 'NO';
 
+<<<<<<< HEAD
                 $generatedOrderId = ($baseTime ?: time()) . rand(100, 999) . $index;
+=======
+            $courier = Courier::create([
+                'vendor_id' => $integration->user_id,
+                'order_id' => $baseTime + $index, 
+                'shopify_id' => null,
+                'spid' => null,
+                'payment_method' => $isCod ? 'COD' : 'Prepaid',
+                'transport_mode' => 'Surface',
+                'courier_category' => 'B2C',
+                'courier_type' => 'Forward',
+                'weight' => 0.5,
+                'length' => 10,
+                'breadth' => 10,
+                'height' => 10,
+                'vol_weight' => 0.2,
+                'shipping_charges' => 0,
+                'shopify_shipping_charges' => $shippingCharges,
+                'tax_amount' => $totalTax,
+                'TaxIncluded' => $taxIncludedVal,
+                'discount' => $discountTotal,
+                'cod_amt' => $isCod ? $totalAmount : 0,
+                'seller_name' => null,
+                'channels' => 'WooCommerce',
+                'wc_id' => (string)$wcId,
+                'status' => 0,
+                'courier_status' => 0,
+            ]);
+>>>>>>> b3ad166998a303140e6e91ef2015411a563d5ccc
 
                 $courier = Courier::create([
                     'vendor_id' => $integration->user_id,
@@ -428,6 +457,7 @@ class WordPressController extends Controller
                     }
                 }
 
+<<<<<<< HEAD
                 Log::info("WooCommerce Order Synced Successfully: #{$wcId} -> Courier ID: {$courier->id}, Order ID: {$courier->order_id}");
 
                 return true;
@@ -439,6 +469,12 @@ class WordPressController extends Controller
             ]);
             return false;
         }
+=======
+            Log::info("WooCommerce Order Synced Successfully: #{$wcId} -> Courier ID: {$courier->id}, Order ID: {$courier->order_id}");
+
+            return true;
+        });
+>>>>>>> b3ad166998a303140e6e91ef2015411a563d5ccc
     }
 
     /**
