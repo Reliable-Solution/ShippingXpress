@@ -203,6 +203,87 @@ class WordPressController extends Controller
                     $courier->update(['status' => 2]); // Cancelled
                     Log::info("Cancelled courier order #{$courier->id} from WooCommerce updated webhook");
                 }
+            } elseif ($courier->status == 0) { // Still unfulfilled, sync updated customer/order details
+                // 1. Update Shipping Details
+                $shipping = !empty($order['shipping']['address_1']) ? $order['shipping'] : ($order['billing'] ?? []);
+                $billing = !empty($order['billing']['address_1']) ? $order['billing'] : $shipping;
+
+                $rawPhone = $shipping['phone'] ?? ($billing['phone'] ?? '0000000000');
+                $phone = $this->cleanPhoneNumber($rawPhone);
+
+                CourierShippingDetail::updateOrCreate(
+                    ['courier_id' => $courier->id],
+                    [
+                        'first_name' => $shipping['first_name'] ?? $billing['first_name'] ?? '',
+                        'last_name' => $shipping['last_name'] ?? $billing['last_name'] ?? '',
+                        'company_name' => $shipping['company'] ?? $billing['company'] ?? '',
+                        'address_1' => $shipping['address_1'] ?? $billing['address_1'] ?? '',
+                        'address_2' => $shipping['address_2'] ?? $billing['address_2'] ?? '',
+                        'city' => $shipping['city'] ?? $billing['city'] ?? '',
+                        'state' => $shipping['state'] ?? $billing['state'] ?? '',
+                        'pin_code' => $shipping['postcode'] ?? $billing['postcode'] ?? '',
+                        'phone' => $phone,
+                        'Alternative_phoneno' => '9316809586',
+                    ]
+                );
+
+                // 2. Update Billing Details
+                CourierBillingDetail::updateOrCreate(
+                    ['courier_id' => $courier->id],
+                    [
+                        'first_name' => $billing['first_name'] ?? '',
+                        'last_name' => $billing['last_name'] ?? '',
+                        'company_name' => $billing['company'] ?? '',
+                        'address_1' => $billing['address_1'] ?? '',
+                        'address_2' => $billing['address_2'] ?? '',
+                        'city' => $billing['city'] ?? '',
+                        'state' => $billing['state'] ?? '',
+                        'pin_code' => $billing['postcode'] ?? '',
+                        'phone' => $phone,
+                        'Alternative_phoneNo' => '9316809586',
+                        'same_as_shipping' => 'YES',
+                    ]
+                );
+
+                // 3. Update Order Financials
+                $paymentMethod = strtolower($order['payment_method'] ?? '');
+                $isCod = in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
+                $totalAmount = (float)($order['total'] ?? 0);
+                $discountTotal = (float)($order['discount_total'] ?? 0);
+                $totalTax = (float)($order['total_tax'] ?? 0);
+                $shippingCharges = (float)($order['shipping_total'] ?? 0);
+                $taxIncludedVal = !empty($order['prices_include_tax']) ? 'YES' : 'NO';
+
+                $courier->update([
+                    'payment_method' => $isCod ? 'COD' : 'Prepaid',
+                    'shopify_shipping_charges' => $shippingCharges,
+                    'tax_amount' => $totalTax,
+                    'TaxIncluded' => $taxIncludedVal,
+                    'discount' => $discountTotal,
+                    'cod_amt' => $isCod ? $totalAmount : 0,
+                ]);
+
+                // 4. Update Line Items
+                if (isset($order['line_items']) && is_array($order['line_items'])) {
+                    CourierProduct::where('courier_id', $courier->id)->delete();
+                    foreach ($order['line_items'] as $item) {
+                        $itemPrice = (float)($item['price'] ?? 0);
+                        $subtotal = (float)($item['subtotal'] ?? 0);
+                        $total = (float)($item['total'] ?? 0);
+                        $itemDiscount = ($subtotal > $total) ? round($subtotal - $total, 2) : 0;
+
+                        CourierProduct::create([
+                            'courier_id' => $courier->id,
+                            'name' => $item['name'] ?? 'Product',
+                            'qty' => $item['quantity'] ?? 1,
+                            'amount' => $itemPrice,
+                            'discount_amount' => $itemDiscount,
+                            'sku' => $item['sku'] ?? '',
+                        ]);
+                    }
+                }
+
+                Log::info("WooCommerce Order Details Updated Successfully: #{$wcId} (Courier ID #{$courier->id})");
             }
         } else {
             // Import order if it doesn't exist yet
