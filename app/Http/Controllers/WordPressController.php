@@ -148,7 +148,13 @@ class WordPressController extends Controller
             return response()->json(['error' => 'Integration not found'], 404);
         }
 
-        $order = $request->all();
+        $order = $request->json()->all() ?: $request->all();
+        $wcId = $order['id'] ?? null;
+        if (!$wcId) {
+            Log::info("WooCommerce Webhook ping or empty payload received", ['payload' => $order]);
+            return response()->json(['status' => 'ignored', 'message' => 'No order ID present in payload'], 200);
+        }
+
         $this->processWooOrder($order, $integration, time(), 0);
 
         return response()->json(['status' => 'success'], 200);
@@ -166,10 +172,10 @@ class WordPressController extends Controller
             return response()->json(['error' => 'Integration not found'], 404);
         }
 
-        $order = $request->all();
+        $order = $request->json()->all() ?: $request->all();
         $wcId = $order['id'] ?? null;
         if (!$wcId) {
-            return response()->json(['status' => 'ignored'], 200);
+            return response()->json(['status' => 'ignored', 'message' => 'No order ID present in payload'], 200);
         }
 
         $courier = Courier::where('vendor_id', $integration->user_id)
@@ -204,7 +210,7 @@ class WordPressController extends Controller
             return response()->json(['error' => 'Integration not found'], 404);
         }
 
-        $order = $request->all();
+        $order = $request->json()->all() ?: $request->all();
         $wcId = $order['id'] ?? null;
         if ($wcId) {
             $courier = Courier::where('vendor_id', $integration->user_id)
@@ -232,7 +238,7 @@ class WordPressController extends Controller
             return response()->json(['error' => 'Integration not found'], 404);
         }
 
-        $order = $request->all();
+        $order = $request->json()->all() ?: $request->all();
         $wcId = $order['id'] ?? null;
         if ($wcId) {
             $courier = Courier::where('vendor_id', $integration->user_id)
@@ -254,17 +260,28 @@ class WordPressController extends Controller
      */
     private function processWooOrder($order, $integration, $baseTime, $index)
     {
+        if (empty($order) || !is_array($order)) {
+            return false;
+        }
+
+        $wcId = $order['id'] ?? null;
+        if (!$wcId) {
+            return false;
+        }
+
+        $wcNumber = $order['number'] ?? $wcId;
+
         // 1. Check if already synced
         $exists = Courier::where('vendor_id', $integration->user_id)
-            ->where(function($q) use ($order) {
-                $q->where('wc_id', (string)$order['id'])
-                  ->orWhere('order_id', (string)($order['number'] ?? $order['id']));
+            ->where(function($q) use ($wcId, $wcNumber) {
+                $q->where('wc_id', (string)$wcId)
+                  ->orWhere('order_id', (string)$wcNumber);
             })
             ->exists();
         
         if ($exists) return false;
 
-        return DB::transaction(function () use ($order, $integration, $baseTime, $index) {
+        return DB::transaction(function () use ($order, $integration, $baseTime, $index, $wcId) {
             // 2. Create Courier Order
             $paymentMethod = strtolower($order['payment_method'] ?? '');
             $isCod = in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
@@ -295,7 +312,7 @@ class WordPressController extends Controller
                 'cod_amt' => $isCod ? $totalAmount : 0,
                 'seller_name' => null,
                 'channels' => 'WooCommerce',
-                'wc_id' => $order['id'],
+                'wc_id' => (string)$wcId,
                 'status' => 0,
                 'courier_status' => 0,
             ]);
