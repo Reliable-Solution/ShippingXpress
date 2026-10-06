@@ -69,6 +69,12 @@ class WordPressController extends Controller
             $syncedCount = 0;
             $wooOrders = array_values($wooOrders);
 
+            Log::info("WooCommerce REST API Sync Triggered", [
+                'shop' => $integration->store_url,
+                'order_count' => count($wooOrders),
+                'orders_payload' => $wooOrders
+            ]);
+
             foreach ($wooOrders as $index => $order) {
                 if ($this->processWooOrder($order, $integration, $baseTime, $index)) {
                     $syncedCount++;
@@ -141,14 +147,18 @@ class WordPressController extends Controller
      */
     public function handleOrderCreatedWebhook(Request $request, $id)
     {
-        Log::info("WooCommerce Webhook Received: order.created", ['id' => $id]);
+        $order = $request->json()->all() ?: $request->all();
+
+        Log::info("WooCommerce Webhook Received: order.created", [
+            'integration_id' => $id,
+            'full_payload' => $order
+        ]);
 
         $integration = WordPressIntegration::find($id);
         if (!$integration) {
             return response()->json(['error' => 'Integration not found'], 404);
         }
 
-        $order = $request->json()->all() ?: $request->all();
         $wcId = $order['id'] ?? null;
         if (!$wcId) {
             Log::info("WooCommerce Webhook ping or empty payload received", ['payload' => $order]);
@@ -165,14 +175,18 @@ class WordPressController extends Controller
      */
     public function handleOrderUpdatedWebhook(Request $request, $id)
     {
-        Log::info("WooCommerce Webhook Received: order.updated", ['id' => $id]);
+        $order = $request->json()->all() ?: $request->all();
+
+        Log::info("WooCommerce Webhook Received: order.updated", [
+            'integration_id' => $id,
+            'full_payload' => $order
+        ]);
 
         $integration = WordPressIntegration::find($id);
         if (!$integration) {
             return response()->json(['error' => 'Integration not found'], 404);
         }
 
-        $order = $request->json()->all() ?: $request->all();
         $wcId = $order['id'] ?? null;
         if (!$wcId) {
             return response()->json(['status' => 'ignored', 'message' => 'No order ID present in payload'], 200);
@@ -203,14 +217,18 @@ class WordPressController extends Controller
      */
     public function handleOrderDeletedWebhook(Request $request, $id)
     {
-        Log::info("WooCommerce Webhook Received: order.deleted", ['id' => $id]);
+        $order = $request->json()->all() ?: $request->all();
+
+        Log::info("WooCommerce Webhook Received: order.deleted", [
+            'integration_id' => $id,
+            'full_payload' => $order
+        ]);
 
         $integration = WordPressIntegration::find($id);
         if (!$integration) {
             return response()->json(['error' => 'Integration not found'], 404);
         }
 
-        $order = $request->json()->all() ?: $request->all();
         $wcId = $order['id'] ?? null;
         if ($wcId) {
             $courier = Courier::where('vendor_id', $integration->user_id)
@@ -231,14 +249,18 @@ class WordPressController extends Controller
      */
     public function handleOrderRestoredWebhook(Request $request, $id)
     {
-        Log::info("WooCommerce Webhook Received: order.restored", ['id' => $id]);
+        $order = $request->json()->all() ?: $request->all();
+
+        Log::info("WooCommerce Webhook Received: order.restored", [
+            'integration_id' => $id,
+            'full_payload' => $order
+        ]);
 
         $integration = WordPressIntegration::find($id);
         if (!$integration) {
             return response()->json(['error' => 'Integration not found'], 404);
         }
 
-        $order = $request->json()->all() ?: $request->all();
         $wcId = $order['id'] ?? null;
         if ($wcId) {
             $courier = Courier::where('vendor_id', $integration->user_id)
@@ -295,15 +317,16 @@ class WordPressController extends Controller
                 'vendor_id' => $integration->user_id,
                 'order_id' => $baseTime + $index, 
                 'shopify_id' => null,
-                'payment_method' => $isCod ? 'COD' : 'prepaid',
+                'spid' => null,
+                'payment_method' => $isCod ? 'COD' : 'Prepaid',
                 'transport_mode' => 'Surface',
                 'courier_category' => 'B2C',
                 'courier_type' => 'Forward',
-                'weight' => 0,
-                'length' => 0,
-                'breadth' => 0,
-                'height' => 0,
-                'vol_weight' => 0,
+                'weight' => 0.5,
+                'length' => 10,
+                'breadth' => 10,
+                'height' => 10,
+                'vol_weight' => 0.2,
                 'shipping_charges' => 0,
                 'shopify_shipping_charges' => $shippingCharges,
                 'tax_amount' => $totalTax,
@@ -399,6 +422,8 @@ class WordPressController extends Controller
                     }
                 }
             }
+
+            Log::info("WooCommerce Order Synced Successfully: #{$wcId} -> Courier ID: {$courier->id}, Order ID: {$courier->order_id}");
 
             return true;
         });
