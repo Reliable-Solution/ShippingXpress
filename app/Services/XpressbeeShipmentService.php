@@ -473,11 +473,11 @@ class XpressbeeShipmentService
                 ];
             }           
 
-            Log::error('Xpressbee: Tracking API failed', [
-                'awb' => $awbNumber,
-                'status' => $response->status(),
-                'response' => $response->json()
-            ]);
+            // Log::error('Xpressbee: Tracking API failed', [
+            //     'awb' => $awbNumber,
+            //     'status' => $response->status(),
+            //     'response' => $response->json()
+            // ]);
 
             return [
                 'status' => false,
