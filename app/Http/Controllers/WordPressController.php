@@ -199,11 +199,8 @@ class WordPressController extends Controller
         if ($courier) {
             $wcStatus = strtolower($order['status'] ?? '');
             if (in_array($wcStatus, ['cancelled', 'refunded', 'failed', 'trash'])) {
-                if ($courier->status == 0) { // Unfulfilled
-                    $courier->update(['status' => 2]); // Cancelled
-                    Log::info("Cancelled courier order #{$courier->id} from WooCommerce updated webhook");
-                }
-            } elseif ($courier->status == 0) { // Still unfulfilled, sync updated customer/order details
+                $this->processWooOrderCancel($courier);
+            } elseif ($courier->courier_status == 0 || $courier->status == 0) { // Still unfulfilled, sync updated customer/order details
                 // 1. Update Shipping Details
                 $shipping = !empty($order['shipping']['address_1']) ? $order['shipping'] : ($order['billing'] ?? []);
                 $billing = !empty($order['billing']['address_1']) ? $order['billing'] : $shipping;
@@ -255,6 +252,8 @@ class WordPressController extends Controller
                 // Process line items: compute unit price (from subtotal / qty), discount (subtotal - total), and line product totals
                 $calcItemsTotal = 0;
                 $calcDiscountTotal = 0;
+                $totalOrderWeightGrams = 0;
+                $maxDimensions = ['length' => 10, 'breadth' => 10, 'height' => 10];
                 $processedItems = [];
 
                 if (isset($order['line_items']) && is_array($order['line_items'])) {
@@ -262,6 +261,8 @@ class WordPressController extends Controller
                         $qty = (int)($item['quantity'] ?? 1) ?: 1;
                         $subtotal = (float)($item['subtotal'] ?? 0);
                         $total = (float)($item['total'] ?? 0);
+                        $productId = $item['product_id'] ?? null;
+                        $variationId = $item['variation_id'] ?? null;
 
                         // Product price (before discount) per unit
                         $unitPrice = ($qty > 0 && $subtotal > 0) ? round($subtotal / $qty, 2) : (float)($item['price'] ?? 0);
@@ -273,15 +274,55 @@ class WordPressController extends Controller
                         $calcItemsTotal += $lineProductTotal;
                         $calcDiscountTotal += $itemDiscount;
 
+                        // Fetch product weight and dimensions from WooCommerce Product API: /wp-json/wc/v3/products/{id}
+                        $productWeightKg = 0.5; // default 0.5 kg
+                        $imageUrl = $item['image']['src'] ?? null;
+
+                        if (!empty($productId)) {
+                            $productDetails = $this->wordPressService->getProductDetails($integration, $productId, $variationId);
+                            if ($productDetails && is_array($productDetails)) {
+                                if (isset($productDetails['weight']) && is_numeric($productDetails['weight']) && (float)$productDetails['weight'] > 0) {
+                                    $productWeightKg = (float)$productDetails['weight'];
+                                }
+
+                                if (!empty($productDetails['dimensions']) && is_array($productDetails['dimensions'])) {
+                                    $dimL = (float)($productDetails['dimensions']['length'] ?? 0);
+                                    $dimW = (float)($productDetails['dimensions']['width'] ?? 0);
+                                    $dimH = (float)($productDetails['dimensions']['height'] ?? 0);
+                                    if ($dimL > 0) $maxDimensions['length'] = max($maxDimensions['length'], $dimL);
+                                    if ($dimW > 0) $maxDimensions['breadth'] = max($maxDimensions['breadth'], $dimW);
+                                    if ($dimH > 0) $maxDimensions['height'] = max($maxDimensions['height'], $dimH);
+                                }
+
+                                if (empty($imageUrl)) {
+                                    if (!empty($productDetails['image']['src'])) {
+                                        $imageUrl = $productDetails['image']['src'];
+                                    } elseif (!empty($productDetails['images'][0]['src'])) {
+                                        $imageUrl = $productDetails['images'][0]['src'];
+                                    }
+                                }
+                            }
+                        }
+
+                        // Accumulate weight in grams: weight in KG * 1000 * qty
+                        $itemWeightGrams = round($productWeightKg * 1000 * $qty, 2);
+                        $totalOrderWeightGrams += $itemWeightGrams;
+
                         $processedItems[] = [
                             'name' => $item['name'] ?? 'Product',
                             'qty' => $qty,
                             'unit_price' => $unitPrice,
                             'discount_amount' => $itemDiscount,
                             'sku' => $item['sku'] ?? '',
-                            'image' => $item['image']['src'] ?? null,
+                            'image' => $imageUrl,
+                            'weight_kg' => $productWeightKg,
+                            'weight_grams' => $itemWeightGrams,
                         ];
                     }
+                }
+
+                if ($totalOrderWeightGrams <= 0) {
+                    $totalOrderWeightGrams = 500;
                 }
 
                 $orderDiscount = ($calcDiscountTotal > 0) ? $calcDiscountTotal : (float)($order['discount_total'] ?? 0);
@@ -297,6 +338,11 @@ class WordPressController extends Controller
                     'TaxIncluded' => $taxIncludedVal,
                     'discount' => 0,
                     'cod_amt' => $isCod ? $orderTotal : 0,
+                    'weight' => $totalOrderWeightGrams,
+                    'length' => $maxDimensions['length'],
+                    'breadth' => $maxDimensions['breadth'],
+                    'height' => $maxDimensions['height'],
+                    'vol_weight' => round($totalOrderWeightGrams / 1000, 3),
                 ]);
 
                 // 4. Update Line Items
@@ -347,9 +393,8 @@ class WordPressController extends Controller
                 ->where('wc_id', (string)$wcId)
                 ->first();
 
-            if ($courier && $courier->status == 0) {
-                $courier->update(['status' => 2]); // Cancelled
-                Log::info("Cancelled courier order #{$courier->id} from WooCommerce deleted webhook");
+            if ($courier) {
+                $this->processWooOrderCancel($courier);
             }
         }
 
@@ -379,8 +424,11 @@ class WordPressController extends Controller
                 ->where('wc_id', (string)$wcId)
                 ->first();
 
-            if ($courier && $courier->status == 2) {
-                $courier->update(['status' => 0]); // Reopen / Back to Pending
+            if ($courier && ($courier->courier_status == 2 || $courier->status == 2)) {
+                $courier->update([
+                    'status' => 0,
+                    'courier_status' => 0, // Reopen / Back to Pending
+                ]);
             } elseif (!$courier) {
                 $this->processWooOrder($order, $integration, time(), 0);
             }
@@ -418,6 +466,8 @@ class WordPressController extends Controller
                 // Calculate from Line Items: Unit Price from Subtotal, Discount (Subtotal - Total), and Line Product Total
                 $calcItemsTotal = 0;
                 $calcDiscountTotal = 0;
+                $totalOrderWeightGrams = 0;
+                $maxDimensions = ['length' => 10, 'breadth' => 10, 'height' => 10];
                 $processedItems = [];
 
                 if (isset($order['line_items']) && is_array($order['line_items'])) {
@@ -425,6 +475,8 @@ class WordPressController extends Controller
                         $qty = (int)($item['quantity'] ?? 1) ?: 1;
                         $subtotal = (float)($item['subtotal'] ?? 0);
                         $total = (float)($item['total'] ?? 0);
+                        $productId = $item['product_id'] ?? null;
+                        $variationId = $item['variation_id'] ?? null;
 
                         // Product price before discount (unit price = subtotal / qty)
                         $unitPrice = ($qty > 0 && $subtotal > 0) ? round($subtotal / $qty, 2) : (float)($item['price'] ?? 0);
@@ -436,15 +488,55 @@ class WordPressController extends Controller
                         $calcItemsTotal += $lineProductTotal;
                         $calcDiscountTotal += $itemDiscount;
 
+                        // Fetch product weight and dimensions from WooCommerce Product API: /wp-json/wc/v3/products/{id}
+                        $productWeightKg = 0.5; // default 0.5 kg
+                        $imageUrl = $item['image']['src'] ?? null;
+
+                        if (!empty($productId)) {
+                            $productDetails = $this->wordPressService->getProductDetails($integration, $productId, $variationId);
+                            if ($productDetails && is_array($productDetails)) {
+                                if (isset($productDetails['weight']) && is_numeric($productDetails['weight']) && (float)$productDetails['weight'] > 0) {
+                                    $productWeightKg = (float)$productDetails['weight'];
+                                }
+
+                                if (!empty($productDetails['dimensions']) && is_array($productDetails['dimensions'])) {
+                                    $dimL = (float)($productDetails['dimensions']['length'] ?? 0);
+                                    $dimW = (float)($productDetails['dimensions']['width'] ?? 0);
+                                    $dimH = (float)($productDetails['dimensions']['height'] ?? 0);
+                                    if ($dimL > 0) $maxDimensions['length'] = max($maxDimensions['length'], $dimL);
+                                    if ($dimW > 0) $maxDimensions['breadth'] = max($maxDimensions['breadth'], $dimW);
+                                    if ($dimH > 0) $maxDimensions['height'] = max($maxDimensions['height'], $dimH);
+                                }
+
+                                if (empty($imageUrl)) {
+                                    if (!empty($productDetails['image']['src'])) {
+                                        $imageUrl = $productDetails['image']['src'];
+                                    } elseif (!empty($productDetails['images'][0]['src'])) {
+                                        $imageUrl = $productDetails['images'][0]['src'];
+                                    }
+                                }
+                            }
+                        }
+
+                        // Accumulate weight in grams: weight in KG * 1000 * qty
+                        $itemWeightGrams = round($productWeightKg * 1000 * $qty, 2);
+                        $totalOrderWeightGrams += $itemWeightGrams;
+
                         $processedItems[] = [
                             'name' => $item['name'] ?? 'Product',
                             'qty' => $qty,
                             'unit_price' => $unitPrice,
                             'discount_amount' => $itemDiscount,
                             'sku' => $item['sku'] ?? '',
-                            'image' => $item['image']['src'] ?? null,
+                            'image' => $imageUrl,
+                            'weight_kg' => $productWeightKg,
+                            'weight_grams' => $itemWeightGrams,
                         ];
                     }
+                }
+
+                if ($totalOrderWeightGrams <= 0) {
+                    $totalOrderWeightGrams = 500; // default 500 grams (0.5 kg)
                 }
 
                 // 2. Create Courier Order
@@ -471,11 +563,11 @@ class WordPressController extends Controller
                     'transport_mode' => 'Surface',
                     'courier_category' => 'B2C',
                     'courier_type' => 'Forward',
-                    'weight' => 0.5,
-                    'length' => 10,
-                    'breadth' => 10,
-                    'height' => 10,
-                    'vol_weight' => 0.2,
+                    'weight' => $totalOrderWeightGrams, // Total sum of line item weights in grams
+                    'length' => $maxDimensions['length'],
+                    'breadth' => $maxDimensions['breadth'],
+                    'height' => $maxDimensions['height'],
+                    'vol_weight' => round($totalOrderWeightGrams / 1000, 3),
                     'shipping_charges' => 0,
                     'woocommerce_shipping_charges' => $shippingCharges,
                     'shopify_shipping_charges' => 0,
@@ -530,6 +622,7 @@ class WordPressController extends Controller
                 foreach ($processedItems as $pItem) {
                     $sku = $pItem['sku'];
                     $imageUrl = $pItem['image'];
+                    $itemWeightKg = $pItem['weight_kg'];
 
                     // A. Create CourierProduct line item
                     CourierProduct::create([
@@ -557,7 +650,7 @@ class WordPressController extends Controller
                                     'product_discount' => $pItem['discount_amount'],
                                     'TaxIncluded' => $taxIncludedVal,
                                     'product_image' => $imageUrl,
-                                    'productweight' => 0.5,
+                                    'productweight' => $itemWeightKg, // Stored in KG per product in ProductMaster
                                     'courier_id' => $courier->id,
                                     'status' => 1,
                                     'virtual_product' => 0,
@@ -582,6 +675,118 @@ class WordPressController extends Controller
             ]);
             return false;
         }
+    }
+
+    /**
+     * Process WooCommerce Order Cancellation across unfulfilled and booked shipments
+     */
+    private function processWooOrderCancel($courier)
+    {
+        $courierCompany = strtolower($courier->courier_company ?? '');
+        $awbNumber = $courier->awb_number;
+
+        Log::info("Processing WooCommerce order cancellation for Courier #{$courier->id}", [
+            'wc_id' => $courier->wc_id,
+            'current_courier_status' => $courier->courier_status,
+            'current_status' => $courier->status,
+            'courier_company' => $courierCompany,
+            'awb_number' => $awbNumber,
+        ]);
+
+        // If not booked with carrier or no AWB generated, simply cancel locally
+        if (empty($courierCompany) || empty($awbNumber)) {
+            $oldStatus = $courier->courier_status;
+            $courier->update([
+                'status' => 2,
+                'courier_status' => 2, // Cancelled
+            ]);
+
+            try {
+                \App\Models\TrackingHistory::create([
+                    'courier_id' => $courier->id,
+                    'old_status' => $oldStatus,
+                    'new_status' => 2,
+                    'status_message' => 'Order Cancelled via WooCommerce Webhook (No carrier details)',
+                    'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString()]
+                ]);
+            } catch (\Exception $e) {
+                // Ignore tracking history exception
+            }
+
+            Log::info("WooCommerce Webhook: Courier #{$courier->id} cancelled locally");
+            return;
+        }
+
+        // Call carrier API to cancel booked shipment if AWB exists
+        $result = null;
+        try {
+            switch ($courierCompany) {
+                case 'xpressbees':
+                    $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+                    $result = $xpressbeeService->cancelShipment($awbNumber, $courier->id);
+                    break;
+
+                case 'delhivery':
+                    if ($courier->courier_category === 'B2B') {
+                        $delhiveryB2BService = new \App\Services\DelhiveryB2BShipmentService();
+                        $result = $delhiveryB2BService->cancelShipment($courier->lrnum ?? $awbNumber);
+                    } else {
+                        $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                        $result = $delhiveryService->cancelShipment($awbNumber);
+                    }
+                    break;
+
+                case 'ekart':
+                    $ekartService = new \App\Services\EkartShipmentService();
+                    $ekartService->setCourierName('ekart');
+                    $result = $ekartService->cancelShipment($awbNumber, $courier->id);
+                    break;
+
+                case 'dtdc':
+                case 'dtdc_surface':
+                case 'dtdc_air':
+                    $dtdcService = new \App\Services\DTDCShipmentService();
+                    $result = $dtdcService->cancelShipment($awbNumber, $courier->id);
+                    break;
+
+                case 'amazon':
+                    $amazonService = new \App\Services\Amazonservice();
+                    $result = $amazonService->cancelShipment($courier->shipping_id);
+                    break;
+
+                case 'shadowfax':
+                    $shadowfaxService = new \App\Services\Shadowfaxservice();
+                    $result = $shadowfaxService->cancelShipment($awbNumber);
+                    break;
+
+                default:
+                    $result = ['status' => true];
+                    break;
+            }
+        } catch (\Exception $e) {
+            Log::error("Carrier cancellation exception for Courier #{$courier->id}: " . $e->getMessage());
+        }
+
+        // Update courier status to cancelled
+        $oldStatus = $courier->courier_status;
+        $courier->update([
+            'status' => 2,
+            'courier_status' => 2, // Cancelled
+        ]);
+
+        try {
+            \App\Models\TrackingHistory::create([
+                'courier_id' => $courier->id,
+                'old_status' => $oldStatus,
+                'new_status' => 2,
+                'status_message' => 'Order Cancelled via WooCommerce Webhook',
+                'tracking_data' => ['event' => 'order_cancelled', 'timestamp' => now()->toDateTimeString(), 'carrier_response' => $result]
+            ]);
+        } catch (\Exception $e) {
+            // Ignore tracking history exception
+        }
+
+        Log::info("WooCommerce Webhook: Courier #{$courier->id} cancelled successfully (Carrier API called)");
     }
 
     /**

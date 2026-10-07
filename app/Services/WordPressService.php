@@ -269,32 +269,59 @@ class WordPressService
     }
 
     /**
-     * Fetch product details / featured image from WooCommerce
+     * Fetch complete product details (weight, dimensions, images) from WooCommerce API
      */
-    public function getProductImage(WordPressIntegration $integration, $productId, $variationId = null)
+    public function getProductDetails(WordPressIntegration $integration, $productId, $variationId = null)
     {
         $apiVersion = $integration->api_version ?: 'wc/v3';
 
         // Check variation first if available
-        if ($variationId) {
+        if (!empty($variationId)) {
             $url = rtrim($integration->store_url, '/') . '/wp-json/' . $apiVersion . '/products/' . $productId . '/variations/' . $variationId;
-            $response = Http::withBasicAuth($integration->consumer_key, $integration->consumer_secret)->get($url);
-            if ($response->successful()) {
-                $data = $response->json();
-                if (!empty($data['image']['src'])) {
-                    return $data['image']['src'];
+            try {
+                $response = Http::withBasicAuth($integration->consumer_key, $integration->consumer_secret)->get($url);
+                if ($response->successful()) {
+                    $data = $response->json();
+                    if (!empty($data) && is_array($data)) {
+                        return $data;
+                    }
                 }
+            } catch (\Exception $e) {
+                Log::warning("Could not fetch variation #{$variationId} from WooCommerce: " . $e->getMessage());
             }
         }
 
-        if ($productId) {
+        // Fetch parent/simple product
+        if (!empty($productId)) {
             $url = rtrim($integration->store_url, '/') . '/wp-json/' . $apiVersion . '/products/' . $productId;
-            $response = Http::withBasicAuth($integration->consumer_key, $integration->consumer_secret)->get($url);
-            if ($response->successful()) {
-                $data = $response->json();
-                if (!empty($data['images']) && is_array($data['images']) && isset($data['images'][0]['src'])) {
-                    return $data['images'][0]['src'];
+            try {
+                $response = Http::withBasicAuth($integration->consumer_key, $integration->consumer_secret)->get($url);
+                if ($response->successful()) {
+                    $data = $response->json();
+                    if (!empty($data) && is_array($data)) {
+                        return $data;
+                    }
                 }
+            } catch (\Exception $e) {
+                Log::warning("Could not fetch product #{$productId} from WooCommerce: " . $e->getMessage());
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Fetch product details / featured image from WooCommerce
+     */
+    public function getProductImage(WordPressIntegration $integration, $productId, $variationId = null)
+    {
+        $data = $this->getProductDetails($integration, $productId, $variationId);
+        if ($data) {
+            if (!empty($data['image']['src'])) {
+                return $data['image']['src'];
+            }
+            if (!empty($data['images']) && is_array($data['images']) && isset($data['images'][0]['src'])) {
+                return $data['images'][0]['src'];
             }
         }
 

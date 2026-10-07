@@ -296,7 +296,7 @@ if ($zone === 'within_city') {
                                         <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format($totalProductNetPrice, 2) }}</td>
                                     </tr>
                                     <tr>
-                                        <td colspan="5" class="text-end"><strong>Shopify Discount:</strong></td>
+                                        <td colspan="5" class="text-end"><strong>Discount:</strong></td>
                                         <td class="text-end">- {{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->discount ?? 0), 2) }}</td>
                                     </tr>
                                     @if((float)($courier->Amt_off ?? 0) > 0)
