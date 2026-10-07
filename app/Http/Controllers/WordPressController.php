@@ -339,9 +339,6 @@ class WordPressController extends Controller
                     'discount' => 0,
                     'cod_amt' => $isCod ? $orderTotal : 0,
                     'weight' => $totalOrderWeightGrams,
-                    'length' => $maxDimensions['length'],
-                    'breadth' => $maxDimensions['breadth'],
-                    'height' => $maxDimensions['height'],
                     'vol_weight' => round($totalOrderWeightGrams / 1000, 3),
                 ]);
 
@@ -491,6 +488,9 @@ class WordPressController extends Controller
                         // Fetch product weight and dimensions from WooCommerce Product API: /wp-json/wc/v3/products/{id}
                         $productWeightKg = 0.5; // default 0.5 kg
                         $imageUrl = $item['image']['src'] ?? null;
+                        $itemLength = 0;
+                        $itemWidth = 0;
+                        $itemHeight = 0;
 
                         if (!empty($productId)) {
                             $productDetails = $this->wordPressService->getProductDetails($integration, $productId, $variationId);
@@ -500,12 +500,9 @@ class WordPressController extends Controller
                                 }
 
                                 if (!empty($productDetails['dimensions']) && is_array($productDetails['dimensions'])) {
-                                    $dimL = (float)($productDetails['dimensions']['length'] ?? 0);
-                                    $dimW = (float)($productDetails['dimensions']['width'] ?? 0);
-                                    $dimH = (float)($productDetails['dimensions']['height'] ?? 0);
-                                    if ($dimL > 0) $maxDimensions['length'] = max($maxDimensions['length'], $dimL);
-                                    if ($dimW > 0) $maxDimensions['breadth'] = max($maxDimensions['breadth'], $dimW);
-                                    if ($dimH > 0) $maxDimensions['height'] = max($maxDimensions['height'], $dimH);
+                                    $itemLength = (float)($productDetails['dimensions']['length'] ?? 0);
+                                    $itemWidth = (float)($productDetails['dimensions']['width'] ?? 0);
+                                    $itemHeight = (float)($productDetails['dimensions']['height'] ?? 0);
                                 }
 
                                 if (empty($imageUrl)) {
@@ -531,6 +528,9 @@ class WordPressController extends Controller
                             'image' => $imageUrl,
                             'weight_kg' => $productWeightKg,
                             'weight_grams' => $itemWeightGrams,
+                            'length' => $itemLength,
+                            'width' => $itemWidth,
+                            'height' => $itemHeight,
                         ];
                     }
                 }
@@ -564,9 +564,9 @@ class WordPressController extends Controller
                     'courier_category' => 'B2C',
                     'courier_type' => 'Forward',
                     'weight' => $totalOrderWeightGrams, // Total sum of line item weights in grams
-                    'length' => $maxDimensions['length'],
-                    'breadth' => $maxDimensions['breadth'],
-                    'height' => $maxDimensions['height'],
+                    'length' => 0,
+                    'breadth' => 0,
+                    'height' => 0,
                     'vol_weight' => round($totalOrderWeightGrams / 1000, 3),
                     'shipping_charges' => 0,
                     'woocommerce_shipping_charges' => $shippingCharges,
@@ -651,6 +651,9 @@ class WordPressController extends Controller
                                     'TaxIncluded' => $taxIncludedVal,
                                     'product_image' => $imageUrl,
                                     'productweight' => $itemWeightKg, // Stored in KG per product in ProductMaster
+                                    'length' => $pItem['length'] ?? 0,
+                                    'width' => $pItem['width'] ?? 0,
+                                    'height' => $pItem['height'] ?? 0,
                                     'courier_id' => $courier->id,
                                     'status' => 1,
                                     'virtual_product' => 0,
