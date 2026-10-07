@@ -245,40 +245,71 @@ class WordPressController extends Controller
                     ]
                 );
 
-                // 3. Update Order Financials
+                // 3. Update Order Financials & Line Items
                 $paymentMethod = strtolower($order['payment_method'] ?? '');
                 $isCod = in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
-                $totalAmount = (float)($order['total'] ?? 0);
-                $discountTotal = (float)($order['discount_total'] ?? 0);
                 $totalTax = (float)($order['total_tax'] ?? 0);
                 $shippingCharges = (float)($order['shipping_total'] ?? 0);
                 $taxIncludedVal = !empty($order['prices_include_tax']) ? 'YES' : 'NO';
 
+                // Process line items: compute unit price (from subtotal / qty), discount (subtotal - total), and line product totals
+                $calcItemsTotal = 0;
+                $calcDiscountTotal = 0;
+                $processedItems = [];
+
+                if (isset($order['line_items']) && is_array($order['line_items'])) {
+                    foreach ($order['line_items'] as $item) {
+                        $qty = (int)($item['quantity'] ?? 1) ?: 1;
+                        $subtotal = (float)($item['subtotal'] ?? 0);
+                        $total = (float)($item['total'] ?? 0);
+
+                        // Product price (before discount) per unit
+                        $unitPrice = ($qty > 0 && $subtotal > 0) ? round($subtotal / $qty, 2) : (float)($item['price'] ?? 0);
+                        // Item discount (subtotal - total)
+                        $itemDiscount = ($subtotal > $total) ? round($subtotal - $total, 2) : 0;
+                        // Product line total after discount calculation
+                        $lineProductTotal = $subtotal - $itemDiscount;
+
+                        $calcItemsTotal += $lineProductTotal;
+                        $calcDiscountTotal += $itemDiscount;
+
+                        $processedItems[] = [
+                            'name' => $item['name'] ?? 'Product',
+                            'qty' => $qty,
+                            'unit_price' => $unitPrice,
+                            'discount_amount' => $itemDiscount,
+                            'sku' => $item['sku'] ?? '',
+                            'image' => $item['image']['src'] ?? null,
+                        ];
+                    }
+                }
+
+                $orderDiscount = ($calcDiscountTotal > 0) ? $calcDiscountTotal : (float)($order['discount_total'] ?? 0);
+                $orderTotal = (float)($order['total'] ?? 0);
+                if ($orderTotal <= 0 && $calcItemsTotal > 0) {
+                    $orderTotal = $calcItemsTotal + $shippingCharges + $totalTax;
+                }
+
                 $courier->update([
                     'payment_method' => $isCod ? 'COD' : 'Prepaid',
-                    'shopify_shipping_charges' => $shippingCharges,
+                    'woocommerce_shipping_charges' => $shippingCharges,
                     'tax_amount' => $totalTax,
                     'TaxIncluded' => $taxIncludedVal,
-                    'discount' => $discountTotal,
-                    'cod_amt' => $isCod ? $totalAmount : 0,
+                    'discount' => 0,
+                    'cod_amt' => $isCod ? $orderTotal : 0,
                 ]);
 
                 // 4. Update Line Items
-                if (isset($order['line_items']) && is_array($order['line_items'])) {
+                if (!empty($processedItems)) {
                     CourierProduct::where('courier_id', $courier->id)->delete();
-                    foreach ($order['line_items'] as $item) {
-                        $itemPrice = (float)($item['price'] ?? 0);
-                        $subtotal = (float)($item['subtotal'] ?? 0);
-                        $total = (float)($item['total'] ?? 0);
-                        $itemDiscount = ($subtotal > $total) ? round($subtotal - $total, 2) : 0;
-
+                    foreach ($processedItems as $pItem) {
                         CourierProduct::create([
                             'courier_id' => $courier->id,
-                            'name' => $item['name'] ?? 'Product',
-                            'qty' => $item['quantity'] ?? 1,
-                            'amount' => $itemPrice,
-                            'discount_amount' => $itemDiscount,
-                            'sku' => $item['sku'] ?? '',
+                            'name' => $pItem['name'],
+                            'qty' => $pItem['qty'],
+                            'amount' => $pItem['unit_price'],
+                            'discount_amount' => $pItem['discount_amount'],
+                            'sku' => $pItem['sku'],
                         ]);
                     }
                 }
@@ -384,14 +415,50 @@ class WordPressController extends Controller
 
         try {
             return DB::transaction(function () use ($order, $integration, $baseTime, $index, $wcId) {
+                // Calculate from Line Items: Unit Price from Subtotal, Discount (Subtotal - Total), and Line Product Total
+                $calcItemsTotal = 0;
+                $calcDiscountTotal = 0;
+                $processedItems = [];
+
+                if (isset($order['line_items']) && is_array($order['line_items'])) {
+                    foreach ($order['line_items'] as $item) {
+                        $qty = (int)($item['quantity'] ?? 1) ?: 1;
+                        $subtotal = (float)($item['subtotal'] ?? 0);
+                        $total = (float)($item['total'] ?? 0);
+
+                        // Product price before discount (unit price = subtotal / qty)
+                        $unitPrice = ($qty > 0 && $subtotal > 0) ? round($subtotal / $qty, 2) : (float)($item['price'] ?? 0);
+                        // Discount amount = subtotal - total
+                        $itemDiscount = ($subtotal > $total) ? round($subtotal - $total, 2) : 0;
+                        // Line item total after discount
+                        $lineProductTotal = $subtotal - $itemDiscount;
+
+                        $calcItemsTotal += $lineProductTotal;
+                        $calcDiscountTotal += $itemDiscount;
+
+                        $processedItems[] = [
+                            'name' => $item['name'] ?? 'Product',
+                            'qty' => $qty,
+                            'unit_price' => $unitPrice,
+                            'discount_amount' => $itemDiscount,
+                            'sku' => $item['sku'] ?? '',
+                            'image' => $item['image']['src'] ?? null,
+                        ];
+                    }
+                }
+
                 // 2. Create Courier Order
                 $paymentMethod = strtolower($order['payment_method'] ?? '');
                 $isCod = in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
-                $totalAmount = (float)($order['total'] ?? 0);
-                $discountTotal = (float)($order['discount_total'] ?? 0);
-                $totalTax = (float)($order['total_tax'] ?? 0);
+                $orderTotal = (float)($order['total'] ?? 0);
                 $shippingCharges = (float)($order['shipping_total'] ?? 0);
+                $totalTax = (float)($order['total_tax'] ?? 0);
                 $taxIncludedVal = !empty($order['prices_include_tax']) ? 'YES' : 'NO';
+
+                $orderDiscount = ($calcDiscountTotal > 0) ? $calcDiscountTotal : (float)($order['discount_total'] ?? 0);
+                if ($orderTotal <= 0 && $calcItemsTotal > 0) {
+                    $orderTotal = $calcItemsTotal + $shippingCharges + $totalTax;
+                }
 
                 $generatedOrderId = ($baseTime ?: time()) . rand(100, 999) . $index;
 
@@ -410,11 +477,12 @@ class WordPressController extends Controller
                     'height' => 10,
                     'vol_weight' => 0.2,
                     'shipping_charges' => 0,
-                    'shopify_shipping_charges' => $shippingCharges,
+                    'woocommerce_shipping_charges' => $shippingCharges,
+                    'shopify_shipping_charges' => 0,
                     'tax_amount' => $totalTax,
                     'TaxIncluded' => $taxIncludedVal,
-                    'discount' => $discountTotal,
-                    'cod_amt' => $isCod ? $totalAmount : 0,
+                    'discount' => 0,
+                    'cod_amt' => $isCod ? $orderTotal : 0,
                     'seller_name' => null,
                     'channels' => 'WooCommerce',
                     'wc_id' => (string)$wcId,
@@ -459,52 +527,46 @@ class WordPressController extends Controller
                 ]);
 
                 // 4. Create Line Item Products & ProductMaster Catalog
-                if (isset($order['line_items']) && is_array($order['line_items'])) {
-                    foreach ($order['line_items'] as $item) {
-                        $itemPrice = (float)($item['price'] ?? 0);
-                        $subtotal = (float)($item['subtotal'] ?? 0);
-                        $total = (float)($item['total'] ?? 0);
-                        $itemDiscount = ($subtotal > $total) ? round($subtotal - $total, 2) : 0;
-                        $sku = $item['sku'] ?? '';
-                        $imageUrl = $item['image']['src'] ?? null;
+                foreach ($processedItems as $pItem) {
+                    $sku = $pItem['sku'];
+                    $imageUrl = $pItem['image'];
 
-                        // A. Create CourierProduct line item
-                        CourierProduct::create([
-                            'courier_id' => $courier->id,
-                            'name' => $item['name'] ?? 'Product',
-                            'qty' => $item['quantity'] ?? 1,
-                            'amount' => $itemPrice,
-                            'discount_amount' => $itemDiscount,
-                            'sku' => $sku,
-                        ]);
+                    // A. Create CourierProduct line item
+                    CourierProduct::create([
+                        'courier_id' => $courier->id,
+                        'name' => $pItem['name'],
+                        'qty' => $pItem['qty'],
+                        'amount' => $pItem['unit_price'],
+                        'discount_amount' => $pItem['discount_amount'],
+                        'sku' => $sku,
+                    ]);
 
-                        // B. Store in ProductMaster catalog if SKU does not already exist
-                        if (!empty($sku)) {
-                            try {
-                                $existingProduct = ProductMaster::where('user_id', $integration->user_id)
-                                    ->where('product_sku', $sku)
-                                    ->first();
+                    // B. Store in ProductMaster catalog if SKU does not already exist
+                    if (!empty($sku)) {
+                        try {
+                            $existingProduct = ProductMaster::where('user_id', $integration->user_id)
+                                ->where('product_sku', $sku)
+                                ->first();
 
-                                if (!$existingProduct) {
-                                    ProductMaster::create([
-                                        'user_id' => $integration->user_id,
-                                        'product_sku' => $sku,
-                                        'product_name' => $item['name'] ?? 'Product',
-                                        'product_price' => $itemPrice,
-                                        'product_discount' => $itemDiscount,
-                                        'TaxIncluded' => $taxIncludedVal,
-                                        'product_image' => $imageUrl,
-                                        'productweight' => 0.5,
-                                        'courier_id' => $courier->id,
-                                        'status' => 1,
-                                        'virtual_product' => 0,
-                                        'created_at' => date('Y-m-d H:i:s'),
-                                        'updated_at' => date('Y-m-d H:i:s'),
-                                    ]);
-                                }
-                            } catch (\Exception $e) {
-                                Log::warning("Could not add product SKU {$sku} to ProductMaster: " . $e->getMessage());
+                            if (!$existingProduct) {
+                                ProductMaster::create([
+                                    'user_id' => $integration->user_id,
+                                    'product_sku' => $sku,
+                                    'product_name' => $pItem['name'],
+                                    'product_price' => $pItem['unit_price'],
+                                    'product_discount' => $pItem['discount_amount'],
+                                    'TaxIncluded' => $taxIncludedVal,
+                                    'product_image' => $imageUrl,
+                                    'productweight' => 0.5,
+                                    'courier_id' => $courier->id,
+                                    'status' => 1,
+                                    'virtual_product' => 0,
+                                    'created_at' => date('Y-m-d H:i:s'),
+                                    'updated_at' => date('Y-m-d H:i:s'),
+                                ]);
                             }
+                        } catch (\Exception $e) {
+                            Log::warning("Could not add product SKU {$sku} to ProductMaster: " . $e->getMessage());
                         }
                     }
                 }

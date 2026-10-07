@@ -321,10 +321,18 @@ if ($zone === 'within_city') {
                                         <td colspan="5" class="text-end"><strong>COD Charges:</strong></td>
                                         <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->cod_charges ?? 0), 2) }}</td>
                                     </tr>
+                                    @if((float)($courier->shopify_shipping_charges ?? 0) > 0)
                                     <tr>
                                         <td colspan="5" class="text-end"><strong>Shopify Shipping Charges:</strong></td>
                                         <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->shopify_shipping_charges ?? 0), 2) }}</td>
                                     </tr>
+                                    @endif
+                                    @if((float)($courier->woocommerce_shipping_charges ?? 0) > 0)
+                                    <tr>
+                                        <td colspan="5" class="text-end"><strong>WooCommerce Shipping Charges:</strong></td>
+                                        <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->woocommerce_shipping_charges ?? 0), 2) }}</td>
+                                    </tr>
+                                    @endif
                                     <tr>
                                         <td colspan="5" class="text-end"><strong>Shipping Charges:</strong></td>
                                         <td class="text-end">{{ env('CURRENCY', 'Rs.') }} {{ number_format((float)($courier->shipping_charges ?? 0), 2) }}</td>
@@ -337,6 +345,7 @@ if ($zone === 'within_city') {
                                             + $taxToAdd
                                             + (float)($courier->cod_charges ?? 0)
                                             + (float)($courier->shopify_shipping_charges ?? 0)
+                                            + (float)($courier->woocommerce_shipping_charges ?? 0)
                                             + (float)($courier->shipping_charges ?? 0);
                                     @endphp
                                     <tr class="table-active">

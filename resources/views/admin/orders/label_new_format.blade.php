@@ -130,6 +130,7 @@
                     + $taxToAdd
                     + (float)($order->cod_charges ?? 0)
                     + (float)($order->shopify_shipping_charges ?? 0)
+                    + (float)($order->woocommerce_shipping_charges ?? 0)
                     + (float)($order->shipping_charges ?? 0);
 
                 $totalAmount = max(0, $grandTotal);

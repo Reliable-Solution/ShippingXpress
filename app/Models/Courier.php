@@ -23,6 +23,7 @@ class Courier extends Model
         'vol_weight',
         'shipping_charges',
         'shopify_shipping_charges',
+        'woocommerce_shipping_charges',
         'cod_charges',
         'cod_amt',
         'tax_amount',
