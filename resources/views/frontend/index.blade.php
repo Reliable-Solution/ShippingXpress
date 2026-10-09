@@ -186,25 +186,73 @@
     }
 
     .courier-logos {
-        display: flex;
-        justify-content: center;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 36px 32px;
         align-items: center;
-        gap: 36px;
-        flex-wrap: wrap;
-        opacity: 0.85;
-        transition: opacity 0.3s;
+        justify-items: center;
+        max-width: 1100px;
+        margin: 0 auto;
     }
 
-    .courier-logos:hover { opacity: 1; }
+    .courier-logo-item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 65px;
+        width: 100%;
+        padding: 4px 12px;
+    }
 
     .courier-logo-item img {
-        height: 50px;
-        transition: all 0.4s;
-        opacity: 0.9;
+        max-width: 100%;
+        object-fit: contain;
+        transition: all 0.3s ease;
+        opacity: 0.92;
+    }
+
+    .courier-logo-item img.logo-shopify {
+        height: 38px;
+        max-width: 140px;
+    }
+
+    .courier-logo-item img.logo-wordpress {
+        height: 46px;
+        max-width: 140px;
+    }
+
+    .courier-logo-item img.logo-ekart {
+        height: 34px;
+        max-width: 130px;
+    }
+
+    .courier-logo-item img.logo-delhivery {
+        height: 28px;
+        max-width: 145px;
+    }
+
+    .courier-logo-item img.logo-dtdc {
+        height: 30px;
+        max-width: 140px;
+    }
+
+    .courier-logo-item img.logo-xpressbees {
+        height: 30px;
+        max-width: 155px;
+    }
+
+    .courier-logo-item img.logo-amazon {
+        height: 36px;
+        max-width: 135px;
+    }
+
+    .courier-logo-item img.logo-shadowfax {
+        height: 34px;
+        max-width: 145px;
     }
 
     .courier-logo-item:hover img {
-        transform: scale(1.1);
+        transform: scale(1.06);
         opacity: 1;
     }
 
@@ -254,6 +302,117 @@
             flex: 0 0 100%;
             margin: 0;
             padding: 40px 30px !important;
+        }
+    }
+
+    /* How It Works (3 Steps) Section */
+    .steps-section {
+        padding: 70px 0 50px;
+        background: #fafbfc;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+        scroll-margin-top: 90px;
+    }
+
+    .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 30px;
+        position: relative;
+        margin-top: 40px;
+    }
+
+    .step-card {
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.07);
+        border-radius: 20px;
+        padding: 36px 28px;
+        position: relative;
+        transition: all 0.35s ease;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+        display: flex;
+        flex-direction: column;
+    }
+
+    .step-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+        border-color: rgba(227, 24, 55, 0.2);
+    }
+
+    .step-badge {
+        position: absolute;
+        top: -16px;
+        left: 28px;
+        background: var(--primary);
+        color: white;
+        font-weight: 800;
+        font-size: 14px;
+        letter-spacing: 0.5px;
+        padding: 5px 14px;
+        border-radius: 50px;
+        box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .step-icon-wrap {
+        width: 58px;
+        height: 58px;
+        border-radius: 16px;
+        background: rgba(227, 24, 55, 0.08);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        margin-bottom: 22px;
+        transition: all 0.3s ease;
+    }
+
+    .step-card:hover .step-icon-wrap {
+        background: var(--primary);
+        color: white;
+    }
+
+    .step-card h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--charcoal);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .step-card p {
+        font-size: 0.96rem;
+        color: var(--mid-grey);
+        line-height: 1.6;
+        margin-bottom: 0;
+    }
+
+    .razorpay-inline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #f1f5f9;
+        padding: 2px 8px;
+        border-radius: 6px;
+        font-size: 12px;
+        color: #0c2340;
+        font-weight: 600;
+        vertical-align: middle;
+    }
+
+    .razorpay-inline img {
+        height: 15px;
+        width: auto;
+        object-fit: contain;
+    }
+
+    @media (max-width: 991px) {
+        .steps-grid {
+            grid-template-columns: 1fr;
+            gap: 32px;
         }
     }
 
@@ -724,23 +883,80 @@
             <p>Access India's largest and most reliable courier network from a single dashboard. We bring together top-tier carriers to ensure your products reach customers faster and safer than ever before.</p>
         </div>
         <div class="courier-logos" data-aos="fade-up" data-aos-delay="200">
+            <!-- Row 1: 4 Logos (Positions 1 to 4) -->
             <div class="courier-logo-item">
-                <img src="{{ asset('img/ekart-logo-png_seeklogo-664179.png') }}" alt="Ekart" />
-            </div>
-            <div class="courier-logo-item">
-                <img src="{{ asset('img/delhivery-logo-png_seeklogo-356432.png') }}" alt="Delhivery" />
+                <img src="{{ asset('img/ekart-clean.png') }}" alt="Ekart" class="logo-ekart" />
             </div>
             <div class="courier-logo-item">
-                <img src="{{ asset('img/file-5fd13c93-273e-47f7-9e9d-2c24c1c6f3d8.jpg') }}" alt="DTDC" />
+                <img src="{{ asset('img/delhivery-clean.png') }}" alt="Delhivery" class="logo-delhivery" />
             </div>
             <div class="courier-logo-item">
-                <img src="{{ asset('img/Logo.png') }}" alt="Xpressbees" />
+                <img src="{{ asset('img/dtdc-clean.png') }}" alt="DTDC" class="logo-dtdc" />
             </div>
-            <div class="courier-logo-item" style >
-                <img src="{{ asset('img/amazon.png') }}" alt="Amazon Shipping" />
+            <div class="courier-logo-item">
+                <img src="{{ asset('img/xpressbees-clean.png') }}" alt="Xpressbees" class="logo-xpressbees" />
             </div>
-            <div class="courier-logo-item" >
-                <img src="{{ asset('img/shadowfax.png') }}" alt="Shadowfax" />
+
+            <!-- Row 2: 4 Logos (Positions 5 to 8) -->
+            <div class="courier-logo-item">
+                <img src="{{ asset('img/amazon-logo.svg') }}" alt="Amazon Shipping" class="logo-amazon" />
+            </div>
+            <div class="courier-logo-item">
+                <img src="{{ asset('img/shadowfax-clean.png') }}" alt="Shadowfax" class="logo-shadowfax" />
+            </div>
+            <div class="courier-logo-item">
+                <img src="{{ asset('img/shopify.svg') }}" alt="Shopify" class="logo-shopify" />
+            </div>
+            <div class="courier-logo-item">
+                <img src="{{ asset('img/wordpress.svg') }}" alt="WordPress" class="logo-wordpress" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Simple 3-Step Process Section -->
+<section class="steps-section" id="steps">
+    <div class="container">
+        <div class="text-center" data-aos="fade-up">
+            <span class="section-label">How It Works</span>
+            <h2 class="section-title">Start Shipping in <span>3 Easy Steps</span></h2>
+            <p class="text-muted" style="max-width: 600px; margin: 0 auto;">Get your ecommerce operations up and running smoothly in minutes.</p>
+        </div>
+
+        <div class="steps-grid">
+            <!-- Step 1 -->
+            <div class="step-card" data-aos="fade-up" data-aos-delay="100">
+                <span class="step-badge">Step 1</span>
+                <div class="step-icon-wrap">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3>Register Account</h3>
+                <p>Sign up in under 60 seconds. Set up your store profile and connect your sales channels seamlessly.</p>
+            </div>
+
+            <!-- Step 2 -->
+            <div class="step-card" data-aos="fade-up" data-aos-delay="200">
+                <span class="step-badge">Step 2</span>
+                <div class="step-icon-wrap">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h3>
+                    Wallet Balance Recharge
+                    <span class="razorpay-inline">
+                        via <img src="{{ asset('img/razorpay.svg') }}" alt="Razorpay" />
+                    </span>
+                </h3>
+                <p>Instantly recharge your prepaid shipping wallet with secure online payments powered by Razorpay or utilize COD remittance.</p>
+            </div>
+
+            <!-- Step 3 -->
+            <div class="step-card" data-aos="fade-up" data-aos-delay="300">
+                <span class="step-badge">Step 3</span>
+                <div class="step-icon-wrap">
+                    <i class="fas fa-shipping-fast"></i>
+                </div>
+                <h3>Ship The Product</h3>
+                <p>Compare carrier rates, print shipping labels in bulk, and schedule doorstep pickups across India.</p>
             </div>
         </div>
     </div>
@@ -895,6 +1111,29 @@
     }
 
     document.addEventListener('DOMContentLoaded', initBenefitsSlider);
+
+    // Auto-scroll to target section with header offset
+    function scrollToHash() {
+        const hash = window.location.hash;
+        if (hash) {
+            const target = document.querySelector(hash);
+            if (target) {
+                const header = document.querySelector('header.site-header');
+                const headerHeight = header ? header.offsetHeight : 80;
+                const targetPosition = target.getBoundingClientRect().top + window.pageYOffset - headerHeight - 20;
+                
+                window.scrollTo({
+                    top: Math.max(0, targetPosition),
+                    behavior: 'smooth'
+                });
+            }
+        }
+    }
+
+    window.addEventListener('load', function() {
+        setTimeout(scrollToHash, 200);
+    });
+    window.addEventListener('hashchange', scrollToHash);
 </script>
 <script>
   // Tracking form submit

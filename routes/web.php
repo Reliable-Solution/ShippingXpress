@@ -22,6 +22,7 @@ use App\Http\Controllers\WordPressController;
 //     return view('frontend.index');
 // });
 Route::get('/', [HomeController::class,'userDashboard'])->name('userDashboard');
+Route::get('/steps', function() { return redirect('/#steps'); })->name('steps');
 Route::get('/privacy-policy', [HomeController::class,'privacyPolicy'])->name('privacy-policy');
 Route::get('/terms-conditions', [HomeController::class,'termsConditions'])->name('terms-conditions');
 Route::get('/cancellation-refund', [HomeController::class,'cancellationRefund'])->name('cancellation-refund');
