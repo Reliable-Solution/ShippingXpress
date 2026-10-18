@@ -7,6 +7,7 @@ use App\Models\CourierBillingDetail;
 use App\Models\CourierProduct;
 use App\Models\CourierShippingDetail;
 use App\Models\ProductMaster;
+use App\Models\Warehouse;
 
 use App\Models\ShopifyIntegration;
 use App\Services\ShopifyService;
@@ -337,8 +338,11 @@ class ShopifyController extends Controller
                         'is_cod' => $isCod,
                     ]);
 
+                    $warehouseId = $this->resolveWarehouseId($integration->user_id);
+
                     $courier = Courier::create([
                         'vendor_id' => $integration->user_id,
+                        'warehouse_id' => $warehouseId,
                         'order_id' => $baseTime + $index,
                         'shopify_id' => $shopifyId,
                         'spid' => $order['name'] ?? null,
@@ -365,45 +369,57 @@ class ShopifyController extends Controller
                     ]);
 
                     // 2. Create Billing/Shipping Detail
-                    $address = $order['shippingAddress'] ?? $order['billingAddress'] ?? [];
+                    $shipAddress = $order['shippingAddress'] ?? $order['billingAddress'] ?? [];
+                    $billAddress = $order['billingAddress'] ?? $order['shippingAddress'] ?? [];
                     
-                    if (!empty($address)) {
-                        $fName = $address['firstName'] ?? '';
-                        $lName = $address['lastName'] ?? '';
-                        $rawPhone = $address['phone'] ?? ($order['customer']['phone'] ?? ($order['phone'] ?? '0000000000'));
-                        $phone = $this->cleanPhoneNumber($rawPhone);
-                        $addr1 = $address['address1'] ?? '';
-                        $addr2 = $address['address2'] ?? '';
-                        $city = $address['city'] ?? '';
-                        $state = $address['province'] ?? '';
-                        $zip = $address['zip'] ?? '';
+                    if (!empty($shipAddress) || !empty($billAddress)) {
+                        $altRawPhone = $order['customer']['phone'] ?? '9316809586';
+                        $altPhone = $this->cleanPhoneNumber($altRawPhone);
 
-                        CourierBillingDetail::create([
-                            'courier_id' => $courier->id,
-                            'first_name' => $fName,
-                            'last_name' => $lName,
-                            'phone' => $phone,
-                            'Alternative_phoneNo' => '9316809586',
-                            'address_1' => $addr1,
-                            'address_2' => $addr2,
-                            'city' => $city,
-                            'state' => $state,
-                            'pin_code' => $zip,
-                            'same_as_shipping' => 'YES',
-                        ]);
+                        // Save Shipping Detail
+                        if (!empty($shipAddress)) {
+                            $shipFName = $shipAddress['firstName'] ?? '';
+                            $shipLName = $shipAddress['lastName'] ?? '';
+                            $shipRawPhone = $shipAddress['phone'] ?? ($order['customer']['phone'] ?? ($order['phone'] ?? '0000000000'));
+                            $shipPhone = $this->cleanPhoneNumber($shipRawPhone);
 
-                        CourierShippingDetail::create([
-                            'courier_id' => $courier->id,
-                            'first_name' => $fName,
-                            'last_name' => $lName,
-                            'phone' => $phone,
-                            'Alternative_phoneno' => '9316809586',
-                            'address_1' => $addr1,
-                            'address_2' => $addr2,
-                            'city' => $city,
-                            'state' => $state,
-                            'pin_code' => $zip,
-                        ]);
+                            CourierShippingDetail::create([
+                                'courier_id' => $courier->id,
+                                'first_name' => $shipFName,
+                                'last_name' => $shipLName,
+                                'phone' => $shipPhone,
+                                'Alternative_phoneno' => $altPhone,
+                                'address_1' => $shipAddress['address1'] ?? '',
+                                'address_2' => $shipAddress['address2'] ?? '',
+                                'city' => $shipAddress['city'] ?? '',
+                                'state' => $shipAddress['province'] ?? '',
+                                'pin_code' => $shipAddress['zip'] ?? '',
+                            ]);
+                        }
+
+                        // Save Billing Detail (uses billing address, falls back to shipping address if billing was empty)
+                        if (!empty($billAddress)) {
+                            $billFName = $billAddress['firstName'] ?? '';
+                            $billLName = $billAddress['lastName'] ?? '';
+                            $billRawPhone = $billAddress['phone'] ?? ($order['customer']['phone'] ?? ($order['phone'] ?? '0000000000'));
+                            $billPhone = $this->cleanPhoneNumber($billRawPhone);
+
+                            $sameAsShipping = ($shipAddress == $billAddress) ? 'YES' : 'NO';
+
+                            CourierBillingDetail::create([
+                                'courier_id' => $courier->id,
+                                'first_name' => $billFName,
+                                'last_name' => $billLName,
+                                'phone' => $billPhone,
+                                'Alternative_phoneNo' => $altPhone,
+                                'address_1' => $billAddress['address1'] ?? '',
+                                'address_2' => $billAddress['address2'] ?? '',
+                                'city' => $billAddress['city'] ?? '',
+                                'state' => $billAddress['province'] ?? '',
+                                'pin_code' => $billAddress['zip'] ?? '',
+                                'same_as_shipping' => $sameAsShipping,
+                            ]);
+                        }
                     }
 
                     // 3. Create Products
@@ -732,8 +748,11 @@ class ShopifyController extends Controller
                     $taxesIncluded = isset($order['taxes_included']) ? (bool) $order['taxes_included'] : false;
                     $taxIncludedVal = $taxesIncluded ? 1 : 0;
 
+                    $warehouseId = $this->resolveWarehouseId($integration->user_id);
+
                     $courier = Courier::create([
                         'vendor_id' => $integration->user_id,
+                        'warehouse_id' => $warehouseId,
                         'order_id' => time(),
                         'shopify_id' => $shopifyId,
                         'spid' => $order['name'] ?? null,
@@ -760,45 +779,57 @@ class ShopifyController extends Controller
                     ]);
 
                     // 2. Create Billing/Shipping Detail
-                    $address = $order['shipping_address'] ?? $order['billing_address'] ?? [];
+                    $shipAddress = $order['shipping_address'] ?? $order['billing_address'] ?? [];
+                    $billAddress = $order['billing_address'] ?? $order['shipping_address'] ?? [];
                     
-                    if (!empty($address)) {
-                        $name = ($address['first_name'] ?? '');
-                        $lastName = ($address['last_name'] ?? '');
-                        $rawPhone = $address['phone'] ?? ($order['customer']['phone'] ?? ($order['phone'] ?? '0000000000'));
-                        $phone = $this->cleanPhoneNumber($rawPhone);
-                        $addr1 = $address['address1'] ?? '';
-                        $addr2 = $address['address2'] ?? '';
-                        $city = $address['city'] ?? '';
-                        $state = $address['province'] ?? '';
-                        $zip = $address['zip'] ?? '';
+                    if (!empty($shipAddress) || !empty($billAddress)) {
+                        $altRawPhone = $order['customer']['phone'] ?? '9316809586';
+                        $altPhone = $this->cleanPhoneNumber($altRawPhone);
 
-                        CourierBillingDetail::create([
-                            'courier_id' => $courier->id,
-                            'first_name' => $name,
-                            'last_name' => $lastName,
-                            'phone' => $phone,
-                            'Alternative_phoneNo' => '9316809586',
-                            'address_1' => $addr1,
-                            'address_2' => $addr2,
-                            'city' => $city,
-                            'state' => $state,
-                            'pin_code' => $zip,
-                            'same_as_shipping' => 'YES',
-                        ]);
+                        // Save Shipping Detail
+                        if (!empty($shipAddress)) {
+                            $shipName = ($shipAddress['first_name'] ?? '');
+                            $shipLastName = ($shipAddress['last_name'] ?? '');
+                            $shipRawPhone = $shipAddress['phone'] ?? ($order['customer']['phone'] ?? ($order['phone'] ?? '0000000000'));
+                            $shipPhone = $this->cleanPhoneNumber($shipRawPhone);
 
-                        CourierShippingDetail::create([
-                            'courier_id' => $courier->id,
-                            'first_name' => $name,
-                            'last_name' => $lastName,
-                            'phone' => $phone,
-                            'Alternative_phoneno' => '9316809586',
-                            'address_1' => $addr1,
-                            'address_2' => $addr2,
-                            'city' => $city,
-                            'state' => $state,
-                            'pin_code' => $zip,
-                        ]);
+                            CourierShippingDetail::create([
+                                'courier_id' => $courier->id,
+                                'first_name' => $shipName,
+                                'last_name' => $shipLastName,
+                                'phone' => $shipPhone,
+                                'Alternative_phoneno' => $altPhone,
+                                'address_1' => $shipAddress['address1'] ?? '',
+                                'address_2' => $shipAddress['address2'] ?? '',
+                                'city' => $shipAddress['city'] ?? '',
+                                'state' => $shipAddress['province'] ?? '',
+                                'pin_code' => $shipAddress['zip'] ?? '',
+                            ]);
+                        }
+
+                        // Save Billing Detail (uses billing address, falls back to shipping address if billing was empty)
+                        if (!empty($billAddress)) {
+                            $billName = ($billAddress['first_name'] ?? '');
+                            $billLastName = ($billAddress['last_name'] ?? '');
+                            $billRawPhone = $billAddress['phone'] ?? ($order['customer']['phone'] ?? ($order['phone'] ?? '0000000000'));
+                            $billPhone = $this->cleanPhoneNumber($billRawPhone);
+
+                            $sameAsShipping = ($shipAddress == $billAddress) ? 'YES' : 'NO';
+
+                            CourierBillingDetail::create([
+                                'courier_id' => $courier->id,
+                                'first_name' => $billName,
+                                'last_name' => $billLastName,
+                                'phone' => $billPhone,
+                                'Alternative_phoneNo' => $altPhone,
+                                'address_1' => $billAddress['address1'] ?? '',
+                                'address_2' => $billAddress['address2'] ?? '',
+                                'city' => $billAddress['city'] ?? '',
+                                'state' => $billAddress['province'] ?? '',
+                                'pin_code' => $billAddress['zip'] ?? '',
+                                'same_as_shipping' => $sameAsShipping,
+                            ]);
+                        }
                     }
 
                     // 3. Create Products
@@ -933,21 +964,32 @@ class ShopifyController extends Controller
 
         DB::transaction(function () use ($order, $courier, $integration) {
             // 1. Calculate weight, taxes, shipping charges, discounts
-            $totalWeightGrams = 0;
+            // Filter active line items (ignoring items with quantity <= 0)
+            $activeLineItems = [];
             if (isset($order['line_items']) && is_array($order['line_items'])) {
                 foreach ($order['line_items'] as $item) {
-                    $qty = (int) ($item['quantity'] ?? 1);
-                    $grams = (float) ($item['grams'] ?? 0);
-                    if ($grams > 0) {
-                        $totalWeightGrams += ($grams * $qty);
+                    $qty = (int) ($item['quantity'] ?? 0);
+                    // Also check fulfillable_quantity or unfulfilled quantity if provided
+                    if ($qty > 0) {
+                        $activeLineItems[] = $item;
                     }
                 }
             }
+
+            $totalWeightGrams = 0;
+            foreach ($activeLineItems as $item) {
+                $qty = (int) ($item['quantity'] ?? 1);
+                $grams = (float) ($item['grams'] ?? 0);
+                if ($grams > 0) {
+                    $totalWeightGrams += ($grams * $qty);
+                }
+            }
+
             if ($totalWeightGrams == 0 && isset($order['total_weight']) && (float)$order['total_weight'] > 0) {
                 $totalWeightGrams = (float)$order['total_weight'];
             }
 
-            $totalTax = (float) ($order['total_tax'] ?? $order['current_total_tax'] ?? $order['total_tax_set']['shop_money']['amount'] ?? 0);
+            $totalTax = (float) ($order['current_total_tax'] ?? ($order['total_tax'] ?? ($order['total_tax_set']['shop_money']['amount'] ?? 0)));
             $shippingCharges = (float) ($order['total_shipping_price_set']['shop_money']['amount'] ?? ($order['shipping_lines'][0]['price'] ?? 0));
 
             // Check if 100% shipping discount application is present
@@ -969,27 +1011,26 @@ class ShopifyController extends Controller
             // Calculate courier level custom discount and Amt_off
             $totalCourierDiscount = 0;
             $totalAmtOff = 0;
-            if (isset($order['line_items']) && is_array($order['line_items'])) {
-                foreach ($order['line_items'] as $item) {
-                    if (isset($item['discount_allocations']) && is_array($item['discount_allocations'])) {
-                        foreach ($item['discount_allocations'] as $allocation) {
-                            $discIndex = $allocation['discount_application_index'] ?? null;
-                            $discApp = ($discIndex !== null && isset($order['discount_applications'][$discIndex])) ? $order['discount_applications'][$discIndex] : null;
-                            $allocMethod = strtolower($discApp['allocation_method'] ?? '');
-                            $amount = (float) ($allocation['amount'] ?? 0);
+            foreach ($activeLineItems as $item) {
+                if (isset($item['discount_allocations']) && is_array($item['discount_allocations'])) {
+                    foreach ($item['discount_allocations'] as $allocation) {
+                        $discIndex = $allocation['discount_application_index'] ?? null;
+                        $discApp = ($discIndex !== null && isset($order['discount_applications'][$discIndex])) ? $order['discount_applications'][$discIndex] : null;
+                        $allocMethod = strtolower($discApp['allocation_method'] ?? '');
+                        $amount = (float) ($allocation['amount'] ?? 0);
 
-                            if ($discApp && !empty($discApp['title'])) {
-                                $totalCourierDiscount += $amount;
-                            } elseif ($discApp && !empty($discApp['code']) && $allocMethod === 'across') {
-                                $totalAmtOff += $amount;
-                            }
+                        if ($discApp && !empty($discApp['title'])) {
+                            $totalCourierDiscount += $amount;
+                        } elseif ($discApp && !empty($discApp['code']) && $allocMethod === 'across') {
+                            $totalAmtOff += $amount;
                         }
                     }
                 }
             }
 
             $status = strtoupper($order['financial_status'] ?? '');
-            $totalAmount = (float) ($order['total_price'] ?? 0);
+            // When orders are edited/items deleted in Shopify, 'current_total_price' contains the updated deducted total!
+            $totalAmount = (float) ($order['current_total_price'] ?? ($order['total_price'] ?? 0));
             $totalOutstanding = isset($order['total_outstanding']) ? (float)$order['total_outstanding'] : null;
 
             if ($status === 'PARTIALLY_PAID' || ($totalOutstanding !== null && $totalOutstanding > 0 && $status !== 'PAID')) {
@@ -1031,72 +1072,75 @@ class ShopifyController extends Controller
             ]);
 
             // 2. Update Shipping/Billing Details (Name, Phone, Address1, Address2, City, State, Zip)
-            $address = $order['shipping_address'] ?? $order['billing_address'] ?? [];
+            $shipAddress = $order['shipping_address'] ?? $order['billing_address'] ?? [];
+            $billAddress = $order['billing_address'] ?? $order['shipping_address'] ?? [];
             $customer = $order['customer'] ?? [];
 
-            $name = $address['first_name'] ?? ($customer['first_name'] ?? '');
-            $lastName = $address['last_name'] ?? ($customer['last_name'] ?? '');
-            $rawPhone = $address['phone'] ?? ($customer['phone'] ?? ($order['phone'] ?? '0000000000'));
-            $phone = $this->cleanPhoneNumber($rawPhone);
-            $addr1 = $address['address1'] ?? '';
-            $addr2 = $address['address2'] ?? '';
-            $city = $address['city'] ?? '';
-            $state = $address['province'] ?? '';
-            $zip = $address['zip'] ?? '';
+            $altRawPhone = $customer['phone'] ?? ($order['customer']['phone'] ?? '9316809586');
+            $altPhone = $this->cleanPhoneNumber($altRawPhone);
 
-            // If either address or customer information is provided, create or update the details
-            if (!empty($address) || !empty($customer)) {
+            // Update Shipping Details
+            if (!empty($shipAddress) || !empty($customer)) {
+                $shipName = $shipAddress['first_name'] ?? ($customer['first_name'] ?? '');
+                $shipLastName = $shipAddress['last_name'] ?? ($customer['last_name'] ?? '');
+                $shipRawPhone = $shipAddress['phone'] ?? ($customer['phone'] ?? ($order['phone'] ?? '0000000000'));
+                $shipPhone = $this->cleanPhoneNumber($shipRawPhone);
+
                 $courier->shippingDetail()->updateOrCreate(
                     ['courier_id' => $courier->id],
                     [
-                        'first_name' => $name,
-                        'last_name' => $lastName,
-                        'phone' => $phone,
-                        'Alternative_phoneno' => '9316809586',
-                        'address_1' => $addr1,
-                        'address_2' => $addr2,
-                        'city' => $city,
-                        'state' => $state,
-                        'pin_code' => $zip,
+                        'first_name' => $shipName,
+                        'last_name' => $shipLastName,
+                        'phone' => $shipPhone,
+                        'Alternative_phoneno' => $altPhone,
+                        'address_1' => $shipAddress['address1'] ?? '',
+                        'address_2' => $shipAddress['address2'] ?? '',
+                        'city' => $shipAddress['city'] ?? '',
+                        'state' => $shipAddress['province'] ?? '',
+                        'pin_code' => $shipAddress['zip'] ?? '',
                     ]
                 );
+            }
+
+            // Update Billing Details (uses billing address, falls back to shipping address if billing was empty)
+            if (!empty($billAddress) || !empty($customer)) {
+                $billName = $billAddress['first_name'] ?? ($customer['first_name'] ?? '');
+                $billLastName = $billAddress['last_name'] ?? ($customer['last_name'] ?? '');
+                $billRawPhone = $billAddress['phone'] ?? ($customer['phone'] ?? ($order['phone'] ?? '0000000000'));
+                $billPhone = $this->cleanPhoneNumber($billRawPhone);
 
                 $courier->billingDetail()->updateOrCreate(
                     ['courier_id' => $courier->id],
                     [
-                        'first_name' => $name,
-                        'last_name' => $lastName,
-                        'phone' => $phone,
-                        'Alternative_phoneNo' => '9316809586',
-                        'address_1' => $addr1,
-                        'address_2' => $addr2,
-                        'city' => $city,
-                        'state' => $state,
-                        'pin_code' => $zip,
+                        'first_name' => $billName,
+                        'last_name' => $billLastName,
+                        'phone' => $billPhone,
+                        'Alternative_phoneNo' => $altPhone,
+                        'address_1' => $billAddress['address1'] ?? '',
+                        'address_2' => $billAddress['address2'] ?? '',
+                        'city' => $billAddress['city'] ?? '',
+                        'state' => $billAddress['province'] ?? '',
+                        'pin_code' => $billAddress['zip'] ?? '',
                     ]
                 );
 
                 Log::info("Shopify Webhook processWebhookOrderUpdate: Updated Shipping/Billing details", [
                     'courier_id' => $courier->id,
-                    'first_name' => $name,
-                    'last_name' => $lastName,
-                    'phone' => $phone,
-                    'Alternative_phoneno' => '9316809586',
-                    'address_1' => $addr1,
-                    'address_2' => $addr2,
-                    'city' => $city,
-                    'state' => $state,
-                    'pin_code' => $zip,
+                    'shipping_name' => ($shipAddress['first_name'] ?? '') . ' ' . ($shipAddress['last_name'] ?? ''),
+                    'billing_name' => ($billAddress['first_name'] ?? '') . ' ' . ($billAddress['last_name'] ?? ''),
+                    'shipping_phone' => $shipPhone ?? null,
+                    'billing_phone' => $billPhone ?? null,
+                    'Alternative_phoneno' => $altPhone,
                 ]);
             }
 
-            // 3. Update Products (Option A: Intelligent Upsert & Re-sync)
+            // 3. Update Products (Intelligent Upsert & Re-sync)
             // Only update products if order is unmanifested / unbooked
-            if ($courier->courier_status === 0 && empty($courier->awb_number) && isset($order['line_items']) && is_array($order['line_items'])) {
+            if ($courier->courier_status === 0 && empty($courier->awb_number)) {
                 $existingProducts = $courier->products()->get();
                 $processedIds = [];
 
-                foreach ($order['line_items'] as $item) {
+                foreach ($activeLineItems as $item) {
                     $sku = $item['sku'] ?? '';
                     $title = $item['title'] ?? '';
                     $qty = (int) ($item['quantity'] ?? 1);
@@ -1151,7 +1195,7 @@ class ShopifyController extends Controller
                     }
                 }
 
-                // Delete any previous items that were removed in Shopify
+                // Delete any previous items that were removed in Shopify (or reduced to 0 qty)
                 $courier->products()->whereNotIn('id', $processedIds)->delete();
 
                 Log::info("Shopify Webhook processWebhookOrderUpdate: Products upserted and synced", [
@@ -1389,5 +1433,39 @@ class ShopifyController extends Controller
         }
 
         return !empty($cleaned) ? $cleaned : '0000000000';
+    }
+
+    /**
+     * Resolve warehouse ID for user based on default or single warehouse rule:
+     * 1. If user has a default warehouse (is_default = 1), return its ID.
+     * 2. If user has only 1 warehouse (regardless of is_default), return its ID.
+     * 3. Otherwise (multiple warehouses with no default, or no warehouse), return null.
+     */
+    private function resolveWarehouseId($userId)
+    {
+        if (empty($userId)) {
+            return null;
+        }
+
+        $warehouses = Warehouse::where('contact_name', $userId)
+            ->where('status', 1)
+            ->get();
+
+        if ($warehouses->isEmpty()) {
+            return null;
+        }
+
+        // If user has only 1 warehouse, assign it
+        if ($warehouses->count() === 1) {
+            return $warehouses->first()->id;
+        }
+
+        // If user has multiple warehouses, check for default
+        $defaultWarehouse = $warehouses->firstWhere('is_default', true);
+        if ($defaultWarehouse) {
+            return $defaultWarehouse->id;
+        }
+
+        return null;
     }
 }

@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 
 namespace App\Models;
 
@@ -33,6 +33,22 @@ class Warehouse extends Model
         'status'         => 'boolean',
         'is_default'     => 'boolean',
     ];
+
+    /**
+     * Booted method to ensure only one default warehouse per user (contact_name)
+     */
+    protected static function booted(): void
+    {
+        static::saving(function ($warehouse) {
+            if ($warehouse->is_default) {
+                static::where('contact_name', $warehouse->contact_name)
+                    ->when($warehouse->id, function ($query) use ($warehouse) {
+                        return $query->where('id', '!=', $warehouse->id);
+                    })
+                    ->update(['is_default' => 0]);
+            }
+        });
+    }
 
     public function user()
     {

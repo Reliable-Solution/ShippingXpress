@@ -66,6 +66,10 @@ Route::middleware([
     Route::get('/developer-portal', [App\Http\Controllers\Admin\SettingController::class, 'developerPortal'])->name('admin.developer.index');
 });
 
+// WordPress / WooCommerce Public 1-Click Connect Routes
+Route::get('/wordpress/oauth/connect', [WordPressController::class, 'initiateOAuth'])->name('wordpress.oauth.connect');
+Route::get('/wordpress/oauth/authorize', [WordPressController::class, 'authorizeOAuth'])->name('wordpress.oauth.authorize');
+
 // Shopify Public OAuth Routes (Outside Auth Middleware)
 Route::get('/shopify/connect', [ShopifyController::class, 'connect'])->name('shopify.connect');
 Route::get('/shopify/callback', [ShopifyController::class, 'callback'])->name('shopify.callback');

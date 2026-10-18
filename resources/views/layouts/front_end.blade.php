@@ -263,6 +263,17 @@
             width: auto !important;
             display: block !important;
         }
+
+        /* Text selection highlight */
+        ::selection {
+            background: #2678CC !important;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
+        }
+        ::-moz-selection {
+            background: #2678CC !important;
+            color: #ffffff !important;
+        }
     </style>
 </head>
 <body data-rsssl=1 class="home wp-singular page-template page-template-templates page-template-SrHome page-template-templatesSrHome-php page page-id-10113 wp-custom-logo wp-theme-shiprocket">

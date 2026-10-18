@@ -183,7 +183,7 @@ class WarehouseController extends Controller
         try {
             // If this warehouse is set as default, unset others
             if (isset($data['is_default']) && $data['is_default']) {
-                Warehouse::where('is_default', true)->update(['is_default' => false]);
+                Warehouse::where('contact_name', auth()->id())->where('is_default', true)->update(['is_default' => false]);
             }
 
             $warehouse = Warehouse::create($data);
@@ -283,7 +283,7 @@ class WarehouseController extends Controller
         try {
             // If this warehouse is set as default, unset others
             if (isset($data['is_default']) && $data['is_default'] && !$warehouse->is_default) {
-                Warehouse::where('is_default', true)->update(['is_default' => false]);
+                Warehouse::where('contact_name', auth()->id())->where('is_default', true)->update(['is_default' => false]);
             }
 
             $warehouse->update($data);
@@ -396,3 +396,4 @@ class WarehouseController extends Controller
         }
     }
 }
+

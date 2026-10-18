@@ -233,6 +233,12 @@ class ShopifyService
                 displayFinancialStatus
                 taxesIncluded
                 email
+                customer {
+                  id
+                  displayName
+                  phone
+                  numberOfOrders
+                }
                 totalPriceSet {
                   shopMoney {
                     amount

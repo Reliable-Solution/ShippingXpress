@@ -9,6 +9,7 @@ use App\Models\PickUpRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\TrackingController;
 use App\Exports\ShipmentSummaryExport;
 use App\Http\Requests\CourierRequest;
 use App\Models\CourierBillingDetail;
@@ -4796,6 +4797,9 @@ class CourierOrderController extends Controller
                     ]);
                 }
 
+                // Immediately fetch initial tracking status
+                $this->triggerImmediateTracking($courier);
+
                 $successCount++;
             } else {
                 $failedOrders[] = [
@@ -5134,6 +5138,9 @@ class CourierOrderController extends Controller
                     ]);
                 }
 
+                // Immediately fetch initial tracking status
+                $this->triggerImmediateTracking($courier);
+
                 $successCount++;
             } else {
                 $failedOrders[] = [
@@ -5375,6 +5382,9 @@ class CourierOrderController extends Controller
                         'amount' => $deductAmount
                     ]);
                 }
+
+                // Immediately fetch initial tracking status
+                $this->triggerImmediateTracking($courier);
 
                 $successCount++;
                 $courier->error = null; // Clear any previous error
@@ -5622,6 +5632,9 @@ class CourierOrderController extends Controller
                     ]);
                 }
 
+                // Immediately fetch initial tracking status
+                $this->triggerImmediateTracking($courier);
+
                 $successCount++;
             } else {
                 $failedOrders[] = [
@@ -5834,6 +5847,9 @@ class CourierOrderController extends Controller
                     ]);
                 }
 
+                // Immediately fetch initial tracking status
+                $this->triggerImmediateTracking($courier);
+
                 $successCount++;
             } else {
                 $failedOrders[] = [
@@ -5980,6 +5996,9 @@ class CourierOrderController extends Controller
                         'amount' => $deductAmount
                     ]);
                 }
+
+                // Immediately fetch initial tracking status
+                $this->triggerImmediateTracking($courier);
 
                 $successCount++;
             } else {
@@ -6902,6 +6921,20 @@ class CourierOrderController extends Controller
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * Trigger tracking API directly upon shipment creation so the courier status is updated immediately.
+     */
+    protected function triggerImmediateTracking(Courier $courier): void
+    {
+        try {
+            $trackingController = new TrackingController();
+            $trackingRequest = new Request(['courier_id' => $courier->id]);
+            $trackingController->getTrackingStatus($trackingRequest);
+        } catch (\Throwable $e) {
+            Log::warning("Immediate tracking fetch failed for Courier ID {$courier->id} (AWB: {$courier->awb_number}): " . $e->getMessage());
         }
     }
 }

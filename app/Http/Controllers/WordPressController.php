@@ -11,6 +11,7 @@ use App\Models\CourierBillingDetail;
 use App\Models\CourierShippingDetail;
 use App\Models\CourierProduct;
 use App\Models\ProductMaster;
+use App\Models\Warehouse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Http;
@@ -25,7 +26,85 @@ class WordPressController extends Controller
     }
 
     /**
-     * Store WooCommerce API credentials
+     * Initiate 1-Click Connect from WordPress Plugin (OAuth Initiation)
+     * Query Params: store_url, callback_url, return_url
+     */
+    public function initiateOAuth(Request $request)
+    {
+        $storeUrl = $request->query('store_url') ?: $request->query('shop');
+        $callbackUrl = $request->query('callback_url') ?: $request->query('return_url');
+
+        if ($storeUrl && $callbackUrl) {
+            Session::put('pending_wordpress_oauth', [
+                'store_url' => rtrim($storeUrl, '/'),
+                'callback_url' => $callbackUrl,
+            ]);
+        }
+
+        // If not logged in, redirect to login/register with redirect back
+        if (!Auth::check()) {
+            return redirect()->route('login', [
+                'redirect_to' => route('wordpress.oauth.authorize')
+            ]);
+        }
+
+        return redirect()->route('wordpress.oauth.authorize');
+    }
+
+    /**
+     * Show Authorization Screen or Auto-Authorize connected user
+     */
+    public function authorizeOAuth(Request $request)
+    {
+        if (!Auth::check()) {
+            return redirect()->route('login', [
+                'redirect_to' => route('wordpress.oauth.authorize')
+            ]);
+        }
+
+        $user = Auth::user();
+        $pending = Session::get('pending_wordpress_oauth');
+
+        if (!$pending) {
+            return redirect()->route('dashboard')->with('error', 'No active WordPress connection request found.');
+        }
+
+        // Generate user API token if not existing
+        if (!$user->api_token) {
+            $user->api_token = bin2hex(random_bytes(24));
+            $user->save();
+        }
+
+        // Auto-create or link WordPress integration record
+        $integration = WordPressIntegration::updateOrCreate(
+            [
+                'user_id' => $user->id,
+                'store_url' => $pending['store_url']
+            ],
+            [
+                'is_active' => true
+            ]
+        );
+
+        Session::forget('pending_wordpress_oauth');
+
+        // Redirect back to merchant's WordPress Admin with token and endpoint details
+        $callbackUrl = $pending['callback_url'];
+        $delimiter = strpos($callbackUrl, '?') !== false ? '&' : '?';
+        $redirectBack = $callbackUrl . $delimiter . http_build_query([
+            'sx_status'    => 'connected',
+            'sx_api_token' => $user->api_token,
+            'sx_user_id'   => $user->id,
+            'sx_email'     => $user->email,
+            'sx_store_url' => $pending['store_url'],
+            'sx_api_base'  => url('/api')
+        ]);
+
+        return redirect()->away($redirectBack);
+    }
+
+    /**
+     * Store WooCommerce API credentials (Manual fallback)
      */
     public function connect(Request $request)
     {
@@ -553,9 +632,11 @@ class WordPressController extends Controller
                 }
 
                 $generatedOrderId = ($baseTime ?: time()) . rand(100, 999) . $index;
+                $warehouseId = $this->resolveWarehouseId($integration->user_id);
 
                 $courier = Courier::create([
                     'vendor_id' => $integration->user_id,
+                    'warehouse_id' => $warehouseId,
                     'order_id' => $generatedOrderId, 
                     'shopify_id' => null,
                     'spid' => null,
@@ -826,5 +907,39 @@ class WordPressController extends Controller
         }
 
         return !empty($cleaned) ? $cleaned : '0000000000';
+    }
+
+    /**
+     * Resolve warehouse ID for user based on default or single warehouse rule:
+     * 1. If user has a default warehouse (is_default = 1), return its ID.
+     * 2. If user has only 1 warehouse (regardless of is_default), return its ID.
+     * 3. Otherwise (multiple warehouses with no default, or no warehouse), return null.
+     */
+    private function resolveWarehouseId($userId)
+    {
+        if (empty($userId)) {
+            return null;
+        }
+
+        $warehouses = Warehouse::where('contact_name', $userId)
+            ->where('status', 1)
+            ->get();
+
+        if ($warehouses->isEmpty()) {
+            return null;
+        }
+
+        // If user has only 1 warehouse, assign it
+        if ($warehouses->count() === 1) {
+            return $warehouses->first()->id;
+        }
+
+        // If user has multiple warehouses, check for default
+        $defaultWarehouse = $warehouses->firstWhere('is_default', true);
+        if ($defaultWarehouse) {
+            return $defaultWarehouse->id;
+        }
+
+        return null;
     }
 }

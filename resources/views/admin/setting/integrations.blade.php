@@ -106,8 +106,11 @@ $moduleName = "Integrations"
                       <label class="form-label small">Consumer Secret (cs_...)</label>
                       <input type="text" name="consumer_secret" class="form-control form-control-sm" placeholder="cs_..." required>
                     </div>
-                    <div class="d-grid">
+                    <div class="d-grid gap-2">
                       <button type="submit" class="btn btn-primary">Connect Store</button>
+                      <a href="{{ asset('downloads/shippingxpress-woocommerce.zip') }}" download class="btn btn-outline-secondary btn-sm">
+                        <i class="bx bx-download me-1"></i> Download WP Plugin (.zip)
+                      </a>
                     </div>
                   </form>
                 @endif

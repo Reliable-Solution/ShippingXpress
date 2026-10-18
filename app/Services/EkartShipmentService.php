@@ -431,11 +431,6 @@ class EkartShipmentService
                 }
             }
         }
-        $alternatePhone = !empty($orderData['customer_alternate_phone'])
-                            ? $orderData['customer_alternate_phone']
-                            : $customerPhone;
-        // dd($alternatePhone);
-
         // 3. Build Payload (Aligning with Doc Image)
         $payload = [
             'seller_name'     => $orderData['seller_name']    ?? $orderData['vendor_name'] ?? 'Default Seller',
@@ -448,7 +443,6 @@ class EkartShipmentService
 
             // Consignee Information (CUSTOMER for reverse according to doc)
             'consignee_name'            => $customerName,
-            'consignee_alternate_phone' => $alternatePhone,
             'products_desc'             => $orderData['product_name'] ?? '',
 
             'payment_mode'      => 'Pickup', // Mandatory for reverse
@@ -552,9 +546,6 @@ class EkartShipmentService
         // Customer details
         $customerName   = $orderData['customer_name']  ?? $orderData['billing_name'] ?? '';
         $customerPhone  = $orderData['customer_phone'] ?? '';
-        $alternatePhone = !empty($orderData['customer_alternate_phone'])
-                            ? $orderData['customer_alternate_phone']
-                            : $customerPhone;
 
         // ✅ Fix ewbn — only include if valid 12 digit number
         $orderValue = $orderData['total_amount'] ?? $orderData['product_amount'] ?? 0;
@@ -575,7 +566,6 @@ class EkartShipmentService
 
             // Consignee Information
             'consignee_name'            => $customerName,
-            'consignee_alternate_phone' => $alternatePhone,
             'products_desc'             => $orderData['product_name'] ?? '',
 
             // Payment & Financial Details
