@@ -964,13 +964,15 @@ class ShopifyController extends Controller
 
         DB::transaction(function () use ($order, $courier, $integration) {
             // 1. Calculate weight, taxes, shipping charges, discounts
-            // Filter active line items (ignoring items with quantity <= 0)
+            // Filter active line items (ignoring items with quantity <= 0 or current_quantity <= 0)
             $activeLineItems = [];
             if (isset($order['line_items']) && is_array($order['line_items'])) {
                 foreach ($order['line_items'] as $item) {
-                    $qty = (int) ($item['quantity'] ?? 0);
-                    // Also check fulfillable_quantity or unfulfilled quantity if provided
-                    if ($qty > 0) {
+                    // In Shopify order edits/refunds: 'current_quantity' or 'fulfillable_quantity' is 0 even if 'quantity' is 1!
+                    $currentQty = isset($item['current_quantity']) ? (int)$item['current_quantity'] : (int)($item['quantity'] ?? 0);
+                    if ($currentQty > 0) {
+                        // Set active quantity to the current remaining quantity
+                        $item['quantity'] = $currentQty;
                         $activeLineItems[] = $item;
                     }
                 }
