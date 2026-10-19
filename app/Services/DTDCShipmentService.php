@@ -387,20 +387,15 @@ class DTDCShipmentService
 
                 // Mapping
                 $courierStatus = $this->mapDTDCStatusToCourierStatus($dtdcStatus, $eventType, $customerUpdate);
-
-                // Log::info('DTDC Tracking Mapped', [
-                //     'awb' => $awbNumber,
-                //     'dtdc_status' => $dtdcStatus,
-                //     'eventType' => $eventType,
-                //     'customerUpdate' => $customerUpdate,
-                //     'mapped_status' => $courierStatus
-                // ]);
+                if ($courierStatus === 0 && !empty($shipment)) {
+                    $courierStatus = 1; // Order Booked
+                }
 
                 return [
                     'status' => true,
                     'courier_status' => $courierStatus,
                     'dtdc_status' => $dtdcStatus,
-                    'message' => $customerUpdate ?? 'Tracking updated',
+                    'message' => $customerUpdate ?: 'Order Booked',
                     'data' => $responseData
                 ];
             }

@@ -966,13 +966,27 @@ class ShopifyService
             if (isset($fulfillData['data']['fulfillmentCreateV2'])) {
                 $result = $fulfillData['data']['fulfillmentCreateV2'];
                 if (!empty($result['userErrors'])) {
-                    Log::warning("Shopify Fulfillment User Errors", [
-                        'shopify_id' => $shopifyId,
-                        'errors' => $result['userErrors']
-                    ]);
+                    $rawMsg = $result['userErrors'][0]['message'] ?? 'Shopify fulfillment failed';
+                    
+                    // Detect third-party fulfillment service / warehouse permission restriction
+                    if (str_contains(strtolower($rawMsg), 'does not have access to the fulfillment order')) {
+                        $friendlyMsg = "This order contains items assigned to an external 3rd-party fulfillment service / warehouse in Shopify (such as Snow City Warehouse). Please change the fulfillment location to a merchant location in Shopify Admin to fulfill via ShippingXpress.";
+                        Log::warning("Shopify Fulfillment: Third-party fulfillment service restriction detected", [
+                            'shopify_id' => $shopifyId,
+                            'original_error' => $rawMsg,
+                            'explanation' => $friendlyMsg
+                        ]);
+                    } else {
+                        $friendlyMsg = $rawMsg;
+                        Log::warning("Shopify Fulfillment User Errors", [
+                            'shopify_id' => $shopifyId,
+                            'errors' => $result['userErrors']
+                        ]);
+                    }
+
                     return [
                         'success' => false,
-                        'message' => $result['userErrors'][0]['message']
+                        'message' => $friendlyMsg
                     ];
                 }
                 Log::info("Shopify Order Fulfilled Successfully", [

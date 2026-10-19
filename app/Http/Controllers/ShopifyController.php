@@ -40,7 +40,7 @@ class ShopifyController extends Controller
         $shop = str_replace(['https://', 'http://', '.myshopify.com'], '', $shop);
         
         $nonce = Str::random(16);
-        $scopes = 'read_orders,write_orders,read_products,write_products,read_locations,read_customers,read_fulfillments,write_fulfillments';
+        $scopes = 'read_orders,write_orders,read_products,write_products,read_locations,read_customers,read_fulfillments,write_fulfillments,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders,read_third_party_fulfillment_orders,write_third_party_fulfillment_orders';
         $redirectUri = route('shopify.callback');
         $authUrl = $this->shopifyService->getAuthUrl($shop, $redirectUri, $scopes, $nonce);
 
@@ -1381,7 +1381,7 @@ class ShopifyController extends Controller
         // 2. If store does NOT exist in database -> Initiate OAuth for installation
         $shopName = str_replace('.myshopify.com', '', $shopDomain);
         $nonce = Str::random(16);
-        $scopes = 'read_orders,write_orders,read_products,write_products,read_locations,read_customers,read_fulfillments,write_fulfillments';
+        $scopes = 'read_orders,write_orders,read_products,write_products,read_locations,read_customers,read_fulfillments,write_fulfillments,read_merchant_managed_fulfillment_orders,write_merchant_managed_fulfillment_orders,read_third_party_fulfillment_orders,write_third_party_fulfillment_orders';
         $redirectUri = route('shopify.callback');
         $authUrl = $this->shopifyService->getAuthUrl($shopName, $redirectUri, $scopes, $nonce);
 

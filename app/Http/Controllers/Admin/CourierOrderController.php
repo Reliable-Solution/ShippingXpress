@@ -6932,7 +6932,13 @@ class CourierOrderController extends Controller
         try {
             $trackingController = new TrackingController();
             $trackingRequest = new Request(['courier_id' => $courier->id]);
-            $trackingController->getTrackingStatus($trackingRequest);
+            $response = $trackingController->getTrackingStatus($trackingRequest);
+            $responseData = method_exists($response, 'getData') ? $response->getData(true) : $response;
+            $courier->refresh();
+            Log::info("Immediate tracking triggered for Courier ID {$courier->id} (AWB: {$courier->awb_number})", [
+                'courier_status' => $courier->courier_status,
+                'response' => $responseData
+            ]);
         } catch (\Throwable $e) {
             Log::warning("Immediate tracking fetch failed for Courier ID {$courier->id} (AWB: {$courier->awb_number}): " . $e->getMessage());
         }

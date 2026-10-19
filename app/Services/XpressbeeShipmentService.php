@@ -447,27 +447,23 @@ class XpressbeeShipmentService
                 $latestEvent = !empty($history) ? $history[0] : null;
 
                 // Extract event details
-                $statusCode = $latestEvent['status_code'] ?? null;
-                $statusMessage = $latestEvent['message'] ?? null;
+                $statusCode = $latestEvent['status_code'] ?? $data['data']['status'] ?? $data['status'] ?? null;
+                $statusMessage = $latestEvent['message'] ?? $data['data']['message'] ?? $data['message'] ?? null;
                 $eventTime = $latestEvent['event_time'] ?? null;
                 $eventDescription = $latestEvent['description'] ?? null;
 
                 // Map to courier status
                 $courierStatus = $this->mapXpressbeeStatusToCourierStatus($statusCode);
-
-                // Log::info('Xpressbee Tracking Mapped', [
-                //     'awb' => $awbNumber,
-                //     'status_code' => $statusCode,
-                //     'courier_status' => $courierStatus,
-                //     'event_time' => $eventTime,
-                //     'message' => $statusMessage
-                // ]);
+                // If history is empty but tracking was found for the shipment, default to Order Booked (1)
+                if ($courierStatus === 0 && !empty($data['data'])) {
+                    $courierStatus = 1;
+                }
 
                 return [
                     'status' => true,
                     'courier_status' => $courierStatus,
                     'xpressbee_status_code' => $statusCode,
-                    'message' => $statusMessage ?: $eventDescription,
+                    'message' => $statusMessage ?: $eventDescription ?: 'Order Booked',
                     'event_time' => $eventTime,
                     'data' => $data
                 ];

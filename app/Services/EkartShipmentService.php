@@ -795,15 +795,19 @@ class EkartShipmentService
 
                 $latestEvent = !empty($history) ? $history[0] : [];
 
-                $ekartStatus = $latestEvent['status'] ?? '';
+                $ekartStatus = $latestEvent['status'] ?? $shipment['status'] ?? $shipment['current_status'] ?? '';
 
                 $courierStatus = $this->mapEkartStatusToCourierStatus($ekartStatus);
-                // dd($courierStatus);
+                // If status is not in history or empty, but shipment exists in Ekart API, default to Order Booked (1)
+                if ($courierStatus === 0 && !empty($shipment)) {
+                    $courierStatus = 1;
+                }
+
                 return [
                     'status' => true,
                     'courier_status' => $courierStatus,
                     'ekart_status' => $ekartStatus,
-                    'message' => $latestEvent['public_description'] ?? 'Tracking updated',
+                    'message' => $latestEvent['public_description'] ?? $shipment['status'] ?? 'Tracking updated',
                     'data' => $data
                 ];
             }
