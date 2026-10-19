@@ -180,7 +180,7 @@ document.querySelectorAll('.add-row').forEach(button => {
           <input type="text"
             name="companies[${companyIndex}][rate_details][${uniqueKey}][${zone}]"
             class="form-control"
-            placeholder="20|12"
+            placeholder="00|00"
             required>
         </td>
       `).join('')}

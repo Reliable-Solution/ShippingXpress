@@ -1805,7 +1805,7 @@ $moduleName = 'Orders';
                 if (result.status) {
                     toastr.success(result.message);
                     $('.shipmentmodel').modal('hide');
-                    dt_basic.ajax.reload(null, false);
+                    setTimeout(function() { location.reload(); }, 1000);
                 } else {
                     toastr.error(result.message);
                 }
@@ -2482,7 +2482,7 @@ $moduleName = 'Orders';
                     $('.row-checkbox').prop('checked', false);
                     $('#select-all').prop('checked', false);
                     $('#bulk-actions').hide();
-                    dt_basic.ajax.reload(null, false);
+                    setTimeout(function() { location.reload(); }, 1000);
                 }
 
                 if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
@@ -2540,7 +2540,7 @@ $moduleName = 'Orders';
                     $('.row-checkbox').prop('checked', false);
                     $('#select-all').prop('checked', false);
                     $('#bulk-actions').hide();
-                    dt_basic.ajax.reload(null, false);
+                    setTimeout(function() { location.reload(); }, 1000);
                 }
 
                 if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
@@ -2601,7 +2601,7 @@ $moduleName = 'Orders';
                     $('.row-checkbox').prop('checked', false);
                     $('#select-all').prop('checked', false);
                     $('#bulk-actions').hide();
-                    dt_basic.ajax.reload(null, false);
+                    setTimeout(function() { location.reload(); }, 1000);
                 }
 
                 if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
@@ -2658,7 +2658,7 @@ $moduleName = 'Orders';
                     $('.row-checkbox').prop('checked', false);
                     $('#select-all').prop('checked', false);
                     $('#bulk-actions').hide();
-                    dt_basic.ajax.reload(null, false);
+                    setTimeout(function() { location.reload(); }, 1000);
                 }
 
                 if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
@@ -2715,7 +2715,7 @@ $moduleName = 'Orders';
                     $('.row-checkbox').prop('checked', false);
                     $('#select-all').prop('checked', false);
                     $('#bulk-actions').hide();
-                    dt_basic.ajax.reload(null, false);
+                    setTimeout(function() { location.reload(); }, 1000);
                 }
 
                 if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
@@ -2774,7 +2774,7 @@ $moduleName = 'Orders';
                     $('.row-checkbox').prop('checked', false);
                     $('#select-all').prop('checked', false);
                     $('#bulk-actions').hide();
-                    dt_basic.ajax.reload(null, false);
+                    setTimeout(function() { location.reload(); }, 1000);
                 }
 
                 if (response.success_count === 0 && (!response.failed_orders || response.failed_orders.length === 0)) {
