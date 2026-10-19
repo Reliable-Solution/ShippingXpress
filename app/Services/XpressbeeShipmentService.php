@@ -316,6 +316,14 @@ class XpressbeeShipmentService
             ];
         }
 
+        $orderAmountVal = (float)($orderData['total_amount'] ?? $orderData['product_amount'] ?? 0);
+        $collectableVal = $paymentType === 'cod' ? (float)($orderData['cod_amount'] ?? 0) : 0;
+
+        // Ensure order_amount is never less than collectable_amount (Xpressbees API requirement: collectable_amount <= order_amount)
+        if ($collectableVal > $orderAmountVal) {
+            $orderAmountVal = $collectableVal;
+        }
+
         return [
             'order_number' => $orderData['order_id'] ?? '',
             'unique_order_number' => 'no',
@@ -323,7 +331,7 @@ class XpressbeeShipmentService
             'discount' => (int)($orderData['discount'] ?? 0),
             'cod_charges' => (int)($orderData['cod_charges'] ?? 0),
             'payment_type' => $paymentType,
-            'order_amount' => (int)($orderData['total_amount'] ?? $orderData['product_amount'] ?? 0),
+            'order_amount' => round($orderAmountVal, 2),
             'package_weight' => (int)($orderData['weight'] ?? 0),
             'package_length' => (int)($orderData['length'] ?? 0),
             'package_breadth' => (int)($orderData['breadth'] ?? 0),
@@ -358,7 +366,7 @@ class XpressbeeShipmentService
             ],
             'order_items' => $orderItems,
             'courier_id' => '',
-            'collectable_amount' => (string)($orderData['cod_amount'] ?? 0)
+            'collectable_amount' => (string)round($collectableVal, 2)
         ];
     }
 

@@ -2747,49 +2747,74 @@ class CourierOrderController extends Controller
                 $awbNumber = $courier->awb_number;
                 $result = ['status' => true];
 
-                // If courier company and AWB exist then cancel shipment
+                // If courier company and AWB exist then call courier partner's cancel shipment API
                 if (!empty($courierCompany) && !empty($awbNumber)) {
-                    switch ($courierCompany) {
-                        case 'xpressbees':
-                            $xpressbeeService = new \App\Services\XpressbeeShipmentService();
-                            $result = $xpressbeeService->cancelShipment($awbNumber, $courier->id);
-                            break;
-                        case 'delhivery':
-                            if ($courier->courier_category === 'B2B') {
-                                $delhiveryB2BService = new \App\Services\DelhiveryB2BShipmentService();
-                                $result = $delhiveryB2BService->cancelShipment($courier->lrnum ?? $awbNumber);
-                            } else {
-                                $delhiveryService = new \App\Services\DelhiveryShipmentService();
-                                $result = $delhiveryService->cancelShipment($awbNumber);
-                            }
-                            break;
-                        case 'ekart':
-                            $ekartService = new \App\Services\EkartShipmentService();
-                            $ekartService->setCourierName('ekart');
-                            $result = $ekartService->cancelShipment($awbNumber, $courier->id);
-                            break;
-                        case 'dtdc':
-                            $dtdcService = new \App\Services\DTDCShipmentService();
-                            $result = $dtdcService->cancelShipment($awbNumber, $courier->id);
-                            break;
-                        case 'amazon':
-                            $amazonService = new \App\Services\Amazonservice();
-                            $result = $amazonService->cancelShipment($courier->shipping_id);
-                            break;
-                        case 'shadowfax':
-                            $shadowfaxService = new \App\Services\Shadowfaxservice();
-                            $result = $shadowfaxService->cancelShipment($awbNumber);
-                            break;
-                        default:
-                            $result = ['status' => true];
+                    try {
+                        switch ($courierCompany) {
+                            case 'xpressbees':
+                                $xpressbeeService = new \App\Services\XpressbeeShipmentService();
+                                $result = $xpressbeeService->cancelShipment($awbNumber, $courier->id);
+                                break;
+                            case 'delhivery':
+                                if ($courier->courier_category === 'B2B') {
+                                    $delhiveryB2BService = new \App\Services\DelhiveryB2BShipmentService();
+                                    $result = $delhiveryB2BService->cancelShipment($courier->lrnum ?? $awbNumber);
+                                } else {
+                                    $delhiveryService = new \App\Services\DelhiveryShipmentService();
+                                    $result = $delhiveryService->cancelShipment($awbNumber);
+                                }
+                                break;
+                            case 'ekart':
+                                $ekartService = new \App\Services\EkartShipmentService();
+                                $ekartService->setCourierName('ekart');
+                                $result = $ekartService->cancelShipment($awbNumber, $courier->id);
+                                break;
+                            case 'dtdc':
+                                $dtdcService = new \App\Services\DTDCShipmentService();
+                                $result = $dtdcService->cancelShipment($awbNumber, $courier->id);
+                                break;
+                            case 'amazon':
+                                $amazonService = new \App\Services\Amazonservice();
+                                $result = $amazonService->cancelShipment($courier->shipping_id);
+                                break;
+                            case 'shadowfax':
+                                $shadowfaxService = new \App\Services\Shadowfaxservice();
+                                $result = $shadowfaxService->cancelShipment($awbNumber);
+                                break;
+                            default:
+                                $result = ['status' => true];
+                        }
+                    } catch (\Throwable $e) {
+                        Log::warning("Courier cancellation exception for Order ID {$courier->order_id} ({$courierCompany}): " . $e->getMessage());
+                        $result = ['status' => false, 'message' => $e->getMessage()];
+                    }
+
+                    // Check for common carrier responses indicating shipment is already cancelled
+                    $cancelMsg = strtolower($result['message'] ?? '');
+                    if (str_contains($cancelMsg, 'already cancelled') || 
+                        str_contains($cancelMsg, 'already in cancel') || 
+                        str_contains($cancelMsg, 'already been cancelled') ||
+                        str_contains($cancelMsg, 'not found') ||
+                        str_contains($cancelMsg, 'record not found')) {
+                        $result['status'] = true;
                     }
                 }
 
+                // If courier status is in transit (5, 6), mark as RTO
                 if (in_array($courier->courier_status, [5, 6])) {
                     $result = ['status' => true];
                 }
 
-                // If cancel success OR no courier then soft delete
+                // Professional fallback: If courier API cancellation failed (e.g. carrier network down, API error, invalid token)
+                // but order has NOT been delivered (status is 0, 1, 3, or 4), allow cancellation locally so order doesn't get stuck forever
+                $courierApiFailed = empty($result['status']);
+                if ($courierApiFailed && in_array($courier->courier_status, [0, 1, 2, 3, 4])) {
+                    Log::warning("Courier partner cancellation returned error for Order ID {$courier->order_id} ({$courierCompany}), proceeding with local cancellation: " . ($result['message'] ?? 'Unknown'));
+                    $courier->error = 'Carrier cancel response: ' . ($result['message'] ?? 'Failed at courier');
+                    $result['status'] = true;
+                }
+
+                // If cancel success OR no courier then proceed with cancellation
                 if ($result['status']) {
                     $oldStatus = $courier->courier_status;
 
@@ -5252,11 +5277,12 @@ class CourierOrderController extends Controller
                 $calcCodCharge
             );
 
+            $originalShippingCharges = $courier->shipping_charges;
+            $originalCodCharges = $courier->cod_charges;
+
             if ($newRate > 0) {
                 $courier->shipping_charges = $newRate;
                 $courier->cod_charges = $calcCodCharge;
-                $courier->save();
-                \Log::info("Shipment charge updated to: " . $newRate);
             }
 
             $orderData = [
@@ -5268,8 +5294,7 @@ class CourierOrderController extends Controller
                 'height' => $courier->height,
                 'shipping_charges' => $courier->shipping_charges,
                 'cod_charges' => $courier->cod_charges,
-                'discount' => $courier->discount,
-                'total_amount' => $finalAmount,
+                'total_amount' => max($grandTotal, $finalAmount),
                 'cod_amount' => $courier->payment_method == 'COD' ? $finalAmount : 0,
 
                 'customer_name' => $courier->shippingDetail->first_name . ' ' . ($courier->shippingDetail->last_name ?? ''),
@@ -5396,6 +5421,8 @@ class CourierOrderController extends Controller
                     'message' => $result['message']
                 ];
                 $courier->error = $result['message'];
+                $courier->shipping_charges = $originalShippingCharges;
+                $courier->cod_charges = $originalCodCharges;
                 $courier->save();
             }
         }

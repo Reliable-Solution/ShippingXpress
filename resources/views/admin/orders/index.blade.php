@@ -1767,10 +1767,10 @@ $moduleName = 'Orders';
                     success: function(result) {
                         $('.deleteOrder').prop('disabled', false);
                         if (result.status) {
-                            toastr.success("Order Cancelled Successfully.");
+                            toastr.success(result.message || "Order Cancelled Successfully.");
                             setTimeout(function() { location.reload(); }, 1000);
                         } else {
-                            toastr.error("Order Not Cancelled, Please Try Again.");
+                            toastr.error(result.message || "Order Not Cancelled, Please Try Again.");
                         }
                         $('.loader-main').hide();
                     },
