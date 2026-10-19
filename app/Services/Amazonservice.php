@@ -454,6 +454,9 @@ class Amazonservice
                 $eventTime = $latestEvent['eventTime'] ?? null;
 
                 $courierStatus = $this->mapAmazonStatusToCourierStatus($eventCode);
+                if ($courierStatus === 0 && !empty($responseData['payload'])) {
+                    $courierStatus = 1; // Order Booked / Ready to Ship
+                }
 
                 $descriptionMap = [
                     'ReadyForReceive' => 'Package has been created and is ready for pickup at the shippers location.',
@@ -473,15 +476,7 @@ class Amazonservice
                     'PackageReceivedByCarrier' => 'Package has been received at a carrier location.',
                 ];
 
-                $statusMessage = $descriptionMap[$eventCode] ?? $eventCode ?? 'Tracking status updated';
-
-                // Log::info('Amazon Tracking Mapped', [
-                //     'awb' => $awbNumber,
-                //     'event_code' => $eventCode,
-                //     'courier_status' => $courierStatus,
-                //     'event_time' => $eventTime,
-                //     'message' => $statusMessage
-                // ]);
+                $statusMessage = $descriptionMap[$eventCode] ?? $eventCode ?? 'Order Booked';
 
                 return [
                     'status' => true,

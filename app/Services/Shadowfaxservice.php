@@ -393,11 +393,14 @@ class Shadowfaxservice
                 }
 
                 $courierStatus = $this->mapShadowfaxStatusToCourierStatus($statusId);
+                if ($courierStatus === 0 && !empty($resData)) {
+                    $courierStatus = 1; // Order Booked / Ready to Ship
+                }
 
                 return [
                     'status' => true,
                     'courier_status' => $courierStatus,
-                    'message' => $statusDisplay,
+                    'message' => $statusDisplay ?: 'Order Booked',
                     'data' => $resData
                 ];
             }
