@@ -500,7 +500,8 @@ class CourierOrderController extends Controller
             'vendor:id,name,email,mobile_no',
             'products:id,courier_id,name,sku,qty,amount,discount_amount'
         ])
-        ->withCount('products');
+        ->withCount('products')
+        ->latest('couriers.created_at');
 
         $orders = $query->get();
 
