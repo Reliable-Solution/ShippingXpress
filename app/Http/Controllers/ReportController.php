@@ -127,7 +127,7 @@ class ReportController extends Controller
                 })
                 ->addColumn('payment', function ($row) {
                     return '<strong>Method:</strong> ' . $row->payment_method . '<br>' .
-                           '<strong>Amount:</strong> ₹' . number_format($row->products_sum_amount ?? 0, 2);
+                           '<strong>Amount:</strong> ₹' . number_format($row->calculated_grand_total ?? 0, 2);
                 })
                 ->addColumn('warehouse_name' , function ($row){
                     return $row->warehouse->warehouse_name ?? 'N/A';
@@ -182,15 +182,16 @@ class ReportController extends Controller
             ->select([
                 'id', 'order_id', 'courier_company', 'awb_number', 
                 'vendor_id', 'warehouse_id', 'courier_status', 
-                'payment_method', 'courier_category', 'created_at', 'updated_at'
+                'payment_method', 'courier_category', 'created_at', 'updated_at',
+                'discount', 'Amt_off', 'tax_amount', 'TaxIncluded',
+                'cod_charges', 'shipping_charges', 'shopify_shipping_charges', 'woocommerce_shipping_charges'
             ])
             ->with([
                 'shippingDetail:id,courier_id,first_name,last_name,phone,address_1,city,state,pin_code',
                 'warehouse:id,warehouse_name',
                 'vendor:id,name,email,mobile_no',
-                'products:id,courier_id,amount'
+                'products:id,courier_id,name,sku,qty,amount,discount_amount'
             ])
-            ->withSum('products', 'amount')
             ->withCount('products')
             ->latest();
         

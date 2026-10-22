@@ -498,9 +498,8 @@ class CourierOrderController extends Controller
             'shippingDetail:id,courier_id,first_name,last_name,phone,address_1,city,state,pin_code',
             'warehouse:id,warehouse_name',
             'vendor:id,name,email,mobile_no',
-            'products:id,courier_id,amount'
+            'products:id,courier_id,name,sku,qty,amount,discount_amount'
         ])
-        ->withSum('products', 'amount')
         ->withCount('products');
 
         $orders = $query->get();
@@ -2088,11 +2087,14 @@ class CourierOrderController extends Controller
                         });
                     }
                 })
+                ->editColumn('grand_total', function ($row) {
+                    return number_format($row->calculated_grand_total ?? 0, 2, '.', '');
+                })
                 ->addColumn('action', function ($row) {
                     $url = route('admin.orders.show', $row->id);
                     if ($row->courier_status == 0) {
                         return '<button type="button" onclick="myAjax(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Ship</button>';
-                    } else if ($row->courier_status == 1 && $row->courier_company == 'xpressbee') {
+                    } else if ($row->courier_status == 1 && $row->courier_company == 'xpressbees') {
                         return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>&nbsp;&nbsp;<button type="button" onclick="pickupShipment(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm mt-2" data-order-id="' . $row->order_id . '">Pickup Shipment</button>';
                     } else if ($row->courier_status == 1 && $row->courier_company == 'delhivery') {
                         return '<a href="' . $url . '"><i class="fa fa-print" aria-hidden="true"></i></a>&nbsp;&nbsp;<button type="button" onclick="cancelOrder(' . $row->order_id . ')" class="btn btn-outline-primary shipnowbtn btn-sm btn-disable" data-order-id="' . $row->order_id . '">Cancel</button>';

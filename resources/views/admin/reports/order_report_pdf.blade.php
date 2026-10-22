@@ -75,7 +75,7 @@
                 </td>
                 <td class="text-right">
                     <b>Method:</b> {{ $row->payment_method }}<br>
-                    <span class="amount">₹{{ number_format(($row->products_sum_amount ?? 0), 2) }}</span>
+                    <span class="amount">₹{{ number_format(($row->calculated_grand_total ?? 0), 2) }}</span>
                 </td>
                 <td class="text-center">{{ $row->created_at->format('d-m-Y H:i') }}</td>
             </tr>

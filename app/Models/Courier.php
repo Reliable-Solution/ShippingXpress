@@ -238,4 +238,32 @@ class Courier extends Model
             }
         });
     }
+
+    /**
+     * Calculate exact grand total matching the show blade and index blade.
+     */
+    public function getCalculatedGrandTotalAttribute(): float
+    {
+        $totalProductNetPrice = 0;
+        foreach ($this->products ?? [] as $product) {
+            $itemDiscount = (float) ($product->discount_amount ?? 0);
+            $itemGrossPrice = (float) ($product->amount ?? 0) * (int) ($product->qty ?? 1);
+            $itemNetPrice = max(0, $itemGrossPrice - $itemDiscount);
+            $totalProductNetPrice += $itemNetPrice;
+        }
+
+        $taxToAdd = ((int)($this->TaxIncluded ?? 0) === 1) ? 0 : (float)($this->tax_amount ?? 0);
+
+        $grandTotal = $totalProductNetPrice
+            - (float)($this->discount ?? 0)
+            - (float)($this->Amt_off ?? 0)
+            + $taxToAdd
+            + (float)($this->cod_charges ?? 0)
+            + (float)($this->shopify_shipping_charges ?? 0)
+            + (float)($this->woocommerce_shipping_charges ?? 0)
+            + (float)($this->shipping_charges ?? 0);
+
+        return (float) max(0, $grandTotal);
+    }
 }
+

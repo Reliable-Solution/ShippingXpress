@@ -74,7 +74,7 @@ class NdrExport implements FromQuery, WithHeadings, WithMapping
             $ndrStatusText,
             $row->ndr_date ? date('d-m-Y', strtotime($row->ndr_date)) : 'N/A',
             $productsText ?: 'N/A',
-            number_format(($row->grand_total ?? 0), 2),
+            number_format(($row->calculated_grand_total ?? 0), 2, '.', ''),
             $fullName,
             $row->shippingDetail->phone ?? 'N/A',
             $row->shippingDetail->address_1 ?? 'N/A',

@@ -84,7 +84,7 @@ class OrderReportExport implements FromQuery, WithHeadings, WithMapping
             $row->shippingDetail->pin_code ?? 'N/A',
             ($row->products_count ?? 0),
             $row->payment_method,
-            number_format(($row->products_sum_amount ?? 0), 2),
+            number_format(($row->calculated_grand_total ?? 0), 2, '.', ''),
             $row->warehouse->warehouse_name ?? 'N/A',
             $statusLabels[$row->courier_status] ?? 'Unknown',
             $row->created_at->format('d-m-Y H:i:s')
