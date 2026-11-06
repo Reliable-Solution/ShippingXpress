@@ -377,21 +377,25 @@ class CourierOrderController extends Controller
                                 <a class="dropdown-item" href="' . $viewUrl . '">
                                     <i class="bx bx-show me-1"></i> View
                                 </a>
-                            </li>
-                            <li>
-                                <a class="dropdown-item" href="' . $editUrl . '">
-                                    <i class="bx bx-edit me-1"></i> Edit
-                                </a>
-                            </li>
+                            </li>';
+                            if ($row->courier_status == 0) {
+                                $actions .= '
+                                <li>
+                                    <a class="dropdown-item" href="' . $editUrl . '">
+                                        <i class="bx bx-edit me-1"></i> Edit
+                                    </a>
+                                </li>';
+                            }
+                            $actions .= '
                             <li>
                                 <a class="dropdown-item" href="' . $cloneUrl . '">
                                     <i class="bx bx-copy me-1"></i> Clone
                                 </a>
                             </li>';
-                            if (in_array($row->courier_status, [0, 1, 3, 4, 5, 6])) {
+                            if (in_array($row->courier_status, [0, 1, 3, 4, 5, 6, 7])) {
                                 $actions .= '
                                     <li>
-                                        <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ')">
+                                        <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteOrder(' . $row->id . ', ' . $row->courier_status . ')">
                                             Cancel
                                         </a>
                                     </li>';
@@ -463,7 +467,11 @@ class CourierOrderController extends Controller
             $vendors = User::where('type', 1)->orderBy('name')->get(['id', 'name']);
         }
 
-        return view('admin.orders.index', compact('type', 'statusCounts', 'vendors'));
+        $userId = Auth::id();
+        $shopifyIntegration = \App\Models\ShopifyIntegration::where('user_id', $userId)->where('is_active', true)->first();
+        $wordpressIntegration = \App\Models\WordPressIntegration::where('user_id', $userId)->where('is_active', true)->first();
+
+        return view('admin.orders.index', compact('type', 'statusCounts', 'vendors', 'shopifyIntegration', 'wordpressIntegration'));
     }
 
     public function exportOrders(Request $request)
@@ -2803,8 +2811,8 @@ class CourierOrderController extends Controller
                     }
                 }
 
-                // If courier status is in transit (5, 6), mark as RTO
-                if (in_array($courier->courier_status, [5, 6])) {
+                // If courier status is in transit or out for delivery (5, 6, 7), mark as RTO
+                if (in_array($courier->courier_status, [5, 6, 7])) {
                     $result = ['status' => true];
                 }
 
@@ -2917,7 +2925,7 @@ class CourierOrderController extends Controller
                     }
 
                     $oldStatus = $courier->courier_status;
-                    $newStatus = in_array($oldStatus, [5, 6]) ? 9 : 2;
+                    $newStatus = in_array($oldStatus, [5, 6, 7]) ? 9 : 2;
                     $courier->courier_status = $newStatus;
                     $courier->save();
 
@@ -6327,7 +6335,7 @@ class CourierOrderController extends Controller
                 ]);
         }
 
-        if (in_array($courier->courier_status, [5, 6])) {
+        if (in_array($courier->courier_status, [5, 6, 7])) {
             $result = ['status' => true];
         }
 
@@ -6352,10 +6360,10 @@ class CourierOrderController extends Controller
                 }
             }
 
-            // Handle RTO charge deduction if order status is 5 or 6 and rto_disabled is enabled
+            // Handle RTO charge deduction if order status is 5, 6, 7 and rto_disabled is enabled
             $this->handleRtoDeductionForCancelledOrder($courier, $oldStatus);
 
-            $newStatus = in_array($oldStatus, [5, 6]) ? 9 : 2;
+            $newStatus = in_array($oldStatus, [5, 6, 7]) ? 9 : 2;
             $courier->is_deleted = $newStatus == 9 ? 0 : 1;
             $courier->courier_status = $newStatus;
             $courier->save();
@@ -6893,7 +6901,7 @@ class CourierOrderController extends Controller
      */
     private function handleRtoDeductionForCancelledOrder(Courier $courier, $oldStatus)
     {
-        if (in_array($oldStatus, [5, 6])) {
+        if (in_array($oldStatus, [5, 6, 7])) {
             $vendorId = $courier->vendor_id;
             $companyName = $courier->courier_company;
 

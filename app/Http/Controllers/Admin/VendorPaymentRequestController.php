@@ -107,6 +107,7 @@ class VendorPaymentRequestController extends Controller
                 'date' => now(),
                 'transaction_type' => 'Wallet Recharge',
                 'amount' => $request->total_amount,
+                'order_id' => $request->razorpay_order_id,
                 'txn_no' => $request->razorpay_payment_id,
                 'payment_mode' => 'Online',
                 'payment_company' => 'Razorpay',

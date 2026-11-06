@@ -139,6 +139,9 @@ class WordPressController extends Controller
             ->first();
 
         if (!$integration) {
+            if (request()->ajax() || request()->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Please connect your WooCommerce store first.'], 400);
+            }
             return redirect()->back()->with('error', 'Please connect your WooCommerce store first.');
         }
 
@@ -160,10 +163,29 @@ class WordPressController extends Controller
                 }
             }
 
+            if (request()->ajax() || request()->wantsJson()) {
+                if ($syncedCount === 0) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => "No new orders found to sync from WooCommerce."
+                    ]);
+                }
+                return response()->json([
+                    'success' => true,
+                    'message' => "Successfully synced {$syncedCount} new orders from WooCommerce."
+                ]);
+            }
+
             return redirect()->back()->with('success', "Successfully synced {$syncedCount} new orders from WooCommerce.");
 
         } catch (\Exception $e) {
             Log::error("WooCommerce Sync Error: " . $e->getMessage());
+            if (request()->ajax() || request()->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Failed to sync orders: ' . $e->getMessage()
+                ], 500);
+            }
             return redirect()->back()->with('error', 'Failed to sync orders: ' . $e->getMessage());
         }
     }

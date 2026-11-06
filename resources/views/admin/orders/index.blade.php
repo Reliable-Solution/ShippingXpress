@@ -389,6 +389,39 @@ $moduleName = 'Orders';
                                     <i class="bx bx-refresh me-1"></i>{{ __('Update Status') }}
                                 </button>
 
+                                <!-- Sync Orders Button -->
+                                @if(!empty($shopifyIntegration) && !empty($wordpressIntegration))
+                                <div class="dropdown">
+                                    <button class="btn btn-outline-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" id="syncOrdersBtnDropdown">
+                                        <i class="bx bx-sync me-1"></i>{{ __('Sync Orders') }}
+                                    </button>
+                                    <ul class="dropdown-menu">
+                                        <li>
+                                            <a class="dropdown-item btn-sync-channel" href="javascript:void(0)" data-channel="shopify" data-url="{{ route('shopify.sync') }}">
+                                                <i class="bx bxl-shopify me-2 text-success"></i>{{ __('Sync Shopify Orders') }}
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item btn-sync-channel" href="javascript:void(0)" data-channel="woocommerce" data-url="{{ route('wordpress.sync') }}">
+                                                <i class="bx bxl-wordpress me-2 text-info"></i>{{ __('Sync WooCommerce Orders') }}
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                @elseif(!empty($shopifyIntegration))
+                                <button type="button" class="btn btn-outline-success btn-sync-channel" data-channel="shopify" data-url="{{ route('shopify.sync') }}">
+                                    <i class="bx bx-sync me-1"></i>{{ __('Sync Orders') }}
+                                </button>
+                                @elseif(!empty($wordpressIntegration))
+                                <button type="button" class="btn btn-outline-success btn-sync-channel" data-channel="woocommerce" data-url="{{ route('wordpress.sync') }}">
+                                    <i class="bx bx-sync me-1"></i>{{ __('Sync Orders') }}
+                                </button>
+                                @else
+                                <a href="{{ route('admin.integrations') }}" class="btn btn-outline-success" title="{{ __('Connect Store to Sync Orders') }}">
+                                    <i class="bx bx-sync me-1"></i>{{ __('Sync Orders') }}
+                                </a>
+                                @endif
+
                                 <!-- Create Order Dropdown -->
                                 <div class="dropdown">
                                     <button class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown">
@@ -428,6 +461,39 @@ $moduleName = 'Orders';
                                         </button>
                                     </div>
                                 </div>
+
+                                <!-- Sync Orders Button in Mobile View -->
+                                @if(!empty($shopifyIntegration) && !empty($wordpressIntegration))
+                                <div class="dropdown w-100">
+                                    <button class="btn btn-outline-success dropdown-toggle w-100" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                        <i class="bx bx-sync me-1"></i>{{ __('Sync Orders') }}
+                                    </button>
+                                    <ul class="dropdown-menu w-100">
+                                        <li>
+                                            <a class="dropdown-item btn-sync-channel" href="javascript:void(0)" data-channel="shopify" data-url="{{ route('shopify.sync') }}">
+                                                <i class="bx bxl-shopify me-2 text-success"></i>{{ __('Sync Shopify Orders') }}
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item btn-sync-channel" href="javascript:void(0)" data-channel="woocommerce" data-url="{{ route('wordpress.sync') }}">
+                                                <i class="bx bxl-wordpress me-2 text-info"></i>{{ __('Sync WooCommerce Orders') }}
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                                @elseif(!empty($shopifyIntegration))
+                                <button type="button" class="btn btn-outline-success w-100 btn-sync-channel" data-channel="shopify" data-url="{{ route('shopify.sync') }}">
+                                    <i class="bx bx-sync me-1"></i>{{ __('Sync Orders') }}
+                                </button>
+                                @elseif(!empty($wordpressIntegration))
+                                <button type="button" class="btn btn-outline-success w-100 btn-sync-channel" data-channel="woocommerce" data-url="{{ route('wordpress.sync') }}">
+                                    <i class="bx bx-sync me-1"></i>{{ __('Sync Orders') }}
+                                </button>
+                                @else
+                                <a href="{{ route('admin.integrations') }}" class="btn btn-outline-success w-100">
+                                    <i class="bx bx-sync me-1"></i>{{ __('Sync Orders') }}
+                                </a>
+                                @endif
 
                                 <!-- Create Order Dropdown -->
                                 <div class="dropdown w-100">
@@ -1740,15 +1806,23 @@ $moduleName = 'Orders';
     }
 
     // Delete order
-    function deleteOrder(orderId) {
+    function deleteOrder(orderId, courierStatus) {
+        var isInTransitOrOFD = (courierStatus !== undefined && [5, 6, 7, '5', '6', '7'].includes(courierStatus));
+
+        var title = isInTransitOrOFD ? 'Order In Transit / Out for Delivery' : 'Cancel Order?';
+        var text = isInTransitOrOFD
+            ? 'This order is already in transit or out for delivery. Cancelling it will mark this order as RTO (Return to Origin) and return it back to your warehouse/pickup address. Do you want to proceed?'
+            : 'Are you sure you want to cancel this order?';
+        var confirmBtnText = isInTransitOrOFD ? 'Yes, Mark as RTO' : 'Yes, Cancel Order';
+
         Swal.fire({
-            title: 'Cancel Order?',
-            text: 'Are you sure you want to cancel this order?',
+            title: title,
+            text: text,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#ff3e1d',
             cancelButtonColor: '#8592a3',
-            confirmButtonText: 'Yes, Cancel Order',
+            confirmButtonText: confirmBtnText,
             cancelButtonText: 'No, Keep Order'
         }).then((swalResult) => {
             if (swalResult.isConfirmed) {
@@ -1767,7 +1841,8 @@ $moduleName = 'Orders';
                     success: function(result) {
                         $('.deleteOrder').prop('disabled', false);
                         if (result.status) {
-                            toastr.success(result.message || "Order Cancelled Successfully.");
+                            var successMsg = isInTransitOrOFD ? "Order marked as RTO successfully." : (result.message || "Order Cancelled Successfully.");
+                            toastr.success(successMsg);
                             setTimeout(function() { location.reload(); }, 1000);
                         } else {
                             toastr.error(result.message || "Order Not Cancelled, Please Try Again.");
@@ -2195,14 +2270,31 @@ $moduleName = 'Orders';
             return;
         }
 
+        var inTransitOrOFDCount = 0;
+        if (typeof dt_basic !== 'undefined') {
+            var rows = dt_basic.rows().data();
+            for (var i = 0; i < rows.length; i++) {
+                if (selectedIds.includes(String(rows[i].id)) || selectedIds.includes(Number(rows[i].id))) {
+                    if ([5, 6, 7, '5', '6', '7'].includes(rows[i].courier_status)) {
+                        inTransitOrOFDCount++;
+                    }
+                }
+            }
+        }
+
+        var alertText = 'Are you sure you want to cancel the selected ' + selectedIds.length + ' orders?';
+        if (inTransitOrOFDCount > 0) {
+            alertText += '<br><br><span class="text-warning fw-semibold">Note: ' + inTransitOrOFDCount + ' of the selected order(s) are already In Transit / Out for Delivery and will be marked as RTO (Return to Origin).</span>';
+        }
+
         Swal.fire({
             title: 'Cancel Selected Orders?',
-            text: 'Are you sure you want to cancel the selected ' + selectedIds.length + ' orders?',
+            html: alertText,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#ff3e1d',
             cancelButtonColor: '#8592a3',
-            confirmButtonText: 'Yes, Cancel Orders',
+            confirmButtonText: 'Yes, Proceed',
             cancelButtonText: 'Cancel'
         }).then((result) => {
             if (result.isConfirmed) {
@@ -3017,6 +3109,56 @@ $moduleName = 'Orders';
     // Reset form when modal is closed
     $('#updateStatusModal').on('hidden.bs.modal', function() {
         $('#updateStatusForm')[0].reset();
+    });
+
+    // Handle Manual Sync Orders from index page
+    $(document).on('click', '.btn-sync-channel', function(e) {
+        e.preventDefault();
+        var $btn = $(this);
+        var syncUrl = $btn.data('url');
+        var channel = $btn.data('channel') || 'Store';
+        var originalText = $btn.html();
+
+        $btn.addClass('disabled').css('pointer-events', 'none');
+        if ($btn.is('button')) {
+            $btn.prop('disabled', true);
+        }
+        $btn.html('<i class="bx bx-loader-alt bx-spin me-1"></i> {{ __("Syncing...") }}');
+
+        $.ajax({
+            url: syncUrl,
+            type: 'GET',
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            success: function(response) {
+                $btn.removeClass('disabled').css('pointer-events', '');
+                if ($btn.is('button')) {
+                    $btn.prop('disabled', false);
+                }
+                $btn.html(originalText);
+
+                toastr.success(response.message || 'Orders synced successfully!');
+
+                if (typeof dt_basic !== 'undefined') {
+                    dt_basic.ajax.reload(null, false);
+                }
+            },
+            error: function(xhr) {
+                $btn.removeClass('disabled').css('pointer-events', '');
+                if ($btn.is('button')) {
+                    $btn.prop('disabled', false);
+                }
+                $btn.html(originalText);
+
+                var errorMsg = 'Failed to sync orders.';
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    errorMsg = xhr.responseJSON.message;
+                }
+                toastr.error(errorMsg);
+            }
+        });
     });
 </script>
 @endsection

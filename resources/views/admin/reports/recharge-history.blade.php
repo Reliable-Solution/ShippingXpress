@@ -166,20 +166,24 @@ $moduleName = 'Recharge History'
                                     <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="4" data-title="Amount"></i>
                                 </th>
                                 <th>
+                                    Order Id
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Order Id"></i>
+                                </th>
+                                <th>
                                     Txn No.
-                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="5" data-title="Txn No."></i>
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Txn No."></i>
                                 </th>
                                 <th>
                                     Payment Method
-                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="6" data-title="Method"></i>
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Method"></i>
                                 </th>
                                 <th>
                                     Company Name
-                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="7" data-title="Company"></i>
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="8" data-title="Company"></i>
                                 </th>
                                 <th>
                                     Payment Status
-                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="8" data-title="Status"></i>
+                                    <i class="bx bx-filter-alt filter-icon ms-1" data-filter="text" data-column="9" data-title="Status"></i>
                                 </th>
                                 <th>Notes </th>
                             @if(auth()->user()->type == 0 || auth()->user()->type == 2)
@@ -265,6 +269,7 @@ $(function() {
                 { data: 'date_formatted', name: 'date_formatted', searchable: true },
                 { data: 'transaction_type', name: 'transaction_type', searchable: true },
                 { data: 'amount_formatted', name: 'amount_formatted', searchable: true },
+                { data: 'order_id', name: 'order_id', searchable: true },
                 { data: 'transaction_no', name: 'transaction_no', searchable: true },
                 { data: 'payment_mode', name: 'payment_mode', searchable: true },
                 { data: 'payment_company', name: 'payment_company', searchable: true },
