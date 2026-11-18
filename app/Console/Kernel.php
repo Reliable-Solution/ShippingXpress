@@ -41,6 +41,11 @@ class Kernel extends ConsoleKernel
         $schedule->command('invoices:generate-monthly')
             ->monthlyOn(1, '01:00')
             ->withoutOverlapping(30);
+
+        // Keep Shopify access tokens continuously refreshed in background
+        $schedule->command('shopify:refresh-tokens')
+            ->everyTwoHours()
+            ->withoutOverlapping();
     }
     /**
      * Register the commands for the application.

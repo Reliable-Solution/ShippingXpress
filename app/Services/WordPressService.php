@@ -26,11 +26,23 @@ class WordPressService
             $queryParams['status'] = 'any';
         }
 
+        Log::info("WordPress/WooCommerce Fetch Orders Request", [
+            'store_url' => $integration->store_url,
+            'url' => $url,
+            'params' => $queryParams
+        ]);
+
         $response = Http::withBasicAuth($integration->consumer_key, $integration->consumer_secret)
             ->get($url, $queryParams);
 
         if ($response->successful()) {
-            return $response->json();
+            $orders = $response->json();
+            Log::info("WordPress/WooCommerce Orders Fetched Successfully", [
+                'store_url' => $integration->store_url,
+                'count' => is_array($orders) ? count($orders) : 0,
+                'raw_response' => $orders
+            ]);
+            return $orders;
         }
 
         Log::error("WordPress/WooCommerce Get Orders Error", [
@@ -50,11 +62,23 @@ class WordPressService
         $apiVersion = $integration->api_version ?: 'wc/v3';
         $url = rtrim($integration->store_url, '/') . '/wp-json/' . $apiVersion . '/orders/' . $orderId;
 
+        Log::info("WordPress/WooCommerce Fetch Single Order Request", [
+            'store_url' => $integration->store_url,
+            'order_id' => $orderId,
+            'url' => $url
+        ]);
+
         $response = Http::withBasicAuth($integration->consumer_key, $integration->consumer_secret)
             ->get($url);
 
         if ($response->successful()) {
-            return $response->json();
+            $order = $response->json();
+            Log::info("WordPress/WooCommerce Single Order Fetched Successfully", [
+                'store_url' => $integration->store_url,
+                'order_id' => $orderId,
+                'response' => $order
+            ]);
+            return $order;
         }
 
         Log::error("WordPress/WooCommerce Get Single Order Error", [

@@ -248,21 +248,25 @@ class WordPressController extends Controller
      */
     public function handleOrderCreatedWebhook(Request $request, $id)
     {
+        $rawContent = $request->getContent();
         $order = $request->json()->all() ?: $request->all();
 
-        Log::info("WooCommerce Webhook Received: order.created", [
+        Log::info("WordPress/WooCommerce Order Created Webhook Triggered", [
             'integration_id' => $id,
-            'full_payload' => $order
+            'headers' => $request->headers->all(),
+            'raw_content' => $rawContent,
+            'payload' => $order
         ]);
 
         $integration = WordPressIntegration::find($id);
         if (!$integration) {
+            Log::error("WordPress/WooCommerce Webhook: Integration ID #{$id} not found");
             return response()->json(['error' => 'Integration not found'], 404);
         }
 
         $wcId = $order['id'] ?? null;
         if (!$wcId) {
-            Log::info("WooCommerce Webhook ping or empty payload received", ['payload' => $order]);
+            Log::info("WordPress/WooCommerce Webhook ping or empty payload received", ['payload' => $order]);
             return response()->json(['status' => 'ignored', 'message' => 'No order ID present in payload'], 200);
         }
 
@@ -344,8 +348,9 @@ class WordPressController extends Controller
                 );
 
                 // 3. Update Order Financials & Line Items
+                $wcStatus = strtolower($order['status'] ?? '');
                 $paymentMethod = strtolower($order['payment_method'] ?? '');
-                $isCod = in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
+                $isCod = in_array($wcStatus, ['pending', 'on-hold']) || in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
                 $totalTax = (float)($order['total_tax'] ?? 0);
                 $shippingCharges = (float)($order['shipping_total'] ?? 0);
                 $taxIncludedVal = !empty($order['prices_include_tax']) ? 'YES' : 'NO';
@@ -641,8 +646,9 @@ class WordPressController extends Controller
                 }
 
                 // 2. Create Courier Order
+                $wcStatus = strtolower($order['status'] ?? '');
                 $paymentMethod = strtolower($order['payment_method'] ?? '');
-                $isCod = in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
+                $isCod = in_array($wcStatus, ['pending', 'on-hold']) || in_array($paymentMethod, ['cod', 'bacs', 'cheque']);
                 $orderTotal = (float)($order['total'] ?? 0);
                 $shippingCharges = (float)($order['shipping_total'] ?? 0);
                 $totalTax = (float)($order['total_tax'] ?? 0);

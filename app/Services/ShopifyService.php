@@ -57,6 +57,13 @@ class ShopifyService
      */
     public function refreshAccessToken(ShopifyIntegration $integration)
     {
+        if (empty($integration->refresh_token)) {
+            Log::warning("Shopify: Cannot refresh token because refresh_token is missing", [
+                'shop' => $integration->shop_url
+            ]);
+            return null;
+        }
+
         $url = "https://{$integration->shop_url}/admin/oauth/access_token";
 
         $apiKey = $integration->api_key ?: $this->apiKey;
@@ -75,14 +82,29 @@ class ShopifyService
                 'access_token' => $data['access_token'],
                 'refresh_token' => $data['refresh_token'] ?? $integration->refresh_token,
                 'expires_at' => now()->addSeconds($data['expires_in'] ?? 0),
+                'is_active' => true,
+            ]);
+            Log::info("Shopify token auto-refreshed successfully", [
+                'shop' => $integration->shop_url,
+                'expires_at' => $integration->expires_at
             ]);
             return $data['access_token'];
         }
 
-        Log::error("Shopify Refresh Token Error", [
-            'shop' => $integration->shop_url,
-            'body' => $response->body()
-        ]);
+        $responseBody = $response->body();
+        if (str_contains($responseBody, 'invalid_grant')) {
+            Log::warning("Shopify: refresh_token invalidated (app uninstalled or access revoked). Marking inactive.", [
+                'shop' => $integration->shop_url
+            ]);
+            $integration->update(['is_active' => false]);
+        } else {
+            Log::error("Shopify Refresh Token Error", [
+                'shop' => $integration->shop_url,
+                'status' => $response->status(),
+                'body' => $responseBody
+            ]);
+        }
+
         return null;
     }
 
