@@ -309,6 +309,7 @@ class CourierOrderController extends Controller
                         + (float)($row->cod_charges ?? 0)
                         + (float)($row->shopify_shipping_charges ?? 0)
                         + (float)($row->woocommerce_shipping_charges ?? 0)
+                        + (float)($row->fee_amount ?? 0)
                         + (float)($row->shipping_charges ?? 0);
 
                     $total = max(0, $grandTotal);

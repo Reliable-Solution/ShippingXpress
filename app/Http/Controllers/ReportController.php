@@ -184,7 +184,8 @@ class ReportController extends Controller
                 'vendor_id', 'warehouse_id', 'courier_status', 
                 'payment_method', 'courier_category', 'created_at', 'updated_at',
                 'discount', 'Amt_off', 'tax_amount', 'TaxIncluded',
-                'cod_charges', 'shipping_charges', 'shopify_shipping_charges', 'woocommerce_shipping_charges'
+                'cod_charges', 'shipping_charges', 'shopify_shipping_charges', 'woocommerce_shipping_charges',
+                'fee_amount', 'fee_name'
             ])
             ->with([
                 'shippingDetail:id,courier_id,first_name,last_name,phone,address_1,city,state,pin_code',

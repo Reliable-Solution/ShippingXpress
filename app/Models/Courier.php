@@ -24,6 +24,8 @@ class Courier extends Model
         'shipping_charges',
         'shopify_shipping_charges',
         'woocommerce_shipping_charges',
+        'fee_amount',
+        'fee_name',
         'cod_charges',
         'cod_amt',
         'tax_amount',
@@ -261,6 +263,7 @@ class Courier extends Model
             + (float)($this->cod_charges ?? 0)
             + (float)($this->shopify_shipping_charges ?? 0)
             + (float)($this->woocommerce_shipping_charges ?? 0)
+            + (float)($this->fee_amount ?? 0)
             + (float)($this->shipping_charges ?? 0);
 
         return (float) max(0, $grandTotal);

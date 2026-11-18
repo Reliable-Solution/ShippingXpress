@@ -355,6 +355,19 @@ class WordPressController extends Controller
                 $shippingCharges = (float)($order['shipping_total'] ?? 0);
                 $taxIncludedVal = !empty($order['prices_include_tax']) ? 'YES' : 'NO';
 
+                // Calculate fee lines from WooCommerce
+                $feeAmount = 0;
+                $feeNames = [];
+                if (!empty($order['fee_lines']) && is_array($order['fee_lines'])) {
+                    foreach ($order['fee_lines'] as $fee) {
+                        $feeAmount += (float)($fee['total'] ?? ($fee['amount'] ?? 0));
+                        if (!empty($fee['name'])) {
+                            $feeNames[] = $fee['name'];
+                        }
+                    }
+                }
+                $feeNameStr = !empty($feeNames) ? implode(', ', $feeNames) : null;
+
                 // Process line items: compute unit price (from subtotal / qty), discount (subtotal - total), and line product totals
                 $calcItemsTotal = 0;
                 $calcDiscountTotal = 0;
@@ -435,11 +448,14 @@ class WordPressController extends Controller
                 $orderTotal = (float)($order['total'] ?? 0);
                 if ($orderTotal <= 0 && $calcItemsTotal > 0) {
                     $orderTotal = $calcItemsTotal + $shippingCharges + $totalTax;
+                    $orderTotal = $calcItemsTotal + $shippingCharges + $totalTax + $feeAmount;
                 }
 
                 $courier->update([
                     'payment_method' => $isCod ? 'COD' : 'Prepaid',
                     'woocommerce_shipping_charges' => $shippingCharges,
+                    'fee_amount' => $feeAmount,
+                    'fee_name' => $feeNameStr,
                     'tax_amount' => $totalTax,
                     'TaxIncluded' => $taxIncludedVal,
                     'discount' => 0,
@@ -654,9 +670,23 @@ class WordPressController extends Controller
                 $totalTax = (float)($order['total_tax'] ?? 0);
                 $taxIncludedVal = !empty($order['prices_include_tax']) ? 'YES' : 'NO';
 
+                // Calculate fee lines from WooCommerce
+                $feeAmount = 0;
+                $feeNames = [];
+                if (!empty($order['fee_lines']) && is_array($order['fee_lines'])) {
+                    foreach ($order['fee_lines'] as $fee) {
+                        $feeAmount += (float)($fee['total'] ?? ($fee['amount'] ?? 0));
+                        if (!empty($fee['name'])) {
+                            $feeNames[] = $fee['name'];
+                        }
+                    }
+                }
+                $feeNameStr = !empty($feeNames) ? implode(', ', $feeNames) : null;
+
                 $orderDiscount = ($calcDiscountTotal > 0) ? $calcDiscountTotal : (float)($order['discount_total'] ?? 0);
                 if ($orderTotal <= 0 && $calcItemsTotal > 0) {
                     $orderTotal = $calcItemsTotal + $shippingCharges + $totalTax;
+                    $orderTotal = $calcItemsTotal + $shippingCharges + $totalTax + $feeAmount;
                 }
 
                 $generatedOrderId = ($baseTime ?: time()) . rand(100, 999) . $index;
@@ -680,6 +710,8 @@ class WordPressController extends Controller
                     'shipping_charges' => 0,
                     'woocommerce_shipping_charges' => $shippingCharges,
                     'shopify_shipping_charges' => 0,
+                    'fee_amount' => $feeAmount,
+                    'fee_name' => $feeNameStr,
                     'tax_amount' => $totalTax,
                     'TaxIncluded' => $taxIncludedVal,
                     'discount' => 0,
